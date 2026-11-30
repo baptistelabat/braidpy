@@ -45,7 +45,7 @@ nothing to install.
 
 ## Braiding over a surface
 
-- [Braiding over a mesh](https://baptistelabat.github.io/braidpy/develop/mesh_braids.html): a braid over any shape — a specification, not a description.
+- [Braiding over a mesh](https://baptistelabat.github.io/braidpy/develop/mesh_braids.html): a braid over any shape; its first case woven, the rest a specification.
 
 ## Working on braidpy
 
