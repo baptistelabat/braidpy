@@ -5,11 +5,11 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=572a666f13";
-import { attachEditor, attachShape } from "./editor.js?v=572a666f13";
-import { attachMachine } from "./machine.js?v=572a666f13";
-import { $ } from "./page.js?v=572a666f13";
-import { submit } from "./workers.js?v=572a666f13";
+import { attachDiagram } from "./diagram.js?v=f7c5a19d64";
+import { attachEditor, attachShape } from "./editor.js?v=f7c5a19d64";
+import { attachMachine } from "./machine.js?v=f7c5a19d64";
+import { $ } from "./page.js?v=f7c5a19d64";
+import { submit } from "./workers.js?v=f7c5a19d64";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -234,7 +234,7 @@ const FIELDS = {
       min: 1,
       max: 8,
       step: 0.5,
-      hint: "How much wider than thick a strand is, lying flat on the cubes as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
+      hint: "How much wider than thick a strand is, lying flat on the surface as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
     },
   ],
 };
