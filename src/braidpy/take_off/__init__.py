@@ -124,6 +124,7 @@ from .sources import (
     parametric_trajectories,
 )
 from .tighten import (
+    LONGEST_STEP,
     SAFE_STEP,
     Periodic,
     longest_step,
@@ -141,6 +142,7 @@ from .tighten import (
 )
 
 __all__ = [
+    "LONGEST_STEP",
     "SAFE_STEP",
     "Periodic",
     "StrandTrajectories",
