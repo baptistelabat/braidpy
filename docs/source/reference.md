@@ -316,6 +316,33 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.weave
+
+.. automodule:: braidpy.weave.mesh
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.weave.strands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.weave.geometry
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.weave.word
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.weave.examples
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 ```
 
 ## Braid Studio

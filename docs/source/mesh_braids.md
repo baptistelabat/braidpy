@@ -9,9 +9,10 @@ whatever the shape.
 
 This page states that problem as braidpy would pose it: the inputs, the
 methods, what each takes and returns and refuses, how the pieces compose, and
-how to tell whether it worked. Nothing here is implemented in braidpy. It is
-a specification, not a description — like [Solving a braid's shape
-numerically](solving_numerically.md), which it complements: that page settles
+how to tell whether it worked. Its first case — one strip across every
+edge — is implemented ({mod}`braidpy.weave`, [below](#what-is-implemented));
+the rest is a specification, not a description — like [Solving a braid's
+shape numerically](solving_numerically.md), which it complements: that page settles
 strands held by tension in space; this one lays strands held by the surface
 they lie on, where there is nothing to tighten and the crossings are decided
 by counting, not by force.
@@ -33,6 +34,60 @@ It is worth being clear about what this is not. It is not `take_off`: no
 fell, no take-off, no carrier motion, and no contact physics — a strip that
 would overlap its neighbour is a miscount, not a force to push apart. The
 specification's job is to make the counting right by construction.
+
+## What is implemented
+
+{mod}`braidpy.weave` weaves one strip across every edge, plain woven, over
+any oriented mesh — the case every larger strip count builds on, and the one
+that needs no search and no table of tiles:
+
+- **The strands** ({func}`~braidpy.weave.strands.trace`). Each face holds a segment at
+  each corner, from the middle of the edge before it to the middle of the edge
+  after. At an edge between two faces two strands cross, each going straight
+  on: from the segment at one end of the edge in one face to the segment at
+  the other end in the other. A strand so turns one way in a face and the
+  other way in the next — the mesh's Petrie zigzags, three for a tetrahedron,
+  four for a cube. At an edge with one face, two strands end.
+- **Over and under** is decided at each edge, with no search: the two faces
+  run along it in opposite directions, and the strand through the corners at
+  which each face's run starts goes over. Along every strand that alternates —
+  over, under, over — on any oriented mesh: a plain weave, over the side the
+  faces' normals point to.
+- **In space** ({func}`~braidpy.weave.geometry.weave`): a
+  {class}`~braidpy.parametric_braid.ParametricBraid`, each strand through the
+  middle of the edges it crosses, lifted off the surface along the normal, out
+  where it goes over and in where it goes under, and through each segment's
+  middle on the surface.
+- **A woven tube is a braid** ({func}`~braidpy.weave.word.tube_ring_word`): over a
+  tube of quads, strands run rim to rim, and read round its axis as a
+  machine's braid is, it is the diamond braid — each strand over one, under
+  one — exactly as one writes it by hand. This is the specification's fifth
+  check, made on a tube rather than a torus: a torus's strands close, and a
+  braid needs ends.
+
+`braidpy.weave.examples` has the meshes: the tetrahedron, the cube and the
+quad tube. `tests/test_weave.py` makes the checks below, one to five.
+
+## Notes on the specification
+
+Implementing it brought these out; the stages below are as first written.
+
+- **Strands cross edges; they do not run along them.** The opening says a
+  strand walks from face to face across the edges, but stage 3 speaks of walks
+  along edges, visiting vertices and leaving "by a different edge than it
+  arrived by". The first is the weave, and what is implemented: a strand's
+  places are the middles of edges, and it turns in faces, at corners.
+- **One strip across each edge needs neither count nor tile.** With one strip,
+  stages 1, 2 and 4 are settled by the mesh alone: the strands are the zigzags,
+  and over and under alternate by a rule local to each edge. Strip counts and
+  tiles are for more strips across an edge, which this does not yet weave.
+- **Stages 1 and 2 are not yet exact enough to implement.** The pairing
+  condition at a vertex, and the face count's longest path, need stating as
+  equations on the counts, with what is solved for and what is given — before
+  code, and with a mesh whose answer is known by hand.
+- **At a boundary, a strand ends** — as stage 3 says — rather than turning back
+  into the face. The tube braid depends on it: its strands enter at one rim and
+  leave at the other.
 
 ## Provenance
 

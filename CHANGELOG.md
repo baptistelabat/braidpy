@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braids woven over a mesh (`braidpy.weave`): strands laid over the faces
+  of any oriented mesh, one strip across every edge, crossing at its middle,
+  over and under in turn — a plain weave — and drawn as a `ParametricBraid`
+  (`weave`). The strands are the mesh's zigzags (`trace`): a tetrahedron
+  weaves three, a cube four. A tube of quads weaves the diamond braid, read
+  round its axis as a machine's braid is (`tube_ring_word`). The
+  specification it implements the first case of, and notes on the rest, are
+  in *Braiding over a mesh*.
 - Braid Studio's **Import B3D…** is in the toolbar, beside **Save…** and
   its "For braid3dmin (B3D)", whatever the braid shown: a braid3d design is
   read as your own disk braid, as before, but no longer from the bottom of
