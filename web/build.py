@@ -364,6 +364,11 @@ def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
         _premade(site, described["packages"])
         _settled(site)
         _compressed(site)
+    else:
+        # None made: an empty index, which the page asks for all the same,
+        # rather than a missing one, which a browser reports as an error.
+        (site / "made").mkdir()
+        (site / "made" / "index.json").write_text("[]")
     vendor = site / "vendor" / "three"
     (vendor / "addons" / "controls").mkdir(parents=True)
     shutil.copy2(THREE / "build" / "three.module.js", vendor / "three.module.js")

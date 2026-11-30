@@ -68,11 +68,20 @@ static files, published with the documentation.
 - `web/snapshots.py` opens every braid the front page lists in the studio,
   in a headless browser, and keeps the 3D view of it settled as a small
   picture, `snapshots/<key>.webp`. A site built without a browser has no
-  pictures, and its front page shows none.
+  pictures, and its front page shows none. Pictures are kept in
+  `web/.snapshots`, each filed under a hash of the braid as made and settled
+  with the site and of the code drawing it (`DRAWING`), so a build pictures
+  only what changed; several are pictured at once, one page each.
 - `.github/workflows/braid_studio.yml` builds and smoke-tests the site on
-  every pull request touching braidpy or the page. On `develop`, it publishes
-  the site to `gh-pages` under `studio/`, beside the documentation. Run by
-  hand on any other branch (Actions, Braid Studio, Run workflow), it
+  every pull request touching braidpy or the page, without the braids made
+  with the site (`--no-premade`): minutes, as nothing is published. On
+  `develop`, it builds the site in full, settling and picturing only what
+  changed since the last build, and publishes it to `gh-pages` under
+  `studio/`, beside the documentation. Every night, it builds it in full
+  from nothing, using nothing kept, and publishes it: what the caches would
+  miss — a change to the page that the pictures' hash does not count — is
+  caught within a day. Run by hand on any other branch (Actions, Braid
+  Studio, Run workflow), it builds in full from what `develop` kept, and
   publishes that branch under `studio-beta/`, replacing whatever beta was
   there.
 
