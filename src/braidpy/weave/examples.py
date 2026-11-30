@@ -272,19 +272,32 @@ def geodesic_sphere(frequency: int) -> Mesh:
             points.append(p)
         return index[key]
 
+    def grid(corners: np.ndarray, i: int, j: int) -> int:
+        """On a face ``corners`` (A, B, C): ``i`` steps from A to B, ``j``
+        from A to C."""
+        a, b, c = corners
+        return vertex(a + (b - a) * i / frequency + (c - a) * j / frequency)
+
     faces = []
-    for a, b, c in ico.faces:
-        A, B, C = ico.vertices[a], ico.vertices[b], ico.vertices[c]
-
-        def grid(i: int, j: int) -> int:
-            # i steps from A to B, j from A to C.
-            return vertex(A + (B - A) * i / frequency + (C - A) * j / frequency)
-
+    for loop in ico.faces:
+        corners = ico.vertices[list(loop)]
         for i in range(frequency):
             for j in range(frequency - i):
-                faces.append((grid(i, j), grid(i + 1, j), grid(i, j + 1)))
+                faces.append(
+                    (
+                        grid(corners, i, j),
+                        grid(corners, i + 1, j),
+                        grid(corners, i, j + 1),
+                    )
+                )
                 if i + j < frequency - 1:
-                    faces.append((grid(i + 1, j), grid(i + 1, j + 1), grid(i, j + 1)))
+                    faces.append(
+                        (
+                            grid(corners, i + 1, j),
+                            grid(corners, i + 1, j + 1),
+                            grid(corners, i, j + 1),
+                        )
+                    )
     return _outward(np.array(points), faces)
 
 
