@@ -1,12 +1,21 @@
 name: Braid Studio
-run-name: Braid Studio — build, test${{ github.event_name == 'push' && ' and publish' || '' }}
+run-name: Braid Studio — ${{ github.event_name == 'pull_request' && 'build and test' || github.event_name == 'schedule' && 'rebuilt from scratch and published' || 'build, test and publish' }}
 
 # The web page: braidpy run in the browser by Pyodide, drawn with three.js.
-# Built and tried in a real browser on every change to it or to braidpy;
-# published beside the documentation, under studio/, from develop — and as
-# a beta, under studio-beta/, from any other branch run by hand (Actions,
-# Braid Studio, Run workflow, choosing the branch): one beta at a time, the
-# last run.
+#
+# - On a pull request, built without the braids made with the site, and
+#   tried in a real browser: minutes, as nothing is published.
+# - On develop, built in full — every braid the page offers made, settled
+#   and pictured, each kept from one build to the next and done again only
+#   when it or the code doing it changed — and published beside the
+#   documentation, under studio/.
+# - Every night, built in full from nothing, nothing kept used, and
+#   published: what the caches would miss, a change elsewhere in the page,
+#   is caught within a day.
+# - Run by hand on any other branch (Actions, Braid Studio, Run workflow,
+#   choosing the branch), built in full from what develop kept, and
+#   published as a beta, under studio-beta/: one beta at a time, the last
+#   run.
 
 on:
   push:
@@ -22,11 +31,21 @@ on:
       - "web/**"
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
+  schedule:
+    - cron: "17 2 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: braid-studio-${{ github.ref }}
+  # The night's build from nothing in a group of its own: a push does not
+  # cancel it.
+  group: braid-studio-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}
   cancel-in-progress: true
+
+env:
+  # Everything the page offers made, settled and pictured: for publishing.
+  FULL: ${{ github.event_name != 'pull_request' }}
+  # What earlier builds kept, used: all but the night's build.
+  KEPT: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' }}
 
 jobs:
   build:
@@ -46,19 +65,32 @@ jobs:
         working-directory: web
         run: npm ci
 
-      # The braids made with the site, settled: minutes of tightening in all,
-      # kept from one build to the next.  Each is filed under a hash of the
-      # settling code and of the braid laid, so the cache is only added to,
-      # and build.py drops what it no longer uses.
-      - name: Keep the braids settled before
-        uses: actions/cache@v4
+      # The braids made with the site, settled, and their pictures: minutes
+      # of tightening and drawing in all, kept from one build to the next.
+      # Each is filed under a hash of what it shows and of the code making
+      # it, so a cache is only added to; build.py and snapshots.py drop what
+      # they no longer use.
+      - name: Use the braids settled and pictured before
+        if: env.KEPT == 'true'
+        uses: actions/cache/restore@v4
         with:
-          path: web/.settled
-          key: braid-studio-settled-${{ github.run_id }}
-          restore-keys: braid-studio-settled-
+          path: |
+            web/.settled
+            web/.snapshots
+          key: braid-studio-kept-${{ github.run_id }}
+          restore-keys: braid-studio-kept-
 
       - name: Build the site
-        run: uv run --no-project python web/build.py
+        run: uv run --no-project python web/build.py ${{ env.FULL != 'true' && '--no-premade' || '' }}
+
+      - name: Keep the braids settled
+        if: env.FULL == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            web/.settled
+            web/.snapshots
+          key: braid-studio-kept-${{ github.run_id }}-settled
 
       # The runner's own Chrome, rather than minutes installing Chromium and
       # its libraries; installed only where there is none.
@@ -75,11 +107,21 @@ jobs:
       # it.  A braid that does not settle in time is left without one, and
       # the site is published all the same.
       - name: Take a picture of every braid listed
+        if: env.FULL == 'true'
         continue-on-error: true
         run: |
           chrome="$(command -v google-chrome || true)"
           uv run --no-project --with playwright python web/snapshots.py \
             ${chrome:+--chromium "$chrome"}
+
+      - name: Keep the pictures
+        if: always() && env.FULL == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            web/.settled
+            web/.snapshots
+          key: braid-studio-kept-${{ github.run_id }}
 
       - name: Keep the screenshots
         if: always()
@@ -98,7 +140,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

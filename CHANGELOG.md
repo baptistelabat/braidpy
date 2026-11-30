@@ -37,6 +37,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Braid Studio is built faster. A pull request builds and tries the page
+  without the braids made with the site, in minutes rather than up to an
+  hour. On `develop` and for a beta, the front page's pictures are kept
+  from one build to the next, by what each shows and the code drawing it,
+  and only those of braids new or changed are taken again, several at once.
+  The site is rebuilt from nothing every night.
 - Tightening measures its distances directly, where `numpy.linalg.norm`'s
   overhead sat in the innermost loops: a braid tightens in about four fifths
   of the time it took, with the same result.
