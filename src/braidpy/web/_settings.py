@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
+from braidpy.weave.geometry import LIFT
 from braidpy.web._spec import Colors, Count, Number, Text
 from braidpy.web._types import Default
 
@@ -106,6 +107,29 @@ class Mobidai:
     shift = Count("shift", 0, low=-128, high=128)
     core = DISK_CORE
     shown = (name, cycles, core)
+
+
+class Weave:
+    """A braid woven over cubes stacked into a shape (braidpy.weave): one of
+    the shapes offered, or your own cubes."""
+
+    name = Text("name", "jack")
+    # Points each strand is drawn through, all strands alike, so that they
+    # grow together.
+    points = 400
+    # The strands' thickness, as a share of how far apart two strands
+    # crossing pass: just short of touching.
+    thickness = 0.9
+    # The yarn's diameter, in cube edges: given, the strands pass that far
+    # apart where they cross, over a share ``thickness`` of it; by default
+    # as thick as passing braidpy.weave's LIFT off the surface allows.
+    yarn_diameter = Number(
+        "yarn_diameter", round(2 * thickness * LIFT, 3), low=0.02, high=0.45
+    )
+    # How much wider than thick a strand is, flat as a basket's splint: 1
+    # for a round yarn.
+    width_ratio = Number("width_ratio", 3.0, low=1.0, high=8.0)
+    shown = (name, width_ratio)
 
 
 class Sinnet:

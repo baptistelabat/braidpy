@@ -33,8 +33,8 @@ does not take lace machines yet.
 The studio has a form and a 3D view.
 
 - **Made by** picks the source: a braid word; a braid from the mobidai
-  catalogue; an Ashley solid sinnet; a braiding machine; or a Jacquard lace
-  machine. Kumihimo's
+  catalogue; an Ashley solid sinnet; a braiding machine; a Jacquard lace
+  machine; or a braid woven over cubes. Kumihimo's
   `S`/`R` moves are out of the menu for now, but a link to one still makes
   it.
 - A braid word starts from a list of examples — a plait, a twist, a flat
@@ -202,6 +202,25 @@ The studio has a form and a 3D view.
   always, ready to change there: changing a move, its slots, its counts or
   its turn makes it your own, and the catalogued braid stays as it was, to
   choose again.
+- **Woven over a shape** (the front page's **Weave over a shape**) weaves a
+  braid over a surface: one strip across every edge, crossing another at its
+  middle, each over one and under one in turn
+  ([braiding over a mesh](mesh_braids.md#what-is-implemented)). The shape is
+  cubes stacked into one — a cross in three dimensions, a staircase, a ring
+  that is a torus, or your own, typed in **Cubes** as `x y z` each; cubes may
+  share a face, not an edge alone, which is refused, naming the two — or
+  one of the other surfaces offered: the regular solids, the dodecahedron's
+  pentagons included; a ball of squares, and one of triangles, whose strands
+  run three ways as a rattan ball's; a torus, its strands helices; and,
+  open, a flat mat, a tube that weaves the diamond braid and a square
+  basket, their strands ending at the rim.
+  Nothing is tightened: the surface carries the shape, and the strands lie on
+  it, lifted off where one passes over another, so **Yarn and tightening**
+  offers only the **Yarn diameter**, in the shape's edges (scaled to a unit
+  long on average): how far apart two strands pass where they cross. The
+  strands are flat, as a basket's splints, lying on the surface: **Width / thickness** says how much wider
+  than thick, the thickness being the yarn diameter; 1 draws them round.
+  Exported as STL or OBJ, they are flat too.
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
   [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,
