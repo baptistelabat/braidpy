@@ -341,7 +341,7 @@ def test_a_braid_laid_too_coarsely_to_tighten_is_warned_of():
 def test_coincident_samples_are_pushed_apart():
     """Two samples of different yarns on the very same spot have no direction
     between them to push along: tightening still has to part them.  Two
-    straight yarns laid exactly on top of one another stay stuck where a
+    straight yarns laid exactly on top of one another are parted once a
     direction is found for them."""
     d = 0.15
     n = 40
@@ -359,6 +359,9 @@ def test_coincident_samples_are_pushed_apart():
         ),
         fell_radius=0.0,
     )
+    # Contact is looked for only where one of a pair is free to move, and
+    # both ends held, as by default, the yarns would meet held at top and
+    # fell alike: free the top to let the push part them.
     tight, _ = tighten_yarns(paths, d, iterations=40, hold_top=False)
     assert tight.closest_approach(include_fell=False) >= d * (1 - 2e-3)
 

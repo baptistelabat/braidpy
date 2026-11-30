@@ -18,7 +18,7 @@ What changed in each release of braidpy.
 
 ### Changed
 
-- Tightening measures its distances directly, where :func:`numpy.linalg.norm`'s
+- Tightening measures its distances directly, where `numpy.linalg.norm`'s
   overhead sat in the innermost loops: a braid tightens in about four fifths
   of the time it took, with the same result.
 
@@ -27,8 +27,11 @@ What changed in each release of braidpy.
 - Two samples of different yarns on the very same spot — where a braid laid
   coarsely puts them, or a degenerate one — had no direction between them to
   push along, and stayed stuck on top of each other however long the braid
-  tightened: they are now pushed straight out from the axis. A test tightens
-  two yarns laid exactly one upon the other.
+  tightened: they are now parted along the radius round the axis, one sample
+  out and the other in, or along +x where they sit on it — in Python, and,
+  matching it step for step, in the page's `web/tighten.js`. A test tightens
+  two yarns laid exactly one upon the other, and the page tightens them
+  alike.
 
 ### Documentation
 

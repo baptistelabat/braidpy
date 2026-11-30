@@ -22,6 +22,11 @@
 (function (root) {
   "use strict";
 
+  // Two samples of different yarns closer than this are on the very same
+  // spot: below any real distance, with no direction between them to push
+  // along.  braidpy's SAME_SPOT.
+  const SAME_SPOT = 1e-12;
+
   // A tridiagonal system, solved in place by the Thomas algorithm: the
   // forward sweep depends on the matrix only, and is done once.  braidpy's
   // _thomas.
@@ -276,8 +281,26 @@
             // at a braiding point, which way two samples part is decided
             // by the last digit.
             const length = Math.max(dist, 1e-300);
-            const gx = short * (dx / length);
-            const gy = short * (dy / length);
+            let ux = dx / length;
+            let uy = dy / length;
+            // Two samples of different yarns on the very same spot have no
+            // direction between them: part them along the radius, where a
+            // yarn lies beside the axis rather than on it, or along +x
+            // where they sit on it.
+            if (dist < SAME_SPOT) {
+              const rx = xy[2 * s] - cx;
+              const ry = xy[2 * s + 1] - cy;
+              const out = Math.sqrt(rx * rx + ry * ry);
+              if (out > SAME_SPOT) {
+                ux = rx / Math.max(out, 1e-300);
+                uy = ry / Math.max(out, 1e-300);
+              } else {
+                ux = 1;
+                uy = 0;
+              }
+            }
+            const gx = short * ux;
+            const gy = short * uy;
             // Shared between the two, or all to the one free to move.
             const share = free[s] / (free[s] + free[t]);
             push[2 * s] += share * gx;

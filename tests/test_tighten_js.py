@@ -149,6 +149,56 @@ def _laid_paths(spec):
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+@pytest.mark.slow
+def test_the_page_parts_coincident_samples_as_braidpy_does():
+    """Two samples of different yarns on the very same spot have no direction
+    between them to push along: the page's tightening parts them as
+    braidpy's does, along the radius, or along +x where they sit on the
+    axis."""
+    import numpy as np
+
+    from braidpy.take_off import StrandTrajectories, YarnPaths, tighten_yarns
+
+    d, n = 0.15, 40
+    times = np.arange(float(n))
+    heights = (0.05 * (times[-1] - times))[:, None]
+    zeros = np.zeros((n, 2))
+    paths = YarnPaths(
+        times=times,
+        points={
+            "a": np.hstack([zeros, heights]),
+            "b": np.hstack([zeros, heights]),
+        },
+        take_off=1.0,
+        trajectories=StrandTrajectories(times=times, xy={"a": zeros, "b": zeros}),
+        fell_radius=0.0,
+    )
+    # Both ends held, as by default, the yarns would meet held at top and
+    # fell alike, where contact is not looked for: free the top.
+    job = {
+        "n_yarns": 2,
+        "n": n,
+        "spacing": float(paths._level_spacing()),
+        "yarn_diameter": d,
+        "iterations": 20,
+        # tighten_yarns' own defaults.
+        "step": 20.0,
+        "tolerance": 1e-3,
+        "hold_top": False,
+        "core_radius": None,
+        "centre": [float(paths.axis[0]), float(paths.axis[1])],
+        "xy": paths.formed()[:, :, :2].reshape(-1).tolist(),
+        "rigid": [False, False],
+        "partner": None,
+    }
+    mine = _node_tighten(job)
+    theirs, _ = tighten_yarns(paths, d, iterations=20, hold_top=False)
+    xy_py = theirs.formed()[:, :, :2].reshape(-1)
+    assert np.max(np.abs(np.array(mine["xy"]) - xy_py)) < 1e-8
+    assert mine["closest"] >= d * (1 - 3e-3)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
 @pytest.mark.parametrize(
     "spec",
     [

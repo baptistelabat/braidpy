@@ -89,8 +89,8 @@ def _tension_solver(
 
 
 def _lengths(v: np.ndarray) -> np.ndarray:
-    """The length of every row of ``v``, as :func:`numpy.linalg.norm` gives
-    it.  The same answer, without the call's overhead in the innermost
+    """The length of every row of ``v``: the 2-norm, computed directly, to
+    spare :func:`numpy.linalg.norm`'s call overhead in the innermost
     loops."""
     return np.sqrt(np.einsum("...i,...i->...", v, v))
 
@@ -108,6 +108,10 @@ SAFE_STEP = 1.0
 #: Laid, they are some 1e-15 apart; the page gets positions rounded to 1e-9,
 #: and must see the same.
 TIED = 1e-6
+
+#: Two samples of different yarns closer than this are on the very same spot:
+#: below any real distance, with no direction between them to push along.
+SAME_SPOT = 1e-12
 
 
 @dataclass(frozen=True)
@@ -500,15 +504,15 @@ def tighten_yarns(
                     worst = float(np.max(short[hit]))
                     unit = diff[hit] / np.maximum(dist[hit], 1e-300)[:, None]
                     # Two samples of different yarns on the very same spot
-                    # have no direction between them: push them straight
-                    # out from the axis, where a yarn lies rather than on
-                    # it, or up if they sit on it.
-                    stuck = np.flatnonzero(dist[hit] < 1e-12)
+                    # have no direction between them: part them along the
+                    # radius, where a yarn lies beside the axis rather than
+                    # on it, or along +x where they sit on it.
+                    stuck = np.flatnonzero(dist[hit] < SAME_SPOT)
                     if len(stuck):
                         rel = xy[p[hit][stuck]] - center
                         out = _lengths(rel)
                         unit[stuck] = np.where(
-                            (out > 1e-12)[:, None],
+                            (out > SAME_SPOT)[:, None],
                             rel / np.maximum(out, 1e-300)[:, None],
                             np.array([1.0, 0.0]),
                         )
