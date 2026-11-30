@@ -12,6 +12,12 @@ snapshots/<key>.webp, for the front page's table (home.js).
 
     python web/build.py && python web/snapshots.py
 
+Pictures are kept between runs in ``web/.snapshots`` (or wherever
+``BRAID_STUDIO_SNAPSHOTS`` says), each filed under a hash of what it shows —
+the braid as made and settled with the site — and of the code drawing it:
+only a braid new or changed is pictured again.  Several are pictured at
+once, one page each.
+
 It needs a browser, as web/smoke_test.py does; a site built without one
 has no pictures, and its front page shows none.
 """
@@ -19,13 +25,33 @@ has no pictures, and its front page shows none.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import base64
+import hashlib
 import json
+import os
+import shutil
 import sys
 import time
+from pathlib import Path
+from typing import Any
 from urllib.parse import quote, urlencode
 
 from smoke_test import SITE, _serve
+
+WEB = Path(__file__).resolve().parent
+# Where pictures are kept between runs, by what they show.
+CACHE = Path(os.environ.get("BRAID_STUDIO_SNAPSHOTS", WEB / ".snapshots"))
+# The code a picture is drawn by: changed, every braid is pictured again.
+# The rest of the page is not counted; the full build, daily, pictures all.
+DRAWING = [
+    "snapshots.py",
+    "scene.js",
+    "frames.js",
+    "colours.js",
+    "defaults.js",
+    "package-lock.json",
+]
 
 # The picture, in pixels: twice the front page's 96 × 128, for sharp screens.
 WIDTH, HEIGHT = 192, 256
@@ -35,6 +61,8 @@ PANEL = 360
 VIEW_SCALE = 2
 # How good the pictures are, 0 to 1: small files, the eye sees no loss.
 QUALITY = 0.8
+# Milliseconds left for the view, framed close, to be drawn before it is read.
+SETTLE_DRAWING_MS = 500
 
 # The view, drawn into a picture of its own, its middle kept: what the
 # studio frames is in the middle.
@@ -50,64 +78,147 @@ _DRAWN = """([width, height, quality]) => {
 }"""
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pyodide", help="Where Pyodide is; its CDN if not given.")
-    parser.add_argument("--chromium", help="A Chromium to use instead of Playwright's.")
-    # Seconds per braid: a braid word waits for Python, and the biggest, of
-    # 20 strands, takes minutes.
-    parser.add_argument("--timeout", type=float, default=300, help="Seconds per braid.")
-    args = parser.parse_args()
+def _spec_key(spec: dict[str, Any]) -> str:
+    return json.dumps(spec, sort_keys=True)
 
-    from playwright.sync_api import TimeoutError as PlaywrightTimeout
-    from playwright.sync_api import sync_playwright
 
-    braids = json.loads((SITE / "braids.json").read_text())
-    out = SITE / "snapshots"
+def picture_keys(site: Path) -> dict[str, str]:
+    """Each braid's name in the cache: a hash of the drawing code, of its
+    spec, and of the files it was made and settled in with the site.  A
+    braid not made with the site has none: it is pictured every time.
+
+    Args:
+        site: The built site.
+
+    Returns:
+        By braid key (braids.json's ``key``), its picture's file name.
+    """
+    drawing = hashlib.sha256(b"".join((WEB / name).read_bytes() for name in DRAWING))
+    made = site / "made"
+    index = json.loads((made / "index.json").read_text()) if made.exists() else []
+    files = {
+        _spec_key(e["spec"]): [e[k] for k in ("file", "settled") if k in e]
+        for e in index
+    }
+    keys = {}
+    for braid in json.loads((site / "braids.json").read_text()):
+        spec = _spec_key(braid["spec"])
+        if spec not in files:
+            continue
+        key = drawing.copy()
+        key.update(spec.encode())
+        for name in files[spec]:
+            key.update((made / name).read_bytes())
+        keys[braid["key"]] = f"{key.hexdigest()}.webp"
+    return keys
+
+
+async def _picture(context, url: str, timeout_s: float) -> bytes:
+    page = await context.new_page()
+    try:
+        await page.goto(url)
+        await page.wait_for_function(
+            "() => window.braidStudio?.result?.settled", timeout=timeout_s * 1000
+        )
+        # The braid alone, framed close, drawn before it is read.
+        await page.evaluate("() => window.braidStudio.portrait()")
+        await page.wait_for_timeout(SETTLE_DRAWING_MS)
+        data = await page.evaluate(_DRAWN, [WIDTH, HEIGHT, QUALITY])
+        return base64.b64decode(data.split(",", 1)[1])
+    finally:
+        await page.close()
+
+
+async def take(args: argparse.Namespace) -> int:
+    from playwright.async_api import TimeoutError as PlaywrightTimeout
+    from playwright.async_api import async_playwright
+
+    site, cache = args.site, args.cache
+    braids = json.loads((site / "braids.json").read_text())
+    keys = picture_keys(site)
+    out = site / "snapshots"
     out.mkdir(exist_ok=True)
-    server = _serve(SITE)
+    cache.mkdir(parents=True, exist_ok=True)
+    server = _serve(site)
     base = f"http://127.0.0.1:{server.server_address[1]}/make.html"
     query = f"?pyodide={quote(args.pyodide)}" if args.pyodide else ""
-    missed = []
-    with sync_playwright() as playwright:
-        launch = {"args": ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"]}
+    missed: list[str] = []
+    kept = 0
+    to_take = []
+    for braid in braids:
+        cached = cache / keys[braid["key"]] if braid["key"] in keys else None
+        if cached is not None and cached.exists():
+            shutil.copyfile(cached, out / f"{braid['key']}.webp")
+            kept += 1
+        else:
+            to_take.append((braid, cached))
+    print(f"{kept} of {len(braids)} pictures kept from before; taking {len(to_take)}")
+    async with async_playwright() as playwright:
+        launch: dict[str, Any] = {
+            "args": ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"]
+        }
         if args.chromium:
             launch["executable_path"] = args.chromium
-        browser = playwright.chromium.launch(**launch)
+        browser = await playwright.chromium.launch(**launch)
         # One context for them all: Pyodide and the page are fetched once.
-        context = browser.new_context(
+        context = await browser.new_context(
             viewport={
                 "width": PANEL + WIDTH * VIEW_SCALE,
                 "height": HEIGHT * VIEW_SCALE,
             }
         )
-        for braid in braids:
-            started = time.time()
-            page = context.new_page()
-            try:
-                page.goto(base + query + "#" + urlencode(braid["spec"]))
-                page.wait_for_function(
-                    "() => window.braidStudio?.result?.settled",
-                    timeout=args.timeout * 1000,
-                )
-                # The braid alone, framed close, drawn before it is read.
-                page.evaluate("() => window.braidStudio.portrait()")
-                page.wait_for_timeout(500)
-                data = page.evaluate(_DRAWN, [WIDTH, HEIGHT, QUALITY])
-                picture = base64.b64decode(data.split(",", 1)[1])
+        at_once = asyncio.Semaphore(args.jobs)
+
+        async def one(braid: dict[str, Any], cached: Path | None) -> None:
+            async with at_once:
+                started = time.time()
+                url = base + query + "#" + urlencode(braid["spec"])
+                try:
+                    picture = await _picture(context, url, args.timeout)
+                except PlaywrightTimeout:
+                    missed.append(braid["key"])
+                    print(f"MISS {braid['key']:40} not settled in {args.timeout:.0f}s")
+                    return
                 (out / f"{braid['key']}.webp").write_bytes(picture)
+                if cached is not None:
+                    cached.write_bytes(picture)
                 print(
                     f"ok   {braid['key']:40} {time.time() - started:5.1f}s "
-                    f"{len(picture) / 1000:5.1f} kB"
+                    f"{len(picture) / 1000:5.1f} kB",
+                    flush=True,
                 )
-            except PlaywrightTimeout:
-                missed.append(braid["key"])
-                print(f"MISS {braid['key']:40} not settled in {args.timeout:.0f}s")
-            page.close()
-        browser.close()
+
+        await asyncio.gather(*(one(braid, cached) for braid, cached in to_take))
+        await browser.close()
     server.shutdown()
+    # What no braid listed shows any more goes.
+    for stale in set(cache.glob("*.webp")) - {cache / k for k in keys.values()}:
+        stale.unlink()
     print(f"{len(braids) - len(missed)} of {len(braids)} braids pictured")
     return 1 if missed else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--pyodide", help="Where Pyodide is; its CDN if not given.")
+    parser.add_argument("--chromium", help="A Chromium to use instead of Playwright's.")
+    parser.add_argument("--site", type=Path, default=SITE, help="The built site.")
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        default=CACHE,
+        help="Where pictures are kept between runs.",
+    )
+    # Seconds per braid: a braid word waits for Python, and the biggest, of
+    # 20 strands, takes minutes.
+    parser.add_argument("--timeout", type=float, default=300, help="Seconds per braid.")
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=os.cpu_count() or 1,
+        help="Braids pictured at once; one per processor if not given.",
+    )
+    return asyncio.run(take(parser.parse_args()))
 
 
 if __name__ == "__main__":
