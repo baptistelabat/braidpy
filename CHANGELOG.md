@@ -11,7 +11,7 @@ What changed in each release of braidpy.
   over and under in turn — a plain weave — and drawn as a `ParametricBraid`
   (`weave`). The strands are the mesh's zigzags (`trace`): a tetrahedron
   weaves three, a cube four. A tube of quads weaves the diamond braid, read
-  round its axis as a machine's braid is (`tube_ring_word`). The
+  round its axis as a machine's braid is, as a test checks. The
   specification it implements the first case of, and notes on the rest, are
   in *Braiding over a mesh*.
 - Braid Studio's **Import B3D…** is in the toolbar, beside **Save…** and

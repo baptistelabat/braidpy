@@ -9,10 +9,11 @@ import itertools
 
 import numpy as np
 import pytest
+from weave_ring_word import tube_ring_word
 
 from braidpy import Braid
 from braidpy.annulus_braid import cored_word
-from braidpy.weave import Mesh, trace, tube_ring_word, weave
+from braidpy.weave import Mesh, trace, weave
 from braidpy.weave.examples import cube, quad_cylinder, tetrahedron
 from braidpy.weave.geometry import strand_points
 

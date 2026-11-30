@@ -58,12 +58,15 @@ that needs no search and no table of tiles:
   middle of the edges it crosses, lifted off the surface along the normal, out
   where it goes over and in where it goes under, and through each segment's
   middle on the surface.
-- **A woven tube is a braid** ({func}`~braidpy.weave.word.tube_ring_word`): over a
+- **A woven tube is a braid**: over a
   tube of quads, strands run rim to rim, and read round its axis as a
   machine's braid is, it is the diamond braid — each strand over one, under
   one — exactly as one writes it by hand. This is the specification's fifth
   check, made on a tube rather than a torus: a torus's strands close, and a
-  braid needs ends.
+  braid needs ends. The tube is read so only in the test
+  (`tests/weave_ring_word.py`): braidpy does not offer it, as a tube round
+  an axis always weaves the diamond braid, which braidpy makes many other
+  ways.
 
 `braidpy.weave.examples` has the meshes: the tetrahedron, the cube and the
 quad tube. `tests/test_weave.py` makes the checks below, one to five.
