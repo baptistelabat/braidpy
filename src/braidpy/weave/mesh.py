@@ -53,6 +53,18 @@ class Mesh:
         init=False, repr=False, compare=False
     )
 
+    def __eq__(self, other: object) -> bool:
+        # The dataclass's own would compare the vertices' ndarray with ==,
+        # and die on its truth; the faces are tuples and compare plainly.
+        if not isinstance(other, Mesh):
+            return NotImplemented
+        return self.vertices.tobytes() == other.vertices.tobytes() and (
+            self.faces == other.faces
+        )
+
+    def __hash__(self) -> int:
+        return hash((self.vertices.tobytes(), self.faces))
+
     def __post_init__(self) -> None:
         vertices = np.asarray(self.vertices, dtype=float)
         if vertices.ndim != 2 or vertices.shape[1] != 3:

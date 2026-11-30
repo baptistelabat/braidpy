@@ -88,6 +88,10 @@ Implementing it brought these out; the stages below are as first written.
 - **At a boundary, a strand ends** — as stage 3 says — rather than turning back
   into the face. The tube braid depends on it: its strands enter at one rim and
   leave at the other.
+- **The strands are straight between their places, for now.** Stage 5 says the
+  tile points are joined by a spline; what is implemented joins them with
+  straight pieces, taken by length along them. A spline can come when a
+  drawing asks for one.
 
 ## Provenance
 
