@@ -5,8 +5,8 @@
 // Settings left empty, and choices not made, take the braid's own: shown
 // greyed with "default" once it is made.
 
-import { englishText } from "./i18n.js?v=496ac6746c";
-import { $, round } from "./page.js?v=496ac6746c";
+import { englishText } from "./i18n.js?v=572a666f13";
+import { $, round } from "./page.js?v=572a666f13";
 
 // A setting left empty takes the braid's own default, shown greyed with
 // "default" once the braid is made.  Going into the field puts the default
@@ -67,11 +67,18 @@ const SETTLES = {
   // A lace machine is a ring of notches: its card runs on a marudai as
   // well, each gear's turn its two notches swapping bobbins.
   lace: ["marudai", "sideways", "endless", "physics", "crossing", "carriers"],
+  // Woven over a surface, the braid has the shape the surface gives it:
+  // nothing to tighten or settle, only its yarn's diameter to choose.
+  weave: [],
 };
+
+// Whether the braid's yarns can be tightened and settled at all.
+const settles = () => SETTLES[$("source").value]?.length !== 0;
 
 function fitSettle() {
   const settle = $("settle");
   const can = SETTLES[$("source").value];
+  for (const id of ["iterations", "settle"]) $(id).closest("label").hidden = !settles();
   for (const option of settle.options) option.hidden = option.disabled = can ? !can.includes(option.value) : false;
   if (settle.selectedOptions[0]?.disabled) {
     settle.dataset.chosen = "";
@@ -89,7 +96,8 @@ function fitTwist() {
   const settle = $("settle").value;
   const twist = $("twist");
   // Made by its carriers, the braid takes the twist they give it.
-  twist.closest("label").hidden = settle === "sideways" || settle === "endless" || settle === "carriers";
+  twist.closest("label").hidden =
+    !settles() || settle === "sideways" || settle === "endless" || settle === "carriers";
   const turns = twist.querySelector("option[value=turns]");
   turns.hidden = turns.disabled = settle !== "marudai";
   if (settle !== "marudai" && twist.dataset.default === "turns") {
