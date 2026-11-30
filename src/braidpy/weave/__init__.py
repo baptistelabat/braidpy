@@ -6,13 +6,14 @@
 crossing at its edges, over and under in turn (``docs/source/mesh_braids.md``).
 
 One stage a module: the surface (:mod:`.mesh`), the strands it weaves
-(:mod:`.strands`), those strands in space (:mod:`.geometry`), and a woven tube
-read as a braid (:mod:`.word`); meshes to weave over in :mod:`.examples`.
+(:mod:`.strands`), those strands in space (:mod:`.geometry`) and, where
+they make a braid, its word (:mod:`.reading`); meshes to weave over in
+:mod:`.examples`.
 """
 
 from .geometry import weave
 from .mesh import Edge, Mesh
+from .reading import woven_word
 from .strands import Strand, trace
-from .word import tube_ring_word
 
-__all__ = ["Edge", "Mesh", "Strand", "trace", "tube_ring_word", "weave"]
+__all__ = ["Edge", "Mesh", "Strand", "trace", "weave", "woven_word"]

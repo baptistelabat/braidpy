@@ -6,6 +6,15 @@ What changed in each release of braidpy.
 
 ### New
 
+- A weave over a tube that forks is read as a braid
+  (`braidpy.weave.woven_word`, `weave.examples.forked_tube`): every strand
+  runs from the trunk's rim into one leg, and the word, read up the shape
+  seen from the side, says which strands go into which leg and how they are
+  interlaced above the fork. Braid Studio's **Woven over a shape** offers
+  tubes forking in two and in three, and one that splits round a hole and
+  closes, and gives the word of any weave that is a braid in its info card,
+  to make as a braid word. Crossings are found exactly between the heights
+  the strands are known at, however close together.
 - Braid Studio weaves over a shape (**Woven over a shape**, and **Weave
   over a shape** on the front page): over the regular solids, balls of
   squares and of triangles, a torus, a mat, a tube and a basket
@@ -24,7 +33,7 @@ What changed in each release of braidpy.
   over and under in turn — a plain weave — and drawn as a `ParametricBraid`
   (`weave`). The strands are the mesh's zigzags (`trace`): a tetrahedron
   weaves three, a cube four. A tube of quads weaves the diamond braid, read
-  round its axis as a machine's braid is (`tube_ring_word`). The
+  round its axis as a machine's braid is, as a test checks. The
   specification it implements the first case of, and notes on the rest, are
   in *Braiding over a mesh*.
 - Braid Studio's **Import B3D…** is in the toolbar, beside **Save…** and

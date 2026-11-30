@@ -18,6 +18,7 @@ from collections.abc import Callable
 import numpy as np
 
 from braidpy.utils import PALETTE
+from braidpy.web._info import _braid_info
 from braidpy.web._settings import OWN, Weave
 from braidpy.web._spec import defaults
 from braidpy.web._types import Entry, Info, Result, Source, Spec, Strand
@@ -69,7 +70,7 @@ def _resampled(
 
 
 def _from_weave(spec: Spec) -> Result:
-    from braidpy.weave import Mesh, trace
+    from braidpy.weave import Mesh, trace, woven_word
     from braidpy.weave.examples import CUBE_SHAPES, SURFACES, cubes
     from braidpy.weave.geometry import smoothed, strand_normals, strand_points
 
@@ -115,6 +116,24 @@ def _from_weave(spec: Spec) -> Result:
         "crossings": crossings,
         "components": len(strands),
     }
+    notes = [
+        (
+            f"Woven over {len(mesh.faces)} faces: {len(strands)} strands, "
+            f"each over one and under one in turn, {crossings} crossings."
+        )
+    ]
+    # Where the strands run from the top rim down to the others, the weave
+    # is a braid: its word, and all the card says of one.
+    try:
+        word, n_strands = woven_word(mesh, lift)
+    except ValueError:
+        pass
+    else:
+        info.update(_braid_info(word, n_strands))
+        notes.append(
+            "Its strands run from the top rim down: a braid, read up it, "
+            "seen from the side."
+        )
     return {
         "title": title,
         "strands": drawn,
@@ -122,12 +141,7 @@ def _from_weave(spec: Spec) -> Result:
         "yarn_diameter": round(diameter, _DECIMALS),
         "yarn_width": round(diameter * Weave.width_ratio.read(spec), _DECIMALS),
         "info": info,
-        "notes": [
-            (
-                f"Woven over {len(mesh.faces)} faces: {len(strands)} strands, "
-                f"each over one and under one in turn, {crossings} crossings."
-            )
-        ],
+        "notes": notes,
     }
 
 

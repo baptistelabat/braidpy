@@ -9,10 +9,11 @@ import itertools
 
 import numpy as np
 import pytest
+from weave_ring_word import tube_ring_word
 
 from braidpy import Braid
 from braidpy.annulus_braid import cored_word
-from braidpy.weave import Mesh, trace, tube_ring_word, weave
+from braidpy.weave import Mesh, trace, weave
 from braidpy.weave.examples import SURFACES, cube, quad_cylinder, tetrahedron
 from braidpy.weave.geometry import strand_points
 
@@ -209,3 +210,81 @@ def test_every_surface_offered_is_woven_over_from_outside(name):
         assert sorted(overs, key=str) == expected, (name, e)
     made = build({"source": "weave", "name": name})
     assert made["info"]["n_strands"] == len(trace(mesh))
+
+
+def test_a_woven_tube_read_up_is_its_ring_word_read_down():
+    """Read up the tube, seen from the side, the weave is the braid its ring
+    word says read down it: the one the inverse of the other, up to where
+    the ring is cut open — a check of the reading against the ring's, made
+    independently."""
+    from braidpy.conjugacy import are_conjugate
+    from braidpy.weave.reading import woven_word
+
+    mesh = quad_cylinder(3, 3)
+    moves, n = tube_ring_word(mesh)
+    down = Braid(tuple(cored_word(moves, n)), n + 1).without_strand(1)
+    word, n_strands = woven_word(mesh)
+    assert n_strands == n
+    up_inverted = Braid(tuple(-g for g in reversed(word)), n_strands)
+    assert are_conjugate(down, up_inverted)
+
+
+@pytest.mark.parametrize("legs", [2, 3])
+def test_a_forked_tube_is_a_braid_sharing_its_strands_between_its_legs(legs):
+    """Over a tube that forks, every strand runs from the trunk's rim into
+    one leg, as many into each; and the word read is the same braid seen a
+    little more from one side or the other — the same permutation and
+    exponent sum — so it belongs to the shape, not to the view."""
+    from braidpy.weave import reading
+    from braidpy.weave.examples import forked_tube
+
+    mesh = forked_tube(legs)
+    word, n_strands = reading.woven_word(mesh)
+    assert n_strands == 2 * legs * 4
+    # The legs' rims: the bottom's rim edges, joined where they meet.
+    bottom = min(mesh.midpoint(e)[2] for e in mesh.edges)
+    rims = [
+        e
+        for e in mesh.edges
+        if mesh.is_boundary(e) and mesh.midpoint(e)[2] < bottom + 1e-9
+    ]
+    leg_of = {v: v for e in rims for v in e}
+
+    def root(v):
+        while leg_of[v] != v:
+            v = leg_of[v]
+        return v
+
+    for u, v in rims:
+        leg_of[root(u)] = root(v)
+    feet = [
+        root(e[0]) for s in trace(mesh) for e in (s.edges[0], s.edges[-1]) if e in rims
+    ]
+    assert len(feet) == n_strands
+    assert sorted(feet.count(leg) for leg in set(feet)) == [n_strands // legs] * legs
+    braid = Braid(tuple(word), n_strands)
+    for turn in (reading.VIEW_TURN - 0.03, reading.VIEW_TURN + 0.03):
+        old, reading.VIEW_TURN = reading.VIEW_TURN, turn
+        try:
+            seen = reading.woven_word(mesh)[0]
+        finally:
+            reading.VIEW_TURN = old
+        assert Braid(tuple(seen), n_strands).perm() == braid.perm()
+        assert sum(np.sign(seen)) == sum(np.sign(word))
+
+
+def test_only_a_weave_that_runs_rim_to_rim_is_read_as_a_braid():
+    """A closed shape's strands close, a mat's run across it: neither is a
+    braid up z, and says why; the page gives a braid word only where there
+    is one."""
+    from braidpy.weave.examples import mat
+    from braidpy.weave.reading import woven_word
+    from braidpy.web import build
+
+    with pytest.raises(ValueError, match="closes"):
+        woven_word(cube())
+    with pytest.raises(ValueError, match="turns back|does not run"):
+        woven_word(mat(3))
+    assert "word" not in build({"source": "weave", "name": "jack"})["info"]
+    fork = build({"source": "weave", "name": "fork"})["info"]
+    assert fork["word"] and len(fork["permutation"]) == fork["n_strands"]
