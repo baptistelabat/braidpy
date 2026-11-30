@@ -344,7 +344,7 @@ function flatten(geometry, curve, normals, thick, wide) {
   const v = new THREE.Vector3();
   for (let i = 0; i <= segments; i++) {
     const u = i / segments;
-    const centre = curve.getPointAt(u);
+    const center = curve.getPointAt(u);
     const tangent = curve.getTangentAt(u);
     const along = curve.getUtoTmapping(u) * last;
     const k = Math.min(Math.floor(along), last - 1);
@@ -358,7 +358,7 @@ function flatten(geometry, curve, normals, thick, wide) {
       const c = -Math.cos(angle);
       const s = Math.sin(angle);
       const at = i * (radial + 1) + j;
-      v.copy(centre).addScaledVector(up, c * thick).addScaledVector(across, s * wide);
+      v.copy(center).addScaledVector(up, c * thick).addScaledVector(across, s * wide);
       position.setXYZ(at, v.x, v.y, v.z);
       v.set(0, 0, 0).addScaledVector(up, c / thick).addScaledVector(across, s / wide).normalize();
       normal.setXYZ(at, v.x, v.y, v.z);
