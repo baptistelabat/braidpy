@@ -66,6 +66,16 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- Tightening no longer lets yarns pass through each other where it draws one
+  into a kink. Contact is looked for between samples, and a yarn pushed one
+  way above a level and the other way below it could step two diameters
+  sideways between them, across another yarn: the braid came out another
+  braid. Two matrices of gears joined by split gears came apart so, a
+  quarter of their links between the two undone, holes between them. No
+  step between two free samples may now grow past half a diameter, or past
+  its length as laid (`take_off.LONGEST_STEP`), in `tighten_yarns` and the
+  page's `tighten.js` alike. Braids tightened change a little, and Braid
+  Studio's settled braids are settled again once.
 - Braid Studio no longer runs an old braidpy with a new page. The wheel
   kept its name from one build to the next, and a browser that had kept it
   installed it with a newer catalogue, which then named braids the old
