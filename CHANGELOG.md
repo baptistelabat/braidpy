@@ -16,6 +16,23 @@ What changed in each release of braidpy.
   stdio, as before. A test drives the server as a client does
   (`tests/test_mcp_server.py`).
 
+### Changed
+
+- Tightening measures its distances directly, where `numpy.linalg.norm`'s
+  overhead sat in the innermost loops: a braid tightens in about four fifths
+  of the time it took, with the same result.
+
+### Fixed
+
+- Two samples of different yarns on the very same spot — where a braid laid
+  coarsely puts them, or a degenerate one — had no direction between them to
+  push along, and stayed stuck on top of each other however long the braid
+  tightened: they are now parted along the radius round the axis, one sample
+  out and the other in, or along +x where they sit on it — in Python, and,
+  matching it step for step, in the page's `web/tighten.js`. A test tightens
+  two yarns laid exactly one upon the other, and the page tightens them
+  alike.
+
 ### Documentation
 
 - A release is made by `make release` (`scripts/release.sh`): from an
