@@ -45,7 +45,7 @@ def strand_points(mesh: Mesh, strand: Strand, lift: float) -> np.ndarray:
         for e, over in zip(strand.edges, strand.over)
     ]
     points: list[np.ndarray] = []
-    nexts = strand.edges[1:] + (strand.edges[:1] if strand.closed else [])
+    nexts = strand.edges[1:] + (strand.edges[:1] if strand.closed else ())
     for here, e, next_edge in zip(at_edges, strand.edges, nexts):
         points.append(here)
         # The segment's middle, on the surface.

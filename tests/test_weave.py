@@ -113,3 +113,17 @@ def test_a_mesh_that_cannot_be_woven_over_says_why():
         Mesh(np.eye(5, 3), fin)
     with pytest.raises(ValueError, match="each once"):
         Mesh(np.eye(4, 3), [(0, 1, 1)])
+
+
+def test_an_open_strand_is_drawn_from_rim_to_rim():
+    """A tube's strands are open: each is drawn from the middle of one rim
+    edge to the middle of another, on the surface there, through a crossing
+    point lifted off it at every edge between."""
+    mesh, lift = quad_cylinder(4, 2), 0.05
+    strands = trace(mesh)
+    assert len(weave(mesh).strands) == len(strands) == 8
+    for s in strands:
+        points = strand_points(mesh, s, lift)
+        assert len(points) == 2 * len(s.edges) - 1
+        assert np.allclose(points[0], mesh.midpoint(s.edges[0]))
+        assert np.allclose(points[-1], mesh.midpoint(s.edges[-1]))
