@@ -210,7 +210,9 @@ The studio has a form and a 3D view.
   turn ([braiding over a mesh](mesh_braids.md#what-is-implemented)). Cubes
   may share a face, not an edge alone, which is refused, naming the two.
   Nothing is tightened: the surface carries the shape, and the strands lie on
-  it, lifted off where one passes over another.
+  it, lifted off where one passes over another, so **Yarn and tightening**
+  offers only the **Yarn diameter**, in cube edges: how far apart two
+  strands pass where they cross.
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
   [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,

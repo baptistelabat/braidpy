@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
+from braidpy.weave.geometry import LIFT
 from braidpy.web._spec import Colors, Count, Number, Text
 from braidpy.web._types import Default
 
@@ -119,6 +120,12 @@ class Weave:
     # The strands' thickness, as a share of how far apart two strands
     # crossing pass: just short of touching.
     thickness = 0.9
+    # The yarn's diameter, in cube edges: given, the strands pass that far
+    # apart where they cross, over a share ``thickness`` of it; by default
+    # as thick as passing braidpy.weave's LIFT off the surface allows.
+    yarn_diameter = Number(
+        "yarn_diameter", round(2 * thickness * LIFT, 3), low=0.02, high=0.45
+    )
     shown = (name,)
 
 

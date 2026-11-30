@@ -59,7 +59,7 @@ def _resampled(points: np.ndarray, n: int) -> np.ndarray:
 def _from_weave(spec: Spec) -> Result:
     from braidpy.weave import trace
     from braidpy.weave.examples import CUBE_SHAPES, cubes
-    from braidpy.weave.geometry import LIFT, smoothed, strand_points
+    from braidpy.weave.geometry import smoothed, strand_points
 
     name = Weave.name.read(spec)
     if name == OWN:
@@ -70,7 +70,9 @@ def _from_weave(spec: Spec) -> Result:
     else:
         raise ValueError(f"Unknown shape {name!r}: one of {sorted(CUBE_SHAPES)}.")
     mesh = cubes(cells)
-    lift = LIFT * mesh.mean_edge_length()
+    diameter = Weave.yarn_diameter.read(spec)
+    # Passing a diameter apart where they cross, a strand's thickness short.
+    lift = diameter / (2 * Weave.thickness)
     strands = trace(mesh)
     drawn: list[Strand] = []
     for k, strand in enumerate(strands):
@@ -94,7 +96,7 @@ def _from_weave(spec: Spec) -> Result:
         "title": title,
         "strands": drawn,
         "times": np.round(np.linspace(0.0, 1.0, Weave.points), _DECIMALS).tolist(),
-        "yarn_diameter": round(Weave.thickness * 2 * lift, _DECIMALS),
+        "yarn_diameter": round(diameter, _DECIMALS),
         "info": info,
         "notes": [
             (

@@ -147,6 +147,10 @@ def test_braid_studio_weaves_over_cubes():
     lengths = {len(s["points"]) for s in result["strands"]}
     assert lengths == {len(result["times"])}
     assert result["info"]["n_strands"] == len(result["strands"])
+    # The yarn's diameter given: the strands pass that far apart crossing.
+    thick = build({"source": "weave", **about["defaults"], "yarn_diameter": 0.3})
+    assert thick["yarn_diameter"] == 0.3
+    assert thick["strands"][0]["points"] != result["strands"][0]["points"]
     own = build({"source": "weave", "name": "custom", "cubes": "0 0 0, 1 0 0\n2 0 0"})
     assert own["title"] == "Your own cubes, 3 cubes"
     with pytest.raises(ValueError, match="three whole numbers"):
