@@ -73,6 +73,7 @@ def _from_weave(spec: Spec) -> Result:
     from braidpy.weave import Mesh, trace, woven_word
     from braidpy.weave.examples import CUBE_SHAPES, SURFACES, cubes
     from braidpy.weave.geometry import smoothed, strand_normals, strand_points
+    from braidpy.weave.snug import snug_strand
 
     name = Weave.name.read(spec)
     if name == OWN:
@@ -93,14 +94,19 @@ def _from_weave(spec: Spec) -> Result:
     diameter = Weave.yarn_diameter.read(spec)
     # Passing a diameter apart where they cross, a strand's thickness short.
     lift = diameter / (2 * Weave.thickness)
+    width = diameter * Weave.width_ratio.read(spec)
+    how = Weave.drawn.read(spec)
+    if how not in Weave.DRAWN:
+        raise ValueError(f"Drawn {how!r}: one of {', '.join(Weave.DRAWN)}.")
     strands = trace(mesh)
     drawn: list[Strand] = []
     for k, strand in enumerate(strands):
-        points, normals = _resampled(
-            smoothed(strand_points(mesh, strand, lift), strand.closed),
-            Weave.points,
-            smoothed(strand_normals(mesh, strand), strand.closed),
-        )
+        if how == "snug":
+            laid, along = snug_strand(mesh, strand, diameter, width)
+        else:
+            laid = smoothed(strand_points(mesh, strand, lift), strand.closed)
+            along = smoothed(strand_normals(mesh, strand), strand.closed)
+        points, normals = _resampled(laid, Weave.points, along)
         normals /= np.linalg.norm(normals, axis=1, keepdims=True)
         drawn.append(
             {
@@ -139,7 +145,7 @@ def _from_weave(spec: Spec) -> Result:
         "strands": drawn,
         "times": np.round(np.linspace(0.0, 1.0, Weave.points), _DECIMALS).tolist(),
         "yarn_diameter": round(diameter, _DECIMALS),
-        "yarn_width": round(diameter * Weave.width_ratio.read(spec), _DECIMALS),
+        "yarn_width": round(width, _DECIMALS),
         "info": info,
         "notes": notes,
     }

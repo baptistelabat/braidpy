@@ -60,6 +60,23 @@ that needs no search and no table of tiles:
   middle on the surface, joined by a Catmull–Rom spline through those points
   ({func}`~braidpy.weave.geometry.smoothed`), as stage 5 asks: where it crosses
   another it is as far off the surface as before.
+- **Snug** ({func}`~braidpy.weave.snug.snug_weave`): drawn as yarns drawn taut over
+  the shape lie, rather than loose. A taut yarn on a rigid surface follows a
+  geodesic — across a flat face, a straight line — and the weave's trace
+  already names every contact, so the snug shape needs no search and no
+  iteration: across each face a straight run half a thickness off it; round
+  each convex edge an arc about the edge, where smoothing would cut the
+  corner; in a valley, the one point half a thickness from both faces; and at
+  each crossing the strand under on the surface and the strand over riding on
+  it, their centres a diameter apart — touching — coming down round it onto
+  the face beyond, as far along as the angle they cross at asks. Checked so:
+  every centre at least half a thickness off the surface, where the loose draw
+  goes inside it; a diameter apart at each crossing, where the loose draw holds
+  them a diameter over 0.9; never closer than a diameter anywhere; each run
+  straight across its face. A snug strand is longer than the loose one, not
+  shorter: the loose strand under passes inside the shape, the snug one goes
+  round its outside. Where a fork is pinched, the faces shrink to nothing and
+  no yarn of any thickness fits; there the strands still meet.
 - **Over cubes** ({func}`~braidpy.weave.examples.cubes`): the surface of cubes
   stacked side by side, any shape, each face seen from outside — Braid
   Studio's **Woven over a shape**. Two cubes touching along an edge only leave an

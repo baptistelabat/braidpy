@@ -338,6 +338,11 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.weave.snug
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.weave.examples
    :members:
    :undoc-members:

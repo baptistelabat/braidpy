@@ -224,6 +224,11 @@ The studio has a form and a 3D view.
   long on average): how far apart two strands pass where they cross. The
   strands are flat, as a basket's splints, lying on the surface: **Width / thickness** says how much wider
   than thick, the thickness being the yarn diameter; 1 draws them round.
+  **Drawn** is snug by default — each strand lying on the shape as a yarn
+  drawn taut over it would, straight across each face and round each edge,
+  the strand over riding on the one under
+  ([snug](mesh_braids.md#what-is-implemented)) — or loose, smoothed through
+  the crossings, as first drawn, to compare.
   Exported as STL or OBJ, they are flat too.
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see

@@ -6,6 +6,12 @@ What changed in each release of braidpy.
 
 ### New
 
+- Woven strands drawn snug (`braidpy.weave.snug`, issue #217): lying on the
+  shape as yarns drawn taut over it would — straight across each face, round
+  each convex edge, the strand over riding on the one under, touching — laid
+  in closed form from the weave's trace, without iteration. Braid Studio
+  draws them so by default (**Drawn**), the loose drawing kept to compare;
+  `weave()` is unchanged.
 - A weave over a tube that forks is read as a braid
   (`braidpy.weave.woven_word`, `weave.examples.forked_tube`): every strand
   runs from the trunk's rim into one leg, and the word, read up the shape

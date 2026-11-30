@@ -14,7 +14,14 @@ from weave_ring_word import tube_ring_word
 from braidpy import Braid
 from braidpy.annulus_braid import cored_word
 from braidpy.weave import Mesh, trace, weave
-from braidpy.weave.examples import SURFACES, cube, quad_cylinder, tetrahedron
+from braidpy.weave.examples import (
+    CUBE_SHAPES,
+    SURFACES,
+    cube,
+    cubes,
+    quad_cylinder,
+    tetrahedron,
+)
 from braidpy.weave.geometry import strand_points
 
 MESHES = {
@@ -183,9 +190,7 @@ def test_an_open_strand_is_drawn_from_rim_to_rim():
         assert np.allclose(points[-1], mesh.midpoint(s.edges[-1]))
 
 
-@pytest.mark.parametrize(
-    "name", list(__import__("braidpy.weave.examples", fromlist=["SURFACES"]).SURFACES)
-)
+@pytest.mark.parametrize("name", SURFACES)
 def test_every_surface_offered_is_woven_over_from_outside(name):
     """Each surface the page offers is woven plain — every edge between two
     faces crossed once over and once under, every strand alternating — its
@@ -288,3 +293,134 @@ def test_only_a_weave_that_runs_rim_to_rim_is_read_as_a_braid():
     assert "word" not in build({"source": "weave", "name": "jack"})["info"]
     fork = build({"source": "weave", "name": "fork"})["info"]
     assert fork["word"] and len(fork["permutation"]) == fork["n_strands"]
+
+
+def _surface_distance(mesh, point):
+    """How far a point is from a mesh's surface: from the faces it is over,
+    and from their edges and corners."""
+    best = np.inf
+    for f, loop in enumerate(mesh.faces):
+        corners = mesh.vertices[list(loop)]
+        normal = mesh.face_normal(f)
+        height = (point - corners[0]) @ normal
+        foot = point - height * normal
+        over = all(
+            np.cross(corners[(k + 1) % len(loop)] - corners[k], foot - corners[k])
+            @ normal
+            >= -1e-9
+            for k in range(len(loop))
+        )
+        if over:
+            best = min(best, abs(height))
+    for u, v in mesh.edges:
+        a, b = mesh.vertices[u], mesh.vertices[v]
+        t = np.clip((point - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        best = min(best, np.linalg.norm(point - (a + t * (b - a))))
+    return best
+
+
+def _closest(a, b):
+    return np.sqrt(((a[:, None, :] - b[None, :, :]) ** 2).sum(-1)).min()
+
+
+# Shapes no strand crosses an edge of twice — at each crossing, one strand
+# over, another under — the cross in three dimensions with twelve valleys.
+SNUG_SHAPES = {
+    "cube": cube(),
+    "jack": cubes(CUBE_SHAPES["jack"][1]),
+    "tube": quad_cylinder(6, 3, radius=1.0),
+    "rattan_ball": SURFACES["rattan_ball"][1](),
+}
+
+
+@pytest.mark.parametrize(
+    "name",
+    # The cross's surface, measured point by point, takes seconds.
+    [
+        pytest.param(n, marks=pytest.mark.slow) if n == "jack" else n
+        for n in SNUG_SHAPES
+    ],
+)
+def test_snug_strands_lie_on_the_surface_and_touch_where_they_cross(name):
+    """Drawn snug, a strand's centre keeps half a thickness off the surface,
+    round convex edges too, where the loose draw goes inside it; two strands
+    crossing touch, their centres a diameter apart, where the loose draw
+    holds them a diameter over 0.9 apart; and no two strands come closer
+    than a diameter anywhere."""
+    from braidpy.weave.geometry import smoothed
+    from braidpy.weave.snug import snug_strand
+
+    shape = SNUG_SHAPES[name]
+    mesh = Mesh(shape.vertices / shape.mean_edge_length(), shape.faces)
+    d = 0.144
+    strands = trace(mesh)
+    drawn = [snug_strand(mesh, s, d)[0] for s in strands]
+    # Arcs are drawn as chords, a little inside the curve.
+    chord = 0.98
+    if name in ("cube", "jack"):
+        lowest = min(_surface_distance(mesh, p) for points in drawn for p in points)
+        assert lowest >= chord * d / 2
+        loose = [smoothed(strand_points(mesh, s, d / 1.8), s.closed) for s in strands]
+        assert min(_surface_distance(mesh, p) for pts in loose for p in pts) < d / 2
+    # At each crossing, each strand's point on the edge's normal.
+    at_edge: dict = {}
+    for s, points in zip(strands, drawn):
+        for e, over in zip(s.edges, s.over):
+            if over is None:
+                continue
+            ray = mesh.edge_normal(e)
+            rel = points - mesh.midpoint(e)
+            off_ray = np.linalg.norm(rel - np.outer(rel @ ray, ray), axis=1)
+            at_edge.setdefault(e, {})[over] = points[
+                np.argmin(off_ray + (rel @ ray < 0))
+            ]
+    gaps = [np.linalg.norm(both[True] - both[False]) for both in at_edge.values()]
+    assert np.allclose(gaps, d, rtol=0.02)
+    nearest = min(
+        _closest(drawn[i], drawn[j])
+        for i in range(len(drawn))
+        for j in range(i + 1, len(drawn))
+    )
+    assert nearest >= 0.95 * d
+
+
+def test_a_snug_strand_runs_straight_across_each_face():
+    """Taut over a flat face, a strand is a straight line: seen from above
+    the face, every point of its run there on the line between the middles
+    of the two edges it crosses — the face's geodesic."""
+    from braidpy.weave.snug import snug_strand
+
+    mesh = cube()
+    for s in trace(mesh):
+        points, normals = snug_strand(mesh, s, 0.144)
+        for i, (f, _) in enumerate(s.faces):
+            normal = mesh.face_normal(f)
+            a = mesh.midpoint(s.edges[i])
+            b = mesh.midpoint(s.edges[(i + 1) % len(s.edges)])
+            run = [p for p, n in zip(points, normals) if np.allclose(n, normal)]
+            assert len(run) > 2
+            for p in run:
+                foot = p - ((p - a) @ normal) * normal
+                off = np.linalg.norm(np.cross(foot - a, b - a)) / np.linalg.norm(b - a)
+                assert off < 1e-9
+
+
+def test_a_snug_tube_still_runs_rim_to_rim_and_the_page_draws_either_way():
+    """Open strands drawn snug still end at the rims, the two ending at each
+    rim edge side by side; Braid Studio draws snug, or loose to compare."""
+    from braidpy.weave.snug import snug_weave
+    from braidpy.web import build
+
+    mesh = quad_cylinder(4, 2)
+    d = 0.144
+    ends = []
+    for (points, _), s in zip(snug_weave(mesh, d), trace(mesh)):
+        assert {round(points[0][2], 9), round(points[-1][2], 9)} == {0.0, 2.0}
+        ends += [points[0], points[-1]]
+    ends = np.array(ends)
+    assert _closest(ends[:1], ends[1:]) >= 0.99 * d
+    snug_page = build({"source": "weave", "name": "jack"})
+    loose_page = build({"source": "weave", "name": "jack", "drawn": "loose"})
+    assert snug_page["strands"][0]["points"] != loose_page["strands"][0]["points"]
+    with pytest.raises(ValueError, match="snug, loose"):
+        build({"source": "weave", "name": "jack", "drawn": "tight"})

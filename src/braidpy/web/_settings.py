@@ -129,7 +129,12 @@ class Weave:
     # How much wider than thick a strand is, flat as a basket's splint: 1
     # for a round yarn.
     width_ratio = Number("width_ratio", 3.0, low=1.0, high=8.0)
-    shown = (name, width_ratio)
+    # How the strands are drawn: snug, on the surface and touching where they
+    # cross (braidpy.weave.snug), or loose, smoothed through the crossings
+    # (braidpy.weave.geometry), kept to compare.
+    drawn = Text("drawn", "snug")
+    DRAWN = ("snug", "loose")
+    shown = (name, width_ratio, drawn)
 
 
 class Sinnet:
