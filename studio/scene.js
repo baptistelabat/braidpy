@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=04dbd9f62a";
-import { wholeFrame } from "./frames.js?v=04dbd9f62a";
-import { describe } from "./info.js?v=04dbd9f62a";
-import { drawSection, drawTop } from "./insets.js?v=04dbd9f62a";
-import { $ } from "./page.js?v=04dbd9f62a";
-import { pending } from "./workers.js?v=04dbd9f62a";
+import { onChosen, paint } from "./colours.js?v=f7c5a19d64";
+import { wholeFrame } from "./frames.js?v=f7c5a19d64";
+import { describe } from "./info.js?v=f7c5a19d64";
+import { drawSection, drawTop } from "./insets.js?v=f7c5a19d64";
+import { $ } from "./page.js?v=f7c5a19d64";
+import { pending } from "./workers.js?v=f7c5a19d64";
 
 export let lastResult = null;
 
@@ -221,8 +221,12 @@ export function show(result, seconds, keepView = false) {
       const along = curve.getUtoTmapping(i / segments) * (points.length - 1);
       segmentTimes[i] = sample(pointTimes, along);
     }
+    const geometry = new THREE.TubeGeometry(curve, segments, radius, radial, false);
+    if (strand.normals && result.yarn_width) {
+      flatten(geometry, curve, strand.normals, radius, result.yarn_width / 2);
+    }
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, segments, radius, radial, false),
+      geometry,
       new THREE.MeshStandardMaterial({
         color: strand.colour,
         roughness: 0.55,
@@ -324,6 +328,46 @@ export function show(result, seconds, keepView = false) {
 }
 
 // A marudai's mirror, seen through: a ring from its hole to its edge.
+// A flat yarn, as a basket's splint: its tube's every ring made an ellipse,
+// ``thick`` across the way ``normals`` give (one per point the curve was
+// drawn through) and ``wide`` across that, lying on what it covers.  The
+// rings keep their vertices and order, so the tube grows as before.
+function flatten(geometry, curve, normals, thick, wide) {
+  const position = geometry.attributes.position;
+  const normal = geometry.attributes.normal;
+  const radial = geometry.parameters.radialSegments;
+  const segments = geometry.parameters.tubularSegments;
+  const last = normals.length - 1;
+  const up = new THREE.Vector3();
+  const next = new THREE.Vector3();
+  const across = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    const center = curve.getPointAt(u);
+    const tangent = curve.getTangentAt(u);
+    const along = curve.getUtoTmapping(u) * last;
+    const k = Math.min(Math.floor(along), last - 1);
+    up.fromArray(normals[k]).lerp(next.fromArray(normals[k + 1]), along - k);
+    // Square to the yarn, however the normals were rounded.
+    up.addScaledVector(tangent, -up.dot(tangent)).normalize();
+    across.crossVectors(tangent, up);
+    for (let j = 0; j <= radial; j++) {
+      // As TubeGeometry goes round, so the faces keep facing out.
+      const angle = (j / radial) * Math.PI * 2;
+      const c = -Math.cos(angle);
+      const s = Math.sin(angle);
+      const at = i * (radial + 1) + j;
+      v.copy(center).addScaledVector(up, c * thick).addScaledVector(across, s * wide);
+      position.setXYZ(at, v.x, v.y, v.z);
+      v.set(0, 0, 0).addScaledVector(up, c / thick).addScaledVector(across, s / wide).normalize();
+      normal.setXYZ(at, v.x, v.y, v.z);
+    }
+  }
+  position.needsUpdate = normal.needsUpdate = true;
+  geometry.computeBoundingSphere();
+}
+
 function mirrorMesh({ z, radius, hole }) {
   const mirror = new THREE.Mesh(
     new THREE.RingGeometry(hole, radius, 128),

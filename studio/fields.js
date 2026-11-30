@@ -5,11 +5,11 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=04dbd9f62a";
-import { attachEditor, attachShape } from "./editor.js?v=04dbd9f62a";
-import { attachMachine } from "./machine.js?v=04dbd9f62a";
-import { $ } from "./page.js?v=04dbd9f62a";
-import { submit } from "./workers.js?v=04dbd9f62a";
+import { attachDiagram } from "./diagram.js?v=f7c5a19d64";
+import { attachEditor, attachShape } from "./editor.js?v=f7c5a19d64";
+import { attachMachine } from "./machine.js?v=f7c5a19d64";
+import { $ } from "./page.js?v=f7c5a19d64";
+import { submit } from "./workers.js?v=f7c5a19d64";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -217,6 +217,25 @@ const FIELDS = {
     },
     CORE,
     { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24 },
+  ],
+  weave: [
+    { name: "name", label: "Shape", kind: "entries" },
+    {
+      name: "cubes",
+      label: "Cubes",
+      kind: "textarea",
+      custom: true,
+      hint: "Each cube as x y z, whole numbers, the cubes separated by commas: 0 0 0, 1 0 0. Cubes may share a face, not an edge alone. The strands cross at the middle of every edge of the shape's surface, each over one and under one in turn.",
+    },
+    {
+      name: "width_ratio",
+      label: "Width / thickness",
+      kind: "number",
+      min: 1,
+      max: 8,
+      step: 0.5,
+      hint: "How much wider than thick a strand is, lying flat on the surface as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
+    },
   ],
 };
 
