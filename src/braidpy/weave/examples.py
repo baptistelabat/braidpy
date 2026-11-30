@@ -9,6 +9,7 @@ triangles."""
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Callable
 
@@ -258,7 +259,7 @@ def cube_sphere(n: int) -> Mesh:
 
 def geodesic_sphere(frequency: int) -> Mesh:
     """A ball of triangles: an icosahedron, each face cut into
-    ``frequency``² triangles, blown out onto a sphere.  Its strands run three
+    ``frequency ** 2`` triangles, blown out onto a sphere.  Its strands run three
     ways, crossing as a three-way weave does — the rattan ball's."""
     ico = icosahedron()
     index: dict[tuple[float, float, float], int] = {}
@@ -299,6 +300,151 @@ def geodesic_sphere(frequency: int) -> Mesh:
                         )
                     )
     return _outward(np.array(points), faces)
+
+
+def forked_tube(
+    n_legs: int = 2,
+    n_around: int = 4,
+    trunk_rows: int = 3,
+    leg_rows: int = 4,
+    rejoin: bool = False,
+) -> Mesh:
+    """A tube of quads round the z axis that forks: its trunk, from its top
+    rim down, pinched into ``n_legs`` lobes that meet at the axis, each lobe
+    going on down as a leg of its own.  Its strands run from the trunk's rim
+    to the legs', each over one and under one, so it is a braid — one that
+    shares its strands out between the legs, read with
+    :func:`~braidpy.weave.reading.woven_word`.
+
+    The legs meet at a single point, where the trunk is pinched: a corner of
+    the mesh, no edge, so the weave goes on round it as anywhere.  Two or
+    three legs lie apart along x, so that seen along y, as
+    :func:`~braidpy.weave.reading.woven_word` reads it, each leg's strands
+    end side by side.
+
+    Args:
+        n_legs: Legs it forks into, two at least.
+        n_around: Quads round each leg, two at least; the trunk has
+            ``n_legs * n_around``.
+        trunk_rows: Rows of quads down the trunk, to where it is pinched.
+        leg_rows: Rows of quads down each leg.
+        rejoin: The legs join again into a trunk below, as the one above:
+            a tube that splits round a hole and closes up.
+
+    Returns:
+        The mesh, its faces' normals pointing out, the trunk's rim on top.
+    """
+    if n_legs < 2 or n_around < 2 or trunk_rows < 1 or leg_rows < 1:
+        raise ValueError(
+            "A fork is two legs at least, two quads round each, a row of each."
+        )
+    n = n_legs * n_around
+    vertices: list[tuple[float, float, float]] = []
+
+    def new(x: float, y: float, z: float) -> int:
+        vertices.append((x, y, z))
+        return len(vertices) - 1
+
+    # The legs' middles round the axis: two or three of them lie apart along
+    # x, side by side seen along y, as woven_word sees them.
+    turned = 0.0 if n_legs % 2 == 0 else math.pi / 2
+
+    def middle_of(k: int) -> float:
+        return turned + 2 * math.pi * k / n_legs
+
+    # Round the trunk, anticlockwise from above, a leg's quads after another's:
+    # vertex j of leg k at the angle where its lobe starts, j = 0 at the axis.
+    def angle(k: int, j: int) -> float:
+        return middle_of(k) - math.pi / n_legs + 2 * math.pi * j / n
+
+    def lobe(k: int, j: int) -> float:
+        """How far from the axis the lobe of leg k reaches at vertex j: a
+        petal of a rose, nothing at the axis, the trunk's radius at its tip."""
+        return _TRUNK_RADIUS * math.sin(math.pi * j / n_around)
+
+    def trunk_ring(pinched: float, z: float, pinch: int | None) -> list[int]:
+        ring = []
+        for k in range(n_legs):
+            for j in range(n_around):
+                if j == 0 and pinch is not None:
+                    ring.append(pinch)
+                    continue
+                a = angle(k, j)
+                reach = (1 - pinched) * _TRUNK_RADIUS + pinched * lobe(k, j)
+                ring.append(new(reach * math.cos(a), reach * math.sin(a), z))
+        return ring
+
+    def leg_ring(k: int, apart: float, round_: float, z: float) -> list[int]:
+        """Leg k's ring, its lobe ``round_`` of the way to a circle round a
+        middle ``apart`` from the axis."""
+        middle = middle_of(k)
+        ring = []
+        for j in range(n_around):
+            a = angle(k, j)
+            petal = np.array([lobe(k, j) * math.cos(a), lobe(k, j) * math.sin(a)])
+            b = middle + math.pi + 2 * math.pi * j / n_around
+            circle = apart * np.array([math.cos(middle), math.sin(middle)]) + (
+                _LEG_RADIUS * np.array([math.cos(b), math.sin(b)])
+            )
+            x, y = (1 - round_) * petal + round_ * circle
+            ring.append(new(float(x), float(y), z))
+        return ring
+
+    faces: list[tuple[int, ...]] = []
+
+    def join(upper: list[int], lower: list[int]) -> None:
+        """Quads between two rings, as many round, upper above lower."""
+        m = len(upper)
+        for i in range(m):
+            faces.append((upper[i], lower[i], lower[(i + 1) % m], upper[(i + 1) % m]))
+
+    def legs_of(ring: list[int]) -> list[list[int]]:
+        return [ring[k * n_around : (k + 1) * n_around] for k in range(n_legs)]
+
+    def trunk(downward: bool, z_top: float) -> list[int]:
+        """A trunk's rings, from round to pinched (or back), joined; the
+        pinched ring returned."""
+        rings = []
+        pinch = None
+        for r in range(trunk_rows + 1):
+            pinched = r / trunk_rows if downward else 1 - r / trunk_rows
+            if pinched == 1:
+                pinch = new(0.0, 0.0, z_top - r)
+            rings.append(
+                trunk_ring(pinched, z_top - r, pinch if pinched == 1 else None)
+            )
+        for upper, lower in itertools.pairwise(rings):
+            join(upper, lower)
+        return rings[-1] if downward else rings[0]
+
+    height = trunk_rows * (2 if rejoin else 1) + leg_rows
+    top_pinch = trunk(True, height)
+    legs = legs_of(top_pinch)
+    z = height - trunk_rows
+    for t in range(1, leg_rows + 1):
+        if rejoin and t == leg_rows:
+            bottom_pinch = trunk(False, z - leg_rows)
+            lower = legs_of(bottom_pinch)
+        else:
+            along = t / leg_rows
+            if rejoin:
+                round_ = apart_by = math.sin(math.pi * along)
+            else:
+                round_, apart_by = min(1.0, 2 * along), along
+            lower = [
+                leg_ring(k, _LEG_APART * apart_by, round_, z - t) for k in range(n_legs)
+            ]
+        for upper, below in zip(legs, lower):
+            join(upper, below)
+        legs = lower
+    return Mesh(np.array(vertices), tuple(faces))
+
+
+#: A forked tube's trunk radius, its legs' radius, and how far apart its
+#: legs' middles end up, in rows of quads.
+_TRUNK_RADIUS = 1.6
+_LEG_RADIUS = 0.8
+_LEG_APART = 3.0
 
 
 #: Shapes of cubes worth weaving over, by name: a title, and the cubes.
@@ -379,4 +525,10 @@ SURFACES: dict[str, tuple[str, Callable[[], Mesh]]] = {
     "mat": ("A flat mat", lambda: mat(6)),
     "tube": ("A tube: the diamond braid", lambda: quad_cylinder(8, 6, radius=1.3)),
     "basket": ("A square basket, open", lambda: box(4, 3, lid=False)),
+    "fork": ("A tube forking in two", forked_tube),
+    "fork3": ("A tube forking in three", lambda: forked_tube(3)),
+    "split": (
+        "A tube that splits round a hole and closes",
+        lambda: forked_tube(rejoin=True),
+    ),
 }

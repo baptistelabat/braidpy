@@ -69,6 +69,20 @@ that needs no search and no table of tiles:
   triangles, the strands run three ways, a triaxial weave), a torus, and open
   surfaces whose strands end at the rim: a mat, a tube, a square basket. The
   rule is the same on all; only the faces differ.
+- **A woven fork is a braid** ({func}`~braidpy.weave.reading.woven_word`,
+  {func}`~braidpy.weave.examples.forked_tube`): over a tube that forks into
+  two or three legs — its trunk pinched into lobes that meet at the axis, a
+  corner of the mesh and no edge, so the weave goes on round it — every
+  strand runs from the trunk's rim into one leg, as many into each. Read up
+  the shape, seen from the side, its word says which strands go into which
+  leg and how the legs' strands are interlaced above the fork: the recipe
+  for a braid that branches, as a cable's breakout or a forked braided
+  sleeve. Its ends lie on one ring at the top and on two or three below, so
+  the word depends on the side it is seen from: the legs are laid apart
+  along x and it is read along y, a little turned ({data}`~braidpy.weave.reading.VIEW_TURN`)
+  so that no two strands cross at once; each crossing is found exactly, not
+  sampled. A tube that splits round a hole and closes again is read the
+  same way.
 - **A woven tube is a braid**: over a
   tube of quads, strands run rim to rim, and read round its axis as a
   machine's braid is, it is the diamond braid — each strand over one, under

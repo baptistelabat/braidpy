@@ -212,8 +212,12 @@ The studio has a form and a 3D view.
   one of the other surfaces offered: the regular solids, the dodecahedron's
   pentagons included; a ball of squares, and one of triangles, whose strands
   run three ways as a rattan ball's; a torus, its strands helices; and,
-  open, a flat mat, a tube that weaves the diamond braid and a square
-  basket, their strands ending at the rim.
+  open, a flat mat, a tube that weaves the diamond braid, a square basket,
+  and tubes that fork in two or three or split round a hole and close,
+  their strands ending at the rims. Where every strand runs from the top
+  rim down — the tubes, the forks — the weave is a braid, and the info card
+  gives its word and all it says of a braid word, to **Make from it** as a
+  braid word ([a woven fork is a braid](mesh_braids.md#what-is-implemented)).
   Nothing is tightened: the surface carries the shape, and the strands lie on
   it, lifted off where one passes over another, so **Yarn and tightening**
   offers only the **Yarn diameter**, in the shape's edges (scaled to a unit
