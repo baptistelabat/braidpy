@@ -25,6 +25,8 @@ from .strands import Strand, trace
 #: How far a strand is lifted off the surface where it crosses another, as
 #: a fraction of the mesh's mean edge length: enough to see which is over.
 LIFT = 0.08
+#: Points a strand is drawn through between two of its points, smoothed.
+SMOOTH_STEPS = 8
 
 
 def strand_points(mesh: Mesh, strand: Strand, lift: float) -> np.ndarray:
@@ -54,6 +56,66 @@ def strand_points(mesh: Mesh, strand: Strand, lift: float) -> np.ndarray:
     return np.array(points)
 
 
+def strand_normals(mesh: Mesh, strand: Strand) -> np.ndarray:
+    """The surface's normal at each point :func:`strand_points` gives: the
+    edge's at an edge, the face's at a segment's middle.  A flat strand
+    lies with its width across it, as a basket's splints do.
+
+    Args:
+        mesh: The mesh.
+        strand: One of its strands.
+
+    Returns:
+        ``(m, 3)``, unit vectors, one per point.
+    """
+    normals: list[np.ndarray] = []
+    for e, (f, _) in zip(strand.edges, strand.faces):
+        normals += [mesh.edge_normal(e), mesh.face_normal(f)]
+    last = strand.edges[0] if strand.closed else strand.edges[-1]
+    normals.append(mesh.edge_normal(last))
+    return np.array(normals)
+
+
+def smoothed(points: np.ndarray, closed: bool, steps: int = SMOOTH_STEPS) -> np.ndarray:
+    """A strand's points joined by a Catmull–Rom spline, which passes through
+    every one of them: where it crosses another, it is as far off the
+    surface as before.
+
+    Args:
+        points: ``(m, 3)``, as :func:`strand_points` gives them; closed, the
+            first again last.
+        closed: Whether the strand comes back to its start.
+        steps: Points drawn between two of the strand's.
+
+    Returns:
+        ``(k, 3)``, the first again last if closed.
+    """
+    if closed:
+        ring = points[:-1]
+        before, after = np.roll(ring, 1, axis=0), np.roll(ring, -1, axis=0)
+        beyond = np.roll(ring, -2, axis=0)
+        here = ring
+    else:
+        padded = np.vstack(
+            [2 * points[0] - points[1], points, 2 * points[-1] - points[-2]]
+        )
+        before, here, after, beyond = (
+            padded[:-3],
+            padded[1:-2],
+            padded[2:-1],
+            padded[3:],
+        )
+    t = np.arange(steps)[:, None, None] / steps
+    curve = 0.5 * (
+        2 * here
+        + (after - before) * t
+        + (2 * before - 5 * here + 4 * after - beyond) * t**2
+        + (3 * here - before - 3 * after + beyond) * t**3
+    )
+    spans = curve.transpose(1, 0, 2).reshape(-1, 3)
+    return np.vstack([spans, points[:1] if closed else points[-1:]])
+
+
 def _along(points: np.ndarray) -> ParametricStrand:
     """A strand through points, ``t`` from 0 to 1 by length along them."""
     steps = np.linalg.norm(np.diff(points, axis=0), axis=1)
@@ -81,4 +143,6 @@ def weave(mesh: Mesh, lift: Optional[float] = None) -> ParametricBraid:
     """
     if lift is None:
         lift = LIFT * mesh.mean_edge_length()
-    return ParametricBraid([_along(strand_points(mesh, s, lift)) for s in trace(mesh)])
+    return ParametricBraid(
+        [_along(smoothed(strand_points(mesh, s, lift), s.closed)) for s in trace(mesh)]
+    )
