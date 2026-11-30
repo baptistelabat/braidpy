@@ -137,7 +137,17 @@ From there it is the same for all of them:
   unseen if their sideways steps there add up to two diameters, and
   tightening warns when any step reaches one (`take_off.SAFE_STEP`).
   Carriers drawn jumping as they were handed on once did this, and the
-  three-band machine's bands came apart.
+  three-band machine's bands came apart. A braid laid finely can still be
+  drawn into such a step as it is tightened: a yarn pushed one way above a
+  level and the other way below it kinks, its step there growing until it
+  jumps across another yarn, and the braid comes out another braid. So no
+  step between two free samples may grow past half a diameter, or past its
+  length as laid if that is longer (`take_off.LONGEST_STEP`): a longer one
+  is drawn in, its two samples toward each other, in the same loop as the
+  contacts push. Two
+  yarns a diameter apart at both levels, each stepping no more than that,
+  cannot pass between them, and the push bends a yarn over several levels
+  rather than kinking it at one.
 
 The check that matters is that the result does not depend on the start. Far
 enough from the fell, a braid made at a braiding point, at the jammed fell,

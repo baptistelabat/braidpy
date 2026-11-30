@@ -617,3 +617,22 @@ def test_yarns_passing_nearly_the_same_point_are_lifted_to_fit():
     center = np.asarray(trajectories.center())
     rel = np.stack([p - center for p in xy.values()])
     assert jammed_contraction(rel, take_off, 1.0) <= 1.0
+
+
+def test_tightening_draws_no_yarn_into_a_kink():
+    """Pulled taut, no yarn's step between two free levels grows past half a
+    diameter, or past its length as laid: a yarn pushed one way above a level
+    and the other below would otherwise kink there, till it jumped across
+    another yarn between two samples, unseen."""
+    from braidpy.take_off import LONGEST_STEP
+
+    d = 0.15
+    traj = kumihimo_trajectories("SR" * 6, n_strands=8)
+    paths = lay_yarns(traj, yarn_diameter=d, fell_radius=0.0)
+    tight, _ = tighten_yarns(paths, d, iterations=40)
+    laid = np.linalg.norm(np.diff(paths.formed()[:, :, :2], axis=1), axis=-1)
+    taut = np.linalg.norm(np.diff(tight.formed()[:, :, :2], axis=1), axis=-1)
+    # Between free levels only: the oldest end and the fell are held.
+    inner = slice(1, -1)
+    allowed = np.maximum(LONGEST_STEP * d, laid[:, inner])
+    assert np.all(taut[:, inner] <= allowed + 1e-3 * d)

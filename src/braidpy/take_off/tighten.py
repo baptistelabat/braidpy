@@ -102,6 +102,17 @@ def _lengths(v: np.ndarray) -> np.ndarray:
 #: their steps there add up to two diameters or more.
 SAFE_STEP = 1.0
 
+#: How long, in diameters, :func:`tighten_yarns` lets a yarn's step between
+#: two free levels grow as it pulls it taut, unless it was laid longer: then
+#: no longer than laid.  Laid in short steps, a yarn can still be drawn into a
+#: kink — pushed one way above a level and the other way below it — till it
+#: jumps across another yarn between two samples, and the braid comes out
+#: another braid.  Two yarns each stepping half a diameter at most, a
+#: diameter apart at both levels, stay sqrt(1 - 1/4) of a diameter apart in
+#: between; each stepping less than :data:`SAFE_STEP`, as laid, they cannot
+#: pass at all.
+LONGEST_STEP = SAFE_STEP / 2
+
 
 #: How close, in the braid's units, a sample at the fell end of a window must
 #: be to its partner's at the top for the two to be one level met twice.
@@ -490,6 +501,17 @@ def tighten_yarns(
         )
 
     push = np.zeros_like(xy)
+    # Each sample and the next along its yarn, both free: from a held end — the
+    # fell, where every yarn comes in to one point, the top, a rigid core —
+    # a yarn takes the step it must.  Endless and tied, not on to the last
+    # level, a copy.
+    steps = n - 2 if periodic is not None and tied else n - 1
+    step_from = (np.arange(n_yarns)[:, None] * n + np.arange(steps)).ravel()
+    step_from = step_from[(~held[step_from]) & (~held[step_from + 1])]
+    step_to = step_from + 1
+    longest = np.maximum(
+        LONGEST_STEP * yarn_diameter, _lengths(xy[step_to] - xy[step_from])
+    )
 
     def separate(p: np.ndarray, q: np.ndarray, need: np.ndarray) -> None:
         for _ in range(50):
@@ -522,6 +544,20 @@ def tighten_yarns(
                     share = (free[p[hit]] / (free[p[hit]] + free[q[hit]]))[:, None]
                     np.add.at(push, p[hit], share * gap)
                     np.add.at(push, q[hit], -(1 - share) * gap)
+            # No step along a yarn longer than LONGEST_STEP, or than laid: a
+            # longer one is drawn in, its two samples toward each other, as a
+            # contact pushes two apart.
+            along = xy[step_to] - xy[step_from]
+            length = _lengths(along)
+            over = length - longest
+            long_ = over > slack
+            if np.any(long_):
+                worst = max(worst, float(np.max(over[long_])))
+                unit = along[long_] / np.maximum(length[long_], 1e-300)[:, None]
+                gap = over[long_, None] * unit
+                # Both free: shared alike.
+                np.add.at(push, step_from[long_], gap / 2)
+                np.add.at(push, step_to[long_], -gap / 2)
             if core_radius is not None:
                 rel = xy - center
                 r = _lengths(rel)

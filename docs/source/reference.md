@@ -301,6 +301,8 @@ Laying braids in 3D, drawing them, and settling their yarns.
 
 .. autodata:: braidpy.take_off.tighten.SAFE_STEP
 
+.. autodata:: braidpy.take_off.tighten.LONGEST_STEP
+
 .. automodule:: braidpy.rope
    :members:
    :undoc-members:
