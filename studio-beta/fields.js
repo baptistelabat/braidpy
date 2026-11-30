@@ -5,11 +5,11 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=f7c5a19d64";
-import { attachEditor, attachShape } from "./editor.js?v=f7c5a19d64";
-import { attachMachine } from "./machine.js?v=f7c5a19d64";
-import { $ } from "./page.js?v=f7c5a19d64";
-import { submit } from "./workers.js?v=f7c5a19d64";
+import { attachDiagram } from "./diagram.js?v=ecdbc798cd";
+import { attachEditor, attachShape } from "./editor.js?v=ecdbc798cd";
+import { attachMachine } from "./machine.js?v=ecdbc798cd";
+import { $ } from "./page.js?v=ecdbc798cd";
+import { submit } from "./workers.js?v=ecdbc798cd";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -235,6 +235,16 @@ const FIELDS = {
       max: 8,
       step: 0.5,
       hint: "How much wider than thick a strand is, lying flat on the surface as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
+    },
+    {
+      name: "drawn",
+      label: "Drawn",
+      kind: "choice",
+      choices: [
+        ["snug", "Snug: on the surface, touching where they cross"],
+        ["loose", "Loose: smoothed through the crossings, apart"],
+      ],
+      hint: "Snug, each strand lies on the shape as a yarn drawn taut over it would, straight across each face, round each edge, the strand over riding on the one under. Loose, as first drawn.",
     },
   ],
 };
