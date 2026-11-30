@@ -202,18 +202,23 @@ The studio has a form and a 3D view.
   always, ready to change there: changing a move, its slots, its counts or
   its turn makes it your own, and the catalogued braid stays as it was, to
   choose again.
-- **Woven over cubes** (the front page's **Weave over cubes**) weaves a
-  braid over cubes stacked into a shape — one of those offered, a cross in
-  three dimensions, a staircase, a ring that is a torus, or your own, typed
-  in **Cubes** as `x y z` each: one strip across every edge of the shape's
-  surface, crossing another at its middle, each over one and under one in
-  turn ([braiding over a mesh](mesh_braids.md#what-is-implemented)). Cubes
-  may share a face, not an edge alone, which is refused, naming the two.
+- **Woven over a shape** (the front page's **Weave over a shape**) weaves a
+  braid over a surface: one strip across every edge, crossing another at its
+  middle, each over one and under one in turn
+  ([braiding over a mesh](mesh_braids.md#what-is-implemented)). The shape is
+  cubes stacked into one — a cross in three dimensions, a staircase, a ring
+  that is a torus, or your own, typed in **Cubes** as `x y z` each; cubes may
+  share a face, not an edge alone, which is refused, naming the two — or
+  one of the other surfaces offered: the regular solids, the dodecahedron's
+  pentagons included; a ball of squares, and one of triangles, whose strands
+  run three ways as a rattan ball's; a torus, its strands helices; and,
+  open, a flat mat, a tube that weaves the diamond braid and a square
+  basket, their strands ending at the rim.
   Nothing is tightened: the surface carries the shape, and the strands lie on
   it, lifted off where one passes over another, so **Yarn and tightening**
-  offers only the **Yarn diameter**, in cube edges: how far apart two
-  strands pass where they cross. The strands are flat, as a basket's
-  splints, lying on the cubes: **Width / thickness** says how much wider
+  offers only the **Yarn diameter**, in the shape's edges (scaled to a unit
+  long on average): how far apart two strands pass where they cross. The
+  strands are flat, as a basket's splints, lying on the surface: **Width / thickness** says how much wider
   than thick, the thickness being the yarn diameter; 1 draws them round.
   Exported as STL or OBJ, they are flat too.
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to

@@ -234,7 +234,7 @@ const FIELDS = {
       min: 1,
       max: 8,
       step: 0.5,
-      hint: "How much wider than thick a strand is, lying flat on the cubes as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
+      hint: "How much wider than thick a strand is, lying flat on the surface as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
     },
   ],
 };

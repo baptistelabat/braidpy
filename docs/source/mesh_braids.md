@@ -62,8 +62,13 @@ that needs no search and no table of tiles:
   another it is as far off the surface as before.
 - **Over cubes** ({func}`~braidpy.weave.examples.cubes`): the surface of cubes
   stacked side by side, any shape, each face seen from outside — Braid
-  Studio's **Woven over cubes**. Two cubes touching along an edge only leave an
+  Studio's **Woven over a shape**. Two cubes touching along an edge only leave an
   edge of four faces, not a surface, and are refused, named.
+- **Over other surfaces** ({data}`~braidpy.weave.examples.SURFACES`): the
+  regular solids, a cube and an icosahedron blown out onto a sphere (on
+  triangles, the strands run three ways, a triaxial weave), a torus, and open
+  surfaces whose strands end at the rim: a mat, a tube, a square basket. The
+  rule is the same on all; only the faces differ.
 - **A woven tube is a braid** ({func}`~braidpy.weave.word.tube_ring_word`): over a
   tube of quads, strands run rim to rim, and read round its axis as a
   machine's braid is, it is the diamond braid — each strand over one, under

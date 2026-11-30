@@ -6,14 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
-- Braid Studio weaves over cubes (**Woven over cubes**, and **Weave over
-  cubes** on the front page): cubes stacked into a shape — a cross in three
-  dimensions, a staircase, a ring that is a torus, or your own, typed as
-  `x y z` each — and the braid woven over their surface
+- Braid Studio weaves over a shape (**Woven over a shape**, and **Weave
+  over a shape** on the front page): over the regular solids, balls of
+  squares and of triangles, a torus, a mat, a tube and a basket
+  (`braidpy.weave.examples.SURFACES`), or over cubes stacked into a shape —
+  a cross in three dimensions, a staircase, a ring that is a torus, or your
+  own, typed as `x y z` each — the braid woven over the surface
   (`braidpy.weave.examples.cubes`, `CUBE_SHAPES`), drawn on it, smoothed
   (`weave.geometry.smoothed`, a Catmull–Rom spline through the strand's
   points). Two cubes touching along an edge only are refused, named.
-  The strands are flat, as a basket's splints, lying on the cubes
+  The strands are flat, as a basket's splints, lying on the surface
   (`weave.geometry.strand_normals`), wider than thick by the **Width /
   thickness** chosen; the **Yarn diameter** is how far apart they pass
   crossing.

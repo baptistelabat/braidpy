@@ -2,8 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Braids woven over cubes stacked into a shape (:mod:`braidpy.weave`): one
-strip across every edge of the shape's surface, plain woven, drawn on it.
+"""Braids woven over a shape (:mod:`braidpy.weave`) — cubes stacked into
+one, a solid, a ball, a torus, a mat, a basket: one strip across every edge
+of its surface, plain woven, drawn on it.
 
 Nothing is tightened: the surface carries the shape, so the result has no
 tightening for the page to do, and every strand is drawn through as many
@@ -68,19 +69,26 @@ def _resampled(
 
 
 def _from_weave(spec: Spec) -> Result:
-    from braidpy.weave import trace
-    from braidpy.weave.examples import CUBE_SHAPES, cubes
+    from braidpy.weave import Mesh, trace
+    from braidpy.weave.examples import CUBE_SHAPES, SURFACES, cubes
     from braidpy.weave.geometry import smoothed, strand_normals, strand_points
 
     name = Weave.name.read(spec)
     if name == OWN:
         cells = _read_cells(str(spec.get("cubes", "")))
         title = f"Your own cubes, {len(set(cells))} cubes"
+        shape = cubes(cells)
     elif name in CUBE_SHAPES:
-        title, cells = CUBE_SHAPES[name][0], list(CUBE_SHAPES[name][1])
+        title, shape = CUBE_SHAPES[name][0], cubes(CUBE_SHAPES[name][1])
+    elif name in SURFACES:
+        title, shape = SURFACES[name][0], SURFACES[name][1]()
     else:
-        raise ValueError(f"Unknown shape {name!r}: one of {sorted(CUBE_SHAPES)}.")
-    mesh = cubes(cells)
+        raise ValueError(
+            f"Unknown shape {name!r}: one of {sorted({*CUBE_SHAPES, *SURFACES})}."
+        )
+    # Its edges a unit long on average, as a cube's are: the yarn diameter is
+    # in edges, whatever the shape.
+    mesh = Mesh(shape.vertices / shape.mean_edge_length(), shape.faces)
     diameter = Weave.yarn_diameter.read(spec)
     # Passing a diameter apart where they cross, a strand's thickness short.
     lift = diameter / (2 * Weave.thickness)
@@ -116,7 +124,7 @@ def _from_weave(spec: Spec) -> Result:
         "info": info,
         "notes": [
             (
-                f"Woven over {len(mesh.faces)} faces of cubes: {len(strands)} strands, "
+                f"Woven over {len(mesh.faces)} faces: {len(strands)} strands, "
                 f"each over one and under one in turn, {crossings} crossings."
             )
         ],
@@ -124,14 +132,15 @@ def _from_weave(spec: Spec) -> Result:
 
 
 def _weave_entry() -> Source:
-    from braidpy.weave.examples import CUBE_SHAPES
+    from braidpy.weave.examples import CUBE_SHAPES, SURFACES
 
     entries: list[Entry] = [
         {"name": name, "title": title, "pattern": {"cubes": _cell_text(cells)}}
         for name, (title, cells) in CUBE_SHAPES.items()
     ]
+    entries += [{"name": name, "title": title} for name, (title, _) in SURFACES.items()]
     return {
-        "title": "Woven over cubes",
+        "title": "Woven over a shape",
         "defaults": defaults(*Weave.shown),
         "entries": entries + [{"name": OWN, "title": "Your own cubes…"}],
     }

@@ -13,7 +13,7 @@ import pytest
 from braidpy import Braid
 from braidpy.annulus_braid import cored_word
 from braidpy.weave import Mesh, trace, tube_ring_word, weave
-from braidpy.weave.examples import cube, quad_cylinder, tetrahedron
+from braidpy.weave.examples import SURFACES, cube, quad_cylinder, tetrahedron
 from braidpy.weave.geometry import strand_points
 
 MESHES = {
@@ -180,3 +180,32 @@ def test_an_open_strand_is_drawn_from_rim_to_rim():
         assert len(points) == 2 * len(s.edges) - 1
         assert np.allclose(points[0], mesh.midpoint(s.edges[0]))
         assert np.allclose(points[-1], mesh.midpoint(s.edges[-1]))
+
+
+@pytest.mark.parametrize(
+    "name", list(__import__("braidpy.weave.examples", fromlist=["SURFACES"]).SURFACES)
+)
+def test_every_surface_offered_is_woven_over_from_outside(name):
+    """Each surface the page offers is woven plain — every edge between two
+    faces crossed once over and once under, every strand alternating — its
+    faces turned out, so that over is outside; and the page makes it."""
+    from braidpy.web import build
+
+    mesh = SURFACES[name][1]()
+    middle = mesh.vertices.mean(axis=0)
+    if not any(mesh.is_boundary(e) for e in mesh.edges) and name != "torus":
+        # A closed solid round its middle: every face looks away from it.
+        for f, loop in enumerate(mesh.faces):
+            center = mesh.vertices[list(loop)].mean(axis=0)
+            assert mesh.face_normal(f) @ (center - middle) > 0, (name, f)
+    passes: dict = {}
+    for strand in trace(mesh):
+        overs = [over for over in strand.over if over is not None]
+        assert all(a != b for a, b in itertools.pairwise(overs)), name
+        for e, over in zip(strand.edges, strand.over):
+            passes.setdefault(e, []).append(over)
+    for e, overs in passes.items():
+        expected = [None, None] if mesh.is_boundary(e) else [False, True]
+        assert sorted(overs, key=str) == expected, (name, e)
+    made = build({"source": "weave", "name": name})
+    assert made["info"]["n_strands"] == len(trace(mesh))
