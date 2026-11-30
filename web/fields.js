@@ -236,6 +236,16 @@ const FIELDS = {
       step: 0.5,
       hint: "How much wider than thick a strand is, lying flat on the surface as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
     },
+    {
+      name: "drawn",
+      label: "Drawn",
+      kind: "choice",
+      choices: [
+        ["snug", "Snug: on the surface, touching where they cross"],
+        ["loose", "Loose: smoothed through the crossings, apart"],
+      ],
+      hint: "Snug, each strand lies on the shape as a yarn drawn taut over it would, straight across each face, round each edge, the strand over riding on the one under. Loose, as first drawn.",
+    },
   ],
 };
 
