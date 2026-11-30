@@ -33,8 +33,8 @@ does not take lace machines yet.
 The studio has a form and a 3D view.
 
 - **Made by** picks the source: a braid word; a braid from the mobidai
-  catalogue; an Ashley solid sinnet; a braiding machine; or a Jacquard lace
-  machine. Kumihimo's
+  catalogue; an Ashley solid sinnet; a braiding machine; a Jacquard lace
+  machine; or a braid woven over cubes. Kumihimo's
   `S`/`R` moves are out of the menu for now, but a link to one still makes
   it.
 - A braid word starts from a list of examples — a plait, a twist, a flat
@@ -202,6 +202,15 @@ The studio has a form and a 3D view.
   always, ready to change there: changing a move, its slots, its counts or
   its turn makes it your own, and the catalogued braid stays as it was, to
   choose again.
+- **Woven over cubes** (the front page's **Weave over cubes**) weaves a
+  braid over cubes stacked into a shape — one of those offered, a cross in
+  three dimensions, a staircase, a ring that is a torus, or your own, typed
+  in **Cubes** as `x y z` each: one strip across every edge of the shape's
+  surface, crossing another at its middle, each over one and under one in
+  turn ([braiding over a mesh](mesh_braids.md#what-is-implemented)). Cubes
+  may share a face, not an edge alone, which is refused, naming the two.
+  Nothing is tightened: the surface carries the shape, and the strands lie on
+  it, lifted off where one passes over another.
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
   [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,

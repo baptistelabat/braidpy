@@ -108,6 +108,20 @@ class Mobidai:
     shown = (name, cycles, core)
 
 
+class Weave:
+    """A braid woven over cubes stacked into a shape (braidpy.weave): one of
+    the shapes offered, or your own cubes."""
+
+    name = Text("name", "jack")
+    # Points each strand is drawn through, all strands alike, so that they
+    # grow together.
+    points = 400
+    # The strands' thickness, as a share of how far apart two strands
+    # crossing pass: just short of touching.
+    thickness = 0.9
+    shown = (name,)
+
+
 class Sinnet:
     """An Ashley solid sinnet from the catalogue, or your own."""
 

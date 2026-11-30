@@ -3,7 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Meshes to weave over, oriented so that "over" is outside: the solids
-whose weaves are known, and the tube that weaves a tubular braid."""
+whose weaves are known, cubes stacked into any shape, and the tube that
+weaves a tubular braid."""
 
 from __future__ import annotations
 
@@ -21,20 +22,98 @@ def tetrahedron() -> Mesh:
     return Mesh(vertices, ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)))
 
 
+# A unit cube's faces, each its corners round it seen from outside, a corner
+# numbered x + 2y + 4z; and the neighbour across each face.
+_CUBE_FACES = (
+    ((0, 2, 3, 1), (0, 0, -1)),
+    ((4, 5, 7, 6), (0, 0, 1)),
+    ((0, 1, 5, 4), (0, -1, 0)),
+    ((2, 6, 7, 3), (0, 1, 0)),
+    ((0, 4, 6, 2), (-1, 0, 0)),
+    ((1, 3, 7, 5), (1, 0, 0)),
+)
+
+
+def cubes(cells) -> Mesh:
+    """The surface of cubes stacked side by side: each face of a cube with
+    no cube beyond it, seen from outside.
+
+    Args:
+        cells: The cubes, each ``(x, y, z)`` in whole numbers, a cube of side
+            1 from that corner.
+
+    Returns:
+        The mesh, its normals pointing out.
+
+    Raises:
+        ValueError: If there are no cubes, or two cubes touch along an edge
+            only, which leaves an edge with four faces: not a surface to
+            weave over.  The message names them.
+    """
+    cells = sorted({tuple(int(c) for c in cell) for cell in cells})
+    if not cells:
+        raise ValueError("Cubes to weave over: at least one.")
+    filled = set(cells)
+    for x, y, z in cells:
+        for dx, dy, dz in (
+            (1, 1, 0),
+            (1, -1, 0),
+            (1, 0, 1),
+            (1, 0, -1),
+            (0, 1, 1),
+            (0, 1, -1),
+        ):
+            other = (x + dx, y + dy, z + dz)
+            beside = ((x + dx, y, z), (x, y + dy, z), (x, y, z + dz))
+            if other in filled and not any(
+                b in filled for b in beside if b != (x, y, z)
+            ):
+                raise ValueError(
+                    f"Cubes {(x, y, z)} and {other} touch along an edge only: "
+                    "add a cube beside both, or take one away."
+                )
+    index: dict[tuple[int, int, int], int] = {}
+    faces = []
+    for x, y, z in cells:
+        for loop, (dx, dy, dz) in _CUBE_FACES:
+            if (x + dx, y + dy, z + dz) in filled:
+                continue
+            face = []
+            for corner in loop:
+                at = (x + corner % 2, y + corner // 2 % 2, z + corner // 4)
+                face.append(index.setdefault(at, len(index)))
+            faces.append(tuple(face))
+    vertices = np.array(sorted(index, key=index.__getitem__), float)
+    return Mesh(vertices, tuple(faces))
+
+
 def cube() -> Mesh:
     """The unit cube: it weaves four strands, each passing six edges."""
-    vertices = np.array(
-        [(x, y, z) for z in (0, 1) for y in (0, 1) for x in (0, 1)], float
-    )
-    faces = (
-        (0, 2, 3, 1),  # bottom
-        (4, 5, 7, 6),  # top
-        (0, 1, 5, 4),  # front, y = 0
-        (2, 6, 7, 3),  # back, y = 1
-        (0, 4, 6, 2),  # left, x = 0
-        (1, 3, 7, 5),  # right, x = 1
-    )
-    return Mesh(vertices, faces)
+    return cubes([(0, 0, 0)])
+
+
+#: Shapes of cubes worth weaving over, by name: a title, and the cubes.
+CUBE_SHAPES: dict[str, tuple[str, tuple[tuple[int, int, int], ...]]] = {
+    "cube": ("A cube", ((0, 0, 0),)),
+    "domino": ("Two cubes", ((0, 0, 0), (1, 0, 0))),
+    "ell": ("An L of three", ((0, 0, 0), (1, 0, 0), (0, 1, 0))),
+    "plus": (
+        "A cross of five",
+        ((1, 1, 0), (0, 1, 0), (2, 1, 0), (1, 0, 0), (1, 2, 0)),
+    ),
+    "jack": (
+        "A cross in three dimensions",
+        ((1, 1, 1), (0, 1, 1), (2, 1, 1), (1, 0, 1), (1, 2, 1), (1, 1, 0), (1, 1, 2)),
+    ),
+    "steps": (
+        "A staircase",
+        ((0, 0, 0), (1, 0, 0), (2, 0, 0), (1, 0, 1), (2, 0, 1), (2, 0, 2)),
+    ),
+    "ring": (
+        "A ring of eight: a torus",
+        tuple((x, y, 0) for x in range(3) for y in range(3) if (x, y) != (1, 1)),
+    ),
+}
 
 
 def quad_cylinder(

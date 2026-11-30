@@ -105,7 +105,12 @@ def test_the_catalog_is_listed_before_any_machine_is_loaded():
     assert out.stdout.strip() == "False"
 
 
-@pytest.mark.parametrize("source", sorted(catalog()))
+# Woven over a shape, a braid has nothing that made it to show beside it:
+# no carriers, no disk, no word laid out; the page then shows the braid alone.
+_MADE_BY_NOTHING = {"weave"}
+
+
+@pytest.mark.parametrize("source", sorted(set(catalog()) - _MADE_BY_NOTHING))
 def test_what_made_the_braid_comes_with_it_in_step(source):
     about = catalog()[source]
     result = build(

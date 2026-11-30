@@ -113,3 +113,41 @@ def test_a_mesh_that_cannot_be_woven_over_says_why():
         Mesh(np.eye(5, 3), fin)
     with pytest.raises(ValueError, match="each once"):
         Mesh(np.eye(4, 3), [(0, 1, 1)])
+
+
+def test_cubes_stacked_into_any_shape_are_woven_over():
+    """The surface of stacked cubes, every face seen from outside: each shape
+    offered weaves closed strands only, every edge crossed once over and once
+    under; two cubes touching along an edge only are refused, naming them."""
+    from braidpy.weave.examples import CUBE_SHAPES, cubes
+
+    for name, (_, cells) in CUBE_SHAPES.items():
+        mesh = cubes(cells)
+        assert all(not mesh.is_boundary(e) for e in mesh.edges), name
+        strands = trace(mesh)
+        assert all(s.closed for s in strands), name
+        assert sum(len(s.edges) for s in strands) == 2 * len(mesh.edges), name
+    assert len(cubes(CUBE_SHAPES["ring"][1]).faces) == 32
+    with pytest.raises(
+        ValueError, match=r"\(0, 0, 0\) and \(1, 1, 0\) touch along an edge"
+    ):
+        cubes([(0, 0, 0), (1, 1, 0)])
+
+
+def test_braid_studio_weaves_over_cubes():
+    """The page's source: a shape offered, or your own cubes typed; every
+    strand drawn through as many points, nothing left for the page to
+    tighten."""
+    from braidpy.web import build, catalog
+
+    about = catalog()["weave"]
+    assert about["entries"][-1]["name"] == "custom"
+    result = build({"source": "weave", **about["defaults"]})
+    assert "tighten" not in result
+    lengths = {len(s["points"]) for s in result["strands"]}
+    assert lengths == {len(result["times"])}
+    assert result["info"]["n_strands"] == len(result["strands"])
+    own = build({"source": "weave", "name": "custom", "cubes": "0 0 0, 1 0 0\n2 0 0"})
+    assert own["title"] == "Your own cubes, 3 cubes"
+    with pytest.raises(ValueError, match="three whole numbers"):
+        build({"source": "weave", "name": "custom", "cubes": "0 0"})

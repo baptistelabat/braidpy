@@ -1,0 +1,124 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+"""Braids woven over cubes stacked into a shape (:mod:`braidpy.weave`): one
+strip across every edge of the shape's surface, plain woven, drawn on it.
+
+Nothing is tightened: the surface carries the shape, so the result has no
+tightening for the page to do, and every strand is drawn through as many
+points, from its start, so that they all grow together.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import numpy as np
+
+from braidpy.utils import PALETTE
+from braidpy.web._settings import OWN, Weave
+from braidpy.web._spec import defaults
+from braidpy.web._types import Entry, Info, Result, Source, Spec, Strand
+
+# How many decimals a point is given to, as every result gives them.
+_DECIMALS = 4
+
+
+def _cell_text(cells) -> str:
+    """Cubes as they are typed: ``x y z``, one after another."""
+    return ", ".join(" ".join(str(c) for c in cell) for cell in cells)
+
+
+def _read_cells(text: str) -> list[tuple[int, int, int]]:
+    """Cubes as typed: three whole numbers each, ``x y z``, the cubes
+    separated by commas or new lines."""
+    cells = []
+    for part in text.replace("\n", ",").split(","):
+        if not part.strip():
+            continue
+        numbers = part.split()
+        try:
+            x, y, z = (int(n) for n in numbers)
+        except ValueError:
+            raise ValueError(
+                f"A cube is three whole numbers, x y z, not {part.strip()!r}."
+            ) from None
+        cells.append((x, y, z))
+    return cells
+
+
+def _resampled(points: np.ndarray, n: int) -> np.ndarray:
+    """``n`` points along a curve, evenly by length."""
+    steps = np.linalg.norm(np.diff(points, axis=0), axis=1)
+    reach = np.concatenate([[0.0], np.cumsum(steps)])
+    at = np.linspace(0.0, reach[-1], n)
+    return np.column_stack([np.interp(at, reach, points[:, k]) for k in range(3)])
+
+
+def _from_weave(spec: Spec) -> Result:
+    from braidpy.weave import trace
+    from braidpy.weave.examples import CUBE_SHAPES, cubes
+    from braidpy.weave.geometry import LIFT, smoothed, strand_points
+
+    name = Weave.name.read(spec)
+    if name == OWN:
+        cells = _read_cells(str(spec.get("cubes", "")))
+        title = f"Your own cubes, {len(set(cells))} cubes"
+    elif name in CUBE_SHAPES:
+        title, cells = CUBE_SHAPES[name][0], list(CUBE_SHAPES[name][1])
+    else:
+        raise ValueError(f"Unknown shape {name!r}: one of {sorted(CUBE_SHAPES)}.")
+    mesh = cubes(cells)
+    lift = LIFT * mesh.mean_edge_length()
+    strands = trace(mesh)
+    drawn: list[Strand] = []
+    for k, strand in enumerate(strands):
+        points = _resampled(
+            smoothed(strand_points(mesh, strand, lift), strand.closed), Weave.points
+        )
+        drawn.append(
+            {
+                "name": str(k + 1),
+                "colour": PALETTE[k % len(PALETTE)],
+                "points": np.round(points, _DECIMALS).tolist(),
+            }
+        )
+    crossings = sum(not mesh.is_boundary(e) for e in mesh.edges)
+    info: Info = {
+        "n_strands": len(strands),
+        "crossings": crossings,
+        "components": len(strands),
+    }
+    return {
+        "title": title,
+        "strands": drawn,
+        "times": np.round(np.linspace(0.0, 1.0, Weave.points), _DECIMALS).tolist(),
+        "yarn_diameter": round(Weave.thickness * 2 * lift, _DECIMALS),
+        "info": info,
+        "notes": [
+            (
+                f"Woven over {len(mesh.faces)} faces of cubes: {len(strands)} strands, "
+                f"each over one and under one in turn, {crossings} crossings."
+            )
+        ],
+    }
+
+
+def _weave_entry() -> Source:
+    from braidpy.weave.examples import CUBE_SHAPES
+
+    entries: list[Entry] = [
+        {"name": name, "title": title, "pattern": {"cubes": _cell_text(cells)}}
+        for name, (title, cells) in CUBE_SHAPES.items()
+    ]
+    return {
+        "title": "Woven over cubes",
+        "defaults": defaults(*Weave.shown),
+        "entries": entries + [{"name": OWN, "title": "Your own cubes…"}],
+    }
+
+
+SOURCES: dict[str, tuple[Callable[[], Source], Callable[[Spec], Result]]] = {
+    "weave": (_weave_entry, _from_weave),
+}
