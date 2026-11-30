@@ -6,12 +6,12 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalogue } from "./fields.js?v=14e56890c5";
-import { englishText, tr } from "./i18n.js?v=14e56890c5";
-import { $, round } from "./page.js?v=14e56890c5";
-import { lastResult } from "./scene.js?v=14e56890c5";
-import { writeSpec } from "./spec.js?v=14e56890c5";
-import { pending, submit, worker } from "./workers.js?v=14e56890c5";
+import { catalog } from "./fields.js?v=496ac6746c";
+import { englishText, tr } from "./i18n.js?v=496ac6746c";
+import { $, round } from "./page.js?v=496ac6746c";
+import { lastResult } from "./scene.js?v=496ac6746c";
+import { writeSpec } from "./spec.js?v=496ac6746c";
+import { pending, submit, worker } from "./workers.js?v=496ac6746c";
 
 export function describe(result, seconds) {
   $("about").hidden = false;
@@ -32,6 +32,16 @@ export function describe(result, seconds) {
     ["Pure", info.pure === undefined ? undefined : info.pure ? "yes" : "no"],
     // Pure, and trivial with any one strand out, as the Borromean rings.
     ["Brunnian", info.brunnian === undefined ? undefined : info.brunnian ? "yes" : "no"],
+    [
+      // Which of periodic, reducible or pseudo-Anosov it is
+      // (Nielsen–Thurston); null when the search was too long.
+      "Kind",
+      info.nielsen_thurston === undefined
+        ? undefined
+        : info.nielsen_thurston === null
+          ? "too much to tell"
+          : info.nielsen_thurston,
+    ],
     ["Should look", info.expected_shape && `${info.expected_shape} in cross-section`],
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
@@ -51,7 +61,10 @@ export function describe(result, seconds) {
     ],
     ["Full twists", info.garside && info.garside.full_twists],
     ["Word", info.word, { layout: "row" }],
+    ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
+    // The same braid in band letters, where that is shorter (Braid.band_word).
+    ["Band word", info.band_word, { layout: "band" }],
     [
       "Closest yarns",
       info.closest_approach === undefined
@@ -106,7 +119,7 @@ export function showKin(kin) {
     [
       "Nearest braids",
       kin.near,
-      "Braids of the catalogues most like this one, by their topology — strands, loops, crossings, linking and Alexander polynomial — whatever way each is made",
+      "Braids of the catalogs most like this one, by their topology — strands, loops, crossings, linking and Alexander polynomial — whatever way each is made",
     ],
   ];
   for (const [heading, methods, about] of lists) {
@@ -128,7 +141,7 @@ export function showKin(kin) {
       });
       const from = document.createElement("span");
       from.className = "muted";
-      const source = catalogue[method.source]?.title ?? method.source;
+      const source = catalog[method.source]?.title ?? method.source;
       from.textContent =
         method.distance === undefined ? ` ${source}` : ` ${source} · ${method.distance}`;
       if (method.distance !== undefined) from.title = "How unlike: 0 the same, up to 5";
@@ -232,7 +245,11 @@ export function showMaking(making) {
     "\n";
   item(
     lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
-    muted(` ${lace.gears} gears, ${lace.steps} steps a repeat `),
+    muted(
+      lace.tube
+        ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
+        : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
+    ),
     small("Copy card", (button) => copyText(card, button)),
     small("Download", () => {
       const file = new Blob([card], { type: "text/plain" });
@@ -254,7 +271,8 @@ function wordActions(word, layout, strands) {
   const make = document.createElement("button");
   make.type = "button";
   make.textContent = "Make from it";
-  make.title = `Make this ${layout === "ring" ? "ring word" : "braid word"} as a braid word, once`;
+  const kind = { ring: "ring word", band: "band word" }[layout] ?? "braid word";
+  make.title = `Make this ${kind} as a braid word, once`;
   make.addEventListener("click", () => {
     // The same yarn, for the same look.
     const yarn = lastResult?.yarn_diameter;

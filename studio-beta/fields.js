@@ -2,14 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The form: what each source asks for, filled in from braidpy's catalogue,
+// The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=14e56890c5";
-import { attachEditor, attachShape } from "./editor.js?v=14e56890c5";
-import { attachMachine } from "./machine.js?v=14e56890c5";
-import { $ } from "./page.js?v=14e56890c5";
-import { submit, worker } from "./workers.js?v=14e56890c5";
+import { attachDiagram } from "./diagram.js?v=496ac6746c";
+import { attachEditor, attachShape } from "./editor.js?v=496ac6746c";
+import { attachMachine } from "./machine.js?v=496ac6746c";
+import { $ } from "./page.js?v=496ac6746c";
+import { submit } from "./workers.js?v=496ac6746c";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -39,7 +39,7 @@ const DISK_CORE = {
 };
 
 // What each source asks for.  ``entries`` and ``examples`` come from
-// braidpy's own catalogue once it has loaded.
+// braidpy's own catalog once it has loaded.
 const FIELDS = {
   word: [
     {
@@ -49,13 +49,14 @@ const FIELDS = {
       choices: [
         ["row", "In a row: a braid word"],
         ["ring", "Round a ring: a ring word"],
+        ["band", "Round a circle, any two crossing: a band word"],
       ],
     },
     {
       name: "word",
       label: "Braid word",
       kind: "textarea",
-      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB.",
+      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
     },
     { name: "n_strands", label: "How many", kind: "number", min: 2, max: 32 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
@@ -98,12 +99,6 @@ const FIELDS = {
     },
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 40 },
     DISK_CORE,
-    {
-      kind: "file",
-      label: "Import a braid3d design",
-      accept: ".b3d",
-      hint: "A .b3d file saved by braid3d, read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them.",
-    },
   ],
   sinnet: [
     { name: "name", label: "Sinnet", kind: "entries" },
@@ -206,13 +201,13 @@ const FIELDS = {
   ],
   lace: [
     { name: "name", label: "Lace machine", kind: "entries" },
-    { name: "n_gears", label: "Gears", kind: "number", min: 4, max: 32, step: 2, custom: true },
+    { name: "n_gears", label: "Gears", kind: "number", min: 4, max: 72, step: 2, custom: true },
     {
       name: "card",
       label: "Punchcard",
       kind: "textarea",
       custom: true,
-      hint: "A step a line: the gears turning anticlockwise, then those turning clockwise, a 0 or 1 for each gear from A, for example 1000 0100. A, C, E… turn anticlockwise, B, D, F… clockwise, and two neighbours never turn on the same line. Change it to make your own: the one chosen stays as it is.",
+      hint: "The gears each step turns, a step after another with / between, for example A C / B / -: A, C, E… turn anticlockwise, first, then B, D, F… clockwise; - is a step turning none, and after Z come AA, AB… Or a step a line in 0 and 1, a digit a gear from A: the gears turning anticlockwise, then those turning clockwise, for example 1010 0100. Change it to make your own: the one chosen stays as it is.",
     },
     {
       name: "carriers",
@@ -223,13 +218,23 @@ const FIELDS = {
     CORE,
     { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24 },
   ],
+  weave: [
+    { name: "name", label: "Shape", kind: "entries" },
+    {
+      name: "cubes",
+      label: "Cubes",
+      kind: "textarea",
+      custom: true,
+      hint: "Each cube as x y z, whole numbers, the cubes separated by commas: 0 0 0, 1 0 0. Cubes may share a face, not an edge alone. The strands cross at the middle of every edge of the shape's surface, each over one and under one in turn.",
+    },
+  ],
 };
 
-export let catalogue = null;
+export let catalog = null;
 
 // Set once braidpy has loaded and said what it can make.
-export function setCatalogue(value) {
-  catalogue = value;
+export function setCatalog(value) {
+  catalog = value;
 }
 // Sources left out of the "Made by" menu for now.
 export const UNLISTED = new Set(["kumihimo"]);
@@ -237,7 +242,7 @@ export const UNLISTED = new Set(["kumihimo"]);
 const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace"]);
 
 export function renderFields(source, values = {}) {
-  const about = catalogue[source];
+  const about = catalog[source];
   const defaults = { ...about.defaults, ...values };
   const holder = $("fields");
   holder.replaceChildren();
@@ -265,18 +270,6 @@ export function renderFields(source, values = {}) {
       input = document.createElement("textarea");
       input.rows = 2;
       input.spellcheck = false;
-    } else if (field.kind === "file") {
-      // Read by braidpy (braidpy.web.from_b3d), which fills the fields with
-      // what it holds and makes it.  Unnamed, it is no part of a link.
-      input = document.createElement("input");
-      input.type = "file";
-      input.accept = field.accept;
-      input.addEventListener("change", async () => {
-        const [file] = input.files;
-        if (!file) return;
-        worker.postMessage({ type: "b3d", text: await file.text() });
-        input.value = "";
-      });
     } else {
       input = document.createElement("input");
       input.type = field.kind;
@@ -375,7 +368,7 @@ export function renderFields(source, values = {}) {
 }
 
 // A source's examples, chosen from a list at the top of its fields, as a
-// catalogue's braids are: choosing one makes it.  Changing what it is made
+// catalog's braids are: choosing one makes it.  Changing what it is made
 // of makes it your own.
 function attachExamples(source, examples, holder) {
   const label = document.createElement("label");
