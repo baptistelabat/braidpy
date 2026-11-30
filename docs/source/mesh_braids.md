@@ -57,7 +57,13 @@ that needs no search and no table of tiles:
   {class}`~braidpy.parametric_braid.ParametricBraid`, each strand through the
   middle of the edges it crosses, lifted off the surface along the normal, out
   where it goes over and in where it goes under, and through each segment's
-  middle on the surface.
+  middle on the surface, joined by a Catmull–Rom spline through those points
+  ({func}`~braidpy.weave.geometry.smoothed`), as stage 5 asks: where it crosses
+  another it is as far off the surface as before.
+- **Over cubes** ({func}`~braidpy.weave.examples.cubes`): the surface of cubes
+  stacked side by side, any shape, each face seen from outside — Braid
+  Studio's **Woven over cubes**. Two cubes touching along an edge only leave an
+  edge of four faces, not a surface, and are refused, named.
 - **A woven tube is a braid** ({func}`~braidpy.weave.word.tube_ring_word`): over a
   tube of quads, strands run rim to rim, and read round its axis as a
   machine's braid is, it is the diamond braid — each strand over one, under
@@ -88,10 +94,6 @@ Implementing it brought these out; the stages below are as first written.
 - **At a boundary, a strand ends** — as stage 3 says — rather than turning back
   into the face. The tube braid depends on it: its strands enter at one rim and
   leave at the other.
-- **The strands are straight between their places, for now.** Stage 5 says the
-  tile points are joined by a spline; what is implemented joins them with
-  straight pieces, taken by length along them. A spline can come when a
-  drawing asks for one.
 
 ## Provenance
 

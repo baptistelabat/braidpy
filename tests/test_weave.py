@@ -151,3 +151,15 @@ def test_braid_studio_weaves_over_cubes():
     assert own["title"] == "Your own cubes, 3 cubes"
     with pytest.raises(ValueError, match="three whole numbers"):
         build({"source": "weave", "name": "custom", "cubes": "0 0"})
+def test_an_open_strand_is_drawn_from_rim_to_rim():
+    """A tube's strands are open: each is drawn from the middle of one rim
+    edge to the middle of another, on the surface there, through a crossing
+    point lifted off it at every edge between."""
+    mesh, lift = quad_cylinder(4, 2), 0.05
+    strands = trace(mesh)
+    assert len(weave(mesh).strands) == len(strands) == 8
+    for s in strands:
+        points = strand_points(mesh, s, lift)
+        assert len(points) == 2 * len(s.edges) - 1
+        assert np.allclose(points[0], mesh.midpoint(s.edges[0]))
+        assert np.allclose(points[-1], mesh.midpoint(s.edges[-1]))
