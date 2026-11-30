@@ -57,6 +57,9 @@ SETTLING = [
     "frames.js",
 ]
 SETTLED_CACHE = Path(os.environ.get("BRAID_STUDIO_SETTLED", WEB / ".settled"))
+# Hex digits of a fingerprint naming a version of the page's files, or of a
+# wheel: enough that two versions never share one.
+FINGERPRINT = 10
 # How hard the braids made with the site are gzipped (_compressed): the most,
 # as it costs only the build; a browser unpacks any level as fast.
 GZIP_LEVEL = 9
@@ -101,6 +104,19 @@ PROFILE = WEB / "profile.toml"
 # by the page's menu.
 LOCALES = WEB / "locales"
 THREE = WEB / "node_modules" / "three"
+
+
+def _fingerprinted(wheel: Path) -> str:
+    """A wheel moved into a folder named by its fingerprint, and its path
+    from the wheels' folder.  A wheel keeps its name from one build to the
+    next — braidpy's version — and a browser holding it would install the
+    old one with a new page, whose catalogue then names braids the old
+    braidpy does not know; under a new folder it is a new file.  Its name
+    is kept as it is, which Pyodide reads it by."""
+    fingerprint = hashlib.sha256(wheel.read_bytes()).hexdigest()[:FINGERPRINT]
+    (wheel.parent / fingerprint).mkdir()
+    wheel.rename(wheel.parent / fingerprint / wheel.name)
+    return f"{fingerprint}/{wheel.name}"
 
 
 def _wheel(source: str | Path, out: Path) -> Path:
@@ -207,7 +223,7 @@ def _copy_page(site: Path, about: dict[str, Any]) -> None:
     digest = hashlib.sha256()
     for name, text in texts.items():
         digest.update(name.encode() + b"\0" + text.encode())
-    version = digest.hexdigest()[:10]
+    version = digest.hexdigest()[:FINGERPRINT]
 
     def stamp(named: re.Match) -> str:
         here, name = named.groups()
@@ -392,7 +408,7 @@ def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
         json.dumps(
             {
                 "version": version,
-                "wheels": [braidpy.name, *(w.name for w in own)],
+                "wheels": [_fingerprinted(w) for w in (braidpy, *own)],
             },
             indent=2,
         )

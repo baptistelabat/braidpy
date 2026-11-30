@@ -58,7 +58,9 @@ static files, published with the documentation.
   see [A site of your own](private_sites.md#in-another-language).
 - `web/build.py` assembles the site in `web/site/`. It copies the page, each
   of its files naming the others with the page's version, so a browser never
-  mixes old files with new ones, and three.js; builds the wheels; and writes `catalog.json`, what the page
+  mixes old files with new ones, and three.js; builds the wheels, each in a
+  folder named by its fingerprint (`wheels/manifest.json` names them, and is
+  fetched afresh), so a browser never installs an old braidpy with a new page; and writes `catalog.json`, what the page
   can make — `catalogue.json` too, while sites built before it fetch it —
   and `topologies.json`, the catalogue of braids by topology, made
   once here rather than in every browser.
