@@ -151,6 +151,8 @@ def test_braid_studio_weaves_over_cubes():
     assert own["title"] == "Your own cubes, 3 cubes"
     with pytest.raises(ValueError, match="three whole numbers"):
         build({"source": "weave", "name": "custom", "cubes": "0 0"})
+
+
 def test_an_open_strand_is_drawn_from_rim_to_rim():
     """A tube's strands are open: each is drawn from the middle of one rim
     edge to the middle of another, on the surface there, through a crossing
