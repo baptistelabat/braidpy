@@ -62,7 +62,11 @@ async function init(pyodideUrl) {
   // What braidpy needs is fetched while Python starts, rather than after:
   // numpy, braidpy's wheels and the catalog by topology.
   const base = new URL("wheels/", self.location.href);
-  const manifest = fetch(new URL("manifest.json", base)).then((r) => r.json());
+  // Asked afresh every time: it names the wheels of this build, each under
+  // its own fingerprint (build.py), never an old one the browser kept.
+  const manifest = fetch(new URL("manifest.json", base), { cache: "no-cache" }).then((r) =>
+    r.json(),
+  );
   manifest.then((m) => m.wheels.forEach((wheel) => prefetch(new URL(wheel, base))));
   fetch(pyodideUrl + "pyodide-lock.json")
     .then((r) => r.json())

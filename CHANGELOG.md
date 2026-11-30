@@ -66,6 +66,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- Braid Studio no longer runs an old braidpy with a new page. The wheel
+  kept its name from one build to the next, and a browser that had kept it
+  installed it with a newer catalogue, which then named braids the old
+  braidpy did not know ("Unknown shape 'split'"). Each wheel now lies in a
+  folder named by its fingerprint, and the manifest naming them is fetched
+  afresh.
 - Two samples of different yarns on the very same spot — where a braid laid
   coarsely puts them, or a degenerate one — had no direction between them to
   push along, and stayed stuck on top of each other however long the braid
