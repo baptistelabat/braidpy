@@ -56,6 +56,26 @@ def strand_points(mesh: Mesh, strand: Strand, lift: float) -> np.ndarray:
     return np.array(points)
 
 
+def strand_normals(mesh: Mesh, strand: Strand) -> np.ndarray:
+    """The surface's normal at each point :func:`strand_points` gives: the
+    edge's at an edge, the face's at a segment's middle.  A flat strand
+    lies with its width across it, as a basket's splints do.
+
+    Args:
+        mesh: The mesh.
+        strand: One of its strands.
+
+    Returns:
+        ``(m, 3)``, unit vectors, one per point.
+    """
+    normals: list[np.ndarray] = []
+    for e, (f, _) in zip(strand.edges, strand.faces):
+        normals += [mesh.edge_normal(e), mesh.face_normal(f)]
+    last = strand.edges[0] if strand.closed else strand.edges[-1]
+    normals.append(mesh.edge_normal(last))
+    return np.array(normals)
+
+
 def smoothed(points: np.ndarray, closed: bool, steps: int = SMOOTH_STEPS) -> np.ndarray:
     """A strand's points joined by a Catmull–Rom spline, which passes through
     every one of them: where it crosses another, it is as far off the

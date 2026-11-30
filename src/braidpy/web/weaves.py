@@ -23,6 +23,8 @@ from braidpy.web._types import Entry, Info, Result, Source, Spec, Strand
 
 # How many decimals a point is given to, as every result gives them.
 _DECIMALS = 4
+# A normal's: a thousandth of a radian is more than the eye sees.
+_NORMAL_DECIMALS = 3
 
 
 def _cell_text(cells) -> str:
@@ -48,18 +50,27 @@ def _read_cells(text: str) -> list[tuple[int, int, int]]:
     return cells
 
 
-def _resampled(points: np.ndarray, n: int) -> np.ndarray:
-    """``n`` points along a curve, evenly by length."""
+def _resampled(
+    points: np.ndarray, n: int, alongside: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """``n`` points along a curve, evenly by length, and as many of what goes
+    along with its points (``alongside``, a row each), taken at them."""
     steps = np.linalg.norm(np.diff(points, axis=0), axis=1)
     reach = np.concatenate([[0.0], np.cumsum(steps)])
     at = np.linspace(0.0, reach[-1], n)
-    return np.column_stack([np.interp(at, reach, points[:, k]) for k in range(3)])
+
+    def taken(rows: np.ndarray) -> np.ndarray:
+        return np.column_stack(
+            [np.interp(at, reach, rows[:, k]) for k in range(rows.shape[1])]
+        )
+
+    return taken(points), taken(alongside)
 
 
 def _from_weave(spec: Spec) -> Result:
     from braidpy.weave import trace
     from braidpy.weave.examples import CUBE_SHAPES, cubes
-    from braidpy.weave.geometry import smoothed, strand_points
+    from braidpy.weave.geometry import smoothed, strand_normals, strand_points
 
     name = Weave.name.read(spec)
     if name == OWN:
@@ -76,14 +87,18 @@ def _from_weave(spec: Spec) -> Result:
     strands = trace(mesh)
     drawn: list[Strand] = []
     for k, strand in enumerate(strands):
-        points = _resampled(
-            smoothed(strand_points(mesh, strand, lift), strand.closed), Weave.points
+        points, normals = _resampled(
+            smoothed(strand_points(mesh, strand, lift), strand.closed),
+            Weave.points,
+            smoothed(strand_normals(mesh, strand), strand.closed),
         )
+        normals /= np.linalg.norm(normals, axis=1, keepdims=True)
         drawn.append(
             {
                 "name": str(k + 1),
                 "colour": PALETTE[k % len(PALETTE)],
                 "points": np.round(points, _DECIMALS).tolist(),
+                "normals": np.round(normals, _NORMAL_DECIMALS).tolist(),
             }
         )
     crossings = sum(not mesh.is_boundary(e) for e in mesh.edges)
@@ -97,6 +112,7 @@ def _from_weave(spec: Spec) -> Result:
         "strands": drawn,
         "times": np.round(np.linspace(0.0, 1.0, Weave.points), _DECIMALS).tolist(),
         "yarn_diameter": round(diameter, _DECIMALS),
+        "yarn_width": round(diameter * Weave.width_ratio.read(spec), _DECIMALS),
         "info": info,
         "notes": [
             (

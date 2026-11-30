@@ -138,6 +138,8 @@
 "Your own cubes, {#} cubes" = "Vos propres cubes, {} cubes"
 "Cubes" = "Cubes"
 "Each cube as x y z, whole numbers, the cubes separated by commas: 0 0 0, 1 0 0. Cubes may share a face, not an edge alone. The strands cross at the middle of every edge of the shape's surface, each over one and under one in turn." = "Chaque cube en x y z, des nombres entiers, les cubes séparés par des virgules : 0 0 0, 1 0 0. Des cubes peuvent partager une face, pas seulement une arête. Les brins se croisent au milieu de chaque arête de la surface de la forme, chacun dessus puis dessous tour à tour."
+"Width / thickness" = "Largeur / épaisseur"
+"How much wider than thick a strand is, lying flat on the cubes as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter." = "Combien un brin est plus large qu'épais, posé à plat sur les cubes comme les éclisses d'un panier : 1 pour un fil rond. Son épaisseur est le diamètre du fil."
 "Woven over {#} faces of cubes: {#} strands, each over one and under one in turn, {#} crossings." = "Tissée sur {} faces de cubes : {} brins, chacun dessus puis dessous tour à tour, {} croisements."
 "A cube" = "Un cube"
 "Two cubes" = "Deux cubes"

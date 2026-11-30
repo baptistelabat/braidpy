@@ -227,6 +227,15 @@ const FIELDS = {
       custom: true,
       hint: "Each cube as x y z, whole numbers, the cubes separated by commas: 0 0 0, 1 0 0. Cubes may share a face, not an edge alone. The strands cross at the middle of every edge of the shape's surface, each over one and under one in turn.",
     },
+    {
+      name: "width_ratio",
+      label: "Width / thickness",
+      kind: "number",
+      min: 1,
+      max: 8,
+      step: 0.5,
+      hint: "How much wider than thick a strand is, lying flat on the cubes as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
+    },
   ],
 };
 

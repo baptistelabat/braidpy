@@ -13,6 +13,10 @@ What changed in each release of braidpy.
   (`braidpy.weave.examples.cubes`, `CUBE_SHAPES`), drawn on it, smoothed
   (`weave.geometry.smoothed`, a Catmull–Rom spline through the strand's
   points). Two cubes touching along an edge only are refused, named.
+  The strands are flat, as a basket's splints, lying on the cubes
+  (`weave.geometry.strand_normals`), wider than thick by the **Width /
+  thickness** chosen; the **Yarn diameter** is how far apart they pass
+  crossing.
 - Braids woven over a mesh (`braidpy.weave`): strands laid over the faces
   of any oriented mesh, one strip across every edge, crossing at its middle,
   over and under in turn — a plain weave — and drawn as a `ParametricBraid`

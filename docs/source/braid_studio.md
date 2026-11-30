@@ -212,7 +212,10 @@ The studio has a form and a 3D view.
   Nothing is tightened: the surface carries the shape, and the strands lie on
   it, lifted off where one passes over another, so **Yarn and tightening**
   offers only the **Yarn diameter**, in cube edges: how far apart two
-  strands pass where they cross.
+  strands pass where they cross. The strands are flat, as a basket's
+  splints, lying on the cubes: **Width / thickness** says how much wider
+  than thick, the thickness being the yarn diameter; 1 draws them round.
+  Exported as STL or OBJ, they are flat too.
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
   [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,

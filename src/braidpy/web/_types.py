@@ -72,12 +72,18 @@ class Spec(TypedDict, total=False):
 # ------------------------------------------------------------------ result
 
 
-class Strand(TypedDict):
-    """One yarn: its name and colour, and its centreline, oldest first."""
-
+class _Strand(TypedDict):
     name: str
     colour: str
     points: list[Point]
+
+
+class Strand(_Strand, total=False):
+    """One yarn: its name and colour, and its centreline, oldest first."""
+
+    # A flat yarn's: per point, the way its thickness lies, its width across
+    # it (a basket's splints lie flat on what they cover).
+    normals: list[Point]
 
 
 class Garside(TypedDict):
@@ -265,6 +271,9 @@ class Result(_Result, total=False):
     ashley_shape: ShapeDrawing
     # To make it by its carriers: braidpy.carried.carriers_job.
     carriers: dict[str, Any]
+    # A flat yarn's width, its thickness being yarn_diameter: drawn
+    # elliptical, lying as each strand's normals say.
+    yarn_width: float
 
 
 # --------------------------------------------------------------- catalogue

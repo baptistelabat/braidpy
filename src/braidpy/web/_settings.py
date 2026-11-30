@@ -126,7 +126,10 @@ class Weave:
     yarn_diameter = Number(
         "yarn_diameter", round(2 * thickness * LIFT, 3), low=0.02, high=0.45
     )
-    shown = (name,)
+    # How much wider than thick a strand is, flat as a basket's splint: 1
+    # for a round yarn.
+    width_ratio = Number("width_ratio", 3.0, low=1.0, high=8.0)
+    shown = (name, width_ratio)
 
 
 class Sinnet:

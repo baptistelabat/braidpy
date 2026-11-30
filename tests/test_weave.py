@@ -151,6 +151,17 @@ def test_braid_studio_weaves_over_cubes():
     thick = build({"source": "weave", **about["defaults"], "yarn_diameter": 0.3})
     assert thick["yarn_diameter"] == 0.3
     assert thick["strands"][0]["points"] != result["strands"][0]["points"]
+    # Flat, as a basket's splints: wider than thick by the ratio chosen,
+    # lying as the surface's normal at every point says.
+    assert result["yarn_width"] == pytest.approx(
+        result["yarn_diameter"] * about["defaults"]["width_ratio"]
+    )
+    for strand in result["strands"]:
+        normals = np.array(strand["normals"])
+        assert normals.shape == np.array(strand["points"]).shape
+        assert np.allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-2)
+    round_yarn = build({"source": "weave", **about["defaults"], "width_ratio": 1})
+    assert round_yarn["yarn_width"] == round_yarn["yarn_diameter"]
     own = build({"source": "weave", "name": "custom", "cubes": "0 0 0, 1 0 0\n2 0 0"})
     assert own["title"] == "Your own cubes, 3 cubes"
     with pytest.raises(ValueError, match="three whole numbers"):
