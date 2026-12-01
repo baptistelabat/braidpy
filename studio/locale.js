@@ -348,7 +348,6 @@ export const catalogs = {
 "reducible": "réductible",
 "pseudo-Anosov": "pseudo-Anosov",
 "too much to tell": "trop long à dire",
-"working it out…": "en cours de calcul…",
 "Should look": "Devrait paraître",
 "{} in cross-section": "{} en coupe",
 "Crossings": "Croisements",
