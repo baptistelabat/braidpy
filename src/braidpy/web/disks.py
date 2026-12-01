@@ -243,7 +243,10 @@ def _from_mobidai(spec: Spec) -> Result:
     else:
         raise ValueError(f"No mobidai braid {name!r}: one of {sorted(mobidais)}.")
     config = entry.to_config()
-    cycles = Mobidai.cycles.read(spec)
+    # A catalogued braid's own number of cycles, if it has one.
+    cycles = Mobidai.cycles.read(
+        spec, mobidais[name].cycles if name in mobidais else None
+    )
     diameter = DISK_YARN.read(spec)
     core = _disk_core(spec)
     start, steps = mobidai_steps(config, cycles)
@@ -498,7 +501,9 @@ def _from_sinnet(spec: Spec) -> Result:
     else:
         raise ValueError(f"No sinnet {name!r}: one of {sorted(sinnets)}.")
     called = "Your own" if name == OWN else f"ABOK #{name.split('_')[1]},"
-    return _sinnet_result(sinnet, spec, Sinnet.cycles.read(spec), called)
+    # A catalogued sinnet's own number of cycles, if it has one.
+    own = sinnets[name].cycles if name in sinnets else None
+    return _sinnet_result(sinnet, spec, Sinnet.cycles.read(spec, own), called)
 
 
 def _sinnet_result(sinnet, spec: Spec, cycles: int, called: str) -> Result:
@@ -608,6 +613,9 @@ def _mobidai_entry() -> Source:
         for key, cataloged in _mobidais().items()
         for braid in [cataloged.make()]
     ]
+    for entry, cataloged in zip(entries, _mobidais().values()):
+        if cataloged.cycles:
+            entry["defaults"] = {"cycles": cataloged.cycles}
     return {
         "title": "Kumihimo disk (mobidai)",
         "defaults": defaults(*Mobidai.shown),
@@ -629,6 +637,9 @@ def _sinnet_entry() -> Source:
         for name, cataloged in _sinnets().items()
         for sinnet in [cataloged.make()]
     ]
+    for entry, cataloged in zip(entries, _sinnets().values()):
+        if cataloged.cycles:
+            entry["defaults"] = {"cycles": cataloged.cycles}
     return {
         "title": "Ashley solid sinnet",
         "defaults": defaults(*Sinnet.shown),

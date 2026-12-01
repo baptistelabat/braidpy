@@ -69,11 +69,14 @@ class Entry(Generic[T]):
             moves, a sinnet, a machine.  Nothing is drawn.
         links: Where it comes from, and where it is shown: a book and its
             number, a video, a page.
+        cycles: How many cycles, or repeats, it is shown with, if not its
+            source's default: enough to be longer than it is wide.
     """
 
     title: str
     make: Callable[[], T]
     links: tuple[Link, ...] = ()
+    cycles: int | None = None
 
     @property
     def reference(self) -> str:

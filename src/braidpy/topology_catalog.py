@@ -198,7 +198,8 @@ def methods() -> list[Method]:
         )
     )
     for shaped in listed["shape"].get("examples", []):
-        rest = {k: v for k, v in shaped.items() if k != "title"}
+        # One cycle, to find its topology: not as many as it is shown with.
+        rest = {k: v for k, v in shaped.items() if k not in ("title", "cycles")}
         found.append(
             Method(
                 "shape",
