@@ -386,23 +386,41 @@ def test_snug_strands_lie_on_the_surface_and_touch_where_they_cross(name):
 
 def test_a_snug_strand_runs_straight_across_each_face():
     """Taut over a flat face, a strand is a straight line: seen from above
-    the face, every point of its run there on the line between the middles
-    of the two edges it crosses — the face's geodesic."""
+    the face, every point of its run there on one line — the face's
+    geodesic — from where it leaves one edge's bend to where it reaches the
+    next."""
     from braidpy.weave.snug import snug_strand
 
     mesh = cube()
     for s in trace(mesh):
         points, normals = snug_strand(mesh, s, 0.144)
-        for i, (f, _) in enumerate(s.faces):
+        for f, _ in s.faces:
             normal = mesh.face_normal(f)
-            a = mesh.midpoint(s.edges[i])
-            b = mesh.midpoint(s.edges[(i + 1) % len(s.edges)])
-            run = [p for p, n in zip(points, normals) if np.allclose(n, normal)]
+            run = np.array(
+                [p for p, n in zip(points, normals) if np.allclose(n, normal)]
+            )
             assert len(run) > 2
-            for p in run:
-                foot = p - ((p - a) @ normal) * normal
-                off = np.linalg.norm(np.cross(foot - a, b - a)) / np.linalg.norm(b - a)
-                assert off < 1e-9
+            flat = run - np.outer(run @ normal, normal)
+            _, sizes, _ = np.linalg.svd(flat - flat.mean(axis=0))
+            assert sizes[1] < 1e-9
+
+
+def test_a_snug_strand_bends_nowhere_at_a_corner():
+    """Coming down off the strand it rode over, a strand bends onto the face
+    rather than dropping onto it; round a convex edge it goes on along the
+    edge as it turns, heading as its runs do: no turn from one point to the
+    next is sharp but in a valley, where a taut yarn does kink."""
+    from braidpy.weave.snug import snug_weave
+
+    for name in ("cube", "tube", "rattan_ball"):
+        shape = SNUG_SHAPES[name]
+        mesh = Mesh(shape.vertices / shape.mean_edge_length(), shape.faces)
+        for points, _ in snug_weave(mesh, 0.144):
+            steps = np.diff(points, axis=0)
+            steps = steps[np.linalg.norm(steps, axis=1) > 1e-12]
+            unit = steps / np.linalg.norm(steps, axis=1)[:, None]
+            turns = np.degrees(np.arccos(np.clip((unit[:-1] * unit[1:]).sum(1), -1, 1)))
+            assert turns.max() < 25, name
 
 
 def test_a_snug_tube_still_runs_rim_to_rim_and_the_page_draws_either_way():

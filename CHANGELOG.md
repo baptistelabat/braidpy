@@ -54,6 +54,14 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Snug woven strands are round where a yarn's stiffness would round them,
+  still laid in closed form: coming down off the strand it rode over, a
+  strand bends onto the face (`weave.snug.BEND_RADIUS`) rather than
+  dropping onto it at a right angle, and round a convex edge it goes on
+  along the edge as it turns, meeting the runs on either side heading as
+  they do. The sharpest turn from one point to the next falls from some 82°
+  to 13–20° (49° on the cross in three dimensions, at its valleys); strands
+  stay a diameter apart, and a weave takes as long to lay as before.
 - Braid Studio's catalogued braids are longer where they were short for
   their width: each sinnet, kumihimo disk braid and shape example that,
   settled on a marudai, came out shorter than it is wide now comes with

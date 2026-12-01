@@ -15,17 +15,25 @@ contact — and is laid piece by piece, in order along each strand:
   face: lying on it.
 - **Round each edge it crosses**, an arc about the edge, its normal
   sweeping from the one face's to the other's: hugging a convex edge, where
-  smoothing would cut the corner; across a valley, the one point half a
-  diameter from both faces.
+  smoothing would cut the corner, and going on along the edge as it turns —
+  a short helix — so that it leaves and meets each face's run heading as
+  the run does; across a valley, the one point half a diameter from both
+  faces.
 - **At each crossing**, the strand under on the surface, the strand over a
   whole thickness higher, their centres a diameter apart: touching.  Off
   the crossing the strand over comes down round the one under it, on a
-  circle about it, and lies on the face again beyond — a flat strand, past
+  circle about it, and leaves it on a bend onto the face, tangent to both
+  (:data:`BEND_RADIUS`), as a belt leaves a pulley — a flat strand, past
   its half width first.
+
+So it is round where a yarn's stiffness would round it, by construction:
+nowhere a corner but in a valley, where a taut yarn does kink, and nothing
+moved after it is laid, so that every contact is where the trace says.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Optional
 
 import numpy as np
@@ -45,6 +53,10 @@ FLAT = 1e-9
 #: The least sine of a crossing's angle the strand over is let climb for:
 #: strands crossing nearly along each other would climb without end.
 LEAST_SLANT = 0.3
+#: How tightly a yarn bends, as the radius of its centre's bend, in its
+#: thicknesses: coming down off the strand it rode over, it bends onto the
+#: face no tighter, rather than at a corner.
+BEND_RADIUS = 2.0
 
 
 def _bends_out(mesh: Mesh, e: Edge, before: int, after: int) -> bool:
@@ -56,12 +68,20 @@ def _bends_out(mesh: Mesh, e: Edge, before: int, after: int) -> bool:
 
 
 def _round_edge(
-    mesh: Mesh, e: Edge, before: int, after: int, lying: float, above: float
+    mesh: Mesh,
+    e: Edge,
+    before: int,
+    after: int,
+    lying: float,
+    above: float,
+    heading: tuple[np.ndarray, np.ndarray],
 ) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """The points (and normals) of a strand's centre crossing edge ``e``
     from face ``before`` to face ``after``: ``lying`` off the surface, and
     ``above`` further out — a thickness, over the strand crossing it there,
-    or nothing, under it."""
+    or nothing, under it.  ``heading``: its way across each face, coming
+    and going, so that round a convex edge it goes on along the edge as it
+    turns — a short helix — and meets each face's run heading as it does."""
     middle = mesh.midpoint(e)
     first, last = mesh.face_normal(before), mesh.face_normal(after)
     if float(first @ last) > 1 - FLAT:
@@ -72,11 +92,23 @@ def _round_edge(
         bisector = (first + last) / np.linalg.norm(first + last)
         across = (first + last) / (1 + float(first @ last))
         return [middle + lying * across + above * bisector], [bisector]
+    # How far along the edge the strand goes for each radian it turns about
+    # it, as it heads across each face: the average of the two, the helix's
+    # pitch.
+    along = mesh.vertices[e[1]] - mesh.vertices[e[0]]
+    along /= np.linalg.norm(along)
+    pitch = 0.0
+    for way, normal in zip(heading, (first, last)):
+        across = way - (way @ along) * along - (way @ normal) * normal
+        pitch += float(way @ along) / max(float(np.linalg.norm(across)), FLAT) / 2
+    reach = lying + above
+    turn = math.acos(min(1.0, max(-1.0, float(first @ last))))
     points, normals = [], []
     for s in np.linspace(0.0, 1.0, ARC_STEPS + 1):
         normal = (1 - s) * first + s * last
         normal /= np.linalg.norm(normal)
-        points.append(middle + (lying + above) * normal)
+        drift = (s - 0.5) * turn * reach * pitch
+        points.append(middle + reach * normal + drift * along)
         normals.append(normal)
     return points, normals
 
@@ -92,22 +124,43 @@ def _ramp(
 ) -> np.ndarray:
     """A strand leaving a crossing, as (distance along the face, height off
     it), ``(k, 2)``.  The strand under lies on the face, half its thickness
-    off it; the one over keeps a thickness higher past the under strand's
-    half width, then comes down round its edge, on a circle of one
-    thickness, onto the face.  Crossing it at an angle whose sine is
+    off it.  The one over keeps a thickness higher past the under strand's
+    half width, comes down round its edge on a circle of one thickness, and
+    leaves it on a bend of :data:`BEND_RADIUS` onto the face, tangent to
+    both, as a belt leaves a pulley: never nearer the strand under than a
+    thickness, and nowhere a corner.  Crossing it at an angle whose sine is
     ``slant``, it goes ``1 / slant`` as far along itself to be as far from
-    the one under; within ``room``, as much of the run as it may take,
-    squeezed if there is less."""
+    the one under; within ``room``, as much of the run as it may take, the
+    bend tighter if there is less, squeezed if less still."""
     lying = thickness / 2
     if not over:
         return np.array([[0.0, lying]])
     plateau = max(0.0, (width - thickness) / 2)
-    angles = np.linspace(0.0, np.pi / 2, RAMP_STEPS + 1)
-    along = (plateau + thickness * np.sin(angles)) / slant
+    # The bend's radius, and how far out it meets the face: its centre a
+    # thickness and a radius from the under strand's edge, a radius up.
+    reach = room * slant - plateau
+    bend = BEND_RADIUS * thickness
+    if reach > thickness:
+        bend = min(bend, (reach**2 - thickness**2) / (2 * thickness))
+    else:
+        bend = 0.0
+    out = math.sqrt(thickness**2 + 2 * thickness * bend)
+    # Round the under strand, from its top to where the bend takes over...
+    leaves = math.atan2(out, bend) if bend > 0 else math.pi / 2
+    angles = np.linspace(0.0, leaves, RAMP_STEPS + 1)
+    across = plateau + thickness * np.sin(angles)
     up = thickness * np.cos(angles)
+    # ...then the bend, down onto the face.
+    if bend > 0:
+        sweep = np.linspace(math.acos(bend / (thickness + bend)), 0.0, RAMP_STEPS + 1)[
+            1:
+        ]
+        across = np.concatenate([across, plateau + out - bend * np.sin(sweep)])
+        up = np.concatenate([up, bend - bend * np.cos(sweep)])
     if plateau > 0:
-        along = np.concatenate([[0.0], along])
+        across = np.concatenate([[0.0], across])
         up = np.concatenate([[thickness], up])
+    along = across / slant
     return np.column_stack([along * min(1.0, room / along[-1]), lying + up])
 
 
@@ -175,7 +228,12 @@ def snug_strand(
             neighbor = strand.edges[1] if before is None else strand.edges[-2]
             side = np.sign(float((mesh.midpoint(neighbor) - middle) @ along_edge))
             return [middle + lying * normal + side * width / 2 * along_edge], [normal]
-        return _round_edge(mesh, e, before, after, lying, reach - lying)
+        here = mesh.midpoint(e)
+        coming = here - mesh.midpoint(strand.edges[i - 1])
+        going = mesh.midpoint(strand.edges[(i + 1) % n]) - here
+        return _round_edge(
+            mesh, e, before, after, lying, reach - lying, (coming, going)
+        )
 
     arcs = [at_edge(i) for i in range(n)]
     for i in range(len(strand.faces)):
@@ -210,6 +268,15 @@ def snug_strand(
             thickness,
             width,
             _slant(mesh, f, there, here),
+        )
+        # The ramps no higher than the arcs they come off and go on to: into
+        # a valley the strand bends out in the air, and would dip to climb.
+        leaving[:, 1] = np.minimum(
+            leaving[:, 1], float((arc_points[-1] - mesh.midpoint(here)) @ normal)
+        )
+        arriving[:, 1] = np.minimum(
+            arriving[:, 1],
+            float((arcs[(i + 1) % n][0][0] - mesh.midpoint(there)) @ normal),
         )
         profile = [(d, h) for d, h in leaving[1:]] + [
             (run - d, h) for d, h in arriving[::-1][:-1]

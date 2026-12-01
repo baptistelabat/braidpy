@@ -66,14 +66,20 @@ that needs no search and no table of tiles:
   already names every contact, so the snug shape needs no search and no
   iteration: across each face a straight run half a thickness off it; round
   each convex edge an arc about the edge, where smoothing would cut the
-  corner; in a valley, the one point half a thickness from both faces; and at
-  each crossing the strand under on the surface and the strand over riding on
-  it, their centres a diameter apart — touching — coming down round it onto
-  the face beyond, as far along as the angle they cross at asks. Checked so:
-  every centre at least half a thickness off the surface, where the loose draw
-  goes inside it; a diameter apart at each crossing, where the loose draw holds
-  them a diameter over 0.9; never closer than a diameter anywhere; each run
-  straight across its face. A snug strand is longer than the loose one, not
+  corner, going on along the edge as it turns, a short helix, so that it
+  meets the runs heading as they do; in a valley, the one point half a
+  thickness from both faces; and at each crossing the strand under on the
+  surface and the strand over riding on it, their centres a diameter apart —
+  touching — coming down round it and leaving it on a bend of twice its
+  thickness onto the face beyond, tangent to both, as a belt leaves a pulley,
+  as far along as the angle they cross at asks. It is round where a yarn's
+  stiffness would round it, by construction, and nothing is moved after it
+  is laid. Checked so: every centre at least half a thickness off the
+  surface, where the loose draw goes inside it; a diameter apart at each
+  crossing, where the loose draw holds them a diameter over 0.9; never closer
+  than a diameter anywhere; each run straight across its face; no turn from
+  one point to the next sharper than 25° but in a valley, where a taut yarn
+  does kink. A snug strand is longer than the loose one, not
   shorter: the loose strand under passes inside the shape, the snug one goes
   round its outside. Where a fork is pinched, the faces shrink to nothing and
   no yarn of any thickness fits; there the strands still meet.
