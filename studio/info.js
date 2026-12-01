@@ -6,12 +6,12 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=f595d5917c";
-import { englishText, tr } from "./i18n.js?v=f595d5917c";
-import { $, round } from "./page.js?v=f595d5917c";
-import { lastResult } from "./scene.js?v=f595d5917c";
-import { writeSpec } from "./spec.js?v=f595d5917c";
-import { pending, submit, worker } from "./workers.js?v=f595d5917c";
+import { catalog } from "./fields.js?v=d912fceb97";
+import { englishText, tr } from "./i18n.js?v=d912fceb97";
+import { $, round } from "./page.js?v=d912fceb97";
+import { lastResult } from "./scene.js?v=d912fceb97";
+import { writeSpec } from "./spec.js?v=d912fceb97";
+import { pending, submit, worker } from "./workers.js?v=d912fceb97";
 
 export function describe(result, seconds) {
   $("about").hidden = false;

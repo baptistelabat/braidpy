@@ -26,6 +26,10 @@
   // spot: below any real distance, with no direction between them to push
   // along.  braidpy's SAME_SPOT.
   const SAME_SPOT = 1e-12;
+  // How long, in diameters, a yarn's step between two free levels may grow
+  // as it is pulled taut, unless laid longer: braidpy.take_off.tighten.LONGEST_STEP,
+  // which says why.
+  const LONGEST_STEP = 0.5;
 
   // A tridiagonal system, solved in place by the Thomas algorithm: the
   // forward sweep depends on the matrix only, and is done once.  braidpy's
@@ -264,6 +268,28 @@
     }
 
     const push = new Float64Array(2 * rows);
+    // Each sample and the next along its yarn, both free: from a held end — the
+    // fell, where every yarn comes in to one point, the top, a rigid core —
+    // a yarn takes the step it must.  Endless and tied, not on to the last
+    // level, a copy.
+    const steps = partner && tied ? n - 2 : n - 1;
+    const stepFrom = [];
+    for (let a = 0; a < nYarns; a++) {
+      for (let i = 0; i < steps; i++) {
+        const s = a * n + i;
+        if (free[s] && free[s + 1]) stepFrom.push(s);
+      }
+    }
+    // No longer than LONGEST_STEP, or than laid.
+    const longest = new Float64Array(stepFrom.length);
+    for (let j = 0; j < stepFrom.length; j++) {
+      const s = stepFrom[j];
+      const ax = xy[2 * (s + 1)] - xy[2 * s];
+      const ay = xy[2 * (s + 1) + 1] - xy[2 * s + 1];
+      longest[j] = Math.max(LONGEST_STEP * d, Math.sqrt(ax * ax + ay * ay));
+    }
+    const stepGap = new Float64Array(2 * stepFrom.length);
+    const stepLong = new Uint8Array(stepFrom.length);
     function separate() {
       for (let round = 0; round < 50; round++) {
         push.fill(0);
@@ -308,6 +334,31 @@
             push[2 * t] += -(1 - share) * gx;
             push[2 * t + 1] += -(1 - share) * gy;
           }
+        }
+        // No step along a yarn longer than LONGEST_STEP, or than laid: a
+        // longer one is drawn in, its two samples toward each other — the
+        // first samples' pulls added before the second's, in numpy's order.
+        for (let j = 0; j < stepFrom.length; j++) {
+          const s = stepFrom[j];
+          const ax = xy[2 * (s + 1)] - xy[2 * s];
+          const ay = xy[2 * (s + 1) + 1] - xy[2 * s + 1];
+          const length = Math.sqrt(ax * ax + ay * ay);
+          const over = length - longest[j];
+          stepLong[j] = over > slack ? 1 : 0;
+          if (!stepLong[j]) continue;
+          if (over > worst) worst = over;
+          const size = Math.max(length, 1e-300);
+          // Both free: shared alike.
+          stepGap[2 * j] = (over * (ax / size)) / 2;
+          stepGap[2 * j + 1] = (over * (ay / size)) / 2;
+          push[2 * s] += stepGap[2 * j];
+          push[2 * s + 1] += stepGap[2 * j + 1];
+        }
+        for (let j = 0; j < stepFrom.length; j++) {
+          if (!stepLong[j]) continue;
+          const t = stepFrom[j] + 1;
+          push[2 * t] += -stepGap[2 * j];
+          push[2 * t + 1] += -stepGap[2 * j + 1];
         }
         if (core !== null && core !== undefined) {
           const inner = core + d / 2;
