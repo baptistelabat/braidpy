@@ -48,10 +48,18 @@ from pathlib import Path
 from typing import Any, Optional, cast
 
 from braidpy.web import disks, machines, weaves, words
+from braidpy.web._info import _KIND_LATER, _kind
 from braidpy.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.web._settings import COLORS, OWN
 from braidpy.web._spec import parse_moves, parse_word
-from braidpy.web._types import MachineGeometry, MachineTurned, Result, Source, Spec
+from braidpy.web._types import (
+    Info,
+    MachineGeometry,
+    MachineTurned,
+    Result,
+    Source,
+    Spec,
+)
 from braidpy.web.disks import from_b3d
 from braidpy.web.machines import machine_geometry, machine_origin, machine_turned
 
@@ -95,7 +103,7 @@ from braidpy._renamed import renamed_globals
 __getattr__ = renamed_globals(__name__, {"catalogue": "catalog"})
 
 
-def build(spec: Spec, tighten: bool = True) -> Result:
+def build(spec: Spec, tighten: bool = True, kind_now: bool = True) -> Result:
     """The braid a description makes, as data for a page to draw.
 
     Args:
@@ -108,6 +116,11 @@ def build(spec: Spec, tighten: bool = True) -> Result:
             :func:`~braidpy.take_off.tighten_yarns`'s settings; with
             ``chosen``, which of them the strands' points are, and
             ``centre``, what was taken off them.
+        kind_now: Say which of periodic, reducible or pseudo-Anosov the
+            braid is.  If False, ``info`` says ``kind_later`` instead —
+            the strands to classify on — for a page that draws the braid
+            first and asks :func:`classify` after: a braid of a few dozen
+            crossings can take a minute to classify in a browser.
 
     Returns:
         ``title``; ``strands``, each with its ``name``, ``colour`` and the
@@ -128,11 +141,32 @@ def build(spec: Spec, tighten: bool = True) -> Result:
         raise ValueError(f"Unknown source {source!r}: one of {sorted(_SOURCES)}.")
     later = _PAGE_TIGHTENS.set(not tighten)
     job = _TIGHTENING.set(None)
+    kind = _KIND_LATER.set(not kind_now)
     try:
         return recolored(_SOURCES[source][1](spec), COLORS.read(spec))
     finally:
         _PAGE_TIGHTENS.reset(later)
         _TIGHTENING.reset(job)
+        _KIND_LATER.reset(kind)
+
+
+def classify(info: Info) -> Info:
+    """Which of periodic, reducible or pseudo-Anosov a braid is, as
+    :func:`build` says it with ``kind_now``, for a braid built without.
+
+    Args:
+        info: The braid's ``info``, as :func:`build` gave it.
+
+    Returns:
+        ``nielsen_thurston``, None if there was too much to tell; nothing
+        for a braid :func:`build` left nothing to classify of.
+    """
+    from braidpy.braid import Braid
+
+    n_strands = info.get("kind_later")
+    if not n_strands:
+        return {}
+    return _kind(Braid(tuple(int(g) for g in info["word"].split()), n_strands))
 
 
 def premade_specs() -> list[Spec]:

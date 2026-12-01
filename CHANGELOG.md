@@ -66,6 +66,13 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- Braid Studio draws a braid before saying which of periodic, reducible or
+  pseudo-Anosov it is. Classifying some braids of a few dozen crossings
+  takes seconds natively and a minute in the browser, and the braid waited
+  for it: `1 -2 5 -4 3` on 6 strands, repeated 12 times, only to be told
+  "too much to tell". The card now says "working it out…" and fills in its
+  kind when known (`web.build(..., kind_now=False)`, then `web.classify`).
+  Built in Python, braids are classified as before.
 - Tightening no longer lets yarns pass through each other where it draws one
   into a kink. Contact is looked for between samples, and a yarn pushed one
   way above a level and the other way below it could step two diameters

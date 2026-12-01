@@ -10,12 +10,23 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
+from contextvars import ContextVar
 from typing import Any
 
 import numpy as np
 
-from braidpy.web._settings import MOST_BRAIDS_CLASSIFIED, MOST_CROSSINGS_SHORTENED
+from braidpy.web._settings import (
+    MOST_BRAIDS_CLASSIFIED,
+    MOST_CROSSINGS_CLASSIFIED,
+    MOST_CROSSINGS_SHORTENED,
+    MOST_STRANDS_CLASSIFIED,
+)
 from braidpy.web._types import Info
+
+#: Whether the braid's kind is left for later (:func:`braidpy.web.classify`),
+#: by a page that draws the braid first: some braids of a few dozen crossings
+#: take seconds to classify here, a minute in a browser.
+_KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 
 
 def _braid_info(word: Sequence[int], n_strands: int) -> Info:
@@ -62,25 +73,32 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
                 "full_twists": math.floor((least + most) / 4 + 0.5),
             }
         # Which of periodic, reducible or pseudo-Anosov the braid is
-        # (Nielsen–Thurston): periodicity is cheap, but reducibility asks
-        # the super summit set, exponential at worst — asked of braids of
-        # these strands and crossings at most, and no more braids looked
-        # through than MOST_BRAIDS_CLASSIFIED; past that, no saying.
-        if n_strands <= 8 and len(word) <= 100:
-            from braidpy.conjugacy import SuperSummitSetTooLarge
-
-            if braid.is_periodic():
-                info["nielsen_thurston"] = "periodic"
+        # (Nielsen–Thurston), now or, for a page, later.
+        if (
+            n_strands <= MOST_STRANDS_CLASSIFIED
+            and len(word) <= MOST_CROSSINGS_CLASSIFIED
+        ):
+            if _KIND_LATER.get():
+                info["kind_later"] = n_strands
             else:
-                try:
-                    reducible = braid.is_reducible(limit=MOST_BRAIDS_CLASSIFIED)
-                except SuperSummitSetTooLarge:
-                    info["nielsen_thurston"] = None
-                else:
-                    info["nielsen_thurston"] = (
-                        "reducible" if reducible else "pseudo-Anosov"
-                    )
+                info.update(_kind(braid))
     return info
+
+
+def _kind(braid) -> Info:
+    """Which of periodic, reducible or pseudo-Anosov a braid is
+    (Nielsen–Thurston): periodicity is cheap, but reducibility asks the
+    super summit set, exponential at worst — no more braids looked through
+    than MOST_BRAIDS_CLASSIFIED; past that, no saying (None)."""
+    from braidpy.conjugacy import SuperSummitSetTooLarge
+
+    if braid.is_periodic():
+        return {"nielsen_thurston": "periodic"}
+    try:
+        reducible = braid.is_reducible(limit=MOST_BRAIDS_CLASSIFIED)
+    except SuperSummitSetTooLarge:
+        return {"nielsen_thurston": None}
+    return {"nielsen_thurston": "reducible" if reducible else "pseudo-Anosov"}
 
 
 def _unit(info: Info, word: Sequence[int], n_strands: int, repeated: str) -> Info:
