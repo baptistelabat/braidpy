@@ -1101,23 +1101,44 @@ LINKS: dict[str, tuple[Link, ...]] = {
 # size, in lines, as Braid Studio asks for them, the order of its moves if
 # not the book's alternating one, and the strands added at its corners.
 # "makes": the sinnet so made is the book's braid; otherwise the shape draws
-# its lines, its moves made in another order.
+# its lines, its moves made in another order.  "cycles", where more than
+# three, as for CYCLES: enough to be half as long again as wide.
 DRAWN: dict[str, dict[str, str | int | bool]] = {
-    "abok_3045": {"grid": "triangle", "shape": "triangle", "size": 2, "makes": True},
-    "abok_3047": {"grid": "triangle", "shape": "triangle", "size": 4, "makes": True},
+    "abok_3045": {
+        "grid": "triangle",
+        "shape": "triangle",
+        "size": 2,
+        "cycles": 10,
+        "makes": True,
+    },
+    "abok_3047": {
+        "grid": "triangle",
+        "shape": "triangle",
+        "size": 4,
+        "cycles": 8,
+        "makes": True,
+    },
     "abok_3049": {
         "grid": "triangle",
         "shape": "triangle",
         "size": 4,
         "corners": 1,
+        "cycles": 11,
         "makes": True,
     },
-    "abok_3051": {"grid": "triangle", "shape": "triangle", "size": 6, "makes": True},
+    "abok_3051": {
+        "grid": "triangle",
+        "shape": "triangle",
+        "size": 6,
+        "cycles": 9,
+        "makes": True,
+    },
     "abok_3057": {
         "grid": "triangle",
         "shape": "triangle",
         "size": 2,
         "order": "spaces",
+        "cycles": 6,
         "makes": True,
     },
     "abok_3058": {
@@ -1125,14 +1146,22 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "shape": "triangle",
         "size": 2,
         "order": "spaces",
+        "cycles": 6,
         "makes": True,
     },
-    "abok_3059": {"grid": "triangle", "shape": "triangle", "size": 3, "makes": True},
+    "abok_3059": {
+        "grid": "triangle",
+        "shape": "triangle",
+        "size": 3,
+        "cycles": 7,
+        "makes": True,
+    },
     "abok_3070": {
         "grid": "square",
         "shape": "oblong",
         "size": 2,
         "height": 2,
+        "cycles": 6,
         "makes": False,
     },
     "abok_3071": {
@@ -1141,6 +1170,7 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "size": 6,
         "height": 2,
         "corners": 1,
+        "cycles": 12,
         "makes": True,
     },
     "abok_3072": {
@@ -1149,15 +1179,29 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "size": 10,
         "height": 2,
         "corners": 1,
+        "cycles": 12,
         "makes": True,
     },
-    "abok_3073": {"grid": "diagonal", "shape": "square", "size": 6, "makes": False},
-    "abok_3074": {"grid": "diagonal", "shape": "square", "size": 8, "makes": False},
+    "abok_3073": {
+        "grid": "diagonal",
+        "shape": "square",
+        "size": 6,
+        "cycles": 9,
+        "makes": False,
+    },
+    "abok_3074": {
+        "grid": "diagonal",
+        "shape": "square",
+        "size": 8,
+        "cycles": 10,
+        "makes": False,
+    },
     "abok_3075": {
         "grid": "diagonal",
         "shape": "oblong",
         "size": 10,
         "height": 2,
+        "cycles": 12,
         "makes": False,
     },
     # Its lines halfway between crossings, a little irregular, as the book
@@ -1167,8 +1211,58 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "shape": "oblong",
         "size": 3,
         "height": 5,
+        "cycles": 7,
         "makes": False,
     },
+}
+
+
+# How many cycles of a sinnet Braid Studio shows, where more than its source's
+# three: enough that, settled on a marudai, it is half as long again as it is
+# wide (measured on the braids made with the site), twelve at most.
+CYCLES: dict[str, int] = {
+    "abok_2965": 11,
+    "abok_2999": 4,
+    "abok_3021": 4,
+    "abok_3042": 7,
+    "abok_3043": 8,
+    "abok_3044": 6,
+    "abok_3045": 10,
+    "abok_3046": 11,
+    "abok_3047": 8,
+    "abok_3048": 7,
+    "abok_3049": 11,
+    "abok_3050": 12,
+    "abok_3051": 9,
+    "abok_3052": 8,
+    "abok_3053": 11,
+    "abok_3054": 10,
+    "abok_3055": 9,
+    "abok_3056": 10,
+    "abok_3057": 6,
+    "abok_3058": 6,
+    "abok_3059": 6,
+    "abok_3060": 9,
+    "abok_3061": 11,
+    "abok_3062": 10,
+    "abok_3063": 5,
+    "abok_3064": 8,
+    "abok_3065": 5,
+    "abok_3066": 12,
+    "abok_3068": 8,
+    "abok_3069": 8,
+    "abok_3070": 7,
+    "abok_3071": 12,
+    "abok_3072": 12,
+    "abok_3073": 9,
+    "abok_3074": 11,
+    "abok_3075": 12,
+    "abok_3076": 12,
+    "abok_3077": 8,
+    "abok_3078": 7,
+    "abok_3079": 5,
+    "abok_3080": 6,
+    "abok_3081": 6,
 }
 
 
@@ -1178,6 +1272,7 @@ def _entry(name: str, sinnet: AshleySolidSinnet) -> Entry[AshleySolidSinnet]:
         title=f"ABOK #{number}, {sinnet.n_strands}-strand {sinnet.shape or 'sinnet'}",
         make=lambda: sinnet,
         links=(ashley(number), *LINKS.get(name, ())),
+        cycles=CYCLES.get(name),
     )
 
 

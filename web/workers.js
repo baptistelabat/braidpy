@@ -11,7 +11,7 @@ import { onChosen, rebase } from "./colours.js";
 import { showMaking, showKin } from "./info.js";
 import * as THREE from "three";
 import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js";
-import { UNLISTED, catalog, renderFields, setCatalog } from "./fields.js";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js";
 import { unpack } from "./frames.js";
 import { machineShapes, machineWanted } from "./machine.js";
 import { $ } from "./page.js";
@@ -232,7 +232,8 @@ async function premadeFor(spec) {
     const made = entry.spec;
     if (made.source !== spec.source) continue;
     const settings = new Set([...Object.keys(made), ...Object.keys(spec)].filter((k) => !PAGE_ONLY.has(k)));
-    const as = (from, k) => (k in from ? from[k] : defaults[k]);
+    // As asked, else the braid's own, else the source's.
+    const as = (from, k) => (k in from ? from[k] : (entryDefaults(spec.source, from.name)[k] ?? defaults[k]));
     if ([...settings].every((k) => same(as(spec, k), as(made, k)))) return entry;
   }
   return null;

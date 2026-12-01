@@ -54,6 +54,15 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Braid Studio's catalogued braids are longer where they were short for
+  their width: each sinnet, kumihimo disk braid and shape example that,
+  settled on a marudai, came out shorter than it is wide now comes with
+  cycles of its own, enough to be half as long again as wide (twelve at
+  most for a sinnet or a shape). They are kept with the braids
+  (`catalog.Entry.cycles`, `solid_sinnets_catalog.CYCLES`,
+  `mobidai_catalog.CYCLES`, a shape example's `cycles`), offered to the page
+  as the braid's own default, and the front page's pictures show them so.
+  Cycles given in a link are made as asked.
 - Braid Studio is built faster. A pull request builds and tries the page
   without the braids made with the site, in minutes rather than up to an
   hour. On `develop` and for a beta, the front page's pictures are kept

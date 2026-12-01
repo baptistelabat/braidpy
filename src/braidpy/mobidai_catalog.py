@@ -370,25 +370,38 @@ UNERI_MARU_GENJI = CatalogedMobidai(
 CatalogedBraid = CatalogedMobidai
 
 
-def _entry(braid: CatalogedMobidai) -> Entry[CatalogedMobidai]:
+# How many cycles of a braid Braid Studio shows, where more than its source's
+# six: enough that, settled on a marudai, it is half as long again as it is
+# wide (measured on the braids made with the site).
+CYCLES: dict[str, int] = {
+    "HIRA_NAIKI": 7,
+    "NAIKI": 7,
+    "SEVEN_ON_EIGHT": 14,
+    "SIXTEEN_STRANDS": 7,
+    "TWELVE_STRANDS": 7,
+}
+
+
+def _entry(braid: CatalogedMobidai, name: str) -> Entry[CatalogedMobidai]:
     return Entry(
         title=braid.name[0].upper() + braid.name[1:],
         make=lambda: braid,
         links=(
             Link(braid.source, "book" if braid.source == DELAGE_CALVET else "post"),
         ),
+        cycles=CYCLES.get(name),
     )
 
 
 CATALOG: dict[str, Entry[CatalogedMobidai]] = {
-    "KONGO_8": _entry(KONGO_8),
-    "SEVEN_ON_EIGHT": _entry(SEVEN_ON_EIGHT),
-    "TWELVE_STRANDS": _entry(TWELVE_STRANDS),
-    "SIXTEEN_STRANDS": _entry(SIXTEEN_STRANDS),
-    "EDO_YATSU": _entry(EDO_YATSU),
-    "NAIKI": _entry(NAIKI),
-    "HIRA_NAIKI": _entry(HIRA_NAIKI),
-    "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI),
+    "KONGO_8": _entry(KONGO_8, "KONGO_8"),
+    "SEVEN_ON_EIGHT": _entry(SEVEN_ON_EIGHT, "SEVEN_ON_EIGHT"),
+    "TWELVE_STRANDS": _entry(TWELVE_STRANDS, "TWELVE_STRANDS"),
+    "SIXTEEN_STRANDS": _entry(SIXTEEN_STRANDS, "SIXTEEN_STRANDS"),
+    "EDO_YATSU": _entry(EDO_YATSU, "EDO_YATSU"),
+    "NAIKI": _entry(NAIKI, "NAIKI"),
+    "HIRA_NAIKI": _entry(HIRA_NAIKI, "HIRA_NAIKI"),
+    "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI, "UNERI_MARU_GENJI"),
 }
 # Then the braids installed packages add (braidpy.catalog.extended).
 CATALOG = extended("mobidai_catalog", CATALOG)

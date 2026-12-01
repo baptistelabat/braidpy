@@ -199,7 +199,6 @@ class Shape:
     # What makes the braid what it is: two descriptions alike in these are
     # of one braid (braidpy.topology_catalog).
     defining = (grid, shape, size, height, cells, order, turned, extra, corners)
-    # Braids made so, offered as they come, each as it is described.
     # Braids made so, offered as they come, each as it is described,
     # after the book's that a shape draws (solid_sinnets_catalog.DRAWN).
     examples: ClassVar[list[dict[str, Default]]] = [
@@ -208,6 +207,7 @@ class Shape:
             "grid": "triangle",
             "shape": "hexagon",
             "size": 3,
+            "cycles": 7,
         },
         {
             "title": "Square, 4 lines a side",
@@ -215,6 +215,7 @@ class Shape:
             "shape": "oblong",
             "size": 4,
             "height": 4,
+            "cycles": 5,
         },
         {
             "title": "Parallelogram, 4 by 6 lines, #3078 made larger",
@@ -222,6 +223,7 @@ class Shape:
             "shape": "oblong",
             "size": 4,
             "height": 6,
+            "cycles": 8,
         },
         {
             "title": "Parallelogram, 3 by 8 lines, #3078 made longer",
@@ -229,6 +231,7 @@ class Shape:
             "shape": "oblong",
             "size": 3,
             "height": 8,
+            "cycles": 8,
         },
         {
             "title": "L, 5 lines, its arms 2 thick",
@@ -236,6 +239,7 @@ class Shape:
             "shape": "L",
             "size": 5,
             "height": 2,
+            "cycles": 11,
         },
         {
             "title": "U, 6 lines, its arms 2 thick",
@@ -243,6 +247,7 @@ class Shape:
             "shape": "U",
             "size": 6,
             "height": 2,
+            "cycles": 12,
         },
         {
             "title": "Hollow square, 6 lines, its sides 2 thick",
@@ -257,6 +262,7 @@ class Shape:
             "shape": "frame",
             "size": 7,
             "height": 3,
+            "cycles": 8,
         },
     ]
 

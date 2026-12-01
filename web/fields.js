@@ -260,9 +260,18 @@ export const UNLISTED = new Set(["kumihimo"]);
 // Sources whose catalogued braids always show what they are made of.
 const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace"]);
 
+// A catalogued braid's own settings where not its source's (its cycles).
+export function entryDefaults(source, name) {
+  const about = catalog?.[source];
+  if (!about?.entries) return {};
+  const chosen = name ?? about.defaults.name;
+  return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
+}
+
 export function renderFields(source, values = {}) {
   const about = catalog[source];
-  const defaults = { ...about.defaults, ...values };
+  // As asked, else the braid's own, else the source's.
+  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
   const numbers = [];
@@ -367,6 +376,11 @@ export function renderFields(source, values = {}) {
       } else {
         previous = entries.value;
         if (always) fill(entries.value);
+      }
+      // Each catalogued braid with its own settings, its cycles.
+      for (const [key, value] of Object.entries(entryDefaults(source, entries.value))) {
+        const input = holder.querySelector(`[name=${key}]`);
+        if (input) input.value = value;
       }
     });
     showCustom(entries.value === "custom" || always);

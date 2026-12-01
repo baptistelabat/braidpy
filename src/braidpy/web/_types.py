@@ -307,6 +307,9 @@ class Entry(TypedDict, total=False):
     title: str
     shape: str | None
     pattern: dict[str, Default]
+    # Its own settings where not its source's: its cycles, enough for it to
+    # be longer than wide.
+    defaults: dict[str, Default]
 
 
 class _Source(TypedDict):

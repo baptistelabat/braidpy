@@ -10,6 +10,7 @@ import pytest
 from web_checks import check
 
 from braidpy.web import build, catalog
+from braidpy.web._settings import Sinnet
 
 
 def test_a_kumihimo_pattern():
@@ -184,10 +185,17 @@ def test_a_braid_says_how_many_repeats_were_made(spec, made):
 
 @pytest.mark.parametrize("source", ["kumihimo", "mobidai", "sinnet"])
 def test_a_disk_braid_made_from_its_catalog_defaults_is_made_by_default(source):
-    """The page starts from the catalog's defaults; a description that
-    gives none of them makes the same braid: both read one table."""
+    """The page starts from the catalog's defaults, and the braid's own where
+    it has any (its cycles); a description that gives none of them makes the
+    same braid: both read one table."""
+    about = catalog()[source]
+    name = about["defaults"].get("name")
+    own = next(
+        (e.get("defaults", {}) for e in about.get("entries", []) if e["name"] == name),
+        {},
+    )
     given = build(
-        {"source": source, **catalog()[source]["defaults"], "iterations": 1},
+        {"source": source, **about["defaults"], **own, "iterations": 1},
         tighten=False,
     )
     assumed = build({"source": source, "iterations": 1}, tighten=False)
@@ -345,3 +353,21 @@ def test_a_shape_s_cells_are_its_own():
     assert sum(c["in"] for c in drawn["cells"]) == 3
     assert "1,1" in [c["name"] for c in drawn["cells"] if not c["in"]]
     assert len(drawn["outline"]) == 6
+
+
+def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
+    """A catalogued sinnet short for its width comes with cycles of its own,
+    enough to be longer than wide, offered with it to the page; asked for
+    other cycles, it is made so."""
+    from braidpy.solid_sinnets_catalog import CATALOG
+
+    own = CATALOG["abok_3072"].cycles
+    assert own and own > Sinnet.cycles.default
+    entry = next(e for e in catalog()["sinnet"]["entries"] if e["name"] == "abok_3072")
+    assert entry["defaults"] == {"cycles": own}
+    assert (
+        build({"source": "sinnet", "name": "abok_3072"}, tighten=False)["info"]["made"]
+        == own
+    )
+    asked = build({"source": "sinnet", "name": "abok_3072", "cycles": 3}, tighten=False)
+    assert asked["info"]["made"] == 3
