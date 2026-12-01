@@ -6,14 +6,18 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=d912fceb97";
-import { englishText, tr } from "./i18n.js?v=d912fceb97";
-import { $, round } from "./page.js?v=d912fceb97";
-import { lastResult } from "./scene.js?v=d912fceb97";
-import { writeSpec } from "./spec.js?v=d912fceb97";
-import { pending, submit, worker } from "./workers.js?v=d912fceb97";
+import { catalog } from "./fields.js?v=26b650f5d3";
+import { englishText, tr } from "./i18n.js?v=26b650f5d3";
+import { $, round } from "./page.js?v=26b650f5d3";
+import { lastResult } from "./scene.js?v=26b650f5d3";
+import { writeSpec } from "./spec.js?v=26b650f5d3";
+import { pending, submit, worker } from "./workers.js?v=26b650f5d3";
+
+// The braid the card describes, to describe again when its kind comes.
+let described = null;
 
 export function describe(result, seconds) {
+  described = { result, seconds };
   $("about").hidden = false;
   $("title").textContent = result.title;
   const info = result.info;
@@ -37,7 +41,9 @@ export function describe(result, seconds) {
       // (Nielsen–Thurston); null when the search was too long.
       "Kind",
       info.nielsen_thurston === undefined
-        ? undefined
+        ? info.kind_later
+          ? "working it out…"
+          : undefined
         : info.nielsen_thurston === null
           ? "too much to tell"
           : info.nielsen_thurston,
@@ -101,6 +107,15 @@ export function describe(result, seconds) {
       return item;
     }),
   );
+}
+
+// The braid's kind, worked out after it was drawn (braidpy.web.classify):
+// the card described again with it.
+export function showKind(kind) {
+  if (!described || !kind) return;
+  Object.assign(described.result.info, kind);
+  delete described.result.info.kind_later;
+  describe(described.result, described.seconds);
 }
 
 // The braid's kin (braidpy.topology_catalog.for_page): every other way of

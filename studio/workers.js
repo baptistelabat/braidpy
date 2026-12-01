@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=d912fceb97";
-import { showMaking, showKin } from "./info.js?v=d912fceb97";
+import { onChosen, rebase } from "./colours.js?v=26b650f5d3";
+import { showKin, showKind, showMaking } from "./info.js?v=26b650f5d3";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=d912fceb97";
-import { UNLISTED, catalog, renderFields, setCatalog } from "./fields.js?v=d912fceb97";
-import { unpack } from "./frames.js?v=d912fceb97";
-import { machineShapes, machineWanted } from "./machine.js?v=d912fceb97";
-import { $ } from "./page.js?v=d912fceb97";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=d912fceb97";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=d912fceb97";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=26b650f5d3";
+import { UNLISTED, catalog, renderFields, setCatalog } from "./fields.js?v=26b650f5d3";
+import { unpack } from "./frames.js?v=26b650f5d3";
+import { machineShapes, machineWanted } from "./machine.js?v=26b650f5d3";
+import { $ } from "./page.js?v=26b650f5d3";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=26b650f5d3";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=26b650f5d3";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -37,7 +37,7 @@ let b3dAsked = null;
 let b3dCount = 0;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=d912fceb97");
+  settler = new Worker("settle.js?v=26b650f5d3");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -101,6 +101,17 @@ function fromBraidpy({ data }) {
 const AT_ONCE = "Made with the site: shown at once.";
 let shownAtOnce = 0;
 
+// A braid's kind (braidpy.web.classify), worked out after it was drawn,
+// kept by its description as its kin are, and put into its info when it is
+// shown again.
+const kindOf = new Map();
+function withKind(result, key) {
+  const found = key && kindOf.get(key);
+  if (!found || !result?.info) return;
+  Object.assign(result.info, found);
+  delete result.info.kind_later;
+}
+
 function heard(data) {
   if (data.type === "status") {
     setStatus(shownAtOnce && shownAtOnce === pending ? `${AT_ONCE} ${data.text}` : data.text);
@@ -124,6 +135,12 @@ function heard(data) {
     submit();
   } else if (data.type === "sinnet") {
     document.dispatchEvent(new CustomEvent("braid-sinnet", { detail: data }));
+  } else if (data.type === "kind") {
+    if (keys.has(data.id)) {
+      kindOf.set(keys.get(data.id), data.kind);
+      if (kindOf.size > KEEP) kindOf.delete(kindOf.keys().next().value);
+    }
+    if (data.id === pending) showKind(data.kind);
   } else if (data.type === "kin") {
     if (data.id !== pending) return;
     if (keys.has(data.id)) {
@@ -150,6 +167,7 @@ function heard(data) {
     topAtFrame(data.frame);
   } else if (data.type === "laid") {
     if (data.id !== pending) return;
+    withKind(data.result, keys.get(data.id));
     // For what draws a braid's making beside the form (editor.js).
     document.dispatchEvent(new CustomEvent("braid-laid", { detail: data.result }));
     // Settling sends the braid as it goes: the view stays put.
@@ -157,6 +175,8 @@ function heard(data) {
     show(data.result, null, shownLaid === data.id);
   } else if (data.type === "result") {
     if (data.id !== pending) return;
+    // Its kind, if worked out while it was being settled.
+    withKind(data.result, keys.get(data.id));
     if (keys.has(data.id) && (data.seconds || data.premade)) {
       madeBefore.set(keys.get(data.id), data.result);
       if (madeBefore.size > KEEP) madeBefore.delete(madeBefore.keys().next().value);
