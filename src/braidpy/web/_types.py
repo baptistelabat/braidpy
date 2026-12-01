@@ -139,6 +139,9 @@ class Info(TypedDict, total=False):
     # (Nielsen–Thurston): None when the super summit set was too big to
     # look through.
     nielsen_thurston: str | None
+    # Its kind left for later (braidpy.web.classify), by a page drawing the
+    # braid first: the strands to classify it on.
+    kind_later: int
     closest_approach: float
     expected_shape: str
     collision: Collision

@@ -35,6 +35,11 @@ MOST_CROSSINGS_SHORTENED = 300
 # (Braid.is_reducible): past it, the card says it cannot tell.
 MOST_BRAIDS_CLASSIFIED = 200
 
+# The most strands, and the most crossings, of a braid whose kind is asked:
+# reducibility asks the super summit set, exponential at worst.
+MOST_STRANDS_CLASSIFIED = 8
+MOST_CROSSINGS_CLASSIFIED = 100
+
 # ------------------------------------------------------------- braid words
 
 

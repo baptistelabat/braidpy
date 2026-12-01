@@ -288,3 +288,19 @@ def test_a_braid_made_with_the_site_is_the_braid_made_for_the_page(
         assert (tmp_path / "again" / entry["file"]).read_text() == (
             tmp_path / entry["file"]
         ).read_text()
+
+
+def test_a_page_has_the_braid_first_and_its_kind_after():
+    """Built for a page that draws the braid first, its kind (Nielsen–Thurston)
+    is left for later — seconds natively for this braid of 60 crossings, a
+    minute in a browser — and classify says what build would have said."""
+    from braidpy import web
+
+    spec = {"source": "word", "word": "1 -2 1 -2", "n_strands": 3, "repeat": 3}
+    now = web.build(spec)["info"]
+    later = web.build(spec, tighten=False, kind_now=False)["info"]
+    assert "nielsen_thurston" not in later
+    assert later["kind_later"] == 3
+    assert web.classify(later) == {"nielsen_thurston": now["nielsen_thurston"]}
+    # Nothing to classify, nothing said.
+    assert web.classify(now) == {}
