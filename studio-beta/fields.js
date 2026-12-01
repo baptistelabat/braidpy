@@ -5,11 +5,11 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=ecdbc798cd";
-import { attachEditor, attachShape } from "./editor.js?v=ecdbc798cd";
-import { attachMachine } from "./machine.js?v=ecdbc798cd";
-import { $ } from "./page.js?v=ecdbc798cd";
-import { submit } from "./workers.js?v=ecdbc798cd";
+import { attachDiagram } from "./diagram.js?v=505e0dc97d";
+import { attachEditor, attachShape } from "./editor.js?v=505e0dc97d";
+import { attachMachine } from "./machine.js?v=505e0dc97d";
+import { $ } from "./page.js?v=505e0dc97d";
+import { submit } from "./workers.js?v=505e0dc97d";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -260,9 +260,18 @@ export const UNLISTED = new Set(["kumihimo"]);
 // Sources whose catalogued braids always show what they are made of.
 const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace"]);
 
+// A catalogued braid's own settings where not its source's (its cycles).
+export function entryDefaults(source, name) {
+  const about = catalog?.[source];
+  if (!about?.entries) return {};
+  const chosen = name ?? about.defaults.name;
+  return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
+}
+
 export function renderFields(source, values = {}) {
   const about = catalog[source];
-  const defaults = { ...about.defaults, ...values };
+  // As asked, else the braid's own, else the source's.
+  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
   const numbers = [];
@@ -367,6 +376,11 @@ export function renderFields(source, values = {}) {
       } else {
         previous = entries.value;
         if (always) fill(entries.value);
+      }
+      // Each catalogued braid with its own settings, its cycles.
+      for (const [key, value] of Object.entries(entryDefaults(source, entries.value))) {
+        const input = holder.querySelector(`[name=${key}]`);
+        if (input) input.value = value;
       }
     });
     showCustom(entries.value === "custom" || always);

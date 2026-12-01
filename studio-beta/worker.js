@@ -22,6 +22,7 @@
 //                {type: "laid", id, result, job, settle, twist}
 //                  the braid as laid, for settle.js to settle
 //                {type: "kin", id, kin}
+//                {type: "kind", id, kind}
 //                {type: "making", id, making}
 //                  the braid made other ways: a kumihimo disk's moves and a
 //                  lace machine's punchcard (braidpy.making.for_page)
@@ -62,7 +63,11 @@ async function init(pyodideUrl) {
   // What braidpy needs is fetched while Python starts, rather than after:
   // numpy, braidpy's wheels and the catalog by topology.
   const base = new URL("wheels/", self.location.href);
-  const manifest = fetch(new URL("manifest.json", base)).then((r) => r.json());
+  // Asked afresh every time: it names the wheels of this build, each under
+  // its own fingerprint (build.py), never an old one the browser kept.
+  const manifest = fetch(new URL("manifest.json", base), { cache: "no-cache" }).then((r) =>
+    r.json(),
+  );
   manifest.then((m) => m.wheels.forEach((wheel) => prefetch(new URL(wheel, base))));
   fetch(pyodideUrl + "pyodide-lock.json")
     .then((r) => r.json())
@@ -125,7 +130,7 @@ async function build(id, spec) {
     // braidpy lays the yarns and says how to tighten them; the tightening
     // itself, the slow part, is done in settle.js.
     const text = await pyodide.runPythonAsync(
-      "json.dumps(web.build(json.loads(spec_json), tighten=False))",
+      "json.dumps(web.build(json.loads(spec_json), tighten=False, kind_now=False))",
     );
     result = JSON.parse(text);
   } catch (error) {
@@ -135,6 +140,20 @@ async function build(id, spec) {
   laid(id, spec, result);
   await kin(id, result.info);
   await making(id, result.info);
+  await kind(id, result.info);
+}
+
+// Which of periodic, reducible or pseudo-Anosov the braid is, once it is
+// drawn: seconds for some braids of a few dozen crossings, a minute here.
+async function kind(id, info) {
+  if (!info.kind_later || id !== latest) return;
+  pyodide.globals.set("info_json", JSON.stringify(info));
+  try {
+    const text = await pyodide.runPythonAsync("json.dumps(web.classify(json.loads(info_json)))");
+    self.postMessage({ type: "kind", id, kind: JSON.parse(text) });
+  } catch {
+    // Nothing shown.
+  }
 }
 
 // The braid as braidpy laid it — here, or when the site was built — handed
