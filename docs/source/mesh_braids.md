@@ -63,20 +63,28 @@ that needs no search and no table of tiles:
 - **Snug** ({func}`~braidpy.weave.snug.snug_weave`): drawn as yarns drawn taut over
   the shape lie, rather than loose. A taut yarn on a rigid surface follows a
   geodesic — across a flat face, a straight line — and the weave's trace
-  already names every contact, so the snug shape needs no search and no
-  iteration: across each face a straight run half a thickness off it; round
+  already names every contact, so the snug shape is laid in closed form, no
+  search: across each face a straight run half a thickness off it; round
   each convex edge an arc about the edge, where smoothing would cut the
   corner; in a valley, the one point half a thickness from both faces; and at
   each crossing the strand under on the surface and the strand over riding on
   it, their centres a diameter apart — touching — coming down round it onto
-  the face beyond, as far along as the angle they cross at asks. Checked so:
-  every centre at least half a thickness off the surface, where the loose draw
-  goes inside it; a diameter apart at each crossing, where the loose draw holds
-  them a diameter over 0.9; never closer than a diameter anywhere; each run
-  straight across its face. A snug strand is longer than the loose one, not
-  shorter: the loose strand under passes inside the shape, the snug one goes
-  round its outside. Where a fork is pinched, the faces shrink to nothing and
-  no yarn of any thickness fits; there the strands still meet.
+  the face beyond, as far along as the angle they cross at asks.
+  Then the laid shape is relaxed, as a yarn's own stiffness would settle it:
+  each point drawn toward its neighbours' average — none of it along the
+  strand, for bending shortens no yarn — and pressed back out of the faces
+  and off the strand each rides over, till the corners the pieces met at are
+  bent round. The crossings' points hold: over and under meet a diameter
+  apart, and stay so. Where two strands' relaxed shapes would come nearer
+  than a diameter, they are pressed apart, an open strand's rim ends staying
+  put. Checked so: every centre at least half a thickness off the surface,
+  where the loose draw goes inside it; a diameter apart at each crossing,
+  where the loose draw holds them a diameter over 0.9; never closer than a
+  diameter anywhere; no turn left sharper than the surface's own creases.
+  A snug strand is longer than the loose one, not shorter: the loose strand
+  under passes inside the shape, the snug one goes round its outside. Where a
+  fork is pinched, the faces shrink to nothing and no yarn of any thickness
+  fits; there the strands still meet.
 - **Over cubes** ({func}`~braidpy.weave.examples.cubes`): the surface of cubes
   stacked side by side, any shape, each face seen from outside — Braid
   Studio's **Woven over a shape**. Two cubes touching along an edge only leave an

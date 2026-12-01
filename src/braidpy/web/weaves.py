@@ -73,7 +73,7 @@ def _from_weave(spec: Spec) -> Result:
     from braidpy.weave import Mesh, trace, woven_word
     from braidpy.weave.examples import CUBE_SHAPES, SURFACES, cubes
     from braidpy.weave.geometry import smoothed, strand_normals, strand_points
-    from braidpy.weave.snug import snug_strand
+    from braidpy.weave.snug import snug_weave
 
     name = Weave.name.read(spec)
     if name == OWN:
@@ -99,13 +99,20 @@ def _from_weave(spec: Spec) -> Result:
     if how not in Weave.DRAWN:
         raise ValueError(f"Drawn {how!r}: one of {', '.join(Weave.DRAWN)}.")
     strands = trace(mesh)
+    if how == "snug":
+        # Laid and relaxed together: the strands clearing one another is
+        # settled over the whole weave, not a strand at a time.
+        laid_strands = snug_weave(mesh, diameter, width)
+    else:
+        laid_strands = [
+            (
+                smoothed(strand_points(mesh, strand, lift), strand.closed),
+                smoothed(strand_normals(mesh, strand), strand.closed),
+            )
+            for strand in strands
+        ]
     drawn: list[Strand] = []
-    for k, strand in enumerate(strands):
-        if how == "snug":
-            laid, along = snug_strand(mesh, strand, diameter, width)
-        else:
-            laid = smoothed(strand_points(mesh, strand, lift), strand.closed)
-            along = smoothed(strand_normals(mesh, strand), strand.closed)
+    for k, ((laid, along), strand) in enumerate(zip(laid_strands, strands)):
         points, normals = _resampled(laid, Weave.points, along)
         normals /= np.linalg.norm(normals, axis=1, keepdims=True)
         drawn.append(

@@ -346,15 +346,15 @@ def test_snug_strands_lie_on_the_surface_and_touch_where_they_cross(name):
     round convex edges too, where the loose draw goes inside it; two strands
     crossing touch, their centres a diameter apart, where the loose draw
     holds them a diameter over 0.9 apart; and no two strands come closer
-    than a diameter anywhere."""
+    than a diameter anywhere — relaxed together, the weave keeps all this."""
     from braidpy.weave.geometry import smoothed
-    from braidpy.weave.snug import snug_strand
+    from braidpy.weave.snug import snug_weave
 
     shape = SNUG_SHAPES[name]
     mesh = Mesh(shape.vertices / shape.mean_edge_length(), shape.faces)
     d = 0.144
     strands = trace(mesh)
-    drawn = [snug_strand(mesh, s, d)[0] for s in strands]
+    drawn = [points for points, _ in snug_weave(mesh, d)]
     # Arcs are drawn as chords, a little inside the curve.
     chord = 0.98
     if name in ("cube", "jack"):
@@ -387,12 +387,14 @@ def test_snug_strands_lie_on_the_surface_and_touch_where_they_cross(name):
 def test_a_snug_strand_runs_straight_across_each_face():
     """Taut over a flat face, a strand is a straight line: seen from above
     the face, every point of its run there on the line between the middles
-    of the two edges it crosses — the face's geodesic."""
+    of the two edges it crosses — the face's geodesic.  Laid, that is so
+    exactly; relaxed, the run's ends bend off it, rounding into the
+    crossings, as a yarn's stiffness does."""
     from braidpy.weave.snug import snug_strand
 
     mesh = cube()
     for s in trace(mesh):
-        points, normals = snug_strand(mesh, s, 0.144)
+        points, normals = snug_strand(mesh, s, 0.144, rounds=0)
         for i, (f, _) in enumerate(s.faces):
             normal = mesh.face_normal(f)
             a = mesh.midpoint(s.edges[i])
@@ -403,6 +405,34 @@ def test_a_snug_strand_runs_straight_across_each_face():
                 foot = p - ((p - a) @ normal) * normal
                 off = np.linalg.norm(np.cross(foot - a, b - a)) / np.linalg.norm(b - a)
                 assert off < 1e-9
+
+
+@pytest.mark.parametrize("name", ["cube", pytest.param("jack", marks=pytest.mark.slow)])
+def test_a_snug_strand_bends_round_where_its_pieces_met(name):
+    """Laid piece by piece, a strand turns a corner where a straight run
+    meets a crossing's ramp: the relaxation bends that round, as a yarn's
+    stiffness does, and no turn is left sharper than the surface's own
+    creases — a valley's, which a taut yarn does kink in."""
+    from braidpy.weave.snug import snug_weave
+
+    shape = SNUG_SHAPES[name]
+    mesh = Mesh(shape.vertices / shape.mean_edge_length(), shape.faces)
+    for points, _ in snug_weave(mesh, 0.144):
+        steps = np.diff(points, axis=0)
+        lengths = np.linalg.norm(steps, axis=1)
+        steps = steps[lengths > 1e-12]
+        lengths = lengths[lengths > 1e-12]
+        turns = np.degrees(
+            np.arccos(
+                np.clip(
+                    np.einsum("...i,...i->...", steps[:-1], steps[1:])
+                    / (lengths[:-1] * lengths[1:]),
+                    -1,
+                    1,
+                )
+            )
+        )
+        assert turns.max() < 65
 
 
 def test_a_snug_tube_still_runs_rim_to_rim_and_the_page_draws_either_way():
