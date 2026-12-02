@@ -39,6 +39,7 @@ checking, and for a few steps of a small machine.
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Optional
@@ -98,6 +99,10 @@ NEAR_MADE = 8  # the made beads the free ones can touch, at most, a yarn
 SUBSTEPS = 60  # the carriers' places between settlings, a step
 MOST_STEPS = 400  # FIRE steps to settle, at most, each time
 TOLERANCE = 2e-2  # settled once no force is larger
+# Cores pressed so deep into each other, a radius, that the two yarns' middles
+# were nearer than half a diameter: they may have passed through each other,
+# and the braid made is then not the machine's.
+PASSED = RADIUS
 # Bead names in a friction spring's key, as braidpy.form's.
 KEY = 4194304
 # FIRE's own (Bitzek et al., 2006), as braidpy.form uses them: its first
@@ -137,6 +142,9 @@ class CarriedBraid:
         machine: The deck: gear centres and radii, to scale.
         ring: The forming ring: ``radius``, ``height``, ``wire``.
         deepest: The deepest any two yarns' cores pressed into each other.
+        deepest_at: When and where: ``{"step", "yarns", "height"}``, the
+            step of the machine, the two yarns and the height over the
+            carriers' eyes; None if no two ever pressed in.
     """
 
     yarns: list[np.ndarray]
@@ -147,6 +155,7 @@ class CarriedBraid:
     machine: dict[str, Any]
     ring: dict[str, float]
     deepest: float = 0.0
+    deepest_at: dict[str, Any] | None = None
     settings: dict[str, float] = field(default_factory=dict)
 
     # Its name before braidpy's code took American spelling.
@@ -174,9 +183,23 @@ def braid_by_carriers(
 
     Returns:
         The braid made, and how.
+
+    Warns:
+        UserWarning: If two yarns pressed into each other as deep as
+            ``PASSED``: they may have passed through each other, and the
+            braid made is then not the machine's.
     """
     job = carriers_job(machine, n_steps, carriers, **options)
     made = make(job, frame_every, progress)
+    if made["deepest_at"] is not None and made["deepest"] >= PASSED:
+        at = made["deepest_at"]
+        warnings.warn(
+            f"Yarns {at['yarns'][0]} and {at['yarns'][1]} pressed "
+            f"{made['deepest']:.2f} of a diameter into each other at step "
+            f"{at['step']:.2f}, {at['height']:.1f} diameters over the eyes: they "
+            "may have passed through each other.",
+            stacklevel=2,
+        )
     eyes = np.array([[*e, 0.0] for e in job["eyes"][-1]])
 
     def points(flat: Sequence[float]) -> np.ndarray:
@@ -199,6 +222,7 @@ def braid_by_carriers(
         machine=job["deck"],
         ring=job["ring"],
         deepest=made["deepest"],
+        deepest_at=made["deepest_at"],
         settings={k: job["settings"][k] for k in ("take_off", "tension", "friction")}
         | {"gear_diameter": job["deck"]["gear_diameter"], "yarn_mm": YARN_MM},
     )
@@ -215,6 +239,7 @@ def carriers_job(
     tension: float = TENSION,
     friction: float = FRICTION,
     substeps: int = SUBSTEPS,
+    tied: str = "round",
 ) -> dict[str, Any]:
     """What :func:`make` (and ``web/carried.js``) makes a braid from: each
     carrier's eye at each moment, the yarns as they start, the ring, and
@@ -232,6 +257,15 @@ def carriers_job(
         tension: Each carrier's pull on its yarn.
         friction: mu, between yarns.
         substeps: The carriers' places between settlings, a step.
+        tied: How the yarns start, tied together over the ring: ``"round"``,
+            round a circle a little more than touching, each the way its
+            carrier lies from the deck's centre, as a ring of carriers has
+            them — on another deck two carriers can lie nearly the same way,
+            and their yarns start one on top of the other; or ``"deck"``, as
+            the carriers lie on the deck, scaled down until the nearest two
+            are a little more than touching, so that the yarns start apart
+            and in their carriers' places, and the braid made can be read
+            from its very start (:func:`_as_deck`).
 
     Returns:
         The job: ``eyes``, per moment each carrier's ``[x, y]``; ``start``,
@@ -252,9 +286,15 @@ def carriers_job(
     eyes = np.stack([(traj.xy[k] - center) * scale for k in keys], axis=1)
     n_yarns = len(keys)
 
-    # The yarns start tied round a circle a little more than touching, the
-    # ring round them with room to spare.
-    start = max(SPACING, CLEAR * RADIUS / math.sin(math.pi / max(2, n_yarns)))
+    # The yarns start tied together, the ring round them with room to spare.
+    if tied == "round":
+        start = max(SPACING, CLEAR * RADIUS / math.sin(math.pi / max(2, n_yarns)))
+        ties = [eye / max(float(np.linalg.norm(eye)), 1e-9) * start for eye in eyes[0]]
+    elif tied == "deck":
+        ties = list(_as_deck(eyes[0]))
+        start = max(float(np.linalg.norm(t)) for t in ties)
+    else:
+        raise ValueError(f"The yarns start tied 'round' or 'deck', not {tied!r}.")
     if ring_radius is None:
         ring_radius = start + RING_ROOM + RING_WIRE + RADIUS
     if ring_radius - RING_WIRE - RADIUS <= start:
@@ -263,11 +303,10 @@ def carriers_job(
     starts = []
     for k in range(n_yarns):
         eye = eyes[0, k]
-        u = eye / max(float(np.linalg.norm(eye)), 1e-9)
-        top = np.array([*(u * start), ring_height + ABOVE + SPACING])
+        top = np.array([*ties[k], ring_height + ABOVE + SPACING])
         # Straight down through the ring and under its wire, then out along
         # the run to the carrier.
-        knee = np.array([*(u * start), ring_height - RING_WIRE - RADIUS - SPACING])
+        knee = np.array([*ties[k], ring_height - RING_WIRE - RADIUS - SPACING])
         to_eye = np.array([*eye, 0.0]) - knee
         foot = knee + to_eye * ((knee[2] - z_low) / knee[2])
         points = [top]
@@ -314,6 +353,22 @@ def carriers_job(
     }
 
 
+def _as_deck(eyes: np.ndarray) -> np.ndarray:
+    """Where each yarn starts tied, as its carrier lies on the deck: the
+    eyes scaled down about the centre until the nearest two are a little
+    more than touching.
+
+    Args:
+        eyes: Each carrier's ``[x, y]``, from the centre.
+
+    Returns:
+        The yarns' ``[x, y]``, a row each.
+    """
+    apart = np.linalg.norm(eyes[:, None] - eyes[None], axis=2)
+    np.fill_diagonal(apart, np.inf)
+    return eyes * (2 * CLEAR * RADIUS / apart.min())
+
+
 def make(
     job: dict[str, Any],
     frame_every: int = 0,
@@ -330,8 +385,10 @@ def make(
 
     Returns:
         ``yarns``, each oldest first, flat: the braid made, then the free
-        beads; ``made``, how many of each are made; ``deepest``; and
-        ``frames``, each ``{"sample", "yarns", "made"}``.
+        beads; ``made``, how many of each are made; ``deepest``, how deep
+        any two yarns' cores pressed into each other, and ``deepest_at``,
+        when and where: ``{"step", "yarns", "height"}``, None if none ever
+        did; and ``frames``, each ``{"sample", "yarns", "made"}``.
     """
     st = job["settings"]
     ring = job["ring"]
@@ -350,7 +407,7 @@ def make(
     for flat in job["start"]:
         beads = [bead(flat[i : i + 3]) for i in range(0, len(flat), 3)]
         chains.append(_Yarn(made=beads[:1], free=beads[1:]))
-    state = {"offset": 0.0, "deepest": 0.0}
+    state: dict[str, Any] = {"offset": 0.0, "deepest": 0.0, "deepest_at": None}
     grips: dict[int, list[float]] = {}
     frames = []
 
@@ -369,9 +426,14 @@ def make(
     for sample in range(1, samples):
         state["offset"] += v_sub
         eyes = job["eyes"][sample]
-        state["deepest"] = max(
-            state["deepest"], _settle(chains, state["offset"], eyes, grips, st, ring)
-        )
+        deepest, where = _settle(chains, state["offset"], eyes, grips, st, ring)
+        if where is not None and deepest > state["deepest"]:
+            state["deepest"] = deepest
+            state["deepest_at"] = {
+                "step": sample / substeps,
+                "yarns": where[:2],
+                "height": where[2],
+            }
         _feed(chains, eyes, z_low, st["spacing"], bead)
         for y in chains:
             while len(y.free) > 2 and y.free[0].p[2] > z_made:
@@ -382,7 +444,12 @@ def make(
             frames.append({"sample": sample, **snapshot()})
         if progress is not None and sample % substeps == 0:
             progress({"step": sample // substeps, "of": (samples - 1) // substeps})
-    return {**snapshot(), "deepest": state["deepest"], "frames": frames}
+    return {
+        **snapshot(),
+        "deepest": state["deepest"],
+        "deepest_at": state["deepest_at"],
+        "frames": frames,
+    }
 
 
 def _feed(
@@ -415,12 +482,13 @@ def _settle(
     grips: dict[int, list[float]],
     st: dict[str, Any],
     ring: dict[str, float],
-) -> float:
+) -> tuple[float, list[float] | None]:
     """The free beads settled by FIRE: stretching and bending, contacts and
     their friction, each carrier's pull and the ring.
 
     Returns:
-        How deep any two yarns' cores pressed into each other.
+        How deep any two yarns' cores pressed into each other, and where:
+        the two yarns and the height; None where none pressed in.
     """
     spacing = st["spacing"]
     core = 1 - st["shell"]
@@ -475,7 +543,7 @@ def _settle(
     f = [0.0] * (3 * n)
     v = [0.0] * (3 * n)
     touched: set[int] = set()
-    now = {"dt": fire["dt"], "deepest": 0.0}
+    now: dict[str, Any] = {"dt": fire["dt"], "deepest": 0.0, "where": None}
 
     def touch(
         e: int, u: float, w: float, px: float, py: float, pz: float, r2: float
@@ -485,7 +553,9 @@ def _settle(
         r = math.sqrt(r2)
         push = st["soft"] * (1 - r)
         if r < core:
-            now["deepest"] = max(now["deepest"], core - r)
+            if core - r > now["deepest"]:
+                now["deepest"] = core - r
+                now["where"] = [yarn_of[g], yarn_of[h], x[i + 2]]
             push += st["contact"] * (core - r)
         nx, ny, nz = px / max(r, 1e-9), py / max(r, 1e-9), pz / max(r, 1e-9)
         qx, qy, qz = push * nx, push * ny, push * nz
@@ -527,6 +597,7 @@ def _settle(
                 f[i + 1] += push * qr * x[i + 1] / max(r, 1e-9)
                 f[i + 2] += push * qz
         now["deepest"] = 0.0
+        now["where"] = None
         touched.clear()
         touching(x, pairs, touch)
         for key in keys_here - touched:
@@ -535,13 +606,14 @@ def _settle(
     dt, alpha, downhill = fire["dt"], fire["alpha"], 0
     none: list[float] = []
     neighbors()
-    deepest = 0.0
+    deepest, where = 0.0, None
     for _ in range(st["most_steps"]):
         if stale(x, built):
             neighbors()
         now["dt"] = dt
         forces()
-        deepest = max(deepest, now["deepest"])
+        if now["deepest"] > deepest:
+            deepest, where = now["deepest"], now["where"]
         sums = [0.0, 0.0, 0.0, 0.0]
         fire_sums(f, v, moves, none, none, none, sums)
         if sums[3] < st["tolerance"]:
@@ -564,7 +636,7 @@ def _settle(
         for k, b in enumerate(y.free):
             g = last - len(y.free) + 1 + k
             b.p = [x[3 * g], x[3 * g + 1], x[3 * g + 2]]
-    return deepest
+    return deepest, where
 
 
 # --------------------------------------------------------------- the views

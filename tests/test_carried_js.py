@@ -61,6 +61,7 @@ def test_the_page_makes_it_as_braidpy_does_bead_for_bead(tmp_path, monkeypatch):
     py = carried.make(job)
     assert py["made"] == js["made"]
     assert py["deepest"] == js["deepest"]
+    assert py["deepest_at"] == js["deepest_at"]
     assert py["yarns"] == js["yarns"]
 
 

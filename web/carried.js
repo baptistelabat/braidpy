@@ -34,11 +34,12 @@
    * @param {function(Object):void} [hooks.progress]  Told after each step
    *     of the machine: {step, of, yarns}, yarns() the yarns as they are,
    *     as returned.
-   * @returns {{yarns: number[][], made: number[], deepest: number, frames:
-   *     Object[]}} Each yarn, oldest first, flat: the braid made, then the
-   *     free beads; how many of each are made; how deep any two yarns'
-   *     cores pressed into each other; and the moments kept, each {sample,
-   *     yarns, made}.
+   * @returns {{yarns: number[][], made: number[], deepest: number,
+   *     deepest_at: ?Object, frames: Object[]}} Each yarn, oldest first,
+   *     flat: the braid made, then the free beads; how many of each are
+   *     made; how deep any two yarns' cores pressed into each other, and
+   *     when and where, {step, yarns, height}, null if none ever did; and
+   *     the moments kept, each {sample, yarns, made}.
    */
   function make(job, hooks = {}) {
     const st = job.settings;
@@ -55,7 +56,7 @@
       for (let i = 0; i < flat.length; i += 3) beads.push(bead(flat.slice(i, i + 3)));
       return { made: beads.slice(0, 1), free: beads.slice(1) };
     });
-    const state = { offset: 0, deepest: 0 };
+    const state = { offset: 0, deepest: 0, deepestAt: null };
     const grips = new Map();
     const frames = [];
 
@@ -75,7 +76,11 @@
     for (let sample = 1; sample < samples; sample++) {
       state.offset += vSub;
       const eyes = job.eyes[sample];
-      state.deepest = Math.max(state.deepest, settle(chains, state.offset, eyes, grips, st, ring));
+      const [deepest, where] = settle(chains, state.offset, eyes, grips, st, ring);
+      if (where !== null && deepest > state.deepest) {
+        state.deepest = deepest;
+        state.deepestAt = { step: sample / substeps, yarns: where.slice(0, 2), height: where[2] };
+      }
       feed(chains, eyes, zLow, st.spacing, bead);
       for (const y of chains) {
         while (y.free.length > 2 && y.free[0].p[2] > zMade) {
@@ -93,7 +98,7 @@
         });
       }
     }
-    return { ...snapshot(), deepest: state.deepest, frames };
+    return { ...snapshot(), deepest: state.deepest, deepest_at: state.deepestAt, frames };
   }
 
   // Each carrier pays yarn out, a bead at the bottom, while the braid has
@@ -118,7 +123,8 @@
 
   // The free beads settled by FIRE: stretching and bending, contacts and
   // their friction, each carrier's pull and the ring.  Returns how deep any
-  // two yarns' cores pressed into each other.
+  // two yarns' cores pressed into each other, and where: [the two yarns,
+  // the height], null where none pressed in.
   function settle(chains, offset, eyes, grips, st, ring) {
     const spacing = st.spacing;
     const core = 1 - st.shell;
@@ -170,7 +176,7 @@
     const f = new Array(3 * n).fill(0);
     let v = new Array(3 * n).fill(0);
     const touched = new Set();
-    const now = { dt: fire.dt, deepest: 0 };
+    const now = { dt: fire.dt, deepest: 0, where: null };
 
     function touch(e, u, w, px, py, pz, r2) {
       const g = pairs[e], h = pairs[e + 1];
@@ -178,7 +184,10 @@
       const r = Math.sqrt(r2);
       let push = st.soft * (1 - r);
       if (r < core) {
-        now.deepest = Math.max(now.deepest, core - r);
+        if (core - r > now.deepest) {
+          now.deepest = core - r;
+          now.where = [yarnOf[g], yarnOf[h], x[i + 2]];
+        }
         push += st.contact * (core - r);
       }
       const nx = px / Math.max(r, 1e-9), ny = py / Math.max(r, 1e-9), nz = pz / Math.max(r, 1e-9);
@@ -224,6 +233,7 @@
         }
       }
       now.deepest = 0;
+      now.where = null;
       touched.clear();
       touching(x, pairs, touch);
       for (const key of keysHere) if (!touched.has(key)) grips.delete(key);
@@ -232,12 +242,15 @@
     let dt = fire.dt, alpha = fire.alpha, downhill = 0;
     const none = [];
     neighbors();
-    let deepest = 0;
+    let deepest = 0, where = null;
     for (let step = 0; step < st.most_steps; step++) {
       if (stale(x, built)) neighbors();
       now.dt = dt;
       forces();
-      deepest = Math.max(deepest, now.deepest);
+      if (now.deepest > deepest) {
+        deepest = now.deepest;
+        where = now.where;
+      }
       const sums = [0, 0, 0, 0];
       fireSums(f, v, moves, none, none, none, sums);
       if (sums[3] < st.tolerance) break;
@@ -264,7 +277,7 @@
         b.p = [x[3 * g], x[3 * g + 1], x[3 * g + 2]];
       });
     });
-    return deepest;
+    return [deepest, where];
   }
 
   root.makeByCarriers = make;
