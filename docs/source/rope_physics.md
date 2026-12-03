@@ -352,11 +352,14 @@ what differs:
   pulled towards the eye, and yarn is paid out, a bead at a time, as the
   braid draws it up, or taken back as it slackens: a carrier's tensioner.
   No bead is renamed, so each contact keeps its friction for as long as it
-  lasts. Two straight runs press on each other as two yarns do, each push
-  borne by the run's lowest bead as far as its eye does not bear it:
-  without it, carriers going round each other far apart pass one run
-  through another, and drag the yarns above through each other
-  (`tests/test_carried_js.py`, on the nine-carrier flat machine).
+  lasts. A straight run presses on the other runs, and on the other yarns'
+  lowest beads, as two yarns do, each push borne by the run's lowest bead
+  as far as its eye does not bear it: without it, carriers going round each
+  other far apart pass one yarn through another, and drag the yarns above
+  through each other (`tests/test_carried_js.py`, on the nine-carrier flat
+  machine and a band of ten). A machine whose carriers sweep far between
+  two settlings can still pass one run through another, deep down, where a
+  run, kept straight, cannot bend round the other: the warning says so.
 - **Where the yarns start**, tied together over the ring, packed: each from
   its carrier's place slid straight towards the deck's centre until it
   touches the centre or a yarn slid before it, the nearest first. Each

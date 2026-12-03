@@ -282,41 +282,72 @@
   }
 
   // The yarns' straight runs, each from its lowest bead down to its
-  // carrier's eye, pressing on each other as braidpy.carried's _runs_touch
-  // has them: the push on a run borne by its lowest bead as much as the eye
-  // does not bear it.  Notes in now how deep their cores pressed, and where.
+  // carrier's eye, pressing on each other and on the other yarns' lowest
+  // beads, as braidpy.carried's _runs_touch has them: the push on a run
+  // borne by its lowest bead as much as the eye does not bear it.  Notes in
+  // now how deep their cores pressed, and where.
   function runsTouch(x, f, spans, eyes, st, now) {
-    const core = 1 - st.shell;
     const ends = spans.map(([, last], a) => [3 * last, eyes[a]]);
+    const runs = ends.map(([i, eye]) => {
+      const p = [x[i], x[i + 1], x[i + 2]];
+      return [p, [eye[0] - p[0], eye[1] - p[1], -p[2]]];
+    });
     for (let a = 0; a < ends.length; a++) {
-      const [i, eyeA] = ends[a];
-      const p1 = [x[i], x[i + 1], x[i + 2]];
-      const d1 = [eyeA[0] - p1[0], eyeA[1] - p1[1], -p1[2]];
+      const i = ends[a][0];
+      const [p1, d1] = runs[a];
       for (let b = a + 1; b < ends.length; b++) {
-        const [j, eyeB] = ends[b];
-        const p2 = [x[j], x[j + 1], x[j + 2]];
-        const d2 = [eyeB[0] - p2[0], eyeB[1] - p2[1], -p2[2]];
-        const [s, t] = nearestOnSegments(p1, d1, p2, d2);
-        const px = p1[0] + s * d1[0] - p2[0] - t * d2[0];
-        const py = p1[1] + s * d1[1] - p2[1] - t * d2[1];
-        const pz = p1[2] + s * d1[2] - p2[2] - t * d2[2];
-        const r = Math.sqrt(px * px + py * py + pz * pz);
-        if (r >= 1) continue;
-        let push = st.soft * (1 - r);
-        if (r < core) {
-          if (core - r > now.deepest) {
-            now.deepest = core - r;
-            now.where = [a, b, p1[2] + s * d1[2]];
+        const j = ends[b][0];
+        const pressed = press(p1, d1, runs[b][0], runs[b][1], st, now, a, b);
+        if (pressed !== null) {
+          const [s, t, q] = pressed;
+          for (let k = 0; k < 3; k++) {
+            f[i + k] += (1 - s) * q[k];
+            f[j + k] -= (1 - t) * q[k];
           }
-          push += st.contact * (core - r);
         }
-        push /= Math.max(r, 1e-9);
-        [px, py, pz].forEach((q, k) => {
-          f[i + k] += (1 - s) * push * q;
-          f[j + k] -= (1 - t) * push * q;
-        });
+      }
+      for (let b = 0; b < spans.length; b++) {
+        if (b === a) continue;
+        const [first, last] = spans[b];
+        for (let g = Math.max(first, last - st.run_reach); g < last; g++) {
+          const j = 3 * g, h = 3 * g + 3;
+          const p2 = [x[j], x[j + 1], x[j + 2]];
+          const d2 = [x[h] - p2[0], x[h + 1] - p2[1], x[h + 2] - p2[2]];
+          const pressed = press(p1, d1, p2, d2, st, now, a, b);
+          if (pressed !== null) {
+            const [s, t, q] = pressed;
+            for (let k = 0; k < 3; k++) {
+              f[i + k] += (1 - s) * q[k];
+              f[j + k] -= (1 - t) * q[k];
+              f[h + k] -= t * q[k];
+            }
+          }
+        }
       }
     }
+  }
+
+  // How two segments, of yarns a and b, push each other apart, as two beads
+  // would: [s, t, the push on the first], null if a diameter apart or more,
+  // as braidpy.carried's _pressed finds it.
+  function press(p1, d1, p2, d2, st, now, a, b) {
+    const core = 1 - st.shell;
+    const [s, t] = nearestOnSegments(p1, d1, p2, d2);
+    const px = p1[0] + s * d1[0] - p2[0] - t * d2[0];
+    const py = p1[1] + s * d1[1] - p2[1] - t * d2[1];
+    const pz = p1[2] + s * d1[2] - p2[2] - t * d2[2];
+    const r = Math.sqrt(px * px + py * py + pz * pz);
+    if (r >= 1) return null;
+    let push = st.soft * (1 - r);
+    if (r < core) {
+      if (core - r > now.deepest) {
+        now.deepest = core - r;
+        now.where = [a, b, p1[2] + s * d1[2]];
+      }
+      push += st.contact * (core - r);
+    }
+    push /= Math.max(r, 1e-9);
+    return [s, t, [push * px, push * py, push * pz]];
   }
 
   // Where two segments, p + s d for s from 0 to 1, come nearest: [s, t], as

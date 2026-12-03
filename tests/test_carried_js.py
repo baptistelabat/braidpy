@@ -145,17 +145,19 @@ def _invariants(word, n):
 
 
 @pytest.mark.slow
-def test_carriers_far_apart_make_their_machines_braid(tmp_path):
-    """Nine carriers across a flat deck, whose yarns' straight runs come
-    near each other as their carriers go round: the runs press on each
-    other, the yarns pass through none, and the whole yarns, from where
-    they were gathered, read from two directions, make the machine's own
-    braid."""
+@pytest.mark.parametrize("name", ["flat_9", "multiband_band_0"])
+def test_carriers_far_apart_make_their_machines_braid(tmp_path, name):
+    """Carriers across a wide deck, whose yarns' straight runs come near
+    each other, and near the yarns just over the runs, as their carriers go
+    round: the nine-carrier flat machine, and a band of ten carriers.  They
+    press on each other, the yarns pass through none, and the whole yarns,
+    from where they were gathered, read from two directions, make the
+    machine's own braid."""
     from braidpy.carried import carriers_job
     from braidpy.horn_gear.simulation import state_period
     from braidpy.horn_gear.word import flat_word
 
-    machine = CATALOG["flat_9"].make()
+    machine = CATALOG[name].make()
     steps = state_period(machine)
     job = carriers_job(machine, steps)
     js = _js("plain", tmp_path, job)

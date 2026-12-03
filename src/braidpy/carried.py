@@ -15,8 +15,9 @@ follow:
   carriers' eyes, 3 cm.
 - **Pulled by the carriers.**  Each yarn runs straight from its carrier's
   eye up to ``BELOW`` under the ring; from there to the braid it is a chain
-  of beads.  Two straight runs press on each other as two yarns do, so that
-  carriers going round each other cannot pass one yarn through another.  Its carrier pulls it with a steady tension, as a carrier's
+  of beads.  A straight run presses on the other runs, and on the other
+  yarns' lowest beads, as two yarns do, so that carriers going round each
+  other do not pass one yarn through another.  Its carrier pulls it with a steady tension, as a carrier's
   spring tensioner does: the lowest bead is pulled towards the eye, and
   yarn is paid out — a bead added at the bottom — when the braid draws it
   up, or taken back when it slackens.  No bead is ever renamed, so a
@@ -95,6 +96,9 @@ SOFT = 5.0  # k_r, their soft surfaces
 SHELL = 0.1  # how thick the soft surface is, of a diameter
 GRIP = 20.0  # k_t, the friction springs' stiffness
 NEAR_MADE = 8  # the made beads the free ones can touch, at most, a yarn
+# Each yarn's lowest bead-to-bead segments another yarn's straight run can
+# touch: some three diameters of it, all that comes down near the runs.
+RUN_REACH = 6
 
 # ----------------------------------------------------------------- settling
 SUBSTEPS = 60  # the carriers' places between settlings, a step
@@ -334,6 +338,7 @@ def carriers_job(
             "shell": SHELL,
             "grip": GRIP,
             "near_made": NEAR_MADE,
+            "run_reach": RUN_REACH,
             "most_steps": MOST_STEPS,
             "tolerance": TOLERANCE,
             "key": KEY,
@@ -681,40 +686,76 @@ def _runs_touch(
     now: dict[str, Any],
 ) -> None:
     """The yarns' straight runs, each from its lowest bead down to its
-    carrier's eye, pressing on each other: where two come nearer than a
-    diameter, they are pushed apart as two beads would be, the push on a
-    run borne by its lowest bead as much as the run's far end, the eye,
-    does not bear it.  Without it two runs pass through each other as
-    their carriers go round, and the yarns over them are dragged through
-    each other.  Notes in ``now`` how deep their cores pressed, and where.
+    carrier's eye, pressing on each other and on the other yarns' lowest
+    beads: where two come nearer than a diameter, they are pushed apart as
+    two beads would be, the push on a run borne by its lowest bead as much
+    as the run's far end, the eye, does not bear it.  Without it a run
+    passes through another, or through the yarn beside it just over the
+    runs, as the carriers go round, and the yarns over them are dragged
+    through each other.  Notes in ``now`` how deep their cores pressed, and
+    where.
     """
-    core = 1 - st["shell"]
     ends = [(3 * last, eyes[a]) for a, (_, last) in enumerate(spans)]
-    for a in range(len(ends)):
-        i, eye_a = ends[a]
-        p1 = (x[i], x[i + 1], x[i + 2])
-        d1 = (eye_a[0] - p1[0], eye_a[1] - p1[1], -p1[2])
+    runs = []
+    for i, eye in ends:
+        p = (x[i], x[i + 1], x[i + 2])
+        runs.append((p, (eye[0] - p[0], eye[1] - p[1], -p[2])))
+    for a, (i, _) in enumerate(ends):
+        p1, d1 = runs[a]
         for b in range(a + 1, len(ends)):
-            j, eye_b = ends[b]
-            p2 = (x[j], x[j + 1], x[j + 2])
-            d2 = (eye_b[0] - p2[0], eye_b[1] - p2[1], -p2[2])
-            s, t = _nearest_on_segments(p1, d1, p2, d2)
-            px = p1[0] + s * d1[0] - p2[0] - t * d2[0]
-            py = p1[1] + s * d1[1] - p2[1] - t * d2[1]
-            pz = p1[2] + s * d1[2] - p2[2] - t * d2[2]
-            r = math.sqrt(px * px + py * py + pz * pz)
-            if r >= 1:
+            j = ends[b][0]
+            pressed = _pressed(p1, d1, *runs[b], st, now, a, b)
+            if pressed is not None:
+                s, t, q = pressed
+                for k in range(3):
+                    f[i + k] += (1 - s) * q[k]
+                    f[j + k] -= (1 - t) * q[k]
+        for b, (first, last) in enumerate(spans):
+            if b == a:
                 continue
-            push = st["soft"] * (1 - r)
-            if r < core:
-                if core - r > now["deepest"]:
-                    now["deepest"] = core - r
-                    now["where"] = [a, b, p1[2] + s * d1[2]]
-                push += st["contact"] * (core - r)
-            push /= max(r, 1e-9)
-            for k, q in enumerate((px, py, pz)):
-                f[i + k] += (1 - s) * push * q
-                f[j + k] -= (1 - t) * push * q
+            for g in range(max(first, last - st["run_reach"]), last):
+                j, h = 3 * g, 3 * g + 3
+                p2 = (x[j], x[j + 1], x[j + 2])
+                d2 = (x[h] - p2[0], x[h + 1] - p2[1], x[h + 2] - p2[2])
+                pressed = _pressed(p1, d1, p2, d2, st, now, a, b)
+                if pressed is not None:
+                    s, t, q = pressed
+                    for k in range(3):
+                        f[i + k] += (1 - s) * q[k]
+                        f[j + k] -= (1 - t) * q[k]
+                        f[h + k] -= t * q[k]
+
+
+def _pressed(
+    p1: Sequence[float],
+    d1: Sequence[float],
+    p2: Sequence[float],
+    d2: Sequence[float],
+    st: dict[str, Any],
+    now: dict[str, Any],
+    a: int,
+    b: int,
+) -> tuple[float, float, tuple[float, float, float]] | None:
+    """How two segments, of yarns ``a`` and ``b``, push each other apart,
+    as two beads would: where on each, and the push on the first; None if
+    they are a diameter apart or more.  Notes in ``now`` how deep their
+    cores pressed, and where."""
+    core = 1 - st["shell"]
+    s, t = _nearest_on_segments(p1, d1, p2, d2)
+    px = p1[0] + s * d1[0] - p2[0] - t * d2[0]
+    py = p1[1] + s * d1[1] - p2[1] - t * d2[1]
+    pz = p1[2] + s * d1[2] - p2[2] - t * d2[2]
+    r = math.sqrt(px * px + py * py + pz * pz)
+    if r >= 1:
+        return None
+    push = st["soft"] * (1 - r)
+    if r < core:
+        if core - r > now["deepest"]:
+            now["deepest"] = core - r
+            now["where"] = [a, b, p1[2] + s * d1[2]]
+        push += st["contact"] * (core - r)
+    push /= max(r, 1e-9)
+    return s, t, (push * px, push * py, push * pz)
 
 
 def _nearest_on_segments(
