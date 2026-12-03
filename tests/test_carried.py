@@ -131,8 +131,29 @@ def test_tied_as_the_deck_the_yarns_start_apart_in_their_carriers_places(name):
     assert job["ring"]["radius"] > np.linalg.norm(tops, axis=1).max()
 
 
-def test_the_yarns_start_tied_round_or_as_the_deck():
-    with pytest.raises(ValueError, match="'round' or 'deck'"):
+@pytest.mark.parametrize("name", list(CATALOG))
+def test_gathered_the_yarns_start_packed_each_on_its_carriers_way(name):
+    """Slid in from their carriers towards the centre: none nearer another
+    than touching, each touching the centre or a yarn, each still the way
+    its carrier lies from the centre, as near as it was or nearer."""
+    job = carriers_job(CATALOG[name].make(), 1, substeps=1)
+    tops = np.array([flat[:2] for flat in job["start"]])
+    apart = np.linalg.norm(tops[:, None] - tops[None], axis=2)
+    np.fill_diagonal(apart, np.inf)
+    touching = 2 * CLEAR * RADIUS
+    assert apart.min() >= touching * (1 - 1e-9)
+    from_center = np.linalg.norm(tops, axis=1)
+    assert np.all((from_center < 1e-9) | (apart.min(axis=1) <= touching * (1 + 1e-9)))
+    eyes = np.asarray(job["eyes"][0])
+    eye_far = np.linalg.norm(eyes, axis=1)
+    cross = eyes[:, 0] * tops[:, 1] - eyes[:, 1] * tops[:, 0]
+    assert np.allclose(cross, 0, atol=1e-9 * eye_far.max() ** 2)
+    assert np.all(np.einsum("ij,ij->i", eyes, tops) >= -1e-9)
+    assert np.all(from_center <= eye_far + 1e-9)
+
+
+def test_the_yarns_start_tied_gathered_or_as_the_deck():
+    with pytest.raises(ValueError, match="'gathered' or 'deck'"):
         carriers_job(CATALOG["flat_3"].make(), 1, substeps=1, tied="knot")
 
 

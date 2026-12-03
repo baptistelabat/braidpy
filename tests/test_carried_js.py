@@ -148,15 +148,16 @@ def _invariants(word, n):
 def test_carriers_far_apart_make_their_machines_braid(tmp_path):
     """Nine carriers across a flat deck, whose yarns' straight runs come
     near each other as their carriers go round: the runs press on each
-    other, the yarns pass through none, and the whole yarns, read from two
-    directions, make the machine's own braid."""
+    other, the yarns pass through none, and the whole yarns, from where
+    they were gathered, read from two directions, make the machine's own
+    braid."""
     from braidpy.carried import carriers_job
     from braidpy.horn_gear.simulation import state_period
     from braidpy.horn_gear.word import flat_word
 
     machine = CATALOG["flat_9"].make()
     steps = state_period(machine)
-    job = carriers_job(machine, steps, tied="deck")
+    job = carriers_job(machine, steps)
     js = _js("plain", tmp_path, job)
     want = _invariants(flat_word(machine, n_steps=steps), len(js["yarns"]))
     for angle in (0.1, 1.3):

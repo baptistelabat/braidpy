@@ -240,7 +240,7 @@ def carriers_job(
     tension: float = TENSION,
     friction: float = FRICTION,
     substeps: int = SUBSTEPS,
-    tied: str = "round",
+    tied: str = "gathered",
 ) -> dict[str, Any]:
     """What :func:`make` (and ``web/carried.js``) makes a braid from: each
     carrier's eye at each moment, the yarns as they start, the ring, and
@@ -258,15 +258,13 @@ def carriers_job(
         tension: Each carrier's pull on its yarn.
         friction: mu, between yarns.
         substeps: The carriers' places between settlings, a step.
-        tied: How the yarns start, tied together over the ring: ``"round"``,
-            round a circle a little more than touching, each the way its
-            carrier lies from the deck's centre, as a ring of carriers has
-            them — on another deck two carriers can lie nearly the same way,
-            and their yarns start one on top of the other; or ``"deck"``, as
-            the carriers lie on the deck, scaled down until the nearest two
-            are a little more than touching, so that the yarns start apart
-            and in their carriers' places, and the braid made can be read
-            from its very start (:func:`_as_deck`).
+        tied: How the yarns start, tied together over the ring:
+            ``"gathered"``, each where its carrier is, slid straight towards
+            the deck's centre until it touches the centre or a yarn gathered
+            before it, the nearest the centre first (:func:`_gathered`), so
+            that the yarns start packed, apart and in their carriers' order;
+            or ``"deck"``, as the carriers lie on the deck, scaled down until
+            the nearest two are a little more than touching (:func:`_as_deck`).
 
     Returns:
         The job: ``eyes``, per moment each carrier's ``[x, y]``; ``start``,
@@ -288,14 +286,13 @@ def carriers_job(
     n_yarns = len(keys)
 
     # The yarns start tied together, the ring round them with room to spare.
-    if tied == "round":
-        start = max(SPACING, CLEAR * RADIUS / math.sin(math.pi / max(2, n_yarns)))
-        ties = [eye / max(float(np.linalg.norm(eye)), 1e-9) * start for eye in eyes[0]]
+    if tied == "gathered":
+        ties = list(_gathered(eyes[0]))
     elif tied == "deck":
         ties = list(_as_deck(eyes[0]))
-        start = max(float(np.linalg.norm(t)) for t in ties)
     else:
-        raise ValueError(f"The yarns start tied 'round' or 'deck', not {tied!r}.")
+        raise ValueError(f"The yarns start tied 'gathered' or 'deck', not {tied!r}.")
+    start = max(SPACING, *(float(np.linalg.norm(t)) for t in ties))
     if ring_radius is None:
         ring_radius = start + RING_ROOM + RING_WIRE + RADIUS
     if ring_radius - RING_WIRE - RADIUS <= start:
@@ -352,6 +349,40 @@ def carriers_job(
             "radii": {g: r * scale for g, r in traj.radii.items()},
         },
     }
+
+
+def _gathered(eyes: np.ndarray) -> np.ndarray:
+    """Where each yarn starts tied, gathered: from its carrier's place, slid
+    straight towards the deck's centre until it touches the centre or a
+    yarn gathered before it, the nearest the centre first; touching, a
+    little more than a diameter apart.
+
+    Sliding along ``r u``, the yarn first touches one gathered at ``q`` at
+    the larger root of ``|r u - q| = D``, ``r = u.q + sqrt((u.q)^2 - |q|^2
+    + D^2)``; it stops at the largest such root of all, or at the centre.
+
+    Args:
+        eyes: Each carrier's ``[x, y]``, from the centre.
+
+    Returns:
+        The yarns' ``[x, y]``, a row each.
+    """
+    apart = 2 * CLEAR * RADIUS
+    out = np.zeros_like(eyes, dtype=float)
+    placed: list[np.ndarray] = []
+    for k in np.argsort(np.linalg.norm(eyes, axis=1), kind="stable"):
+        far = float(np.linalg.norm(eyes[k]))
+        # A carrier at the very centre slides nowhere: any way out will do.
+        u = eyes[k] / far if far > 1e-9 else np.array([1.0, 0.0])
+        r = 0.0
+        for q in placed:
+            along = float(u @ q)
+            room = along * along - float(q @ q) + apart * apart
+            if room >= 0:
+                r = max(r, along + math.sqrt(room))
+        out[k] = r * u
+        placed.append(out[k])
+    return out
 
 
 def _as_deck(eyes: np.ndarray) -> np.ndarray:

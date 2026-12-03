@@ -357,6 +357,12 @@ what differs:
   without it, carriers going round each other far apart pass one run
   through another, and drag the yarns above through each other
   (`tests/test_carried_js.py`, on the nine-carrier flat machine).
+- **Where the yarns start**, tied together over the ring, packed: each from
+  its carrier's place slid straight towards the deck's centre until it
+  touches the centre or a yarn slid before it, the nearest first. Each
+  stops where it first touches, found exactly, not by stepping; the yarns
+  start apart, each the way its carrier lies. Or, as an option, the deck
+  scaled down until the nearest two touch.
 - **The forming ring**, a torus of wire round the axis, three centimetres
   over the carriers' eyes: the yarns pass inside it, and it brings them
   together where the braid forms.
