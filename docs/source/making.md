@@ -207,7 +207,9 @@ slots apart — strand `k` from slot `2k + 3` — so every strand has an empty
 slot either side of it: the strand lifted goes over its neighbour into the
 empty slot beyond it, which is the crossing; the neighbour moves into the
 place it left, and the lifted strand settles into the neighbour's old place,
-neither crossing anything. A 32-slot disk takes up to 15 strands.
+neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
+Studio offers the smallest of 32 and 64 slots that holds the braid, the
+same disk with each slot's mark halved.
 
 The two strands need not be neighbours: lifted over every strand between,
 strands `t` and `s` cross in three moves however far apart, a band letter
@@ -219,11 +221,24 @@ its strands carried across the disk, is far quicker so — Kongo gumi, 243
 moves a crossing at a time, is 129 — and a machine's braid of neighbours
 crossing is made as before.
 
+Only the first of the three moves crosses: the other two keep the strands
+two slots apart. Left where the moves leave them instead, a crossing of
+neighbours is one move and a band letter two moves, as long as the slot beyond
+the strand passed is empty; where it is not, strands are slid along to make
+room, crossing nothing, and at the end all are slid back where they started,
+so that the moves can be made again. The fewer moves of the two ways are
+given, for one repeat of the braid's unit, which the disk makes again as
+many times as asked: Kongo gumi is 83 moves a repeat so, the plait above 18
+for its 12 crossings.
+The more empty slots, the less sliding: random words of 8 strands on 32
+slots take some 1.8 moves a crossing, of 28 strands on 64 slots, about one
+empty slot beside each strand, some 2.2.
+
 ```python
 from braidpy.making.disk import disk_braid, disk_moves
 
 moves = disk_moves(plait)
-moves.text()  # "5>2, 3>5, 2>3, 5>8, 7>5, 8>7, …"
+moves.text()  # "17>5, 6>28, 27>4, 5>29, 28>3, 4>30, …"
 disk_braid(moves) == plait  # True: read as braidpy reads any mobidai
 moves.spec()  # the disk braid as Braid Studio makes it
 ```

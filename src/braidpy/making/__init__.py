@@ -71,8 +71,8 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
         info: What :func:`braidpy.web.build` said of the braid.
 
     Returns:
-        ``disk``: Braid Studio's description of the disk braid, and the
-        moves; ``lace``: the card, the gears, how the bobbins are threaded
+        ``disk``: Braid Studio's description of the disk braid, on the
+        smallest disk that holds it (``DISK_SLOTS``), and the moves; ``lace``: the card, the gears, how the bobbins are threaded
         and Braid Studio's description of the lace machine, and whether it
         makes the braid as a tube — for a braid made round a core, its
         strands going round across the ring's seam, its card's unit the
@@ -81,6 +81,7 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
     """
     from braidpy.making.disk import disk_moves
     from braidpy.making.lace import card_conjugate, lace_card
+    from braidpy.web._settings import DISK_SLOTS
 
     found = _unit(info)
     if found is None:
@@ -89,8 +90,10 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
     # Fewer crossings, fewer moves: the unit as short as is found.
     unit = unit.shortened()
     shown: dict[str, Any] = {"crossings": len(unit.generators)}
-    if 2 * unit.n_strands + 2 <= 32:
-        moves = disk_moves(unit)
+    # The smallest disk that holds the strands two slots apart.
+    slots = next((n for n in DISK_SLOTS if 2 * unit.n_strands + 2 <= n), None)
+    if slots is not None:
+        moves = disk_moves(unit, slots)
         # Made as many times as the braid shown repeats its unit, as far
         # as the disk will take (:func:`_passes`).
         shown["disk"] = {
