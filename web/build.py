@@ -84,6 +84,7 @@ PAGE = [
     "frames.js",
     "insets.js",
     "info.js",
+    "section.js",
     "colours.js",
     "controls.js",
     "i18n.js",

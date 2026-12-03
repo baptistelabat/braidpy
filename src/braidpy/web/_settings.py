@@ -89,6 +89,9 @@ DISK_CORE_KINDS = ("none", "yarn", "rigid")
 # tightening steps it takes sideways.
 DISK_YARN = Number("yarn_diameter", 0.12, low=0.02, high=0.5)
 DISK_ITERATIONS = Count("iterations", 200, low=0, high=2000)
+# The disks a braid is shown made on, the smallest that holds it: the
+# shops' of 32 slots, or the same with each slot's mark halved, 64.
+DISK_SLOTS = (32, 64)
 
 
 class Kumihimo:

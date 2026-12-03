@@ -24,11 +24,19 @@ braid is made in band letters where that takes fewer — a disk braid, its
 strands carried across the disk: Kongo gumi's 81 crossings, 243 moves so,
 are 43 letters, 129 moves — and as its ring program's crossings of
 neighbours (:mod:`braidpy.ring_program`) where not, as a machine's braid.
-A 32-slot disk takes up to 15 strands this way.  None passes the seam
-between the last slot and the first: that would twist the braid, which is
-still a braid and can be shorter to make, but from a braid word the
-strands are in a row, and keeping them so makes the word itself.  Shorter
-moves, over the seam, are for later.
+A 32-slot disk takes up to 15 strands this way, a 64-slot one 31.
+
+Kept apart, a crossing of neighbours is three moves, of which only the
+first crosses: the others are for keeping the strands two apart.  Left
+where the moves leave them, a crossing of neighbours is one move, a band
+letter two, as long as there is an empty slot beyond the strand passed;
+where there is none, strands are slid along, crossing nothing, to make
+room, and all are slid back where they started at the end, so that the
+moves can be made again.  The fewer moves of the two are kept: Kongo gumi's
+43 letters, 129 moves kept apart, are 83 left so.  A move lifted over the
+strands it passes, the short way round, can pass the seam between the last
+slot and the first: lifted over all, a strand gone the other way round
+would make the same braid, and the braid read back is the word's exactly.
 
 :func:`disk_braid` reads the braid back as braidpy reads any mobidai's
 (:func:`~braidpy.take_off.mobidai_steps`).
@@ -117,13 +125,21 @@ def disk_moves(braid: Braid, n_slots: int = 32) -> DiskMoves:
             f"{n} strands, two slots apart, need a disk of {2 * n + 2} slots "
             f"at least: this one has {n_slots}."
         )
+    letters = _letters(braid)
+    # The fewest moves of the ways of laying them out: three a letter, the
+    # strands kept two apart; or a crossing a move, they drifting.
+    made = [_kept_apart(letters, n, n_slots)]
+    made += [_drifting(letters, n, n_slots, pick) for pick in ("near", "middle")]
+    return min(made, key=lambda moves: len(moves.moves))
 
-    def slot(place: int) -> int:
-        return 2 * place + 3
 
-    # The fewer letters of two: the band normal form, far shorter for a
-    # braid of strands carried across the disk; or the word as it stands,
-    # each run spelling a band letter read as one.
+def _letters(braid: Braid) -> list[tuple[int, int]]:
+    """The braid's band letters ``(t, s)``, strand ``t`` lifted over strand
+    ``s`` and those between, 1-based: the fewer of the band normal form, far
+    shorter for a braid of strands carried across the disk, and the word as
+    it stands, each run spelling a band letter read as one; or, where
+    neither is shorter, the ring program's crossings of neighbours."""
+    n = braid.n_strands
     letters = min(
         band_word(braid.generators, n), band_letters(braid.generators), key=len
     )
@@ -136,6 +152,16 @@ def disk_moves(braid: Braid, n_slots: int = 32) -> DiskMoves:
             else (swap.place + 1, swap.place + 2)
             for swap in from_braid(braid).swaps()
         ]
+    return letters
+
+
+def _kept_apart(letters: list[tuple[int, int]], n: int, n_slots: int) -> DiskMoves:
+    """Three moves a letter, the strands kept two slots apart; see the
+    module."""
+
+    def slot(place: int) -> int:
+        return 2 * place + 3
+
     moves: list[tuple[int, int]] = []
     for first, second in letters:
         low, high = slot(min(first, second) - 1), slot(max(first, second) - 1)
@@ -147,6 +173,87 @@ def disk_moves(braid: Braid, n_slots: int = 32) -> DiskMoves:
             # The lower strand lifted over the rest, above the higher.
             moves += [(low, high + 1), (high, low), (high + 1, high)]
     return DiskMoves(n_slots, tuple(slot(k) for k in range(n)), tuple(moves))
+
+
+def _drifting(
+    letters: list[tuple[int, int]], n: int, n_slots: int, pick: str
+) -> DiskMoves:
+    """A crossing of neighbours a move, a band letter two, the strands left
+    where the moves leave them.
+
+    The strands start spread evenly round the disk.  Strand ``t`` lifted
+    over ``s`` goes into an empty slot beyond ``s``: the nearest, ``pick``
+    ``"near"``, or the middle of the empty ones, ``"middle"``.  Over the
+    strands between too, a band letter, ``s`` then goes over them into the
+    slot ``t`` left.  Where no slot beyond is empty, the strands that way
+    are slid one slot further, as far as one has room; where none has, all
+    are slid back to where they started, first.  Slid, a strand passes no
+    other: it crosses nothing.  All are slid back to where they started at
+    the end, so that the moves can be made again.
+    """
+    start = [1 + (2 * k + 1) * n_slots // (2 * n) for k in range(n)]
+    at = list(start)
+    moves: list[tuple[int, int]] = []
+
+    def edge(place: int) -> int:
+        # The slot next along that is not free: a strand's, or past the end.
+        if place < 0:
+            return 0
+        if place >= n:
+            return n_slots + 1
+        return at[place]
+
+    def slide_back() -> None:
+        # Down first, the lowest first, then up, the highest first: none
+        # passes another.
+        for k in range(n):
+            if at[k] > start[k]:
+                moves.append((at[k], start[k]))
+                at[k] = start[k]
+        for k in reversed(range(n)):
+            if at[k] < start[k]:
+                moves.append((at[k], start[k]))
+                at[k] = start[k]
+
+    def room(place: int, way: int, again: bool = True) -> None:
+        # An empty slot beside the strand in that place, on that side.
+        k = place
+        while abs(edge(k + way) - at[k]) <= 1:
+            k += way
+            if not 0 <= k < n:
+                if not again:
+                    raise ValueError(f"No room on a disk of {n_slots} slots.")
+                slide_back()
+                room(place, way, again=False)
+                return
+        # The strands from there back to this one slid a slot that way.
+        while k != place:
+            moves.append((at[k], at[k] + way))
+            at[k] += way
+            k -= way
+
+    def beyond(place: int, way: int) -> int:
+        if pick == "near":
+            return at[place] + way
+        return (at[place] + edge(place + way) + (way < 0)) // 2
+
+    for first, second in letters:
+        low, high = min(first, second) - 1, max(first, second) - 1
+        lifted, other, way = (high, low, -1) if first > second else (low, high, 1)
+        room(other, way)
+        to = beyond(other, way)
+        left = at[lifted]
+        moves.append((left, to))
+        del at[lifted]
+        at.insert(other, to)
+        if high - low > 1:
+            # The other over those between, into the slot the lifted left.
+            now = other + 1 if way < 0 else other - 1
+            moves.append((at[now], left))
+            del at[now]
+            at.insert(lifted, left)
+    slide_back()
+    return DiskMoves(n_slots, tuple(start), tuple(moves))
 
 
 def disk_braid(moves: DiskMoves) -> Braid:
