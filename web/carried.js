@@ -34,11 +34,12 @@
    * @param {function(Object):void} [hooks.progress]  Told after each step
    *     of the machine: {step, of, yarns}, yarns() the yarns as they are,
    *     as returned.
-   * @returns {{yarns: number[][], made: number[], deepest: number, frames:
-   *     Object[]}} Each yarn, oldest first, flat: the braid made, then the
-   *     free beads; how many of each are made; how deep any two yarns'
-   *     cores pressed into each other; and the moments kept, each {sample,
-   *     yarns, made}.
+   * @returns {{yarns: number[][], made: number[], deepest: number,
+   *     deepest_at: ?Object, frames: Object[]}} Each yarn, oldest first,
+   *     flat: the braid made, then the free beads; how many of each are
+   *     made; how deep any two yarns' cores pressed into each other, and
+   *     when and where, {step, yarns, height}, null if none ever did; and
+   *     the moments kept, each {sample, yarns, made}.
    */
   function make(job, hooks = {}) {
     const st = job.settings;
@@ -55,7 +56,7 @@
       for (let i = 0; i < flat.length; i += 3) beads.push(bead(flat.slice(i, i + 3)));
       return { made: beads.slice(0, 1), free: beads.slice(1) };
     });
-    const state = { offset: 0, deepest: 0 };
+    const state = { offset: 0, deepest: 0, deepestAt: null };
     const grips = new Map();
     const frames = [];
 
@@ -75,7 +76,11 @@
     for (let sample = 1; sample < samples; sample++) {
       state.offset += vSub;
       const eyes = job.eyes[sample];
-      state.deepest = Math.max(state.deepest, settle(chains, state.offset, eyes, grips, st, ring));
+      const [deepest, where] = settle(chains, state.offset, eyes, grips, st, ring);
+      if (where !== null && deepest > state.deepest) {
+        state.deepest = deepest;
+        state.deepestAt = { step: sample / substeps, yarns: where.slice(0, 2), height: where[2] };
+      }
       feed(chains, eyes, zLow, st.spacing, bead);
       for (const y of chains) {
         while (y.free.length > 2 && y.free[0].p[2] > zMade) {
@@ -93,7 +98,7 @@
         });
       }
     }
-    return { ...snapshot(), deepest: state.deepest, frames };
+    return { ...snapshot(), deepest: state.deepest, deepest_at: state.deepestAt, frames };
   }
 
   // Each carrier pays yarn out, a bead at the bottom, while the braid has
@@ -117,8 +122,9 @@
   }
 
   // The free beads settled by FIRE: stretching and bending, contacts and
-  // their friction, each carrier's pull and the ring.  Returns how deep any
-  // two yarns' cores pressed into each other.
+  // their friction, each carrier's pull, the straight runs and the ring.  Returns how deep any
+  // two yarns' cores pressed into each other, and where: [the two yarns,
+  // the height], null where none pressed in.
   function settle(chains, offset, eyes, grips, st, ring) {
     const spacing = st.spacing;
     const core = 1 - st.shell;
@@ -170,7 +176,7 @@
     const f = new Array(3 * n).fill(0);
     let v = new Array(3 * n).fill(0);
     const touched = new Set();
-    const now = { dt: fire.dt, deepest: 0 };
+    const now = { dt: fire.dt, deepest: 0, where: null };
 
     function touch(e, u, w, px, py, pz, r2) {
       const g = pairs[e], h = pairs[e + 1];
@@ -178,7 +184,10 @@
       const r = Math.sqrt(r2);
       let push = st.soft * (1 - r);
       if (r < core) {
-        now.deepest = Math.max(now.deepest, core - r);
+        if (core - r > now.deepest) {
+          now.deepest = core - r;
+          now.where = [yarnOf[g], yarnOf[h], x[i + 2]];
+        }
         push += st.contact * (core - r);
       }
       const nx = px / Math.max(r, 1e-9), ny = py / Math.max(r, 1e-9), nz = pz / Math.max(r, 1e-9);
@@ -224,6 +233,8 @@
         }
       }
       now.deepest = 0;
+      now.where = null;
+      runsTouch(x, f, spans, eyes, st, now);
       touched.clear();
       touching(x, pairs, touch);
       for (const key of keysHere) if (!touched.has(key)) grips.delete(key);
@@ -232,12 +243,15 @@
     let dt = fire.dt, alpha = fire.alpha, downhill = 0;
     const none = [];
     neighbors();
-    let deepest = 0;
+    let deepest = 0, where = null;
     for (let step = 0; step < st.most_steps; step++) {
       if (stale(x, built)) neighbors();
       now.dt = dt;
       forces();
-      deepest = Math.max(deepest, now.deepest);
+      if (now.deepest > deepest) {
+        deepest = now.deepest;
+        where = now.where;
+      }
       const sums = [0, 0, 0, 0];
       fireSums(f, v, moves, none, none, none, sums);
       if (sums[3] < st.tolerance) break;
@@ -264,7 +278,98 @@
         b.p = [x[3 * g], x[3 * g + 1], x[3 * g + 2]];
       });
     });
-    return deepest;
+    return [deepest, where];
+  }
+
+  // The yarns' straight runs, each from its lowest bead down to its
+  // carrier's eye, pressing on each other and on the other yarns' lowest
+  // beads, as braidpy.carried's _runs_touch has them: the push on a run
+  // borne by its lowest bead as much as the eye does not bear it.  Notes in
+  // now how deep their cores pressed, and where.
+  function runsTouch(x, f, spans, eyes, st, now) {
+    const ends = spans.map(([, last], a) => [3 * last, eyes[a]]);
+    const runs = ends.map(([i, eye]) => {
+      const p = [x[i], x[i + 1], x[i + 2]];
+      return [p, [eye[0] - p[0], eye[1] - p[1], -p[2]]];
+    });
+    for (let a = 0; a < ends.length; a++) {
+      const i = ends[a][0];
+      const [p1, d1] = runs[a];
+      for (let b = a + 1; b < ends.length; b++) {
+        const j = ends[b][0];
+        const pressed = press(p1, d1, runs[b][0], runs[b][1], st, now, a, b);
+        if (pressed !== null) {
+          const [s, t, q] = pressed;
+          for (let k = 0; k < 3; k++) {
+            f[i + k] += (1 - s) * q[k];
+            f[j + k] -= (1 - t) * q[k];
+          }
+        }
+      }
+      for (let b = 0; b < spans.length; b++) {
+        if (b === a) continue;
+        const [first, last] = spans[b];
+        for (let g = Math.max(first, last - st.run_reach); g < last; g++) {
+          const j = 3 * g, h = 3 * g + 3;
+          const p2 = [x[j], x[j + 1], x[j + 2]];
+          const d2 = [x[h] - p2[0], x[h + 1] - p2[1], x[h + 2] - p2[2]];
+          const pressed = press(p1, d1, p2, d2, st, now, a, b);
+          if (pressed !== null) {
+            const [s, t, q] = pressed;
+            for (let k = 0; k < 3; k++) {
+              f[i + k] += (1 - s) * q[k];
+              f[j + k] -= (1 - t) * q[k];
+              f[h + k] -= t * q[k];
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // How two segments, of yarns a and b, push each other apart, as two beads
+  // would: [s, t, the push on the first], null if a diameter apart or more,
+  // as braidpy.carried's _pressed finds it.
+  function press(p1, d1, p2, d2, st, now, a, b) {
+    const core = 1 - st.shell;
+    const [s, t] = nearestOnSegments(p1, d1, p2, d2);
+    const px = p1[0] + s * d1[0] - p2[0] - t * d2[0];
+    const py = p1[1] + s * d1[1] - p2[1] - t * d2[1];
+    const pz = p1[2] + s * d1[2] - p2[2] - t * d2[2];
+    const r = Math.sqrt(px * px + py * py + pz * pz);
+    if (r >= 1) return null;
+    let push = st.soft * (1 - r);
+    if (r < core) {
+      if (core - r > now.deepest) {
+        now.deepest = core - r;
+        now.where = [a, b, p1[2] + s * d1[2]];
+      }
+      push += st.contact * (core - r);
+    }
+    push /= Math.max(r, 1e-9);
+    return [s, t, [push * px, push * py, push * pz]];
+  }
+
+  // Where two segments, p + s d for s from 0 to 1, come nearest: [s, t], as
+  // braidpy.carried's _nearest_on_segments finds them.
+  function nearestOnSegments(p1, d1, p2, d2) {
+    const r = [p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]];
+    const a = d1[0] * d1[0] + d1[1] * d1[1] + d1[2] * d1[2];
+    const e = d2[0] * d2[0] + d2[1] * d2[1] + d2[2] * d2[2];
+    const b = d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2];
+    const c = d1[0] * r[0] + d1[1] * r[1] + d1[2] * r[2];
+    const g = d2[0] * r[0] + d2[1] * r[1] + d2[2] * r[2];
+    const denom = a * e - b * b;
+    let s = denom > 1e-12 * a * e ? Math.min(1, Math.max(0, (b * g - c * e) / denom)) : 0;
+    let t = (b * s + g) / e;
+    if (t < 0) {
+      t = 0;
+      s = Math.min(1, Math.max(0, -c / a));
+    } else if (t > 1) {
+      t = 1;
+      s = Math.min(1, Math.max(0, (b - c) / a));
+    }
+    return [s, t];
   }
 
   root.makeByCarriers = make;

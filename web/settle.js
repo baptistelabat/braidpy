@@ -277,6 +277,12 @@ function byCarriers(id, result, job) {
     },
   });
   const out = onLevels(laid, fromFell(made.yarns), d);
+  // The yarns' middles at their nearest, where two cores pressed into each
+  // other: the deeper, the nearer they came to passing through each other.
+  if (made.deepest > 0) {
+    const core = 1 - result.carriers.settings.shell;
+    out.info.closest_approach = round((core - made.deepest) * d);
+  }
   out.notes = [
     ...(out.notes || []),
     "Made by its carriers going round, each pulling its yarn at a steady tension up through a forming ring, the yarns held where they cross by friction: the machine to scale, the yarns 0.4 mm thick.",
