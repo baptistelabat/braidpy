@@ -307,8 +307,13 @@ def carriers_job(
         eye = eyes[0, k]
         top = np.array([*ties[k], ring_height + ABOVE + SPACING])
         # Straight down through the ring and under its wire, then out along
-        # the run to the carrier.
-        knee = np.array([*ties[k], ring_height - RING_WIRE - RADIUS - SPACING])
+        # the run to the carrier: the nearer the centre, the lower it turns
+        # out, a little more than a diameter lower for every diameter
+        # nearer, so that it goes out under the yarns further out, not
+        # through them.
+        nearer = start - float(np.linalg.norm(ties[k]))
+        turn = ring_height - RING_WIRE - RADIUS - SPACING - CLEAR * nearer
+        knee = np.array([*ties[k], max(z_low + SPACING, turn)])
         to_eye = np.array([*eye, 0.0]) - knee
         foot = knee + to_eye * ((knee[2] - z_low) / knee[2])
         points = [top]

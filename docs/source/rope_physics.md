@@ -365,7 +365,10 @@ what differs:
   touches the centre or a yarn slid before it, the nearest first. Each
   stops where it first touches, found exactly, not by stepping; the yarns
   start apart, each the way its carrier lies. Or, as an option, the deck
-  scaled down until the nearest two touch.
+  scaled down until the nearest two touch. From there each runs straight
+  down through the ring, then out to its carrier: the nearer the centre,
+  the lower it turns out, so that it goes out under the yarns further out,
+  not through them.
 - **The forming ring**, a torus of wire round the axis, three centimetres
   over the carriers' eyes: the yarns pass inside it, and it brings them
   together where the braid forms.
