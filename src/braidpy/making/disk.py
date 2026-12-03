@@ -27,13 +27,13 @@ neighbours (:mod:`braidpy.ring_program`) where not, as a machine's braid.
 A 32-slot disk takes up to 15 strands this way, a 64-slot one 31.
 
 Kept apart, a crossing of neighbours is three moves, of which only the
-first crosses: the others are for keeping the strands two apart.  Left
-where the moves leave them, a crossing of neighbours is one move, a band
-letter two, as long as there is an empty slot beyond the strand passed;
+first crosses: the others are for keeping the strands two slots apart.
+Left where the moves leave them, a crossing of neighbours is one move, a band
+letter two moves, as long as there is an empty slot beyond the strand passed;
 where there is none, strands are slid along, crossing nothing, to make
 room, and all are slid back where they started at the end, so that the
 moves can be made again.  The fewer moves of the two are kept: Kongo gumi's
-43 letters, 129 moves kept apart, are 83 left so.  A move lifted over the
+43 letters, 129 moves a repeat kept apart, are 83 left so.  A move lifted over the
 strands it passes, the short way round, can pass the seam between the last
 slot and the first: lifted over all, a strand gone the other way round
 would make the same braid, and the braid read back is the word's exactly.
@@ -196,7 +196,8 @@ def _drifting(
     moves: list[tuple[int, int]] = []
 
     def edge(place: int) -> int:
-        # The slot next along that is not free: a strand's, or past the end.
+        """The slot of the strand in ``place``, or, past either end of the
+        row, the slot just past the disk's: the next one not free."""
         if place < 0:
             return 0
         if place >= n:
@@ -204,8 +205,9 @@ def _drifting(
         return at[place]
 
     def slide_back() -> None:
-        # Down first, the lowest first, then up, the highest first: none
-        # passes another.
+        """Every strand slid back to the slot it started in: those going
+        down first, the lowest first, then those going up, the highest
+        first, so that none passes another."""
         for k in range(n):
             if at[k] > start[k]:
                 moves.append((at[k], start[k]))
@@ -216,7 +218,14 @@ def _drifting(
                 at[k] = start[k]
 
     def room(place: int, way: int, again: bool = True) -> None:
-        # An empty slot beside the strand in that place, on that side.
+        """An empty slot made beside the strand in ``place``, on the side
+        ``way`` (-1 below, 1 above), if there is none: the strands that way
+        slid a slot further, as far as one has room; if none has, all slid
+        back where they started first (``again``, once only).
+
+        Raises:
+            ValueError: If there is still no room.
+        """
         k = place
         while abs(edge(k + way) - at[k]) <= 1:
             k += way
@@ -233,6 +242,9 @@ def _drifting(
             k -= way
 
     def beyond(place: int, way: int) -> int:
+        """The empty slot beyond the strand in ``place``, on the side
+        ``way``, that the strand lifted over it goes into: the nearest, or
+        the middle of the empty ones (``pick``)."""
         if pick == "near":
             return at[place] + way
         return (at[place] + edge(place + way) + (way < 0)) // 2

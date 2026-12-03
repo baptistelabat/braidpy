@@ -222,12 +222,14 @@ moves a crossing at a time, is 129 — and a machine's braid of neighbours
 crossing is made as before.
 
 Only the first of the three moves crosses: the other two keep the strands
-two apart. Left where the moves leave them instead, a crossing of
-neighbours is one move and a band letter two, as long as the slot beyond
+two slots apart. Left where the moves leave them instead, a crossing of
+neighbours is one move and a band letter two moves, as long as the slot beyond
 the strand passed is empty; where it is not, strands are slid along to make
 room, crossing nothing, and at the end all are slid back where they started,
 so that the moves can be made again. The fewer moves of the two ways are
-given: Kongo gumi is 83 moves so, the plait above 18 for its 12 crossings.
+given, for one repeat of the braid's unit, which the disk makes again as
+many times as asked: Kongo gumi is 83 moves a repeat so, the plait above 18
+for its 12 crossings.
 The more empty slots, the less sliding: random words of 8 strands on 32
 slots take some 1.8 moves a crossing, of 28 strands on 64 slots, about one
 empty slot beside each strand, some 2.2.
