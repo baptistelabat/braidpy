@@ -122,7 +122,7 @@
   }
 
   // The free beads settled by FIRE: stretching and bending, contacts and
-  // their friction, each carrier's pull and the ring.  Returns how deep any
+  // their friction, each carrier's pull, the straight runs and the ring.  Returns how deep any
   // two yarns' cores pressed into each other, and where: [the two yarns,
   // the height], null where none pressed in.
   function settle(chains, offset, eyes, grips, st, ring) {
@@ -234,6 +234,7 @@
       }
       now.deepest = 0;
       now.where = null;
+      runsTouch(x, f, spans, eyes, st, now);
       touched.clear();
       touching(x, pairs, touch);
       for (const key of keysHere) if (!touched.has(key)) grips.delete(key);
@@ -278,6 +279,66 @@
       });
     });
     return [deepest, where];
+  }
+
+  // The yarns' straight runs, each from its lowest bead down to its
+  // carrier's eye, pressing on each other as braidpy.carried's _runs_touch
+  // has them: the push on a run borne by its lowest bead as much as the eye
+  // does not bear it.  Notes in now how deep their cores pressed, and where.
+  function runsTouch(x, f, spans, eyes, st, now) {
+    const core = 1 - st.shell;
+    const ends = spans.map(([, last], a) => [3 * last, eyes[a]]);
+    for (let a = 0; a < ends.length; a++) {
+      const [i, eyeA] = ends[a];
+      const p1 = [x[i], x[i + 1], x[i + 2]];
+      const d1 = [eyeA[0] - p1[0], eyeA[1] - p1[1], -p1[2]];
+      for (let b = a + 1; b < ends.length; b++) {
+        const [j, eyeB] = ends[b];
+        const p2 = [x[j], x[j + 1], x[j + 2]];
+        const d2 = [eyeB[0] - p2[0], eyeB[1] - p2[1], -p2[2]];
+        const [s, t] = nearestOnSegments(p1, d1, p2, d2);
+        const px = p1[0] + s * d1[0] - p2[0] - t * d2[0];
+        const py = p1[1] + s * d1[1] - p2[1] - t * d2[1];
+        const pz = p1[2] + s * d1[2] - p2[2] - t * d2[2];
+        const r = Math.sqrt(px * px + py * py + pz * pz);
+        if (r >= 1) continue;
+        let push = st.soft * (1 - r);
+        if (r < core) {
+          if (core - r > now.deepest) {
+            now.deepest = core - r;
+            now.where = [a, b, p1[2] + s * d1[2]];
+          }
+          push += st.contact * (core - r);
+        }
+        push /= Math.max(r, 1e-9);
+        [px, py, pz].forEach((q, k) => {
+          f[i + k] += (1 - s) * push * q;
+          f[j + k] -= (1 - t) * push * q;
+        });
+      }
+    }
+  }
+
+  // Where two segments, p + s d for s from 0 to 1, come nearest: [s, t], as
+  // braidpy.carried's _nearest_on_segments finds them.
+  function nearestOnSegments(p1, d1, p2, d2) {
+    const r = [p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]];
+    const a = d1[0] * d1[0] + d1[1] * d1[1] + d1[2] * d1[2];
+    const e = d2[0] * d2[0] + d2[1] * d2[1] + d2[2] * d2[2];
+    const b = d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2];
+    const c = d1[0] * r[0] + d1[1] * r[1] + d1[2] * r[2];
+    const g = d2[0] * r[0] + d2[1] * r[1] + d2[2] * r[2];
+    const denom = a * e - b * b;
+    let s = denom > 1e-12 * a * e ? Math.min(1, Math.max(0, (b * g - c * e) / denom)) : 0;
+    let t = (b * s + g) / e;
+    if (t < 0) {
+      t = 0;
+      s = Math.min(1, Math.max(0, -c / a));
+    } else if (t > 1) {
+      t = 1;
+      s = Math.min(1, Math.max(0, (b - c) / a));
+    }
+    return [s, t];
   }
 
   root.makeByCarriers = make;

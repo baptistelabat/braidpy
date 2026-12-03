@@ -352,7 +352,11 @@ what differs:
   pulled towards the eye, and yarn is paid out, a bead at a time, as the
   braid draws it up, or taken back as it slackens: a carrier's tensioner.
   No bead is renamed, so each contact keeps its friction for as long as it
-  lasts.
+  lasts. Two straight runs press on each other as two yarns do, each push
+  borne by the run's lowest bead as far as its eye does not bear it:
+  without it, carriers going round each other far apart pass one run
+  through another, and drag the yarns above through each other
+  (`tests/test_carried_js.py`, on the nine-carrier flat machine).
 - **The forming ring**, a torus of wire round the axis, three centimetres
   over the carriers' eyes: the yarns pass inside it, and it brings them
   together where the braid forms.

@@ -88,3 +88,77 @@ def test_the_page_makes_the_plait_the_machine_lays(tmp_path):
     )
     assert len(made) >= STEPS // 2
     assert made == laid[: len(made)]
+
+
+def _read_whole(yarns, start, end, angle, n=40000):
+    """The braid the whole yarns make, seen from the direction ``angle``
+    across the deck: each yarn closed up from its carrier's start to its
+    tie and on down to its carrier's eye, neighbours across swapping,
+    signed by which passes nearer, as flat_word signs them."""
+    import numpy as np
+
+    closed = []
+    for k, flat in enumerate(yarns):
+        y = np.asarray(flat, float).reshape(-1, 3)
+        y[:, 2] = np.minimum.accumulate(y[:, 2])
+        top = [start[k][0], start[k][1], 2 * y[0, 2]]
+        closed.append(np.vstack([top, y, [end[k][0], end[k][1], 0.0]]))
+    c, s = np.cos(angle), np.sin(angle)
+    zs = np.linspace(
+        min(y[:, 2].max() for y in closed), max(y[:, 2].min() for y in closed), n
+    )
+    across = np.column_stack(
+        [np.interp(zs, y[::-1, 2], c * y[::-1, 0] + s * y[::-1, 1]) for y in closed]
+    )
+    depth = np.column_stack(
+        [np.interp(zs, y[::-1, 2], -s * y[::-1, 0] + c * y[::-1, 1]) for y in closed]
+    )
+    order = sorted(range(len(closed)), key=lambda k: across[0, k])
+    word = []
+    for t in range(1, n):
+        swapped = True
+        while swapped:
+            swapped = False
+            for j in range(len(order) - 1):
+                a, b = order[j], order[j + 1]
+                if across[t, a] > across[t, b]:
+                    word.append((j + 1) * (1 if depth[t, a] > depth[t, b] else -1))
+                    order[j], order[j + 1] = b, a
+                    swapped = True
+    return word
+
+
+def _invariants(word, n):
+    """What two braids alike share, whichever way they are read: the
+    permutation's cycles, the exponent sum and the Burau polynomial mod a
+    few primes."""
+    from braidpy import Braid
+    from braidpy.properties import burau_polynomial_mod
+    from braidpy.pure_braid import cycles
+
+    b = Braid(tuple(word), n)
+    return (
+        sorted(len(c) for c in cycles(b)),
+        sum(1 if g > 0 else -1 for g in word),
+        [burau_polynomial_mod(b, t) for t in (2, 3, 7)],
+    )
+
+
+@pytest.mark.slow
+def test_carriers_far_apart_make_their_machines_braid(tmp_path):
+    """Nine carriers across a flat deck, whose yarns' straight runs come
+    near each other as their carriers go round: the runs press on each
+    other, the yarns pass through none, and the whole yarns, read from two
+    directions, make the machine's own braid."""
+    from braidpy.carried import carriers_job
+    from braidpy.horn_gear.simulation import state_period
+    from braidpy.horn_gear.word import flat_word
+
+    machine = CATALOG["flat_9"].make()
+    steps = state_period(machine)
+    job = carriers_job(machine, steps, tied="deck")
+    js = _js("plain", tmp_path, job)
+    want = _invariants(flat_word(machine, n_steps=steps), len(js["yarns"]))
+    for angle in (0.1, 1.3):
+        word = _read_whole(js["yarns"], job["eyes"][0], job["eyes"][-1], angle)
+        assert _invariants(word, len(js["yarns"])) == want

@@ -15,7 +15,8 @@ follow:
   carriers' eyes, 3 cm.
 - **Pulled by the carriers.**  Each yarn runs straight from its carrier's
   eye up to ``BELOW`` under the ring; from there to the braid it is a chain
-  of beads.  Its carrier pulls it with a steady tension, as a carrier's
+  of beads.  Two straight runs press on each other as two yarns do, so that
+  carriers going round each other cannot pass one yarn through another.  Its carrier pulls it with a steady tension, as a carrier's
   spring tensioner does: the lowest bead is pulled towards the eye, and
   yarn is paid out — a bead added at the bottom — when the braid draws it
   up, or taken back when it slackens.  No bead is ever renamed, so a
@@ -484,7 +485,7 @@ def _settle(
     ring: dict[str, float],
 ) -> tuple[float, list[float] | None]:
     """The free beads settled by FIRE: stretching and bending, contacts and
-    their friction, each carrier's pull and the ring.
+    their friction, each carrier's pull, the straight runs and the ring.
 
     Returns:
         How deep any two yarns' cores pressed into each other, and where:
@@ -598,6 +599,7 @@ def _settle(
                 f[i + 2] += push * qz
         now["deepest"] = 0.0
         now["where"] = None
+        _runs_touch(x, f, spans, eyes, st, now)
         touched.clear()
         touching(x, pairs, touch)
         for key in keys_here - touched:
@@ -637,6 +639,73 @@ def _settle(
             g = last - len(y.free) + 1 + k
             b.p = [x[3 * g], x[3 * g + 1], x[3 * g + 2]]
     return deepest, where
+
+
+def _runs_touch(
+    x: list[float],
+    f: list[float],
+    spans: Sequence[tuple[int, int]],
+    eyes: Sequence[Sequence[float]],
+    st: dict[str, Any],
+    now: dict[str, Any],
+) -> None:
+    """The yarns' straight runs, each from its lowest bead down to its
+    carrier's eye, pressing on each other: where two come nearer than a
+    diameter, they are pushed apart as two beads would be, the push on a
+    run borne by its lowest bead as much as the run's far end, the eye,
+    does not bear it.  Without it two runs pass through each other as
+    their carriers go round, and the yarns over them are dragged through
+    each other.  Notes in ``now`` how deep their cores pressed, and where.
+    """
+    core = 1 - st["shell"]
+    ends = [(3 * last, eyes[a]) for a, (_, last) in enumerate(spans)]
+    for a in range(len(ends)):
+        i, eye_a = ends[a]
+        p1 = (x[i], x[i + 1], x[i + 2])
+        d1 = (eye_a[0] - p1[0], eye_a[1] - p1[1], -p1[2])
+        for b in range(a + 1, len(ends)):
+            j, eye_b = ends[b]
+            p2 = (x[j], x[j + 1], x[j + 2])
+            d2 = (eye_b[0] - p2[0], eye_b[1] - p2[1], -p2[2])
+            s, t = _nearest_on_segments(p1, d1, p2, d2)
+            px = p1[0] + s * d1[0] - p2[0] - t * d2[0]
+            py = p1[1] + s * d1[1] - p2[1] - t * d2[1]
+            pz = p1[2] + s * d1[2] - p2[2] - t * d2[2]
+            r = math.sqrt(px * px + py * py + pz * pz)
+            if r >= 1:
+                continue
+            push = st["soft"] * (1 - r)
+            if r < core:
+                if core - r > now["deepest"]:
+                    now["deepest"] = core - r
+                    now["where"] = [a, b, p1[2] + s * d1[2]]
+                push += st["contact"] * (core - r)
+            push /= max(r, 1e-9)
+            for k, q in enumerate((px, py, pz)):
+                f[i + k] += (1 - s) * push * q
+                f[j + k] -= (1 - t) * push * q
+
+
+def _nearest_on_segments(
+    p1: Sequence[float], d1: Sequence[float], p2: Sequence[float], d2: Sequence[float]
+) -> tuple[float, float]:
+    """Where two segments, ``p + s d`` for s from 0 to 1, come nearest: s on
+    the first and t on the second (C. Ericson, *Real-Time Collision
+    Detection*, 2005, 5.1.9).  Neither segment is a point."""
+    r = (p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2])
+    a = d1[0] * d1[0] + d1[1] * d1[1] + d1[2] * d1[2]
+    e = d2[0] * d2[0] + d2[1] * d2[1] + d2[2] * d2[2]
+    b = d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2]
+    c = d1[0] * r[0] + d1[1] * r[1] + d1[2] * r[2]
+    g = d2[0] * r[0] + d2[1] * r[1] + d2[2] * r[2]
+    denom = a * e - b * b
+    s = min(1.0, max(0.0, (b * g - c * e) / denom)) if denom > 1e-12 * a * e else 0.0
+    t = (b * s + g) / e
+    if t < 0:
+        t, s = 0.0, min(1.0, max(0.0, -c / a))
+    elif t > 1:
+        t, s = 1.0, min(1.0, max(0.0, (b - c) / a))
+    return s, t
 
 
 # --------------------------------------------------------------- the views
