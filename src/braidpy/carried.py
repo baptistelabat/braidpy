@@ -503,7 +503,17 @@ def _feed(
 ) -> None:
     """Each carrier pays yarn out, a bead at the bottom, while the braid has
     drawn its lowest bead up over ``z_low``; and takes it back while the
-    yarn has slackened down under it."""
+    yarn has slackened down under it.
+
+    Args:
+        chains: The yarns: their free beads, the lowest last, grown or cut
+            in place.
+        eyes: Each carrier's eye, ``[x, y]``, on the deck.
+        z_low: The height the lowest bead is kept about.
+        spacing: Beads apart along a yarn: a bead paid out goes so far
+            from the last, towards the eye.
+        bead: Makes a bead at a point, with a name of its own.
+    """
     for k, y in enumerate(chains):
         while True:
             low = y.free[-1].p
@@ -527,6 +537,18 @@ def _settle(
 ) -> tuple[float, list[float] | None]:
     """The free beads settled by FIRE: stretching and bending, contacts and
     their friction, each carrier's pull, the straight runs and the ring.
+
+    Args:
+        chains: The yarns: their made beads, of which the nearest the free
+            ones are touched but stay put, and their free beads, moved in
+            place.
+        offset: How far the braid has been taken off so far: added to the
+            made beads' heights.
+        eyes: Each carrier's eye, ``[x, y]``, on the deck.
+        grips: The friction springs of the contacts that last, by the two
+            beads' key: kept from one settling to the next.
+        st: The job's settings (:func:`carriers_job`).
+        ring: The forming ring: ``radius``, ``height``, ``wire``.
 
     Returns:
         How deep any two yarns' cores pressed into each other, and where:
@@ -697,8 +719,19 @@ def _runs_touch(
     as the run's far end, the eye, does not bear it.  Without it a run
     passes through another, or through the yarn beside it just over the
     runs, as the carriers go round, and the yarns over them are dragged
-    through each other.  Notes in ``now`` how deep their cores pressed, and
-    where.
+    through each other.
+
+    Args:
+        x: Every bead's ``[x, y, z]``, flat, as :func:`_settle` lays them
+            out: each yarn's beads in turn, the lowest last.
+        f: The force on each bead, flat like ``x``: the pushes are added
+            to it.
+        spans: Each yarn's first and last bead in ``x``, by index.
+        eyes: Each carrier's eye, ``[x, y]``, on the deck (``z`` 0).
+        st: The job's settings (:func:`carriers_job`): ``shell``, ``soft``,
+            ``contact`` and ``run_reach`` are used.
+        now: Where the deepest press so far is noted: ``deepest``, how
+            deep, and ``where``, the two yarns and the height.
     """
     ends = [(3 * last, eyes[a]) for a, (_, last) in enumerate(spans)]
     runs = []
@@ -742,9 +775,26 @@ def _pressed(
     b: int,
 ) -> tuple[float, float, tuple[float, float, float]] | None:
     """How two segments, of yarns ``a`` and ``b``, push each other apart,
-    as two beads would: where on each, and the push on the first; None if
-    they are a diameter apart or more.  Notes in ``now`` how deep their
-    cores pressed, and where."""
+    as two beads would.
+
+    Args:
+        p1: Where the first segment starts, ``[x, y, z]``.
+        d1: The first segment, from its start to its end.
+        p2: Where the second starts.
+        d2: The second segment.
+        st: The job's settings: ``shell``, ``soft`` and ``contact`` are
+            used.
+        now: Where the deepest press so far is noted, as in
+            :func:`_runs_touch`.
+        a: The first segment's yarn, to note.
+        b: The second's.
+
+    Returns:
+        Where on each they come nearest, ``s`` along the first and ``t``
+        along the second, from 0 at its start to 1 at its end, and the
+        push on the first, ``[x, y, z]`` (the second takes the opposite);
+        None if they are a diameter apart or more.
+    """
     core = 1 - st["shell"]
     s, t = _nearest_on_segments(p1, d1, p2, d2)
     px = p1[0] + s * d1[0] - p2[0] - t * d2[0]
@@ -766,9 +816,19 @@ def _pressed(
 def _nearest_on_segments(
     p1: Sequence[float], d1: Sequence[float], p2: Sequence[float], d2: Sequence[float]
 ) -> tuple[float, float]:
-    """Where two segments, ``p + s d`` for s from 0 to 1, come nearest: s on
-    the first and t on the second (C. Ericson, *Real-Time Collision
-    Detection*, 2005, 5.1.9).  Neither segment is a point."""
+    """Where two segments come nearest (C. Ericson, *Real-Time Collision
+    Detection*, 2005, 5.1.9).
+
+    Args:
+        p1: Where the first segment starts, ``[x, y, z]``.
+        d1: The first segment, from its start to its end: its points are
+            ``p1 + s d1`` for ``s`` from 0 to 1.  Not of length 0.
+        p2: Where the second starts.
+        d2: The second segment, its points ``p2 + t d2``.  Not of length 0.
+
+    Returns:
+        ``s`` on the first and ``t`` on the second, each from 0 to 1.
+    """
     r = (p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2])
     a = d1[0] * d1[0] + d1[1] * d1[1] + d1[2] * d1[2]
     e = d2[0] * d2[0] + d2[1] * d2[1] + d2[2] * d2[2]
