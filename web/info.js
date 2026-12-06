@@ -10,6 +10,7 @@ import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
 import { $, round } from "./page.js";
 import { lastResult } from "./scene.js";
+import { widestAcross } from "./section.js";
 import { writeSpec } from "./spec.js";
 import { pending, submit, worker } from "./workers.js";
 
@@ -21,6 +22,8 @@ export function describe(result, seconds) {
   $("about").hidden = false;
   $("title").textContent = result.title;
   const info = result.info;
+  // What the marudai's or the disk's hole must let through.
+  const widest = widestAcross(result.strands, result.yarn_diameter);
   const rows = [
     ["Strands", info.n_strands],
     [
@@ -77,6 +80,7 @@ export function describe(result, seconds) {
         ? undefined
         : `${info.closest_approach} for a yarn of ${round(result.yarn_diameter)}`,
     ],
+    ["Widest across", widest && `${round(widest.across)} (${widest.yarns.toFixed(1)} yarns)`],
     ["Computed in", seconds ? `${seconds.toFixed(1)} s` : undefined],
     ["", seconds === null ? "As laid — tightening…" : undefined],
   ];
@@ -215,7 +219,7 @@ export function showMaking(making) {
     const moves = making.disk.moves.split(", ").length;
     item(
       link("Kumihimo disk", making.disk.spec),
-      muted(` ${moves} moves a repeat `),
+      muted(` ${making.disk.spec.n_slots} slots, ${moves} moves a repeat `),
       small("Copy moves", (button) => copyText(making.disk.moves, button)),
     );
   }

@@ -279,6 +279,11 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.crossing_strands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.braid_diagram
    :members:
    :undoc-members:
