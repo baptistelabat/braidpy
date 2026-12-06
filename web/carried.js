@@ -32,9 +32,8 @@
    * @param {number} [hooks.frameEvery]  Keep a moment every so many
    *     settlings; 0 for none.
    * @param {function(Object):void} [hooks.progress]  Told after each step
-   *     of the machine: {step, of, yarns, moment}, yarns() the yarns as they
-   *     are, as returned; moment() those and how many of each are made, and
-   *     where the carriers' eyes are, {yarns, made, eyes}.
+   *     of the machine: {step, of, yarns}, yarns() the yarns as they are,
+   *     as returned.
    * @returns {{yarns: number[][], made: number[], deepest: number,
    *     deepest_at: ?Object, frames: Object[]}} Each yarn, oldest first,
    *     flat: the braid made, then the free beads; how many of each are
@@ -96,7 +95,6 @@
           step: sample / substeps,
           of: Math.floor((samples - 1) / substeps),
           yarns: () => snapshot().yarns,
-          moment: () => ({ ...snapshot(), eyes: eyes }),
         });
       }
     }

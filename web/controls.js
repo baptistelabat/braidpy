@@ -2,9 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The view's controls: tubes or lines, wireframes, the insets, spin,
-// hanging, beads, Grow, sharing and saving; and what the page holds, for its
-// tests.
+// The view's controls: tubes or lines, the insets, spin, hanging, Grow,
+// sharing and saving; and what the page holds, for its tests.
 
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
@@ -20,14 +19,12 @@ import {
   fit,
   hangs,
   lastResult,
-  beadsOn,
   made,
   portrait,
   renderer,
   SUBSTEPS,
   scene,
   showTubes,
-  showWireframe,
 } from "./scene.js";
 import { b3dOf, worker } from "./workers.js";
 
@@ -48,17 +45,10 @@ $("hanging").addEventListener("change", (event) => {
   hangs[braid.kind] = event.target.checked;
   braid.stand.rotation.x = event.target.checked ? Math.PI : 0;
   made(Number($("made").value));
-  // Framed on the braid, not on a machine's deck, beads and all.
-  const whole = braid.beads?.whole;
-  whole?.removeFromParent();
   braid.box = new THREE.Box3().setFromObject(braid.turner);
-  if (whole) braid.stand.add(whole);
   drawSection(lastResult);
   fit();
 });
-// The view stays where it is: beads and wireframes are seen from it.
-$("showbeads").addEventListener("change", () => showTubes($("tubes").checked));
-$("wireframe").addEventListener("change", (event) => showWireframe(event.target.checked));
 $("reset").addEventListener("click", fit);
 // The cross-section's name is drawn, not written: drawn again in another language.
 document.addEventListener("language", () => drawSection(lastResult));
@@ -213,6 +203,4 @@ window.braidStudio = {
   get drawn() {
     return braid ? braid.yarns.length : 0;
   },
-  // Settled as beads: whether they are drawn, with the braid.
-  beadsShown: () => beadsOn() && braid.beads.group.visible,
 };
