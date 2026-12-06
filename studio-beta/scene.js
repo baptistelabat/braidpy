@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=505e0dc97d";
-import { wholeFrame } from "./frames.js?v=505e0dc97d";
-import { describe } from "./info.js?v=505e0dc97d";
-import { drawSection, drawTop } from "./insets.js?v=505e0dc97d";
-import { $ } from "./page.js?v=505e0dc97d";
-import { pending } from "./workers.js?v=505e0dc97d";
+import { onChosen, paint } from "./colours.js?v=4e08a27871";
+import { wholeFrame } from "./frames.js?v=4e08a27871";
+import { describe } from "./info.js?v=4e08a27871";
+import { drawSection, drawTop } from "./insets.js?v=4e08a27871";
+import { $ } from "./page.js?v=4e08a27871";
+import { pending } from "./workers.js?v=4e08a27871";
 
 export let lastResult = null;
 
@@ -314,6 +314,13 @@ export function show(result, seconds, keepView = false) {
   braid.aligned = seam !== null && Boolean(result.disk) && !sideways;
   if (braid.aligned) turner.rotation.z = alignment();
   braid.box = new THREE.Box3().setFromObject(turner);
+  // Settled as beads: the beads themselves, to show in place of the braid
+  // (Beads), beside it and not moved by Grow, nor framed with it.
+  if (result.beads) {
+    braid.beads = beadsShown(result.beads, braid.colours, result.yarn_diameter);
+    stand.add(braid.beads.group);
+  }
+  $("beads-check").hidden = !result.beads;
   showTubes($("tubes").checked);
   $("topview").hidden = !timeline || !$("showtop").checked;
   $("section").hidden = !$("showsection").checked;
@@ -431,11 +438,112 @@ function clearFrame() {
 export function showTubes(tubes) {
   wake();
   if (!braid) return;
+  const beads = beadsOn();
   for (const yarn of [...braid.yarns, ...braid.tails]) {
-    yarn.tube.visible = tubes;
-    yarn.line.visible = !tubes;
+    yarn.tube.visible = tubes && !beads;
+    yarn.line.visible = !tubes && !beads;
   }
+  if (braid.beads) braid.beads.group.visible = beads;
   made(Number($("made").value));
+}
+
+// Whether the beads are shown, in place of the braid.
+export function beadsOn() {
+  return Boolean(braid?.beads) && $("showbeads").checked;
+}
+
+// How big a bead is drawn, of a yarn's diameter: small enough to see each
+// one, half a diameter apart along the yarn.
+const BEAD = 0.4;
+// A carrier drawn as a ball so many yarns across: the deck is hundreds.
+const CARRIER = 3;
+// A made bead's colour, drawn so much of the way to grey: the braid, as
+// against the yarns still settling under it (made by its carriers).
+const MADE_GRAY = 0.55;
+// The straight runs drawn dashed, a dash and a gap so many yarns long.
+const DASH = 2;
+const GAP = 1;
+// How much is framed round the free beads and the ring, of a yarn's
+// diameter.
+const BEADS_MARGIN = 4;
+
+// The beads a braid was settled as, as settle.js gives them (onLevels):
+// each yarn's, joined up, and what to frame.  Made by its carriers
+// (carriedView), more: the made beads greyed, each yarn's straight run
+// dashed down to its carrier, the carriers, the deck's gears and the
+// forming ring, framed on the free beads and the ring.
+function beadsShown(view, colours, d) {
+  const group = new THREE.Group();
+  const bead = new THREE.SphereGeometry((BEAD * d) / 2, 8, 6);
+  const gray = new THREE.Color(0x9a9a9a);
+  const count = view.yarns.reduce((sum, flat) => sum + flat.length / 3, 0);
+  const beads = new THREE.InstancedMesh(bead, new THREE.MeshStandardMaterial({ roughness: 0.6 }), count);
+  const at = new THREE.Matrix4();
+  const box = new THREE.Box3();
+  let n = 0;
+  view.yarns.forEach((flat, k) => {
+    const color = new THREE.Color(colours[k]);
+    const madeColor = color.clone().lerp(gray, MADE_GRAY);
+    const points = [];
+    for (let i = 0; i < flat.length; i += 3) {
+      const p = new THREE.Vector3(flat[i], flat[i + 1], flat[i + 2]);
+      points.push(p);
+      at.makeTranslation(p.x, p.y, p.z);
+      beads.setMatrixAt(n, at);
+      // Without a made part, every bead is free.
+      const free = !view.made || i / 3 >= view.made[k];
+      beads.setColorAt(n, free ? color : madeColor);
+      if (free) box.expandByPoint(p);
+      n++;
+    }
+    group.add(
+      new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color })),
+    );
+    if (!view.eyes || !points.length) return;
+    const eye = new THREE.Vector3(...view.eyes[k]);
+    const run = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([points[points.length - 1], eye]),
+      new THREE.LineDashedMaterial({ color, dashSize: DASH * d, gapSize: GAP * d }),
+    );
+    run.computeLineDistances();
+    const carrier = new THREE.Mesh(
+      new THREE.SphereGeometry((CARRIER * d) / 2, 12, 8),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.5 }),
+    );
+    carrier.position.copy(eye);
+    group.add(run, carrier);
+  });
+  group.add(beads);
+  const around = new THREE.LineBasicMaterial({ color: 0x9a9a9a });
+  for (const [x, y, r] of view.gears || []) {
+    group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle(x, y, r, view.deck)), around));
+  }
+  if (view.ring) {
+    const { radius, wire } = view.ring;
+    group.add(
+      new THREE.Mesh(
+        new THREE.TorusGeometry(radius, wire, 12, 96),
+        new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 0.4, transparent: true, opacity: 0.5 }),
+      ),
+    );
+    box.expandByPoint(new THREE.Vector3(radius + wire, radius + wire, wire));
+    box.expandByPoint(new THREE.Vector3(-radius - wire, -radius - wire, -wire));
+  }
+  box.expandByScalar(BEADS_MARGIN * d);
+  return { group, box };
+}
+
+// Points a gear's rim is drawn through.
+const GEAR_POINTS = 64;
+
+// A gear's rim on the deck, as points round it.
+function circle(x, y, r, z) {
+  const points = [];
+  for (let i = 0; i < GEAR_POINTS; i++) {
+    const a = (2 * Math.PI * i) / GEAR_POINTS;
+    points.push(new THREE.Vector3(x + r * Math.cos(a), y + r * Math.sin(a), z));
+  }
+  return points;
 }
 
 // Show the braid as it was ``value`` thousandths of the way through its
@@ -458,9 +566,10 @@ export function made(value) {
   }
   clearFrame();
   const tubesShown = $("tubes").checked;
+  const beads = beadsOn();
   for (const yarn of braid.yarns) {
-    yarn.tube.visible = tubesShown;
-    yarn.line.visible = !tubesShown;
+    yarn.tube.visible = tubesShown && !beads;
+    yarn.line.visible = !tubesShown && !beads;
   }
   const now = first + fraction * (last - first);
   const laid = interpolate(braid.clock.source, braid.clock.braid, now);
@@ -540,7 +649,7 @@ function countUpTo(values, limit) {
 export function fit(close = false, frame = null) {
   wake();
   if (!braid) return;
-  const box = frame ?? braid.box;
+  const box = frame ?? (beadsOn() ? braid.beads.box : braid.box);
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   const height = size.z;

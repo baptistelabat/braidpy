@@ -2,15 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The view's controls: tubes or lines, the insets, spin, hanging, Grow,
-// sharing and saving; and what the page holds, for its tests.
+// The view's controls: tubes or lines, the insets, spin, hanging, beads,
+// Grow, sharing and saving; and what the page holds, for its tests.
 
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=505e0dc97d";
-import { drawSection, section, top } from "./insets.js?v=505e0dc97d";
-import { $ } from "./page.js?v=505e0dc97d";
+import { copyText } from "./info.js?v=4e08a27871";
+import { drawSection, section, top } from "./insets.js?v=4e08a27871";
+import { $ } from "./page.js?v=4e08a27871";
 import {
   awake,
   braid,
@@ -19,14 +19,15 @@ import {
   fit,
   hangs,
   lastResult,
+  beadsOn,
   made,
   portrait,
   renderer,
   SUBSTEPS,
   scene,
   showTubes,
-} from "./scene.js?v=505e0dc97d";
-import { b3dOf, worker } from "./workers.js?v=505e0dc97d";
+} from "./scene.js?v=4e08a27871";
+import { b3dOf, worker } from "./workers.js?v=4e08a27871";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -47,6 +48,10 @@ $("hanging").addEventListener("change", (event) => {
   made(Number($("made").value));
   braid.box = new THREE.Box3().setFromObject(braid.turner);
   drawSection(lastResult);
+  fit();
+});
+$("showbeads").addEventListener("change", () => {
+  showTubes($("tubes").checked);
   fit();
 });
 $("reset").addEventListener("click", fit);
@@ -203,4 +208,6 @@ window.braidStudio = {
   get drawn() {
     return braid ? braid.yarns.length : 0;
   },
+  // Settled as beads: whether they are drawn, in place of the braid.
+  beadsShown: () => beadsOn() && braid.beads.group.visible && !braid.yarns[0].tube.visible,
 };

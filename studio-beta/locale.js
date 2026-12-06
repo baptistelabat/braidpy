@@ -99,6 +99,8 @@ export const catalogs = {
 "Hanging": "Pendante",
 "Top view": "Vue de dessus",
 "Cross-section": "Coupe",
+"Beads": "Perles",
+"The beads the yarns were settled as, in place of the braid; made by its carriers, the braid's greyed, each yarn's straight run dashed down to its carrier, the forming ring and the deck, to scale": "Les perles dont les fils ont été posés, à la place de la tresse ; faite par ses fuseaux, celles de la tresse grisées, le brin droit de chaque fil en tirets jusqu'à son fuseau, l'anneau de formage et le plateau, à l'échelle",
 "Back to the starting view": "Revenir à la vue de départ",
 "Reset view": "Recadrer",
 "Copy a link to this braid": "Copier un lien vers cette tresse",
