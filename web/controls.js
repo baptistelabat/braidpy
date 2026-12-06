@@ -2,8 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The view's controls: tubes or lines, the insets, spin, hanging, beads and
-// runs, Grow, sharing and saving; and what the page holds, for its tests.
+// The view's controls: tubes or lines, the insets, spin, hanging, beads,
+// Grow, sharing and saving; and what the page holds, for its tests.
 
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
@@ -19,7 +19,7 @@ import {
   fit,
   hangs,
   lastResult,
-  machineShown,
+  beadsOn,
   made,
   portrait,
   renderer,
@@ -50,7 +50,7 @@ $("hanging").addEventListener("change", (event) => {
   drawSection(lastResult);
   fit();
 });
-$("showmachine").addEventListener("change", () => {
+$("showbeads").addEventListener("change", () => {
   showTubes($("tubes").checked);
   fit();
 });
@@ -208,7 +208,6 @@ window.braidStudio = {
   get drawn() {
     return braid ? braid.yarns.length : 0;
   },
-  // Made by its carriers: whether its beads and runs are drawn, in place
-  // of the braid.
-  machineShown: () => machineShown() && braid.machine.group.visible && !braid.yarns[0].tube.visible,
+  // Settled as beads: whether they are drawn, in place of the braid.
+  beadsShown: () => beadsOn() && braid.beads.group.visible && !braid.yarns[0].tube.visible,
 };

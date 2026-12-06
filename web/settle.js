@@ -274,14 +274,14 @@ function byCarriers(id, result, job) {
         shown = performance.now();
         const now = moment();
         const out = onLevels(laid, fromFell(now.yarns), d);
-        out.carried = carriedView(now, result.carriers, d);
+        out.beads = carriedView(now, result.carriers, d);
         self.postMessage({ type: "laid", id, result: out });
       }
     },
   });
   const out = onLevels(laid, fromFell(made.yarns), d);
   const last = result.carriers.eyes[result.carriers.eyes.length - 1];
-  out.carried = carriedView({ ...made, eyes: last }, result.carriers, d);
+  out.beads = carriedView({ ...made, eyes: last }, result.carriers, d);
   out.notes = [
     ...(out.notes || []),
     "Made by its carriers going round, each pulling its yarn at a steady tension up through a forming ring, the yarns held where they cross by friction: the machine to scale, the yarns 0.4 mm thick.",
@@ -290,9 +290,10 @@ function byCarriers(id, result, job) {
 }
 
 // The whole of the making by carriers at a moment, for the 3D view to show
-// as it is (scene.js): every bead, made or free, each yarn's straight run
-// down to its carrier's eye, the forming ring and the deck's gears; to the
-// page's scale, the ring's middle at 0 as the braid's fell is.
+// as it is (scene.js), in place of the beads above the ring alone: every
+// bead, made or free, each yarn's straight run down to its carrier's eye,
+// the forming ring and the deck's gears; to the page's scale, the ring's
+// middle at 0 as the braid's fell is.
 function carriedView(moment, job, d) {
   const ring = job.ring.height;
   return {
@@ -657,7 +658,7 @@ function fellFirst(yarns) {
 }
 
 // Each yarn at the heights the page draws it at, highest first — its
-// heights scaled to the settled braid's length.
+// heights scaled to the settled braid's length — and its beads as they are.
 function onLevels(result, yarns, d) {
   const out = structuredClone(result);
   const top = Math.max(...yarns.map((y) => y[y.length - 1]));
@@ -680,6 +681,9 @@ function onLevels(result, yarns, d) {
       return [round(y[y.length - 3] * d), round(y[y.length - 2] * d), round(want * d)];
     });
   });
+  // The beads themselves, for the 3D view to show (scene.js): to the
+  // page's scale, at the heights they settled at.
+  out.beads = { yarns: yarns.map((y) => y.map((v) => round(v * d))) };
   return out;
 }
 
