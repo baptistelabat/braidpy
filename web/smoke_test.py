@@ -227,14 +227,15 @@ def main() -> int:
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
                 ok = ok and "Settled by physics" in page.inner_text("body")
-            # Settled as beads, they are to be seen in place of the braid:
-            # made by its carriers, with each straight run.
+            # Settled as beads, they are to be seen with the braid, its
+            # tubes as wireframes: made by its carriers, with each run.
             if spec.get("settle") in ("carriers", "physics"):
                 ok = ok and not page.evaluate(
                     "document.getElementById('beads-check').hidden"
                 )
                 page.evaluate("document.querySelector('details.menu').open = true")
                 page.check("#showbeads")
+                page.check("#wireframe")
                 ok = (
                     ok
                     and page.evaluate("window.braidStudio.beadsShown()")
