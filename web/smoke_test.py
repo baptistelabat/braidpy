@@ -227,6 +227,19 @@ def main() -> int:
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
                 ok = ok and "Settled by physics" in page.inner_text("body")
+            # Made by its carriers, the making itself to be seen: every bead
+            # and each straight run, shown in place of the braid.
+            if spec.get("settle") == "carriers":
+                ok = ok and not page.evaluate(
+                    "document.getElementById('machine-check').hidden"
+                )
+                page.evaluate("document.querySelector('details.menu').open = true")
+                page.check("#showmachine")
+                ok = (
+                    ok
+                    and page.evaluate("window.braidStudio.machineShown()")
+                    and not errors
+                )
             # A machine's handle turns it a step.
             if spec["source"] in ("machine", "lace"):
                 try:
