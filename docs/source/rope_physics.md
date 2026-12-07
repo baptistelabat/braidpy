@@ -347,8 +347,10 @@ the same stretching, bending, contact and friction as
 what differs:
 
 - **Where the yarn comes from.** Not a block of laid braid above, but the
-  carrier below. Each yarn runs straight from its carrier's eye up to ten
-  diameters under the ring; from there it is beads. Its lowest bead is
+  carrier below. Each yarn's part from its carrier's eye up to ten
+  diameters under the ring is not simulated: taut, it is taken as a
+  straight line, the yarn's **straight run**; from there up it is beads.
+  Its lowest bead is
   pulled towards the eye, and yarn is paid out, a bead at a time, as the
   braid draws it up, or taken back as it slackens: a carrier's tensioner.
   No bead is renamed, so each contact keeps its friction for as long as it
