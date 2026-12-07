@@ -227,6 +227,17 @@ def main() -> int:
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
                 ok = ok and "Settled by physics" in page.inner_text("body")
+            # Made on a marudai, a moment of its making shows that
+            # moment's beads, halfway through its history.
+            if spec["source"] == "kumihimo":
+                page.evaluate("document.querySelector('details.menu').open = true")
+                page.check("#showbeads")
+                page.evaluate(
+                    "() => { const s = document.getElementById('made');"
+                    " s.value = String(Math.round(Number(s.max) / 2));"
+                    " s.dispatchEvent(new Event('input')); }"
+                )
+                ok = ok and page.evaluate("window.braidStudio.frameBeadsShown()")
             # Settled as beads, they are to be seen with the braid, its
             # tubes as wireframes: made by its carriers, with each run.
             if spec.get("settle") in ("carriers", "physics"):
