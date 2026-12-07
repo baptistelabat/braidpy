@@ -162,7 +162,14 @@ The studio has a form and a 3D view.
   braid, by physics (`web/rope.js`, in beta) — each yarn an elastic
   chain of beads, clamped at the fell and fed from a bobbin, the braid
   beaten up until its crossings jam — or made crossing by crossing, with
-  friction. The view follows each as it goes. A braid word to settle by
+  friction; or, a machine's, by its carriers going round, each pulling its
+  yarn up through a forming ring ({mod}`braidpy.carried`, in beta). The
+  view follows each as it goes. Settled as beads — by physics, crossing by
+  crossing, on a marudai or by its carriers — **Beads**, under View, shows
+  the beads themselves with the braid, each as thick as the yarn, and
+  **Wireframe** lets them be seen inside its tubes; made by its carriers,
+  the making itself: the braid's beads greyed, each yarn's straight run
+  dashed down to its carrier, the ring and the deck's gears, to scale. A braid word to settle by
   physics is laid round a ring, as a disk braid is, each crossing two
   neighbours swapping places, the moves the marudai makes. A machine's
   braid and a braid word in a row are laid on a fell ring the size of the
