@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=8b94916f7a";
-import { drawSection, section, top } from "./insets.js?v=8b94916f7a";
-import { $ } from "./page.js?v=8b94916f7a";
+import { copyText } from "./info.js?v=92cfc54ee5";
+import { drawSection, section, top } from "./insets.js?v=92cfc54ee5";
+import { $ } from "./page.js?v=92cfc54ee5";
 import {
   awake,
   braid,
@@ -28,8 +28,8 @@ import {
   scene,
   showTubes,
   showWireframe,
-} from "./scene.js?v=8b94916f7a";
-import { b3dOf, worker } from "./workers.js?v=8b94916f7a";
+} from "./scene.js?v=92cfc54ee5";
+import { b3dOf, worker } from "./workers.js?v=92cfc54ee5";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -215,4 +215,6 @@ window.braidStudio = {
   },
   // Settled as beads: whether they are drawn, with the braid.
   beadsShown: () => beadsOn() && braid.beads.group.visible,
+  // Made on a marudai, a moment of its making shown: whether its beads are.
+  frameBeadsShown: () => Boolean(braid?.frame?.children.some((child) => child.userData.beads)),
 };

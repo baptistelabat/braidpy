@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=8b94916f7a";
-import { wholeFrame } from "./frames.js?v=8b94916f7a";
-import { describe } from "./info.js?v=8b94916f7a";
-import { drawSection, drawTop } from "./insets.js?v=8b94916f7a";
-import { $ } from "./page.js?v=8b94916f7a";
-import { pending } from "./workers.js?v=8b94916f7a";
+import { onChosen, paint } from "./colours.js?v=92cfc54ee5";
+import { wholeFrame } from "./frames.js?v=92cfc54ee5";
+import { describe } from "./info.js?v=92cfc54ee5";
+import { drawSection, drawTop } from "./insets.js?v=92cfc54ee5";
+import { $ } from "./page.js?v=92cfc54ee5";
+import { pending } from "./workers.js?v=92cfc54ee5";
 
 export let lastResult = null;
 
@@ -326,6 +326,9 @@ export function show(result, seconds, keepView = false) {
     braid.beads = beadsShown(result.beads, braid.colours, result.yarn_diameter, (z) => interpolate(zs, ts, z));
     group.add(braid.beads.group);
     stand.add(braid.beads.whole);
+    // Made on a marudai: the yarns' beads out over the mirror too, as each
+    // moment of the making shows them.
+    if (result.marudai) braid.beads.whole.add(frameBeads({ yarns: result.marudai.tails.map((t) => t.flat()) }, braid.colours));
   }
   $("beads-check").hidden = !result.beads;
   showTubes($("tubes").checked);
@@ -430,6 +433,8 @@ export function showFrame(frame, disk, colors) {
           ),
     );
   });
+  // Beads asked for: this moment's own, every yarn's, as thick as the yarn.
+  if (beadsOn()) shown.add(frameBeads(frame, colors));
   if (disk) shown.add(mirrorMesh(disk));
   for (const child of braid.group.children) child.visible = false;
   braid.group.add(shown);
@@ -437,6 +442,30 @@ export function showFrame(frame, disk, colors) {
   braid.group.position.z = 0;
   // The braid's own turning is in the moment already.
   braid.turner.rotation.z = braid.aligned ? alignment() : 0;
+}
+
+// A moment's beads, one sphere drawn as many times as there are beads,
+// each yarn's in its colour.
+function frameBeads(frame, colors) {
+  const count = frame.yarns.reduce((sum, flat) => sum + flat.length / 3, 0);
+  const beads = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(BEAD * braid.radius, 12, 8),
+    new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+    Math.max(1, count),
+  );
+  const at = new THREE.Matrix4();
+  let n = 0;
+  frame.yarns.forEach((flat, i) => {
+    const color = new THREE.Color(colors[i]);
+    for (let k = 0; k < flat.length; k += 3) {
+      beads.setMatrixAt(n, at.makeTranslation(flat[k], flat[k + 1], flat[k + 2]));
+      beads.setColorAt(n, color);
+      n++;
+    }
+  });
+  beads.count = n;
+  beads.userData.beads = true;
+  return beads;
 }
 
 function clearFrame() {
@@ -464,7 +493,7 @@ export function showWireframe(wireframe) {
   if (!braid) return;
   for (const yarn of [...braid.yarns, ...braid.tails]) yarn.tube.material.wireframe = wireframe;
   braid.frame?.traverse((child) => {
-    if (child.isMesh) child.material.wireframe = wireframe;
+    if (child.isMesh && !child.userData.beads) child.material.wireframe = wireframe;
   });
 }
 
