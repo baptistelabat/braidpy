@@ -215,4 +215,6 @@ window.braidStudio = {
   },
   // Settled as beads: whether they are drawn, with the braid.
   beadsShown: () => beadsOn() && braid.beads.group.visible,
+  // Made on a marudai, a moment of its making shown: whether its beads are.
+  frameBeadsShown: () => Boolean(braid?.frame?.children.some((child) => child.userData.beads)),
 };
