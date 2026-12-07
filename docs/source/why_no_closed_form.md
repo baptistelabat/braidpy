@@ -172,6 +172,10 @@ wrong for exactly the reason above: the close approach is between points at
 equal-height figure says the clearance is 0.40 of a diameter when it is really
 0.27. `closest_approach` compares every pair of heights.
 
+Which braids are uniform, as braid words, and the wider family whose
+strands follow one track unevenly spaced, with the same bound, are in
+[Braids of one track](one_track_braids.md).
+
 ### 3.1 A laid rope
 
 *n* strands winding together, no crossings. Each strand is a helix, so the

@@ -377,6 +377,8 @@
 "yes" = "oui"
 "no" = "non"
 "Brunnian" = "Brunnienne"
+"Uniform" = "Uniforme"
+"yes: period at least {#} yarns" = "oui : période d'au moins {} fils"
 "Kind" = "Nature"
 "periodic" = "périodique"
 "reducible" = "réductible"

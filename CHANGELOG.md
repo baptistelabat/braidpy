@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
+  a braid is **uniform** — every strand one curve at even phases — exactly
+  when its repeating unit takes the strands round one cycle
+  (`uniform_root`, `is_uniform`), and is **of one track** when its strands
+  are some of the even phases of a uniform braid, as carriers unevenly
+  spaced round one track of a machine. Both are listed as primes are,
+  shortest first (`uniform_braids`, `one_track_braids`), a braid looked up
+  among them (`find_track`), with the shortest period either allows
+  (`Track.minimum_period`). Braid Studio says on every braid's card whether
+  it is uniform, and so needs a period of at least a yarn per strand.
 - Woven strands drawn snug (`braidpy.weave.snug`, issue #217): lying on the
   shape as yarns drawn taut over it would — straight across each face, round
   each convex edge, the strand over riding on the one under, touching — laid

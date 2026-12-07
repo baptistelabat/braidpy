@@ -32,6 +32,7 @@ _KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 def _braid_info(word: Sequence[int], n_strands: int) -> Info:
     """What is known of a flat braid word: its crossings and permutation."""
     from braidpy.braid import Braid
+    from braidpy.one_track import is_uniform
     from braidpy.pure_braid import closing_repeats, components
 
     word = [int(g) for g in word]
@@ -46,6 +47,10 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
         info["pure"] = bool(braid.is_pure())
         info["pure_after"] = closing_repeats(braid, limit=None)
         info["components"] = components(braid)
+        # Every strand doing what its neighbour did a fraction of a period
+        # before: one curve at even phases, so a period of at least as many
+        # yarns as there are strands (braidpy.one_track).
+        info["uniform"] = is_uniform(braid)
         if len(word) <= MOST_CROSSINGS_SHORTENED:
             shorter = [int(g) for g in braid.shortened().generators]
             if len(shorter) < len(word):
