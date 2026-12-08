@@ -38,7 +38,7 @@ except ModuleNotFoundError:  # Python 3.10: tomllib's forerunner
     import tomli as tomllib
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
@@ -57,6 +57,13 @@ SETTLING = [
     "frames.js",
 ]
 SETTLED_CACHE = Path(os.environ.get("BRAID_STUDIO_SETTLED", WEB / ".settled"))
+# What braidpy says once for the site — its catalogs (_data) and the braids
+# made with it, before settling (_premade) — kept between builds by what
+# says it: braidpy's code and this script.  Minutes of making, done again
+# only when either changes; a change to the page alone makes nothing again.
+MADE_CACHE = Path(os.environ.get("BRAID_STUDIO_MADE", WEB / ".made"))
+# What says it, from the repository's root: every file under these.
+MAKING = ["src/braidpy", "pyproject.toml", "web/build.py"]
 # Hex digits of a fingerprint naming a version of the page's files, or of a
 # wheel: enough that two versions never share one.
 FINGERPRINT = 10
@@ -67,6 +74,8 @@ PAGE = [
     # The front page: the braids to look up, each to open in the studio.
     "index.html",
     "home.js",
+    # Another build of the studio, by a number after the "#".
+    "elsewhere.js",
     # The studio.
     "make.html",
     "style.css",
@@ -364,7 +373,70 @@ def _as_json(site: Path, data: dict) -> None:
     (site / "catalogue.json").write_text(json.dumps(data["catalog"]))
 
 
-def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
+def _making_key(packages: Sequence[str]) -> str:
+    """A hash of everything that says the site's catalogs and the braids
+    made with it: braidpy's code, this script, and the site's own packages
+    (their folders, whole)."""
+    key = hashlib.sha256()
+    for top in [*(ROOT / name for name in MAKING), *map(Path, packages)]:
+        files = sorted(top.rglob("*")) if top.is_dir() else [top]
+        for path in files:
+            if path.is_file() and "__pycache__" not in path.parts:
+                key.update(str(path.relative_to(top.parent)).encode())
+                key.update(path.read_bytes())
+    return key.hexdigest()
+
+
+def _made_kept(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) -> bool:
+    """The catalogs, and the braids made with the site if ``premade``, as
+    kept under ``key`` by an earlier build, copied into ``site``: True if
+    they were there to copy."""
+    kept = cache / key
+    wanted = ["data", "made"] if premade else ["data"]
+    if not all((kept / part).is_dir() for part in wanted):
+        return False
+    for path in (kept / "data").iterdir():
+        shutil.copyfile(path, site / path.name)
+    if premade:
+        made = site / "made"
+        made.mkdir()
+        for packed in (kept / "made").iterdir():
+            (made / packed.name.removesuffix(".gz")).write_bytes(
+                gzip.decompress(packed.read_bytes())
+            )
+    print(
+        f"Catalogs{' and braids made' if premade else ''} kept from before ({key[:FINGERPRINT]})"
+    )
+    return True
+
+
+def _keep_made(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) -> None:
+    """The catalogs, and the braids made with the site if ``premade``, kept
+    under ``key`` for the next build; what was kept under any other key
+    goes."""
+    kept = cache / key
+    if kept.exists():
+        shutil.rmtree(kept)
+    (kept / "data").mkdir(parents=True)
+    for name in ("catalog", "topologies", "braids", "catalogue"):
+        shutil.copyfile(site / f"{name}.json", kept / "data" / f"{name}.json")
+    if premade:
+        (kept / "made").mkdir()
+        for path in (site / "made").iterdir():
+            (kept / "made" / f"{path.name}.gz").write_bytes(
+                gzip.compress(path.read_bytes(), GZIP_LEVEL, mtime=0)
+            )
+    for other in cache.iterdir():
+        if other.is_dir() and other != kept:
+            shutil.rmtree(other)
+
+
+def build(
+    site: Path,
+    premade: bool = True,
+    about: Path = PROFILE,
+    documentation: Optional[str] = None,
+) -> None:
     if not (THREE / "build" / "three.module.js").exists():
         raise SystemExit("three.js is missing: run `npm install` in web/ first.")
     if site.exists():
@@ -372,13 +444,21 @@ def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
     site.mkdir(parents=True)
 
     described = profile(about)
+    if documentation is not None:
+        # Where this build is published: a pull request's studio, a level
+        # deeper than the others, links to the documentation of develop.
+        described["documentation"] = documentation
     _copy_page(site, described)
     if not described["indexed"]:
         # Search engines read it only at a host's root: a site served there.
         (site / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
-    _data(site, described["packages"])
+    key = _making_key(described["packages"])
+    if not _made_kept(site, key, premade):
+        _data(site, described["packages"])
+        if premade:
+            _premade(site, described["packages"])
+        _keep_made(site, key, premade)
     if premade:
-        _premade(site, described["packages"])
         _settled(site)
         _compressed(site)
     else:
@@ -440,8 +520,17 @@ def main() -> None:
         default=PROFILE,
         help="What the site calls itself, whom it credits and where it links.",
     )
+    parser.add_argument(
+        "--documentation",
+        help="Where the front page links to the documentation, if not where the profile says.",
+    )
     args = parser.parse_args()
-    build(args.out, premade=not args.no_premade, about=args.profile)
+    build(
+        args.out,
+        premade=not args.no_premade,
+        about=args.profile,
+        documentation=args.documentation,
+    )
 
 
 if __name__ == "__main__":

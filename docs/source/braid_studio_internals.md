@@ -74,18 +74,40 @@ static files, published with the documentation.
   `web/.snapshots`, each filed under a hash of the braid as made and settled
   with the site and of the code drawing it (`DRAWING`), so a build pictures
   only what changed; several are pictured at once, one page each.
-- `.github/workflows/braid_studio.yml` builds and smoke-tests the site on
-  every pull request touching braidpy or the page, without the braids made
-  with the site (`--no-premade`): minutes, as nothing is published. On
-  `develop`, it builds the site in full, settling and picturing only what
-  changed since the last build, and publishes it to `gh-pages` under
-  `studio/`, beside the documentation. Every night, it builds it in full
-  from nothing, using nothing kept, and publishes it: what the caches would
-  miss — a change to the page that the pictures' hash does not count — is
-  caught within a day. Run by hand on any other branch (Actions, Braid
-  Studio, Run workflow), it builds in full from what `develop` kept, and
-  publishes that branch under `studio-beta/`, replacing whatever beta was
-  there.
+- `.github/workflows/braid_studio.yml` builds the site in full, tries it in
+  a real browser and publishes it on `gh-pages`, beside the documentation:
+
+  | address | what | built |
+  |---|---|---|
+  | `studio/` | the last release | when a version tag is pushed |
+  | `studio-beta/` | `develop` | on each push; every night from nothing |
+  | `studio-pr/<n>/` | pull request *n* | on each push to it; taken down once it is closed |
+  | `studio-pr/<name>/` | another branch | when run by hand on it (Actions, Braid Studio, Run workflow) |
+
+  The site's front page lists them all, with the documentation of each
+  release, of `develop` and of each pull request
+  (`.github/pages_index.py`, written again at each publishing), and any
+  studio's address ending in `#235`
+  opens pull request 235's (`web/elsewhere.js`): the same braid, compared
+  across branches by changing only the number. A pull request from a fork
+  is built without the braids made with the site and published nowhere,
+  GitHub giving it no right to.
+
+  What takes long is kept from one build to the next and done again only
+  when what it comes from changed: the catalogs and the braids made with
+  the site (`web/.made`, by braidpy's code: a change to the page alone makes
+  none again), each braid settled (`web/.settled`) and each picture
+  (`web/.snapshots`). The studios of `develop` and of the pull requests show
+  a braid whose picture is not kept as it now is by its last picture
+  (`snapshots.py --stale`), perhaps a little behind it, rather than taking
+  tens of minutes to picture them all again; the night's build, which uses
+  nothing kept, and a release's picture every braid as it is. Run by hand
+  with a version in *release*, the workflow builds and publishes that
+  release's studio from its tag.
+
+  Each publishes with `.github/gh_pages.sh`, which replaces one studio's
+  folder and, when `gh-pages` has moved on meanwhile, publishes again on
+  top of it.
 
 ### Why not a JavaScript port, or a Python server?
 

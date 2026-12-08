@@ -18,6 +18,13 @@ the braid as made and settled with the site — and of the code drawing it:
 only a braid new or changed is pictured again.  Several are pictured at
 once, one page each.
 
+The last picture of each braid is kept too, by its name
+(``latest/<key>.webp``): with ``--stale``, a braid whose picture is not
+kept as it now is shown with that one rather than pictured again.  The
+pull requests' and develop's studios are so published in minutes, their
+pictures perhaps a little behind the braids; the night's build and a
+release's picture every braid as it is.
+
 It needs a browser, as web/smoke_test.py does; a site built without one
 has no pictures, and its front page shows none.
 """
@@ -53,6 +60,8 @@ DRAWING = [
     "package-lock.json",
 ]
 
+# Where the last picture of each braid is kept, in the cache, by its name.
+LATEST = "latest"
 # The picture, in pixels: twice the front page's 96 × 128, for sharp screens.
 WIDTH, HEIGHT = 192, 256
 # The browser's window: the studio's panel beside a view of the picture's
@@ -145,14 +154,25 @@ async def take(args: argparse.Namespace) -> int:
     missed: list[str] = []
     kept = 0
     to_take = []
+    latest = cache / LATEST
+    latest.mkdir(parents=True, exist_ok=True)
+    behind = 0
     for braid in braids:
         cached = cache / keys[braid["key"]] if braid["key"] in keys else None
+        last = latest / f"{braid['key']}.webp"
         if cached is not None and cached.exists():
             shutil.copyfile(cached, out / f"{braid['key']}.webp")
+            shutil.copyfile(cached, last)
             kept += 1
+        elif args.stale and last.exists():
+            shutil.copyfile(last, out / f"{braid['key']}.webp")
+            behind += 1
         else:
             to_take.append((braid, cached))
-    print(f"{kept} of {len(braids)} pictures kept from before; taking {len(to_take)}")
+    print(
+        f"{kept} of {len(braids)} pictures kept from before, {behind} perhaps "
+        f"behind their braid; taking {len(to_take)}"
+    )
     async with async_playwright() as playwright:
         launch: dict[str, Any] = {
             "args": ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"]
@@ -180,6 +200,7 @@ async def take(args: argparse.Namespace) -> int:
                     print(f"MISS {braid['key']:40} not settled in {args.timeout:.0f}s")
                     return
                 (out / f"{braid['key']}.webp").write_bytes(picture)
+                (latest / f"{braid['key']}.webp").write_bytes(picture)
                 if cached is not None:
                     cached.write_bytes(picture)
                 print(
@@ -194,6 +215,9 @@ async def take(args: argparse.Namespace) -> int:
     # What no braid listed shows any more goes.
     for stale in set(cache.glob("*.webp")) - {cache / k for k in keys.values()}:
         stale.unlink()
+    listed = {latest / f"{braid['key']}.webp" for braid in braids}
+    for gone in set(latest.glob("*.webp")) - listed:
+        gone.unlink()
     print(f"{len(braids) - len(missed)} of {len(braids)} braids pictured")
     return 1 if missed else 0
 
@@ -208,6 +232,11 @@ def main() -> int:
         type=Path,
         default=CACHE,
         help="Where pictures are kept between runs.",
+    )
+    parser.add_argument(
+        "--stale",
+        action="store_true",
+        help="Show a braid by its last picture, if any, rather than picture it again.",
     )
     # Seconds per braid: a braid word waits for Python, and the biggest, of
     # 20 strands, takes minutes.

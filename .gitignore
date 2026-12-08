@@ -181,4 +181,5 @@ demo_*.png
 # Braid Studio's braids settled, and their pictures, kept between builds
 # (web/build.py, web/snapshots.py)
 web/.settled/
+web/.made/
 web/.snapshots/
