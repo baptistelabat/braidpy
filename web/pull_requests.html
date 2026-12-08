@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!-- The studios of the open pull requests, published beside the others as
+   - studio-pr/index.html (.github/workflows/braid_studio.yml): each pull
+   - request touching the studio has its own, at studio-pr/<number>/, until it
+   - is closed.  The pull requests are asked of GitHub as the page opens, and
+   - each listed whose studio is there. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Braid Studio: pull requests</title>
+    <style>
+      body {
+        font: 16px/1.5 system-ui, sans-serif;
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #222;
+        background: #fafaf8;
+      }
+      li {
+        margin: 0.4rem 0;
+      }
+      .muted {
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <ul id="list"></ul>
+    <p id="status" class="muted"></p>
+    <script>
+      // The page's words, in English and in French, by the browser's language.
+      const WORDS = {
+        en: {
+          title: "Braid Studio: pull requests",
+          intro:
+            "Each open pull request that changes the studio has a studio of its own, " +
+            "here until it is closed. Compare a braid across them by changing the " +
+            "number in its address, or open studio-beta/#<number>. The released " +
+            "studio and develop's:",
+          released: "released",
+          develop: "develop",
+          asking: "Asking GitHub for the open pull requests…",
+          none: "No open pull request has a studio.",
+          failed: "GitHub did not answer; open a studio by its number: studio-pr/<number>/.",
+        },
+        fr: {
+          title: "Braid Studio : demandes de fusion",
+          intro:
+            "Chaque demande de fusion ouverte qui change le studio a son propre " +
+            "studio, ici jusqu'à sa fermeture. Comparez une tresse de l'une à l'autre " +
+            "en changeant le numéro dans son adresse, ou ouvrez studio-beta/#<numéro>. " +
+            "Le studio publié et celui de develop :",
+          released: "publié",
+          develop: "develop",
+          asking: "Demande à GitHub des demandes de fusion ouvertes…",
+          none: "Aucune demande de fusion ouverte n'a de studio.",
+          failed:
+            "GitHub n'a pas répondu ; ouvrez un studio par son numéro : studio-pr/<numéro>/.",
+        },
+      };
+      const words = WORDS[navigator.language.startsWith("fr") ? "fr" : "en"];
+      const $ = (id) => document.getElementById(id);
+      document.title = words.title;
+      $("title").textContent = words.title;
+      $("intro").textContent = words.intro + " ";
+      for (const [folder, name] of [
+        ["../studio/", words.released],
+        ["../studio-beta/", words.develop],
+      ]) {
+        const link = document.createElement("a");
+        link.href = folder;
+        link.textContent = name;
+        $("intro").append(link, folder.includes("beta") ? "." : ", ");
+      }
+      $("status").textContent = words.asking;
+
+      // A project's pages are served at <owner>.github.io/<repository>/.
+      const owner = location.hostname.split(".")[0];
+      const repository = location.pathname.split("/").filter(Boolean)[0];
+
+      async function list() {
+        const asked = await fetch(
+          `https://api.github.com/repos/${owner}/${repository}/pulls?state=open&per_page=100`,
+        );
+        if (!asked.ok) throw new Error(asked.statusText);
+        const shown = [];
+        for (const pull of await asked.json()) {
+          const there = await fetch(`${pull.number}/make.html`, { method: "HEAD" });
+          if (!there.ok) continue;
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = `${pull.number}/`;
+          link.textContent = `#${pull.number}`;
+          item.append(link, ` ${pull.title}`);
+          $("list").append(item);
+          shown.push(pull.number);
+        }
+        $("status").textContent = shown.length ? "" : words.none;
+      }
+      list().catch(() => ($("status").textContent = words.failed));
+    </script>
+  </body>
+</html>
