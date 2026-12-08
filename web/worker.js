@@ -37,6 +37,9 @@
 //                  a machine's handle turned by hand (web.machine_turned)
 //                {type: "origin", origin}
 //                  where a carrier put on it then goes in its loading
+//                {type: "loaded"}
+//                  networkx loaded: the status said so, and may say the
+//                  braid again
 //                {type: "error", id?, message}
 
 // The yarns are settled in a worker of their own: see settle.js.
@@ -310,6 +313,9 @@ async function machinery() {
   status("Loading networkx, for the machines…");
   await pyodide.loadPackage(["networkx"], { messageCallback: () => {} });
   machinesReady = true;
+  // Loaded after the braid was shown — for the machine drawn in the form,
+  // its kin — the page puts back what it said of the braid.
+  self.postMessage({ type: "loaded" });
 }
 
 self.onmessage = (event) => {
