@@ -102,6 +102,19 @@ class Collision(TypedDict):
     at: list[list[str | int]]
 
 
+class Cabled(TypedDict):
+    """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
+    braid's word and strands, how many strands each of its bundles has, and
+    the word inside each, by the strand it starts as; laid when none has
+    any crossing."""
+
+    outer: str
+    n: int
+    sizes: list[int]
+    inner: list[str]
+    laid: bool
+
+
 class Info(TypedDict, total=False):
     """What is known of the braid, for the page's info card."""
 
@@ -139,6 +152,8 @@ class Info(TypedDict, total=False):
     # (Nielsen–Thurston): None when the super summit set was too big to
     # look through.
     nielsen_thurston: str | None
+    # Each strand of another braid made a bundle (braidpy.cabling).
+    cabled: Cabled
     # Its kind left for later (braidpy.web.classify), by a page drawing the
     # braid first: the strands to classify it on.
     kind_later: int

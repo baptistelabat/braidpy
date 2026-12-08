@@ -170,10 +170,15 @@ def test_double_flat3():
 
 
 def test_double_flat3_does_not_pass_off_2971_as_its_parallel_twin():
-    """ABOK 2972, the parallel double flat sinnet, is not made yet: asked
-    for, it says so, rather than give 2971 again."""
-    with pytest.raises(NotImplementedError):
-        double_flat3(parallel=True, draw=False)
+    """ABOK 2972, the parallel double flat sinnet, is made as its own word,
+    the plait laid double, without 2971's pairs turned over at the edges —
+    though as braids the two are one (tests/test_cabling.py)."""
+    from braidpy.cabling import cable
+
+    turned, _ = double_flat3(draw=False)
+    parallel, _ = double_flat3(parallel=True, draw=False)
+    assert parallel.generators != turned.generators
+    assert parallel.generators == cable(Braid([1, -2], 3) ** 3, 2).generators
 
 
 def test_the_catalog_s_braids_are_words_to_try(monkeypatch):
