@@ -12,8 +12,9 @@ run-name: Braid Studio — ${{ github.event.action == 'closed' && format('taking
 # | studio-pr/<n>/    | pull request n          | each push; gone once closed   |
 # | studio-pr/<name>/ | another branch          | run by hand on it             |
 #
-# studio-pr/ itself lists the pull requests' studios (web/pull_requests.html),
-# and a studio's address ending #<n> opens pull request n's (web/elsewhere.js).
+# The site's front page lists them all, with the documentation
+# (.github/pages_index.py, written at each publishing), and a studio's
+# address ending #<n> opens pull request n's (web/elsewhere.js).
 #
 # What takes long is kept from one build to the next and done again only
 # when what it comes from changed: the catalogs and the braids made with the
@@ -41,6 +42,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
       - ".github/gh_pages.sh"
+      - ".github/pages_index.py"
   pull_request:
     types: [opened, synchronize, reopened, closed]
     paths:
@@ -49,6 +51,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
       - ".github/gh_pages.sh"
+      - ".github/pages_index.py"
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
@@ -216,12 +219,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      # This workflow's own script and listing page, whatever was built.
+      # This workflow's own scripts, whatever was built.
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             .github/gh_pages.sh
-            web/pull_requests.html
+            .github/pages_index.py
           sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v4
@@ -235,12 +238,6 @@ jobs:
           WHERE: ${{ needs.build.outputs.path }}
         run: .github/gh_pages.sh "$WHERE" site "Braid Studio under $WHERE, from ${{ github.sha }}"
 
-      - name: List the pull requests' studios
-        if: startsWith(needs.build.outputs.path, 'studio-pr/')
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: .github/gh_pages.sh studio-pr/index.html web/pull_requests.html "The pull requests' studios, listed"
-
   # A pull request closed, merged or not: its studio goes.
   take-down:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
@@ -250,7 +247,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github/gh_pages.sh
+          sparse-checkout: |
+            .github/gh_pages.sh
+            .github/pages_index.py
           sparse-checkout-cone-mode: false
 
       - name: Take the studio down

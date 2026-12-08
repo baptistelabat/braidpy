@@ -93,16 +93,14 @@ coverage: ## Launch coverage test
 docs: ## Build the documentation in docs/build/html (Sphinx, from the dev group)
 	cd docs && uv run make html
 
-doc-deploy: docs ## Deploy docs to gh-pages under versioned path
+doc-deploy: docs ## Publish a release's docs by hand, from main, under its tag (CI does it when tagged)
 	@branch=$$(git rev-parse --abbrev-ref HEAD); \
-	if [ "$$branch" = "main" ]; then \
-		tag=$$(git describe --tags --abbrev=0 2>/dev/null || echo "latest"); \
-	else \
-		tag=$$branch; \
+	if [ "$$branch" != "main" ]; then \
+		echo "From main only: develop's and each pull request's are published by docs.yml."; \
+		exit 1; \
 	fi; \
-	safe_tag=$$(echo "$$tag" | tr '/\\' '-' ); \
-	echo "Deploying to branch gh-pages/$$safe_tag"; \
-	npx --yes gh-pages-multi@0.2.0 deploy -s docs/build/html -t "$$safe_tag"
+	tag=$$(git describe --tags --abbrev=0); \
+	.github/gh_pages.sh "$$tag" docs/build/html "Documentation of $$tag"
 
 release: ## Tag main with pyproject.toml's version and push it: release.yml publishes it on PyPI
 	scripts/release.sh
