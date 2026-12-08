@@ -419,6 +419,8 @@ def settle(
         "deepestEver": 0.0,
     }
     plate = [list(yarn[len(yarn) - 3 :]) for yarn in yarns]
+    # The plate's height before it rises: the lowest of the yarns' tops.
+    plate_z = min(p[2] for p in plate)
     rest = [
         spacing
         if spacing is not None
@@ -546,6 +548,17 @@ def settle(
                 g = tops[a]
                 up += f[3 * g + 2]
                 torque += x[3 * g] * f[3 * g + 1] - x[3 * g + 1] * f[3 * g]
+            # The plate, a wall the yarns go through: a bead above it is
+            # pushed back down as the cores push each other apart, and pushes
+            # it up.  Risen past it, a yarn could loop round another's end and
+            # take a turn of the braid with it.
+            ceiling = plate_z + state["rise"]
+            for g in range(len(free)):
+                over = x[3 * g + 2] - ceiling
+                if not free[g] or over <= 0:
+                    continue
+                f[3 * g + 2] -= kc * over
+                up += kc * over
             if not turns:
                 torque = 0.0
             sums[0] = up * v_rise + torque * v_turn
