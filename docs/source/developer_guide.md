@@ -76,8 +76,11 @@ hints throughout.
 They are in three parts — the user manual, the theory manual and this
 guide — and each page links to others rather than repeat them. The figures
 are drawn by `scripts/gen_docs_figures.py` from braidpy's own functions: change one,
-draw them again. `make doc-deploy` publishes the pages to GitHub Pages, under
-the branch's name, or under the release's tag from `main`.
+draw them again. On every push to `develop` that touches the pages or the
+code they are drawn from, the documentation workflow (`docs.yml`) builds
+them and publishes them to GitHub Pages under `develop/`. `make doc-deploy`
+publishes them by hand, under the branch's name, or under the release's tag
+from `main`.
 
 ## Releasing
 
