@@ -1,14 +1,51 @@
-<!DOCTYPE html><html lang="en"><head><title>braidpy</title><link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet"><style type="text/css">body {
-  font-family: 'Nunito', sans-serif;
-  color: rgba(0, 0, 0, 0.87);
-  background-color: #FAFAFA;
+<!doctype html>
+<!-- Written by .github/pages_index.py each time gh-pages is published to:
+   - edit that, not this. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>braidpy</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto;
+  padding: 0 1rem; color: #222; background: #fafaf8; }
+h1 { font-size: 2.4rem; font-weight: 500; }
+h2 { font-size: 1.2rem; margin-top: 1.8rem; }
+ul { padding-left: 1.2rem; }
+.note, .title { color: #555; }
+</style>
+</head>
+<body>
+<h1>braidpy</h1>
+<h2 data-words="documentation"></h2>
+<ul><li><a href="0.4.0/" data-words="release" data-args='[&quot;0.4.0&quot;]'></a></li><li><a href="develop/" data-words="develop" data-args='[]'></a></li></ul>
+<h2 data-words="studio"></h2>
+<ul><li><a href="studio/" data-words="released" data-args='[]'></a></li><li><a href="studio-beta/" data-words="develop" data-args='[]'></a></li></ul>
+<h2 data-words="pulls"></h2>
+<p class="note" data-words="pulls_note"></p>
+<ul id="pulls"><li data-pull="238">#238 <span class="title"></span> <a href="docs-pr/238/" data-words="pull_documentation" data-args='[]'></a></li></ul>
+
+<script>
+const WORDS = {"en": {"documentation": "Documentation", "studio": "Braid Studio", "pulls": "Pull requests", "branches": "Other branches", "release": "release {}", "released": "last release", "develop": "develop", "pull_studio": "studio", "pull_documentation": "documentation", "pulls_note": "Each until it is closed. Any studio's address ending in #<number> opens that pull request's.", "none": "None open."}, "fr": {"documentation": "Documentation", "studio": "Braid Studio", "pulls": "Demandes de fusion", "branches": "Autres branches", "release": "version {}", "released": "dernière version", "develop": "develop", "pull_studio": "studio", "pull_documentation": "documentation", "pulls_note": "Chacune jusqu'à sa fermeture. L'adresse d'un studio finissant par #<numéro> ouvre celui de cette demande.", "none": "Aucune ouverte."}};
+const words = WORDS[navigator.language.startsWith("fr") ? "fr" : "en"];
+document.documentElement.lang = navigator.language.startsWith("fr") ? "fr" : "en";
+for (const node of document.querySelectorAll("[data-words]")) {
+  const args = JSON.parse(node.dataset.args || "[]");
+  node.textContent = args.reduce((text, arg) => text.replace("{}", arg), words[node.dataset.words]);
 }
-h1 {
-  font-size: 45px;
-  font-weight: 500;
-  text-align: center;
-}
-li {
-  list-style-type: none;
-  text-align: center;
-}</style></head><body><h1>braidpy</h1><ul><li><a href="./0.4.0">0.4.0</a></li><li><a href="./develop">develop</a></li><li><a href="./studio">studio</a></li><li><a href="./studio-beta">studio-beta</a></li></ul></body></html>
+// Each pull request's title, asked of GitHub: a project's pages are served
+// at <owner>.github.io/<repository>/.
+const owner = location.hostname.split(".")[0];
+const repository = location.pathname.split("/").filter(Boolean)[0];
+fetch(`https://api.github.com/repos/${owner}/${repository}/pulls?state=open&per_page=100`)
+  .then((answer) => (answer.ok ? answer.json() : []))
+  .then((open) => {
+    for (const pull of open) {
+      const item = document.querySelector(`[data-pull="${pull.number}"] .title`);
+      if (item) item.textContent = `${pull.title}: `;
+    }
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
