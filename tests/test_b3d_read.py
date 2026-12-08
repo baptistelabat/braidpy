@@ -130,3 +130,80 @@ def test_a_long_move_written_as_two_steps_goes_the_long_way_round():
 def test_a_file_that_cannot_be_read_says_why(text, said):
     with pytest.raises(ValueError, match=said):
         mobidai_from_b3d(text)
+
+
+def _raw(steps):
+    """A braid3d file of four yarns from its steps, each as braid3d writes
+    it: its type (None for the first, laying the yarns out), where the yarns
+    are before it (degrees, by yarn), and its moves (degrees from and to,
+    and the yarn moved, by braid3d's ``id``)."""
+    rad = math.radians
+    return urllib.parse.quote(
+        json.dumps(
+            {
+                "nThreads": 4,
+                "threadStates": [{"colour": 0xFF0000 + k} for k in range(4)],
+                "steps": [
+                    {
+                        "type": kind,
+                        "poss": [
+                            {"angle": rad(a), "id": str(k)} for k, a in enumerate(poss)
+                        ],
+                        "moves": [
+                            {
+                                "from": rad(a),
+                                "to": rad(b),
+                                **({} if y is None else {"id": y}),
+                            }
+                            for a, b, y in moves
+                        ],
+                    }
+                    for kind, poss, moves in steps
+                ],
+            }
+        )
+    )
+
+
+def test_the_yarns_start_where_the_first_move_finds_them():
+    """braid3d's very first list may be the yarns as it last laid them out,
+    spaced otherwise: the start is where the first step that moves says they
+    are, which its moves are measured from."""
+    text = _raw(
+        [
+            (None, [10, 100, 190, 280], []),
+            ("threadMove", [0, 90, 180, 270], [(270, 45, 3)]),
+        ]
+    )
+    entry, _ = mobidai_from_b3d(text)
+    assert entry.n_slots == 8
+    assert [slot for slot, _ in entry.initial_slots] == [1, 3, 5, 7]
+    assert entry.moves == ((7, 2),)
+
+
+def test_a_yarn_may_go_on_in_its_step_from_where_it_stopped():
+    """A step may move a yarn twice, on from where its first move left it."""
+    text = _raw(
+        [
+            (None, [0, 90, 180, 270], []),
+            ("threadMove", [0, 90, 180, 270], [(0, 45, 0), (45, 135, 0)]),
+        ]
+    )
+    entry, _ = mobidai_from_b3d(text)
+    assert entry.moves == ((1, 2), (2, 4))
+
+
+def test_yarns_closer_than_any_disk_keep_their_order_round_it():
+    """Yarns a degree apart fall on no disk's slots: they go on a disk in
+    their order round it, each as near its own place as the others leave
+    room for, the moves going the same way round."""
+    text = _raw(
+        [
+            (None, [0, 1, 2, 180], []),
+            ("threadMove", [0, 1, 2, 180], [(180, 90, 3)]),
+        ]
+    )
+    entry, _ = mobidai_from_b3d(text, most_slots=8)
+    assert entry.n_slots == 5
+    assert [slot for slot, _ in entry.initial_slots] == [1, 2, 3, 5]
+    assert entry.moves == ((5, 4),)
