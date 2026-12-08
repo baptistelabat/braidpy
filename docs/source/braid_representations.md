@@ -11,6 +11,8 @@ generator: `σᵢ` crosses the strand in place `i` over the one in place
 signed indices, `Braid([1, -2], n_strands=3)` for `σ₁σ₂⁻¹`, and writes it in
 the usual notations:
 
+{studio}`Open the plait, σ₁σ₂⁻¹ repeated, in Braid Studio <plait>`.
+
 | Notation | `σ₁σ₂⁻¹` | Written by | Read by |
 |---|---|---|---|
 | Signed indices | `1 -2` | `generators` | `Braid([...])`, `parse_word` |

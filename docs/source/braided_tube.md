@@ -5,6 +5,8 @@ spiralling one way round a tube and half the other, interlacing where they
 meet. This page explains the curve braidpy uses for it, the two things the
 published formula leaves unsaid, and where the tube's radius comes from.
 
+{studio}`Open a tubular braiding machine of 8 carriers in Braid Studio <source=machine&name=tubular_8>`.
+
 Everything here lives in {py:mod}`braidpy.annulus_braid`.
 
 ## The curve

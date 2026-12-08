@@ -93,8 +93,12 @@ The plait, typed as its braid word.
 ```
 ````
 
-Its alt text comes from its description, and clicking it opens the same
-braid in Braid Studio (`docs/source/_ext/screenshot.py`). The pictures may
+Its alt text comes from its description, and clicking it, or the *Open in
+Braid Studio* link its caption ends with, opens the same braid in Braid
+Studio (`docs/source/_ext/screenshot.py`). A page links to the studio
+anywhere with the `studio` role, by a picture's name or by the studio's
+own address: `` {studio}`made on a disk <kongo_disk>` ``,
+`` {studio}`the plait <source=word&word=1 -2&n_strands=3&repeat=6>` ``. The pictures may
 be a little behind the studio between releases, but not at one:
 `docs/source/screenshots/manifest.json` records what each was taken from,
 `make docs` says how many are behind, and `make release` refuses to tag

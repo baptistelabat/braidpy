@@ -86,6 +86,8 @@ its tip, past the carriers, kept growing as the braid grows. This is
 braidpy's own; braid3dmin has no core, and a braid saved for it is saved
 without one.
 
+{studio}`Open Kongo gumi made round a core of yarn in Braid Studio <source=mobidai&name=KONGO_8&core=yarn>`.
+
 - **Of yarn,** its end is drawn straight up, and it gives way to the yarns
   pressing on it; its beads freeze as the braid is made round them.
   **Rigid,** every bead is held where it stands.
