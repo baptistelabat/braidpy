@@ -9,9 +9,10 @@
 #   gh_pages.sh <path on gh-pages> <folder or file, or ""> <commit message>
 #
 # Several builds publish at once (the studios of develop and of each pull
-# request, the documentation), each to a path of its own: a push that
-# finds gh-pages moved on is made again on top of it, rather than queued
-# behind the others, where GitHub would drop all but the latest.  Needs
+# request, develop's documentation by docs.yml), each to a path of its
+# own: a push that finds gh-pages moved on is made again on top of it,
+# rather than queued behind the others, where GitHub would drop all but
+# the latest.  Needs
 # GITHUB_TOKEN and GITHUB_REPOSITORY, as a workflow has them.
 set -euo pipefail
 
@@ -21,10 +22,10 @@ message="$3"
 # How many times a push is tried, gh-pages having moved on in between.
 ATTEMPTS=5
 
-# Only a path under one of the studios' folders: never the documentation,
-# nor the branch's root.
-if ! [[ "$path" =~ ^studio(-[a-z]+)?(/[A-Za-z0-9._-]+)*$ ]]; then
-  echo "Not a studio's path: $path" >&2
+# Only a path under one of the studios' folders, or develop's documentation:
+# never a release's documentation, nor the branch's root.
+if ! [[ "$path" =~ ^(develop|studio(-[a-z]+)?(/[A-Za-z0-9._-]+)*)$ ]]; then
+  echo "Not a studio's path, nor develop's documentation: $path" >&2
   exit 1
 fi
 if [ -n "$source" ]; then

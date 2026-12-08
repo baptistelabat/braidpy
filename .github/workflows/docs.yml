@@ -14,6 +14,7 @@ on:
       - "examples/**"
       - "pyproject.toml"
       - ".github/workflows/docs.yml"
+      - ".github/gh_pages.sh"
   workflow_dispatch:
 
 concurrency:
@@ -26,11 +27,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    # One push to gh-pages at a time, Braid Studio's included: two at once
-    # would race for the branch.  Waits, never cancels the other.
-    concurrency:
-      group: gh-pages
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
@@ -41,14 +37,11 @@ jobs:
       - name: Build
         run: make docs
 
+      # Replaces only develop/, pages gone from the build included; the
+      # releases' documentation and Braid Studio are left as they are.  A
+      # push finding gh-pages moved on, by a studio published meanwhile, is
+      # made again on top of it (.github/gh_pages.sh).
       - name: Publish under develop/, beside the releases and Braid Studio
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: docs/build/html
-          destination_dir: develop
-          # Replaces only develop/, pages gone from the build included; the
-          # releases' documentation and Braid Studio are left as they are.
-          keep_files: false
-          commit_message: "Documentation of develop from ${{ github.sha }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/gh_pages.sh develop docs/build/html "Documentation of develop from ${{ github.sha }}"

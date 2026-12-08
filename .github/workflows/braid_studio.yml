@@ -215,12 +215,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    # One push to gh-pages at a time, the documentation's included
-    # (docs.yml): two at once would race for the branch.  Waits, never
-    # cancels the other.
-    concurrency:
-      group: gh-pages
-      cancel-in-progress: false
     steps:
       # This workflow's own script and listing page, whatever was built.
       - uses: actions/checkout@v4
