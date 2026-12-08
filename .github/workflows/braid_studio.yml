@@ -62,9 +62,12 @@ on:
         default: ""
 
 concurrency:
-  # The night's build from nothing in a group of its own: a push does not
-  # cancel it.
-  group: braid-studio-${{ github.ref }}-${{ inputs.release }}-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}
+  # A pull request's runs in a group of their own, by its number: once it is
+  # closed, GitHub gives its ref as the branch it went into, and the taking
+  # down would otherwise cancel that branch's build.  Its closing cancels a
+  # build of it still running, which would publish it again.  The night's
+  # build from nothing in a group of its own too: a push does not cancel it.
+  group: braid-studio-${{ github.event.pull_request.number && format('pull-request-{0}', github.event.pull_request.number) || github.ref }}-${{ inputs.release }}-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}
   cancel-in-progress: true
 
 jobs:
