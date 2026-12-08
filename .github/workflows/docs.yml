@@ -23,6 +23,7 @@ on:
     tags: ["[0-9]+.[0-9]+.[0-9]+"]
     paths: &documented
       - "docs/**"
+      - "web/docs_screenshots.py"
       - "src/**"
       - "examples/**"
       - "pyproject.toml"
@@ -57,16 +58,21 @@ jobs:
           NUMBER: ${{ github.event.number }}
           FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
+          # studio: the Braid Studio its pictures open, from a page's folder
+          # (docs/source/_ext/screenshot.py): a release's its own, the others
+          # develop's.
+          studio=../studio-beta/
           if [ "$FORK" = true ]; then
             path=""
           elif [ "$EVENT" = pull_request ]; then
-            path="docs-pr/$NUMBER"
+            path="docs-pr/$NUMBER" studio=../../studio-beta/
           elif [[ "$REF" == refs/tags/* ]]; then
-            path="$REF_NAME"
+            path="$REF_NAME" studio=../studio/
           else
             path=develop
           fi
           echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "studio=$studio" >> "$GITHUB_OUTPUT"
           echo "Publishing under: ${path:-nowhere}"
 
       - uses: actions/checkout@v4
@@ -76,6 +82,8 @@ jobs:
           python-version: "3.15"
 
       - name: Build
+        env:
+          BRAIDPY_STUDIO: ${{ steps.where.outputs.studio }}
         run: make docs
 
       # Replaces only that folder, pages gone from the build included; the

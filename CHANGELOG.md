@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- The documentation introduces its subjects with pictures of Braid Studio:
+  the front page, the plait and its card, a kumihimo disk, the marudai,
+  Ashley's stand and a sinnet from its shape, a braiding machine, the lace
+  machine, a braid made by its carriers, a laid rope, a weave over cubes.
+  Each is described in `docs/screenshots.toml` and taken by `make
+  docs-screenshots`; clicking one opens the braid in the studio. They may
+  be a little behind between releases, but `make release` refuses to tag
+  while any is.
 - Each pull request changing the documentation has it published, under
   `docs-pr/<number>/`, until it is closed, and a release's is published when
   its version is tagged. The site's front page lists everything published —

@@ -4,6 +4,10 @@ Braid Studio is a web page where anyone can describe a braid — a braid word,
 a kumihimo pattern, a disk braid, an Ashley sinnet, a horn gear braiding
 machine — and see it laid and tightened in 3D, without installing anything.
 
+```{screenshot} plait
+The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio.
+```
+
 This page says what it does and how to use it. How it is built is in the
 developer guide.
 
@@ -21,6 +25,10 @@ what else makes the same braid (the catalogue of braids by topology,
 shown made: the book, videos, pages ({class}`braidpy.catalog.Link`).
 Clicking a braid opens it in the studio, at once.
 
+```{screenshot} front_page
+The front page, its braids filtered by what they are.
+```
+
 A braid made round cores — a machine's axial yarns, held straight up
 through it, as soutache's two cords or a triaxial braid's eight — counts
 each core as a strand standing still, which the other yarns pass in front
@@ -37,6 +45,11 @@ The studio has a form and a 3D view.
   machine; or a braid woven over cubes. Kumihimo's
   `S`/`R` moves are out of the menu for now, but a link to one still makes
   it.
+
+  ```{screenshot} form_source
+  Made by, and a braid word's examples.
+  ```
+
 - A braid word starts from a list of examples — a plait, a twist, a flat
   four-strand braid, a two-ply, a rope — as the other sources start from
   their catalogues; changing the word makes it your own.
@@ -44,9 +57,19 @@ The studio has a form and a 3D view.
   pattern and how often to repeat it; which braid, and for how many cycles.
   The advanced section sets the yarn diameter and how hard the yarns are
   pulled (the tightening steps; 0 lays them with no tension).
+
+  ```{screenshot} form_fields
+  A braid word's form, Yarn and tightening unfolded.
+  ```
+
 - A braid word is drawn as it is typed, as a 2D diagram — strands running
   down, the one passing behind broken where they cross — before the braid
   is made.
+
+  ```{screenshot} word_diagram
+  A word drawn as it is typed.
+  ```
+
 - A disk braid's or a sinnet's **moves** are typed, or clicked on a drawing
   of the disk or of Ashley's spaces. The drawing shows the strands with the
   moves made up to a cursor, the last of them as an arrow; ⏮ ◀ ▶ ⏭ step it
@@ -54,6 +77,11 @@ The studio has a form and a 3D view.
   moves typed puts it on the move it is in. Stepping changes no move: a move
   clicked goes in after the cursor, the ones after it kept, and **Undo
   move** takes out the move at the cursor.
+
+  ```{screenshot} disk_moves
+  Kongo gumi's moves, typed and on the disk, the cursor at the last.
+  ```
+
 - A braid word can also be a **ring word**, its strands round a circle as
   on a marudai: `1` to `n - 1` cross neighbours as in a braid word, `n`
   crosses the last strand and the first, across the seam, and `n + 1` turns
@@ -61,9 +89,19 @@ The studio has a form and a 3D view.
   and made on the marudai move by move as written. A turn carries every
   bobbin round together, passing nobody, the braid held: the yarns twist
   into a rope, each as far from its axis as the others.
+
+  ```{screenshot} ring_word
+  A ring word, drawn on a cylinder cut at its seam.
+  ```
+
 - Or a **band word**, its strands round a circle, any two crossing in front
   of those between: `4:1` crosses strands 4 and 1, `1:4` the other way
   ([in band generators](braid_representations.md#in-band-generators)).
+
+  ```{screenshot} band_word
+  A band word: any two strands crossing in front of those between.
+  ```
+
 - **Your own machine…** is any horn gear machine, written as the gears that
   mesh: `A-B B-C C-D D-A` is four gears in a ring, a gear with its own
   number of slots `A:6`, the others with *Slots per gear* (4 to start
@@ -92,6 +130,11 @@ The studio has a form and a 3D view.
   written into the link. A note says how large the machine must be for its
   bobbins, 20 mm across or `bobbin_diameter_mm` in the link
   ([How large a machine must be for its bobbins](horn_gear_layout.md#how-large-a-machine-must-be-for-its-bobbins)).
+
+  ```{screenshot} machine_panel
+  Nine carriers on a flat machine's single track, and its handle.
+  ```
+
 - Its **handle** turns it, a step at a time: ▶ turns a step, smoothly, ◀
   turns it back, ⏮ goes back to step 0, and **Run** turns it until carriers
   meet, or until stopped. Carriers that meet stop the handle, ringed, at the
@@ -123,6 +166,15 @@ The studio has a form and a 3D view.
   shorter than its digits; the punched card, ● and ○, is in the notes, to
   copy or download. A card that cannot drive the machine says why, in the
   panel.
+
+  ```{screenshot} lace_card
+  The plait's card, by gear names, and the ring of gears it drives.
+  ```
+
+  ```{screenshot} lace_punched
+  The same card as punched, in the notes.
+  ```
+
 - A machine can braid round a **core**: its own, as soutache braids round
   its cords, or, for a ring of gears — a tubular machine, a lace machine of
   six gears or more — one down the hole the ring encloses
@@ -144,6 +196,11 @@ The studio has a form and a 3D view.
   round it ([the marudai, round a core](marudai.md#round-a-core)); a lace
   braid made there can have one whatever its card, the marudai having room
   for one where four lace gears do not.
+
+  ```{screenshot} soutache_core
+  Soutache, round its own cores.
+  ```
+
 - A disk braid — kumihimo, mobidai, a sinnet — is **made on a marudai**
   (`web/marudai.js`): the disk's own moves, one by one, each moved yarn
   laid over the others and drawn tight, as braid3dmin makes a braid. It is
@@ -178,6 +235,11 @@ The studio has a form and a 3D view.
   physics, the yarns are held there apart, and keep the braid they were
   laid as. A machine braiding round rigid cores is only tightened sideways:
   the physics would bend them as yarns.
+
+  ```{screenshot} marudai_making
+  Kongo gumi on the marudai, part made.
+  ```
+
 - A disk's top view is turned so its seam — where its numbering closes,
   between its first slot or space and its last — is up, away from you; a
   braid made on a marudai is turned to match, each yarn going to its
@@ -185,6 +247,15 @@ The studio has a form and a 3D view.
   the seam behind it. A braid word is seen half round, its ring's seam
   behind it too. A sinnet's disk shows its spaces as numbered sectors, as
   the book draws them.
+
+  ```{screenshot} topview_disk
+  A disk's top view, its seam up.
+  ```
+
+  ```{screenshot} topview_sinnet
+  A sinnet's: its spaces as numbered sectors.
+  ```
+
 - **Hanging** shows a braid hanging from its fell, as from a kumihimo disk
   or a marudai, or, unticked, rising from it, as from a braiding machine.
   Braids made on a marudai hang unless asked otherwise. Made, they show
@@ -201,6 +272,11 @@ The studio has a form and a 3D view.
   with the site. It is a half turn of the view
   about a level axis: the braid stays the braid it is, where only flipping
   its heights would show its mirror image.
+
+  ```{screenshot} hanging_sinnet
+  Ashley's #3042 hanging from its fell, its tails up to the mirror.
+  ```
+
 - A disk braid or a sinnet can also be **your own**: choosing "Your own
   moves…" shows what the braid chosen before is made of — the slots its
   strands start in and its moves, or its spaces' counts and moves — ready to
@@ -238,6 +314,15 @@ The studio has a form and a 3D view.
   ([snug](mesh_braids.md#what-is-implemented)) — or loose, smoothed through
   the crossings, as first drawn, to compare.
   Exported as STL or OBJ, they are flat too.
+
+  ```{screenshot} weave_form
+  A weave's form: the shape, and how its strands are drawn.
+  ```
+
+  ```{screenshot} woven_jack
+  Woven over the jack, snug.
+  ```
+
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
   [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,
@@ -265,10 +350,20 @@ The studio has a form and a 3D view.
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of
   two lines a side so is #3057.
+
+  ```{screenshot} shape_editor
+  A triangle on the triangular grid: its cells, tracks and spaces.
+  ```
+
 - The yarn diameter and the tightening steps, left empty, take the braid's
   own defaults, shown greyed with "default" once it is made; going into the
   field puts the default in, so that its arrows step from there. The
   marudai draws its yarns tight itself, without tightening steps.
+
+  ```{screenshot} form_defaults
+  Defaults greyed once the braid is made.
+  ```
+
 - **Strands**, under the form, gives each strand its own colour, changed
   everywhere the braid is drawn. Strands of one colour are a **group**,
   listed above the strands with how many there are: pointing at a group
@@ -277,6 +372,11 @@ The studio has a form and a 3D view.
   come first in the palette — and Ctrl-, Cmd- or Shift-clicking strands
   colours several at once. Groups are only colours, so the link says them as
   it says the colours.
+
+  ```{screenshot} strands_colors
+  A colour for each strand.
+  ```
+
 - The braid is drawn as tubes, one colour per yarn, and can be turned, zoomed
   and spun. **Grow** replays it being made, by the clock of whatever made
   it: the oldest rows first, carried up as the newest form at the fell. An
@@ -286,6 +386,11 @@ The studio has a form and a 3D view.
   carrier. The slider beside it goes through the making a sub-step at a
   time, an eighth of a machine's step or a disk's move: the arrow keys a
   sub-step, with Shift a step, and it says which step it is at.
+
+  ```{screenshot} toolbar
+  Grow, and the slider through the making, at its middle.
+  ```
+
 - Over the view, in a card that folds away to its title, what is known of
   the braid: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
@@ -307,6 +412,19 @@ The studio has a form and a 3D view.
   as a ring word, made as a tube, the shortest stretch that repeated makes
   it ([as a tube](making.md#as-a-tube)); and, when asked, a sinnet on Ashley's stand, to make. The
   braid is drawn in the middle of what the card leaves free.
+
+  ```{screenshot} card_info
+  What is known of the plait.
+  ```
+
+  ```{screenshot} card_kin
+  Also made as, and the nearest braids.
+  ```
+
+  ```{screenshot} card_making
+  Make it as…: on a disk, on a lace machine, on Ashley's stand.
+  ```
+
 - A braid word or ring word is made on the marudai hanging free, as a disk
   braid is; when the bobbins turn together it is held while they turn,
   twisting the yarns in, and a word of nothing but turns — a rope — is held
@@ -335,6 +453,11 @@ The studio has a form and a 3D view.
   only one chosen otherwise goes into the link.
 - The view's switches — tubes, spin, hanging, the top view and the
   cross-section — are in the toolbar's **View** menu.
+
+  ```{screenshot} view_menu
+  The View menu.
+  ```
+
 - **Import B3D…**, in the toolbar beside **Save…** and whatever the braid
   shown, reads a `.b3d` file saved by braid3d (the designer braid3dmin runs)
   or saved here for braid3dmin, as your own mobidai braid: its yarns in their

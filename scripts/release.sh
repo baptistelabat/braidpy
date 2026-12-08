@@ -43,10 +43,16 @@ if [ -n "$(git ls-remote --tags origin "refs/tags/$version")" ]; then
     fail "tag $version is already on GitHub; if it is wrong:
   git push origin :refs/tags/$version"
 fi
+# The documentation shows the release as it is: its pictures of Braid
+# Studio taken with the release's code (web/docs_screenshots.py).
+python3 web/docs_screenshots.py --check >/dev/null ||
+    fail "the documentation's pictures of Braid Studio are behind it
+(python3 web/docs_screenshots.py --check says which): take them again with
+make docs-screenshots, on develop, in the release PR"
 
 echo "Tagging $(git log --oneline -1) as $version"
 git tag "$version"
 git push origin "$version"
 echo "Pushed. The release workflow publishes $version on PyPI:"
 echo "  https://github.com/baptistelabat/braidpy/actions/workflows/release.yml"
-echo "Then publish the documentation: make doc-deploy"
+echo "The tag also publishes its documentation and its Braid Studio."
