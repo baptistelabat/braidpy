@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" class="untranslated">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Braid Studio — braidpy</title>
+    <meta
+      name="description"
+      content="Braids from books, videos and machines, to look up by what they are — strands, loops, writhe — each shown settled, and opened in 3D in Braid Studio, computed by braidpy in your browser."
+    />
+    <link rel="icon" href="data:," />
+    <script>
+      // An address naming a braid is the studio's, from before it had a
+      // front page: it goes on there, braid and all.
+      const studio = () => {
+        if (/(^#|&)source=/.test(location.hash)) {
+          location.replace("make.html" + location.search + location.hash);
+        }
+      };
+      studio();
+      addEventListener("hashchange", studio);
+    </script>
+    <link rel="stylesheet" href="style.css?v=394e109fc6" />
+    <!-- First, on its own: the page is shown once its words are in the site's language. -->
+    <script type="module" src="i18n.js?v=394e109fc6"></script>
+    <script type="module" src="home.js?v=394e109fc6"></script>
+  </head>
+  <body class="home">
+    <header class="home-head">
+      <div>
+        <h1>Braid Studio</h1>
+        <p class="lede">
+          Braids from books, videos and machines, to look up by what they
+          are. Open any of them to see it made and settled in 3D, computed by
+          <a href="https://github.com/baptistelabat/braidpy">braidpy</a> in
+          your browser — or <a href="make.html">make your own</a>.
+        </p>
+      </div>
+      <div class="home-actions">
+        <!-- Filled by i18n.js, with every language the site has. -->
+        <label class="language"
+          ><span class="sr-only">Language</span><select data-language translate="no" hidden></select
+        ></label>
+        <a class="primary" href="make.html">Make a braid</a>
+        <a href="make.html#source=weave">Weave over a shape</a>
+      </div>
+    </header>
+
+    <form id="filters" class="filters" autocomplete="off">
+      <label class="field">
+        <span>Search</span>
+        <input id="search" type="search" placeholder="Name, book, number…" />
+      </label>
+      <label class="field">
+        <span>Made by</span>
+        <select id="source"><option value="">Any</option></select>
+      </label>
+      <label class="field narrow">
+        <span>Strands, from</span>
+        <input id="strands_min" type="number" min="1" step="1" placeholder="any" />
+      </label>
+      <label class="field narrow">
+        <span>to</span>
+        <input id="strands_max" type="number" min="1" step="1" placeholder="any" />
+      </label>
+      <label class="field">
+        <span>Closed, it makes</span>
+        <select id="loops">
+          <option value="">Any</option>
+          <option value="one">One loop</option>
+          <option value="several">Several loops</option>
+          <option value="pure">A loop per strand (pure)</option>
+        </select>
+      </label>
+      <label class="field narrow">
+        <span>Writhe, from</span>
+        <input id="writhe_min" type="number" step="1" placeholder="any" />
+      </label>
+      <label class="field narrow">
+        <span>to</span>
+        <input id="writhe_max" type="number" step="1" placeholder="any" />
+      </label>
+      <label class="check">
+        <input id="linked" type="checkbox" />
+        <span>With links only</span>
+      </label>
+      <button type="reset">Clear</button>
+    </form>
+
+    <p id="count" class="count" aria-live="polite"></p>
+
+    <div class="table-wrap">
+      <table id="braids" class="braids">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Picture</span></th>
+            <th scope="col" data-sort="title">Braid</th>
+            <th scope="col" data-sort="n_strands" title="How many strands">Strands</th>
+            <th scope="col" data-sort="n_loops" title="The loops its strands make when its ends are joined, by size">Loops</th>
+            <th scope="col" data-sort="writhe" title="Its crossings a repeat, counted with their signs: it tells a braid from its mirror image">Writhe</th>
+            <th scope="col">Also made as</th>
+            <th scope="col">Links</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <footer class="home-foot">
+      <p>
+        Pictures and figures are braidpy's, made with the site; a dash is
+        what it cannot say yet: a lace machine's braid is not yet in the
+        catalogue of braids by topology. A braid round cores counts each
+        core as a strand standing still.
+        <a href="../../develop/">braidpy's documentation</a>.
+      </p>
+    </footer>
+  </body>
+</html>
