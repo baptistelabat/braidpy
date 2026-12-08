@@ -1,0 +1,54 @@
+name: Documentation
+
+# The documentation of develop, published under develop/ on GitHub Pages
+# whenever develop changes what it says: the pages, or the docstrings and
+# code they are drawn from.  A release's is published by hand from main,
+# under its tag (make doc-deploy; docs/source/developer_guide.md).
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "docs/**"
+      - "src/**"
+      - "examples/**"
+      - "pyproject.toml"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+concurrency:
+  # The newest develop is the one worth publishing.
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    # One push to gh-pages at a time, Braid Studio's included: two at once
+    # would race for the branch.  Waits, never cancels the other.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.15"
+
+      - name: Build
+        run: make docs
+
+      - name: Publish under develop/, beside the releases and Braid Studio
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: docs/build/html
+          destination_dir: develop
+          # Replaces only develop/, pages gone from the build included; the
+          # releases' documentation and Braid Studio are left as they are.
+          keep_files: false
+          commit_message: "Documentation of develop from ${{ github.sha }}"
