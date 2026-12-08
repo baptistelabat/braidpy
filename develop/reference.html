@@ -10841,14 +10841,18 @@ standard library, so that Braid Studio can read a design in the browser too.</p>
 <p>How a file is read:</p>
 <ul class="simple">
 <li><p><strong>Where the yarns start</strong>: the first list of where the yarns are that
-names each yarn once.  braid3d, and braidpy after it, write with each step
-where the yarns are before it, the first step’s list left as it was by
-braid3d and where they start by braidpy: either way, that list is the
-start.</p></li>
+names each yarn once, given with the first step that moves any: braid3d,
+and braidpy after it, write with each step where the yarns are before it,
+and so before the first move.  The list braid3d leaves with its very first
+step, before any move, may be the yarns as it last laid them out, spaced
+otherwise, and is only taken where no step that moves says where they
+are.</p></li>
 <li><p><strong>A step</strong> moves the yarns standing at its moves’ first angles, as braid3d
-does, each to its second angle, the short way round, one after another in
-the order given, but for a yarn going where another of the step is
-leaving, which waits for it to go, as a braider makes room.</p></li>
+does — the yarn a move names, where braid3d names it (<code class="docutils literal notranslate"><span class="pre">id</span></code>) — each to
+its second angle, the short way round, one after another in the order
+given, but for a yarn going where another of the step is leaving, which
+waits for it to go, as a braider makes room.  A yarn may be moved twice
+in a step, on from where its first move left it.</p></li>
 <li><p><strong>A repeat</strong> first moves the yarns back to where the repeated steps found
 them, then plays those steps again, so many times.  Moving them back must
 pass no yarn over another, which is checked: the yarns keep their order
@@ -10857,7 +10861,10 @@ braid, which moves nothing against anything else and changes nothing here.</p></
 <li><p><strong>The disk</strong>: angles become the slots of a disk of as few slots as hold
 them all exactly; a design whose angles fall on no such disk is given as
 few as keep every yarn in its order round the disk and every move going
-the same way round.  The braid is the same; only the spacing differs.  A
+the same way round; and yarns laid closer than any such disk’s slots, as
+braid3d lets them be, go on one in their order round it, each as near its
+own place as the others leave room for.  The braid is the same; only the
+spacing differs.  A
 move of exactly half a turn, which the file cannot say the way round of,
 goes round as a mobidai’s does.  braidpy writes a move of half a turn or
 more as two steps, each less than half a turn, so it is read going round
