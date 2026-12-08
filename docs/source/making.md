@@ -73,6 +73,10 @@ is a ring of 2-slot gears. A bobbin sits in a **notch**, cut where two
 neighbouring gears overlap, and a gear's half turn swaps the bobbins of its
 two notches: the notches are the ring's places, a half turn a swap.
 
+```{screenshot} lace_plait
+The plait on the lace machine: its card, punched, turns the gears.
+```
+
 ```python
 from braidpy.making.lace import lace_braid, lace_card
 
@@ -211,6 +215,10 @@ neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
 Studio offers the smallest of 32 and 64 slots that holds the braid, the
 same disk with each slot's mark halved.
 
+```{screenshot} kongo_disk
+Kongo gumi on a disk of eight slots: its moves, and the braid.
+```
+
 The two strands need not be neighbours: lifted over every strand between,
 strands `t` and `s` cross in three moves however far apart, a band letter
 `a_ts` ([in band generators](braid_representations.md#in-band-generators))
@@ -258,6 +266,10 @@ among the spaces, and a cycle of moves in which every space gives a strand
 and receives one, as the book's sinnets do. Fewer spaces are tried first;
 a sinnet is found when its braid has the topology wanted.
 
+```{screenshot} ashley_sinnet
+Ashley's eight-strand round sinnet, #3042, on his stand.
+```
+
 ```python
 from braidpy.making.ashley import ashley_sinnet, sinnet_spec
 
@@ -297,6 +309,10 @@ The book draws a solid sinnet as its cross-section, crossed by straight
 lines, each turning at the outline in a bight into the next. The bights are
 the stand's spaces and the lines its moves
 ({func}`~braidpy.making.ashley.sinnet_from_shape`):
+
+```{screenshot} sinnet_from_shape
+A sinnet from its shape: ten strands in a triangle, Ashley's #3045.
+```
 
 - **The lines** run parallel to the shape's sides, the first half a spacing
   in from a side, the next a spacing on, as many as fit.

@@ -1,0 +1,102 @@
+# The documentation's pictures of Braid Studio, each taken by
+# web/docs_screenshots.py into docs/source/screenshots/<name>.webp
+# (make docs-screenshots).  A picture is:
+#
+#   name     its file's name, and how a page names it
+#   alt      what it shows, for whoever cannot see it
+#   page     "make", the studio (by default), or "front", the front page
+#   spec     the braid, as the studio's address gives it (#source=…); the
+#            braids the front page lists are made with the site, so shown
+#            at once
+#   view     the view's tick boxes, by their ids in make.html, ticked or not:
+#            tubes, wireframe, spin, hanging, showtop, showsection, showbeads
+#   made     how much of the making the slider shows, 0 to 1; all by default
+#   portrait the braid alone, framed close, as the front page pictures it
+#   open     details to open, by their ids
+#   hide     parts of the page to hide, by their ids: "about", the card, or the
+#            insets "section" and "topview", out of the 3D view's way
+#   zoom     steps of the mouse wheel over the view, out (positive) or in
+#   wait     what the braid is waited for: "settled" (by default), or "made"
+#            for a braid only made, as one woven over a shape
+#   crop     what is kept: "page" (by default), "viewer" (the 3D view),
+#            "about" (the card), "form", "section" or "topview" (the insets)
+#   window   the browser's window, [width, height]; 1400 × 900 by default
+#
+# Changing one makes its picture behind, as a change to the studio's code
+# makes them all: make release refuses to tag until they are taken again.
+
+[[shot]]
+name = "front_page"
+alt = "Braid Studio's front page: a table of braids, each with its picture, to filter by source, strands, loops and writhe."
+page = "front"
+
+[[shot]]
+name = "plait"
+alt = "The plait made in Braid Studio from its braid word, 1 -2: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+
+[[shot]]
+name = "plait_card"
+alt = "The plait's card: its strands, crossings, permutation and normal form, its word, and the other ways of making it."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = "about"
+window = [1400, 1400]
+
+[[shot]]
+name = "kongo_disk"
+alt = "Kongo gumi on a kumihimo disk of eight strands, its moves drawn on the disk above the braid it makes."
+spec = { source = "mobidai", name = "KONGO_8" }
+
+[[shot]]
+name = "marudai_making"
+alt = "Kongo gumi half made on a marudai: the braid hanging from the mirror, its bobbins on their tails, the counterweight below."
+spec = { source = "mobidai", name = "KONGO_8" }
+view = { hanging = true }
+made = 0.8
+crop = "viewer"
+hide = ["about"]
+
+[[shot]]
+name = "ashley_sinnet"
+alt = "Ashley's eight-strand round sinnet, #3042, made on his stand: the stand's spaces and moves, and the braid."
+spec = { source = "sinnet", name = "abok_3042" }
+
+[[shot]]
+name = "sinnet_from_shape"
+alt = "A ten-strand triangular sinnet, Ashley's #3045, made from the shape it is to take, drawn as cells on a triangular grid."
+spec = { source = "shape", grid = "triangle", shape = "triangle", size = 2, cycles = 10 }
+
+[[shot]]
+name = "machine_flat_9"
+alt = "A flat braiding machine of nine carriers on a single track: its horn gears and carriers, and the braid it makes."
+spec = { source = "machine", name = "flat_9" }
+
+[[shot]]
+name = "lace_plait"
+alt = "The plait on a Jacquard lace machine: its punched card driving the gears' switches, and the braid."
+spec = { source = "lace", name = "lace_plait" }
+
+[[shot]]
+name = "carried_beads"
+alt = "A flat braid of three carriers being made by its carriers: beads settling under the fell, the dashed straight runs down to the carriers, and the forming ring."
+spec = { source = "machine", name = "flat_3", cycles = 2, settle = "carriers" }
+view = { showbeads = true, wireframe = true }
+made = 0.4
+crop = "viewer"
+hide = ["about"]
+zoom = 5
+
+[[shot]]
+name = "laid_rope"
+alt = "A rope of three strands laid together, the braid word 1 2 repeated: each strand a helix, none crossing over or under another."
+spec = { source = "word", word = "1 2", n_strands = 3, repeat = 6 }
+crop = "viewer"
+hide = ["about"]
+
+[[shot]]
+name = "woven_jack"
+alt = "Strands woven over a jack, six cubes on a seventh: each strand lying snug on the faces, over and under the strands it crosses."
+spec = { source = "weave", name = "jack" }
+crop = "viewer"
+hide = ["about"]
+wait = "made"

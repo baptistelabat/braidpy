@@ -7,6 +7,10 @@ new place and drawn tight, the braid settling below. `web/marudai.js` does it
 in the browser, and `braidpy.marudai` is the same algorithm in Python, to
 read and to check it by.
 
+```{screenshot} marudai_making
+Kongo gumi half made on the marudai, its bobbins hanging.
+```
+
 The method is that of braid3dmin, a kumihimo simulation in three.js: yarns
 as chains of beads, pulled by their bobbins, relaxed a bead at a time. This
 page describes braidpy's own implementation of it, in its own terms; the code

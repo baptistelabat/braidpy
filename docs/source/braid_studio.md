@@ -4,6 +4,10 @@ Braid Studio is a web page where anyone can describe a braid — a braid word,
 a kumihimo pattern, a disk braid, an Ashley sinnet, a horn gear braiding
 machine — and see it laid and tightened in 3D, without installing anything.
 
+```{screenshot} plait
+The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio.
+```
+
 This page says what it does and how to use it. How it is built is in the
 developer guide.
 
@@ -20,6 +24,10 @@ what else makes the same braid (the catalogue of braids by topology,
 {mod}`braidpy.topology_catalog`), and where the braid comes from and is
 shown made: the book, videos, pages ({class}`braidpy.catalog.Link`).
 Clicking a braid opens it in the studio, at once.
+
+```{screenshot} front_page
+The front page, its braids filtered by what they are.
+```
 
 A braid made round cores — a machine's axial yarns, held straight up
 through it, as soutache's two cords or a triaxial braid's eight — counts
