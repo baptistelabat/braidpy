@@ -32,6 +32,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -91,6 +92,8 @@ CROP_MARGIN = 6
 # page's pixels: the margin round the part cut to, and the border, a pixel
 # or two, the part may have.
 TRIM_EDGE = CROP_MARGIN + 2
+# How many times the window may be made taller for the parts cut to to fit.
+FIT_TRIES = 4
 
 
 def shots() -> list[dict[str, Any]]:
@@ -231,6 +234,17 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
     crop = shot.get("crop", "page")
     if crop == "page":
         return page.screenshot()
+    # A part below the window's bottom would come out blank, its panel
+    # scrolling within the window: the window made taller until it fits,
+    # a few times, as a taller window may lay the page out taller.
+    for _ in range(FIT_TRIES):
+        box = _around(page, crop, shot["name"])
+        window = page.viewport_size
+        bottom = math.ceil(box["y"] + box["height"])
+        if window is None or bottom <= window["height"]:
+            break
+        page.set_viewport_size({"width": window["width"], "height": bottom})
+        page.wait_for_timeout(REDRAWN_MS)
     return page.screenshot(clip=_around(page, crop, shot["name"]), full_page=True)
 
 
