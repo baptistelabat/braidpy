@@ -70,13 +70,23 @@ REDRAWN_MS = 800
 # and the milliseconds left between steps for the view to follow.
 WHEEL_STEP = 400
 WHEEL_MS = 200
-# What the braid is waited for: settled, or, for a braid only made, made.
+# What the braid is waited for: settled, or, for a braid only made, made;
+# either way with nothing more being worked on, no "…" in the status.  A
+# braid is shown settled first as laid, then as each stage of its settling
+# ends — made by its carriers, the simulation starts after — so the state
+# must hold QUIET_MS on end, looked at every POLL_MS, to be the last.
+_IDLE = "!document.getElementById('status').textContent.includes('…')"
 WAITS = {
-    "settled": "() => window.braidStudio?.result?.settled",
-    # A result shown, and nothing more being worked on: no "…" in the status.
-    "made": "() => Boolean(window.braidStudio?.result)"
-    " && !document.getElementById('status').textContent.includes('…')",
+    "settled": f"() => Boolean(window.braidStudio?.result?.settled) && {_IDLE}",
+    "made": f"() => Boolean(window.braidStudio?.result) && {_IDLE}",
 }
+QUIET_MS = 5000
+POLL_MS = 500
+# Trimmed to what is drawn (trim): pixels nearer the background's colour than
+# this, each of red, green and blue, 0 to 255, are background; and the margin
+# kept round the rest, in the picture's pixels.
+TRIM_TOLERANCE = 12
+TRIM_MARGIN = 40
 # What a picture keeps: the whole window, or a part of the page by its id.
 CROPS = ("page", "viewer", "about", "form", "section", "topview")
 
@@ -121,6 +131,46 @@ def _address(base: str, query: str, shot: dict[str, Any]) -> str:
     return f"{base}make.html{query}#{urlencode(shot['spec'])}"
 
 
+def _wait_quiet(page, condition: str) -> None:
+    """Wait until ``condition`` (JavaScript) has held QUIET_MS on end."""
+    page.wait_for_function(condition, timeout=TIMEOUT_S * 1000)
+    held = 0
+    waited = 0
+    while held < QUIET_MS:
+        page.wait_for_timeout(POLL_MS)
+        waited += POLL_MS
+        held = held + POLL_MS if page.evaluate(condition) else 0
+        if waited > TIMEOUT_S * 1000:
+            page.wait_for_function("() => false", timeout=1)
+
+
+def _trimmed(picture, margin: int = TRIM_MARGIN):
+    """The picture cut to what differs from its background, the colour of
+    its top left corner, with a margin."""
+    from PIL import Image, ImageChops
+
+    rgb = picture.convert("RGB")
+    background = rgb.getpixel((0, 0))
+    plain = Image.new("RGB", rgb.size, background)
+    differs = (
+        ImageChops.difference(rgb, plain)
+        .convert("L")
+        .point(lambda v: 255 if v > TRIM_TOLERANCE else 0)
+    )
+    box = differs.getbbox()
+    if box is None:
+        return picture
+    left, top, right, bottom = box
+    return picture.crop(
+        (
+            max(0, left - margin),
+            max(0, top - margin),
+            min(picture.width, right + margin),
+            min(picture.height, bottom + margin),
+        )
+    )
+
+
 def _take(page, shot: dict[str, Any], url: str) -> bytes:
     """The picture, as PNG: the page opened, the braid made and settled,
     the view set as described, and the part kept."""
@@ -128,10 +178,7 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
     if shot.get("page", "make") == "front":
         page.wait_for_selector("tbody tr", timeout=TIMEOUT_S * 1000)
     else:
-        # Settled, or, for a braid only made (woven over a shape), made.
-        page.wait_for_function(
-            WAITS[shot.get("wait", "settled")], timeout=TIMEOUT_S * 1000
-        )
+        _wait_quiet(page, WAITS[shot.get("wait", "settled")])
         # The view's tick boxes, by their ids, ticked or not as described.
         page.evaluate("() => { document.querySelector('details.menu').open = true; }")
         for box, ticked in shot.get("view", {}).items():
@@ -157,10 +204,13 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
                 page.wait_for_timeout(WHEEL_MS)
     for details in shot.get("open", []):
         page.evaluate(f"() => {{ document.getElementById({details!r}).open = true; }}")
-    # Parts of the page out of the picture's way: the card over the view, say.
+    # Parts of the page out of the picture's way: the card over the view, say,
+    # by its id, or by a CSS selector (".toolbar").
     for part in shot.get("hide", []):
+        selector = part if part[0] in ".#" else f"#{part}"
         page.evaluate(
-            f"() => {{ document.getElementById({part!r}).style.visibility = 'hidden'; }}"
+            "(s) => document.querySelectorAll(s).forEach((e) => { e.style.visibility = 'hidden'; })",
+            selector,
         )
     page.wait_for_timeout(REDRAWN_MS)
     crop = shot.get("crop", "page")
@@ -212,7 +262,10 @@ def take(args: argparse.Namespace) -> int:
             finally:
                 page.close()
             picture = OUT / f"{shot['name']}.webp"
-            Image.open(io.BytesIO(png)).save(picture, "WEBP", quality=QUALITY, method=6)
+            image = Image.open(io.BytesIO(png))
+            if shot.get("trim"):
+                image = _trimmed(image)
+            image.save(picture, "WEBP", quality=QUALITY, method=6)
             manifest[shot["name"]] = {"described": described(shot), "code": code}
             print(
                 f"ok  {shot['name']:28} {picture.stat().st_size / 1000:6.1f} kB",
