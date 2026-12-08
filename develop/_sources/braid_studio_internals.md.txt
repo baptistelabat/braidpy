@@ -84,8 +84,10 @@ static files, published with the documentation.
   | `studio-pr/<n>/` | pull request *n* | on each push to it; taken down once it is closed |
   | `studio-pr/<name>/` | another branch | when run by hand on it (Actions, Braid Studio, Run workflow) |
 
-  `studio-pr/` lists the open pull requests' studios
-  (`web/pull_requests.html`), and any studio's address ending in `#235`
+  The site's front page lists them all, with the documentation of each
+  release, of `develop` and of each pull request
+  (`.github/pages_index.py`, written again at each publishing), and any
+  studio's address ending in `#235`
   opens pull request 235's (`web/elsewhere.js`): the same braid, compared
   across branches by changing only the number. A pull request from a fork
   is built without the braids made with the site and published nowhere,

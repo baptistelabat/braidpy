@@ -304,16 +304,17 @@ guide — and each page links to others rather than repeat them. The figures
 are drawn by <code class="docutils literal notranslate"><span class="pre">scripts/gen_docs_figures.py</span></code> from braidpy’s own functions: change one,
 draw them again. On every push to <code class="docutils literal notranslate"><span class="pre">develop</span></code> that touches the pages or the
 code they are drawn from, the documentation workflow (<code class="docutils literal notranslate"><span class="pre">docs.yml</span></code>) builds
-them and publishes them to GitHub Pages under <code class="docutils literal notranslate"><span class="pre">develop/</span></code>. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">doc-deploy</span></code>
-publishes them by hand, under the branch’s name, or under the release’s tag
-from <code class="docutils literal notranslate"><span class="pre">main</span></code>.</p>
+them and publishes them to GitHub Pages under <code class="docutils literal notranslate"><span class="pre">develop/</span></code>; on every push to
+a pull request that does, under <code class="docutils literal notranslate"><span class="pre">docs-pr/&lt;number&gt;/</span></code>, taken down once it is
+closed; and when a version is tagged, under the version. The site’s front
+page lists them all, with Braid Studio’s, and is written again each time
+(<code class="docutils literal notranslate"><span class="pre">.github/pages_index.py</span></code>). <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">doc-deploy</span></code> publishes a release’s by
+hand, from <code class="docutils literal notranslate"><span class="pre">main</span></code>, should its workflow have failed.</p>
 </section>
 <section id="releasing">
 <h2>Releasing<a class="headerlink" href="#releasing" title="Link to this heading"></a></h2>
-<p>A release needs <code class="docutils literal notranslate"><span class="pre">uv</span></code> (<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code> installs the documentation’s Sphinx with the
-<code class="docutils literal notranslate"><span class="pre">dev</span></code> group) and Node’s <code class="docutils literal notranslate"><span class="pre">npx</span></code>, which fetches <code class="docutils literal notranslate"><span class="pre">gh-pages-multi</span></code> for the
-documentation. Its steps, each by its own command, so that one failing
-stops the rest:</p>
+<p>A release needs <code class="docutils literal notranslate"><span class="pre">uv</span></code>. Its steps, each by its own command, so that one
+failing stops the rest:</p>
 <ol class="arabic">
 <li><p><strong>On <code class="docutils literal notranslate"><span class="pre">develop</span></code>, a release PR</strong> sets the version in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>,
 <code class="docutils literal notranslate"><span class="pre">server.json</span></code> (twice) and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> (<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">lock</span></code>), and turns <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>’s
@@ -333,10 +334,10 @@ version;</p></li>
 </ul>
 <p>Then it tags <code class="docutils literal notranslate"><span class="pre">main</span></code> with the version and pushes the tag. The release
 workflow (<code class="docutils literal notranslate"><span class="pre">release.yml</span></code>) builds the package and publishes it on PyPI,
-refusing a tag that is not <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s version.</p>
+refusing a tag that is not <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s version; the tag also
+publishes the release’s documentation, under its version (<code class="docutils literal notranslate"><span class="pre">docs.yml</span></code>),
+and its Braid Studio, under <code class="docutils literal notranslate"><span class="pre">studio/</span></code> (<code class="docutils literal notranslate"><span class="pre">braid_studio.yml</span></code>).</p>
 </li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">doc-deploy</span></code></strong>, from <code class="docutils literal notranslate"><span class="pre">main</span></code>, publishes the documentation under the
-release’s tag.</p></li>
 </ol>
 <p>If a tag went onto the wrong commit, nothing was published: the workflow
 refused it. Take it away, here and on GitHub, and run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">release</span></code> again:</p>
