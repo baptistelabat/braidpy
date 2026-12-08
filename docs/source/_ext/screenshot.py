@@ -36,8 +36,10 @@ SHOTS = Path(__file__).resolve().parents[2] / "screenshots.toml"
 STUDIO = os.environ.get("BRAIDPY_STUDIO", "../studio/")
 
 
-def _shots() -> dict[str, dict[str, Any]]:
-    return {shot["name"]: shot for shot in tomllib.loads(SHOTS.read_text())["shot"]}
+def _shots() -> tuple[dict[str, dict[str, Any]], int]:
+    """The pictures by name, and the pixels taken for each of the page's."""
+    described = tomllib.loads(SHOTS.read_text())
+    return {shot["name"]: shot for shot in described["shot"]}, described["scale"]
 
 
 class Screenshot(Figure):
@@ -47,12 +49,18 @@ class Screenshot(Figure):
 
     def run(self):
         name = self.arguments[0]
-        shots = _shots()
+        shots, scale = _shots()
         if name not in shots:
             raise self.error(f"No picture {name!r} in {SHOTS.name}.")
         shot = shots[name]
         self.arguments = [f"/screenshots/{name}.webp"]
         self.options.setdefault("alt", shot["alt"])
+        picture = Path(__file__).resolve().parents[1] / "screenshots" / f"{name}.webp"
+        if picture.exists():
+            from PIL import Image
+
+            with Image.open(picture) as image:
+                self.options.setdefault("width", f"{image.width // scale}px")
         if shot.get("page", "make") == "front":
             self.options.setdefault("target", STUDIO)
         else:

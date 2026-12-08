@@ -56,8 +56,6 @@ STUDIO = [
 ]
 # The browser's window, in pixels, unless a picture says otherwise.
 WINDOW = (1400, 900)
-# Pixels taken for each of the window's: sharp on a sharp screen.
-SCALE = 2
 # How good the pictures are, 0 to 100: small files, the eye sees no loss.
 QUALITY = 82
 # Seconds a braid may take to be made and settled before it is given up.
@@ -86,13 +84,19 @@ POLL_MS = 500
 # kept round the rest, in the picture's pixels.
 TRIM_TOLERANCE = 12
 TRIM_MARGIN = 40
-# What a picture keeps: the whole window, or a part of the page by its id.
-CROPS = ("page", "viewer", "about", "form", "section", "topview")
+# The margin kept round the parts of the page a picture is cut to, in the
+# page's pixels.
+CROP_MARGIN = 6
 
 
 def shots() -> list[dict[str, Any]]:
     """The pictures, as docs/screenshots.toml describes them."""
     return tomllib.loads(SHOTS.read_text())["shot"]
+
+
+def scale() -> int:
+    """Pixels taken for each of the page's, as docs/screenshots.toml says."""
+    return tomllib.loads(SHOTS.read_text())["scale"]
 
 
 def studio_code() -> str:
@@ -202,6 +206,10 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
             for _ in range(abs(shot["zoom"])):
                 page.mouse.wheel(0, WHEEL_STEP if shot["zoom"] > 0 else -WHEEL_STEP)
                 page.wait_for_timeout(WHEEL_MS)
+    # What is clicked first, in order: a menu opened, a section unfolded.
+    for part in shot.get("click", []):
+        page.locator(_selector(part)).first.click()
+        page.wait_for_timeout(REDRAWN_MS)
     for details in shot.get("open", []):
         page.evaluate(f"() => {{ document.getElementById({details!r}).open = true; }}")
     # Parts of the page out of the picture's way: the card over the view, say,
@@ -214,11 +222,36 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
         )
     page.wait_for_timeout(REDRAWN_MS)
     crop = shot.get("crop", "page")
-    if crop not in CROPS:
-        raise SystemExit(f"{shot['name']}: crop must be one of {CROPS}, not {crop!r}")
     if crop == "page":
         return page.screenshot()
-    return page.locator(f"#{crop}").screenshot()
+    return page.screenshot(clip=_around(page, crop, shot["name"]), full_page=True)
+
+
+def _selector(part: str) -> str:
+    """A part of the page: by its id if a bare name, else as Playwright
+    takes it (CSS, ``:has-text()``…)."""
+    return f"#{part}" if part.replace("-", "").replace("_", "").isalnum() else part
+
+
+def _around(page, crop: str | list[str], name: str) -> dict[str, float]:
+    """The box round every part named, with a margin, in the page's pixels."""
+    boxes = []
+    for part in [crop] if isinstance(crop, str) else crop:
+        box = page.locator(_selector(part)).first.bounding_box()
+        if box is None:
+            raise SystemExit(f"{name}: {part!r} is not on the page, or not shown.")
+        boxes.append(box)
+    scroll = page.evaluate("() => [window.scrollX, window.scrollY]")
+    left = min(b["x"] for b in boxes) - CROP_MARGIN + scroll[0]
+    top = min(b["y"] for b in boxes) - CROP_MARGIN + scroll[1]
+    right = max(b["x"] + b["width"] for b in boxes) + CROP_MARGIN + scroll[0]
+    bottom = max(b["y"] + b["height"] for b in boxes) + CROP_MARGIN + scroll[1]
+    return {
+        "x": max(0, left),
+        "y": max(0, top),
+        "width": right - max(0, left),
+        "height": bottom - max(0, top),
+    }
 
 
 def take(args: argparse.Namespace) -> int:
@@ -251,7 +284,7 @@ def take(args: argparse.Namespace) -> int:
         for shot in wanted:
             width, height = shot.get("window", WINDOW)
             page = browser.new_page(
-                viewport={"width": width, "height": height}, device_scale_factor=SCALE
+                viewport={"width": width, "height": height}, device_scale_factor=scale()
             )
             try:
                 png = _take(page, shot, _address(base, query, shot))
