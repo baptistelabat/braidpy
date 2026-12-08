@@ -751,3 +751,15 @@ def test_the_timing_damps_harder_where_its_equations_are_singular(monkeypatch):
     machine = machine_from_graph(LADDERS[0], 4)
     assert len(calls) > 1
     assert max(offset_residuals(machine, compute_layout(machine)).values()) < 1e-3
+
+
+def test_separate_machines_sharing_a_split_gears_name_are_told_to_join_it():
+    # Parts named alike, A3a and A3b, each in its own machine: the axle
+    # joining them forgotten.
+    text = "A2-A3a A3a-B3a A2-B2 B2-B3a A3b-A4 A3b-B3b A4-B4 B3b-B4"
+    with pytest.raises(ValueError, match=r"join each on its axle: A3a\+A3b B3a\+B3b\."):
+        machine_from_graph(text, n_slots=4)
+    machine_from_graph(text + " A3a+A3b B3a+B3b", n_slots=4)
+    # Unlike names, no such advice.
+    with pytest.raises(ValueError, match=r"separate machines: A B; C D\.$"):
+        machine_from_graph("A-B C-D", n_slots=4)
