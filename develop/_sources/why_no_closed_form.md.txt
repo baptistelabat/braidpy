@@ -180,6 +180,8 @@ without anyone having to search for it. Because the strands are one curve
 repeated, their separation reduces to a single variable and the clearance is
 exact.
 
+{studio}`Open a laid rope in Braid Studio <laid_rope>`.
+
 What it does not reduce to is a formula. Locating the minimum of that
 clearance means solving a transcendental equation, so `lay_radius` bisects on
 the exact clearance instead, and the familiar packing radius d/(2 sin(π/n))
@@ -192,6 +194,8 @@ equation that has no closed-form root, and the figures.
 ### 3.2 The classic three-strand flat braid
 
 Given as equations rather than derived here:
+
+{studio}`Open the flat braid in Braid Studio <plait>`.
 
 > x_k(z) = A sin(2πz/P − 2πk/3)  
 > y_k(z) = H sin(4πz/P − 4πk/3)

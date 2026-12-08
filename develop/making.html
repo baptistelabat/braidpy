@@ -165,6 +165,13 @@ are for later.</p>
 is a ring of 2-slot gears. A bobbin sits in a <strong>notch</strong>, cut where two
 neighbouring gears overlap, and a gear’s half turn swaps the bobbins of its
 two notches: the notches are the ring’s places, a half turn a swap.</p>
+<figure class="align-default" id="id1">
+<a class="reference external image-reference" href="../studio-beta/make.html#source=lace&amp;name=lace_plait"><img alt="The plait on a Jacquard lace machine: its punched card driving the gears' switches, and the braid." src="_images/lace_plait.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The plait on the lace machine: its card, punched, turns the gears. <a class="studio-link reference external" href="../studio-beta/make.html#source=lace&amp;name=lace_plait">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.lace</span><span class="w"> </span><span class="kn">import</span> <span class="n">lace_braid</span><span class="p">,</span> <span class="n">lace_card</span>
 
 <span class="n">plait</span> <span class="o">=</span> <span class="n">Braid</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -314,6 +321,13 @@ place it left, and the lifted strand settles into the neighbour’s old place,
 neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
 Studio offers the smallest of 32 and 64 slots that holds the braid, the
 same disk with each slot’s mark halved.</p>
+<figure class="align-default" id="id2">
+<a class="reference external image-reference" href="../studio-beta/make.html#source=mobidai&amp;name=KONGO_8"><img alt="Kongo gumi on a kumihimo disk of eight strands, its moves drawn on the disk above the braid it makes." src="_images/kongo_disk.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Kongo gumi on a disk of eight slots: its moves, and the braid. <a class="studio-link reference external" href="../studio-beta/make.html#source=mobidai&amp;name=KONGO_8">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <p>The two strands need not be neighbours: lifted over every strand between,
 strands <code class="docutils literal notranslate"><span class="pre">t</span></code> and <code class="docutils literal notranslate"><span class="pre">s</span></code> cross in three moves however far apart, a band letter
 <code class="docutils literal notranslate"><span class="pre">a_ts</span></code> (<a class="reference internal" href="braid_representations.html#in-band-generators"><span class="std std-ref">in band generators</span></a>)
@@ -358,6 +372,13 @@ searches for a sinnet that makes the braid
 among the spaces, and a cycle of moves in which every space gives a strand
 and receives one, as the book’s sinnets do. Fewer spaces are tried first;
 a sinnet is found when its braid has the topology wanted.</p>
+<figure class="align-default" id="id3">
+<a class="reference external image-reference" href="../studio-beta/make.html#source=sinnet&amp;name=abok_3042"><img alt="Ashley's eight-strand round sinnet, #3042, made on his stand: the stand's spaces and moves, and the braid." src="_images/ashley_sinnet.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Ashley’s eight-strand round sinnet, #3042, on his stand. <a class="studio-link reference external" href="../studio-beta/make.html#source=sinnet&amp;name=abok_3042">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ashley</span><span class="w"> </span><span class="kn">import</span> <span class="n">ashley_sinnet</span><span class="p">,</span> <span class="n">sinnet_spec</span>
 
 <span class="n">search</span> <span class="o">=</span> <span class="n">ashley_sinnet</span><span class="p">(</span><span class="n">plait</span><span class="p">)</span>
@@ -393,6 +414,13 @@ is the braid itself, exactly, though not a sinnet of the book’s kind.</p>
 lines, each turning at the outline in a bight into the next. The bights are
 the stand’s spaces and the lines its moves
 (<a class="reference internal" href="reference.html#braidpy.making.ashley.sinnet_from_shape" title="braidpy.making.ashley.sinnet_from_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">sinnet_from_shape()</span></code></a>):</p>
+<figure class="align-default" id="id4">
+<a class="reference external image-reference" href="../studio-beta/make.html#source=shape&amp;grid=triangle&amp;shape=triangle&amp;size=2&amp;cycles=10"><img alt="A ten-strand triangular sinnet, Ashley's #3045, made from the shape it is to take, drawn as cells on a triangular grid." src="_images/sinnet_from_shape.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">A sinnet from its shape: ten strands in a triangle, Ashley’s #3045. <a class="studio-link reference external" href="../studio-beta/make.html#source=shape&amp;grid=triangle&amp;shape=triangle&amp;size=2&amp;cycles=10">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <ul class="simple">
 <li><p><strong>The lines</strong> run parallel to the shape’s sides, the first half a spacing
 in from a side, the next a spacing on, as many as fit.</p></li>

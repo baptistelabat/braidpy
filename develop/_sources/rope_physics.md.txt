@@ -346,6 +346,10 @@ the same stretching, bending, contact and friction as
 [crossing by crossing](#making-it-crossing-by-crossing-with-friction);
 what differs:
 
+```{screenshot} carried_beads
+Made by its carriers, seen with **Beads** and **Wireframe**: the beads settling under the fell, the dashed straight runs down to the carriers, and the forming ring.
+```
+
 - **Where the yarn comes from.** Not a block of laid braid above, but the
   carrier below. Each yarn runs straight from its carrier's eye up to ten
   diameters under the ring; from there it is beads. Its lowest bead is

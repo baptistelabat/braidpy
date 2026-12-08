@@ -4,6 +4,10 @@ A rope is the one braid in braidpy whose shape can be written down. This page
 says what the shape is, where each formula comes from, and — since it matters
 for reading the code — which of them is exact and which is a search.
 
+```{screenshot} laid_rope
+A rope of three strands in Braid Studio: three helices, no crossing.
+```
+
 Everything here lives in {py:mod}`braidpy.annulus_braid`.
 
 ## A rope has no crossings
