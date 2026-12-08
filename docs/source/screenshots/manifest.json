@@ -4,7 +4,7 @@
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   },
   "carried_beads": {
-    "described": "12996cd05a5492a021b0b896c27a959a57a7c062405e04f00b33c3936d05e0b5",
+    "described": "be5e840f5ee5cfb4c4efaf0c302fdb716b159a0568896d44d57508fe4e171f7e",
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   },
   "front_page": {
@@ -20,7 +20,7 @@
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   },
   "laid_rope": {
-    "described": "aac2b7a923b45730ef79b43c648aaa2f04e157f2060539a56e409e886827e7a2",
+    "described": "47a9c2002cd0cac13ca550ca95f557a1bd197488c3e282f827eac33bcd70cf1c",
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   },
   "machine_flat_9": {
@@ -28,7 +28,7 @@
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   },
   "marudai_making": {
-    "described": "a656a132710b9ecc357df052e8d5cbd093766b5e6c86a2d0a314eab64672ddbb",
+    "described": "ec76166ae48f0be73af3a9a068bd7da7dd7acdb2868b47daa2a438a04db2e184",
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   },
   "plait": {
@@ -41,6 +41,10 @@
   },
   "sinnet_from_shape": {
     "described": "b7523157a43cf65afa8099b56e2a30a35f14effc9a78d6f52e4d8a9649a98716",
+    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+  },
+  "woven_jack": {
+    "described": "541719af6adb6db5ee9c17b8d066d69cae6cafcc6882ac267a3e80bf7b17a581",
     "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
   }
 }
