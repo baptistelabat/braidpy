@@ -87,6 +87,10 @@ TRIM_MARGIN = 40
 # The margin kept round the parts of the page a picture is cut to, in the
 # page's pixels.
 CROP_MARGIN = 6
+# The band round a picture's edge that trimming does not look at, in the
+# page's pixels: the margin round the part cut to, and the border, a pixel
+# or two, the part may have.
+TRIM_EDGE = CROP_MARGIN + 2
 
 
 def shots() -> list[dict[str, Any]]:
@@ -148,22 +152,25 @@ def _wait_quiet(page, condition: str) -> None:
 
 
 def _trimmed(picture, margin: int = TRIM_MARGIN):
-    """The picture cut to what differs from its background, the colour of
-    its top left corner, with a margin."""
+    """The picture cut to what differs from its background, with a margin:
+    its edge band (TRIM_EDGE), where the borders round the part cut to
+    show, left out, and the background the colour just inside it."""
     from PIL import Image, ImageChops
 
+    edge = TRIM_EDGE * scale()
     rgb = picture.convert("RGB")
-    background = rgb.getpixel((0, 0))
-    plain = Image.new("RGB", rgb.size, background)
+    inside = rgb.crop((edge, edge, rgb.width - edge, rgb.height - edge))
+    background = inside.getpixel((0, 0))
+    plain = Image.new("RGB", inside.size, background)
     differs = (
-        ImageChops.difference(rgb, plain)
+        ImageChops.difference(inside, plain)
         .convert("L")
         .point(lambda v: 255 if v > TRIM_TOLERANCE else 0)
     )
     box = differs.getbbox()
     if box is None:
         return picture
-    left, top, right, bottom = box
+    left, top, right, bottom = (side + edge for side in box)
     return picture.crop(
         (
             max(0, left - margin),
