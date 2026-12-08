@@ -37,9 +37,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urlencode
 
-from smoke_test import SITE, _serve
-
 from build import ROOT, WEB, fingerprint, tomllib
+from smoke_test import SITE, _serve
 
 # What the pictures show, one table each.
 SHOTS = ROOT / "docs" / "screenshots.toml"
