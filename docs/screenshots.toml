@@ -83,13 +83,13 @@ spec = { source = "lace", name = "lace_plait" }
 [[shot]]
 name = "carried_beads"
 alt = "A flat braid of three carriers being made by its carriers: beads settling under the fell, the dashed straight runs down to the carriers, and the forming ring."
-spec = { source = "machine", name = "flat_3", cycles = 2, settle = "carriers" }
+spec = { source = "machine", name = "flat_3", cycles = 1, settle = "carriers" }
 view = { showbeads = true, wireframe = true }
-made = 0.4
+made = 0.5
 crop = "viewer"
 hide = ["about", "section", "topview", ".toolbar"]
 trim = true
-zoom = 5
+zoom = 14
 
 [[shot]]
 name = "laid_rope"

@@ -196,7 +196,8 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
         if shot.get("portrait"):
             page.evaluate("() => window.braidStudio.portrait()")
         if shot.get("zoom"):
-            # Steps of the mouse wheel over the view: out for more of it seen.
+            # Steps of the mouse wheel over the view: out, for more of it seen,
+            # or in (negative).
             box = page.locator("#viewer canvas").bounding_box()
             page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
             for _ in range(abs(shot["zoom"])):
