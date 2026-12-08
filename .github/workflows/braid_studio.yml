@@ -1,57 +1,117 @@
 name: Braid Studio
-run-name: Braid Studio — ${{ github.event_name == 'pull_request' && 'build and test' || github.event_name == 'schedule' && 'rebuilt from scratch and published' || 'build, test and publish' }}
+run-name: Braid Studio — ${{ github.event.action == 'closed' && format('taking down pull request {0}''s', github.event.number) || github.event_name == 'schedule' && 'develop rebuilt from scratch' || startsWith(github.ref, 'refs/tags/') && format('release {0}', github.ref_name) || inputs.release && format('release {0}', inputs.release) || github.event_name == 'pull_request' && format('pull request {0}', github.event.number) || github.ref_name }}
 
-# The web page: braidpy run in the browser by Pyodide, drawn with three.js.
+# The web page: braidpy run in the browser by Pyodide, drawn with three.js,
+# built in full — every braid the page offers made, settled and pictured —
+# and published on gh-pages beside the documentation:
 #
-# - On a pull request, built without the braids made with the site, and
-#   tried in a real browser: minutes, as nothing is published.
-# - On develop, built in full — every braid the page offers made, settled
-#   and pictured, each kept from one build to the next and done again only
-#   when it or the code doing it changed — and published beside the
-#   documentation, under studio/.
-# - Every night, built in full from nothing, nothing kept used, and
-#   published: what the caches would miss, a change elsewhere in the page,
-#   is caught within a day.
-# - Run by hand on any other branch (Actions, Braid Studio, Run workflow,
-#   choosing the branch), built in full from what develop kept, and
-#   published as a beta, under studio-beta/: one beta at a time, the last
-#   run.
+# | where             | what                    | built                         |
+# |-------------------|-------------------------|-------------------------------|
+# | studio/           | the last release        | a version tag pushed          |
+# | studio-beta/      | develop                 | each push; nightly from cold  |
+# | studio-pr/<n>/    | pull request n          | each push; gone once closed   |
+# | studio-pr/<name>/ | another branch          | run by hand on it             |
+#
+# studio-pr/ itself lists the pull requests' studios (web/pull_requests.html),
+# and a studio's address ending #<n> opens pull request n's (web/elsewhere.js).
+#
+# What takes long is kept from one build to the next and done again only
+# when what it comes from changed: the catalogs and the braids made with the
+# site (web/.made, by braidpy's code), each braid settled (web/.settled, by
+# it and the settling's code), each picture (web/.snapshots, by the braid
+# settled and the drawing's code).  develop's and the pull requests' studios
+# show a braid whose picture is not kept as it now is by its last picture
+# (snapshots.py --stale), perhaps a little behind it; the night's build, from
+# nothing, and a release's picture every braid as it is.
+#
+# A pull request from a fork cannot publish: it is built without the braids
+# made with the site, and tried in a real browser.
+#
+# The release built by hand (Run workflow, a version in "release") is built
+# from that tag with this workflow: for a release from before this one.
 
 on:
   push:
     branches: [develop]
+    # Not filtered by the paths below: GitHub does not, for tags.
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
     paths:
       - "src/**"
       - "web/**"
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
+      - ".github/gh_pages.sh"
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - "src/**"
       - "web/**"
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
+      - ".github/gh_pages.sh"
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      release:
+        description: "A released version to build and publish under studio/ (0.4.0…); empty for the branch chosen."
+        required: false
+        default: ""
 
 concurrency:
   # The night's build from nothing in a group of its own: a push does not
   # cancel it.
-  group: braid-studio-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}
+  group: braid-studio-${{ github.ref }}-${{ inputs.release }}-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}
   cancel-in-progress: true
-
-env:
-  # Everything the page offers made, settled and pictured: for publishing.
-  FULL: ${{ github.event_name != 'pull_request' }}
-  # What earlier builds kept, used: all but the night's build.
-  KEPT: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' }}
 
 jobs:
   build:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
+    outputs:
+      path: ${{ steps.where.outputs.path }}
     steps:
+      # Where this build is published, and how: see the table above.
+      - name: Where to publish
+        id: where
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE: ${{ inputs.release }}
+          NUMBER: ${{ github.event.number }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          # path: under gh-pages, none for no publishing; documentation: the
+          # front page's link to it, if not the profile's; stale: pictures
+          # perhaps behind; kept: what earlier builds kept, used; full:
+          # every braid made with the site.
+          full=true kept=true stale=true documentation=""
+          if [ -n "$RELEASE" ] || [[ "$REF" == refs/tags/* ]]; then
+            path=studio stale=false
+          elif [ "$EVENT" = schedule ]; then
+            path=studio-beta stale=false kept=false documentation=../develop/
+          elif [ "$FORK" = true ]; then
+            path="" full=false kept=false
+          elif [ "$EVENT" = pull_request ]; then
+            path="studio-pr/$NUMBER" documentation=../../develop/
+          elif [ "$REF_NAME" = develop ]; then
+            path=studio-beta documentation=../develop/
+          else
+            path="studio-pr/${REF_NAME//[^A-Za-z0-9._-]/-}" documentation=../../develop/
+          fi
+          {
+            echo "path=$path"
+            echo "documentation=$documentation"
+            echo "stale=$stale"
+            echo "kept=$kept"
+            echo "full=$full"
+          } >> "$GITHUB_OUTPUT"
+          echo "Publishing under: ${path:-nowhere}"
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release || github.ref }}
 
       - uses: astral-sh/setup-uv@v5
         with:
@@ -65,29 +125,35 @@ jobs:
         working-directory: web
         run: npm ci
 
-      # The braids made with the site, settled, and their pictures: minutes
-      # of tightening and drawing in all, kept from one build to the next.
-      # Each is filed under a hash of what it shows and of the code making
-      # it, so a cache is only added to; build.py and snapshots.py drop what
-      # they no longer use.
-      - name: Use the braids settled and pictured before
-        if: env.KEPT == 'true'
+      # Each kept under a hash of what it comes from, so a cache is only
+      # added to; build.py and snapshots.py drop what they no longer use.
+      - name: Use what was made, settled and pictured before
+        if: steps.where.outputs.kept == 'true'
         uses: actions/cache/restore@v4
         with:
           path: |
+            web/.made
             web/.settled
             web/.snapshots
           key: braid-studio-kept-${{ github.run_id }}
           restore-keys: braid-studio-kept-
 
       - name: Build the site
-        run: uv run --no-project python web/build.py ${{ env.FULL != 'true' && '--no-premade' || '' }}
+        env:
+          FULL: ${{ steps.where.outputs.full }}
+          DOCUMENTATION: ${{ steps.where.outputs.documentation }}
+        run: |
+          flags=()
+          if [ "$FULL" != true ]; then flags+=(--no-premade); fi
+          if [ -n "$DOCUMENTATION" ]; then flags+=(--documentation "$DOCUMENTATION"); fi
+          uv run --no-project python web/build.py "${flags[@]}"
 
-      - name: Keep the braids settled
-        if: env.FULL == 'true'
+      - name: Keep what was made and settled
+        if: steps.where.outputs.full == 'true'
         uses: actions/cache/save@v4
         with:
           path: |
+            web/.made
             web/.settled
             web/.snapshots
           key: braid-studio-kept-${{ github.run_id }}-settled
@@ -107,18 +173,23 @@ jobs:
       # it.  A braid that does not settle in time is left without one, and
       # the site is published all the same.
       - name: Take a picture of every braid listed
-        if: env.FULL == 'true'
+        if: steps.where.outputs.full == 'true'
         continue-on-error: true
+        env:
+          STALE: ${{ steps.where.outputs.stale }}
         run: |
+          flags=()
+          if [ "$STALE" = true ]; then flags+=(--stale); fi
           chrome="$(command -v google-chrome || true)"
-          uv run --no-project --with playwright python web/snapshots.py \
-            ${chrome:+--chromium "$chrome"}
+          if [ -n "$chrome" ]; then flags+=(--chromium "$chrome"); fi
+          uv run --no-project --with playwright python web/snapshots.py "${flags[@]}"
 
       - name: Keep the pictures
-        if: always() && env.FULL == 'true'
+        if: always() && steps.where.outputs.full == 'true'
         uses: actions/cache/save@v4
         with:
           path: |
+            web/.made
             web/.settled
             web/.snapshots
           key: braid-studio-kept-${{ github.run_id }}
@@ -140,25 +211,50 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: needs.build.outputs.path != ''
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      # This workflow's own script and listing page, whatever was built.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/gh_pages.sh
+            web/pull_requests.html
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v4
         with:
           name: braid-studio-site
           path: site
 
-      - name: Publish under studio/ (or studio-beta/), beside the documentation
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHERE: ${{ needs.build.outputs.path }}
+        run: .github/gh_pages.sh "$WHERE" site "Braid Studio under $WHERE, from ${{ github.sha }}"
+
+      - name: List the pull requests' studios
+        if: startsWith(needs.build.outputs.path, 'studio-pr/')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/gh_pages.sh studio-pr/index.html web/pull_requests.html "The pull requests' studios, listed"
+
+  # A pull request closed, merged or not: its studio goes.
+  take-down:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: site
-          destination_dir: ${{ github.ref_name == 'develop' && 'studio' || 'studio-beta' }}
-          # Replaces only that directory, files gone from the build included
-          # (stale ones once kept studio-beta over GitHub Pages' size); the
-          # documentation and the other studio are left as they are.
-          keep_files: false
-          commit_message: "Braid Studio from ${{ github.sha }}"
+          sparse-checkout: .github/gh_pages.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Take the studio down
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHERE: studio-pr/${{ github.event.number }}
+        run: .github/gh_pages.sh "$WHERE" "" "Braid Studio under $WHERE taken down, its pull request closed"

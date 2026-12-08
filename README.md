@@ -161,7 +161,9 @@ interpenetrate and whose switches are driven by a punched programme.
 a web page. Describe a braid as a braid word, a kumihimo pattern, a disk
 braid, an Ashley sinnet or a braiding machine, and it is laid and tightened in
 3D. braidpy itself runs in your browser through Pyodide, and three.js draws
-the result. See [how to use it](https://github.com/baptistelabat/braidpy/blob/develop/docs/source/braid_studio.md),
+the result. That is the last release; [studio-beta](https://baptistelabat.github.io/braidpy/studio-beta/)
+is `develop`, and [each open pull request](https://baptistelabat.github.io/braidpy/studio-pr/)
+has its own. See [how to use it](https://github.com/baptistelabat/braidpy/blob/develop/docs/source/braid_studio.md),
 or run it locally:
 
 ```sh

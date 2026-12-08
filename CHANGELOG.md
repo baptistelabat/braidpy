@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio in three places: `studio/` is the last release, built when a
+  version is tagged; `studio-beta/` is `develop`; and each pull request
+  changing the studio has its own, `studio-pr/<number>/`, listed at
+  `studio-pr/` and taken down once the pull request is closed. A studio's
+  address ending in `#235` opens pull request 235's, to compare a braid
+  across branches. They are published in minutes rather than the better
+  part of an hour: the catalogs and the braids made with the site are kept
+  from one build to the next by braidpy's code, and the front page's
+  pictures shown as last taken (`snapshots.py --stale`) but by the night's
+  build and a release's.
 - Woven strands drawn snug (`braidpy.weave.snug`, issue #217): lying on the
   shape as yarns drawn taut over it would — straight across each face, round
   each convex edge, the strand over riding on the one under, touching — laid
