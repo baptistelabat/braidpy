@@ -53,8 +53,10 @@ alt = "Kongo gumi half made on a marudai: the braid hanging from the mirror, its
 spec = { source = "mobidai", name = "KONGO_8" }
 view = { hanging = true }
 made = 0.8
+zoom = -2
 crop = "viewer"
-hide = ["about"]
+hide = ["about", "section", "topview"]
+window = [1100, 800]
 
 [[shot]]
 name = "ashley_sinnet"
@@ -83,20 +85,24 @@ spec = { source = "machine", name = "flat_3", cycles = 2, settle = "carriers" }
 view = { showbeads = true, wireframe = true }
 made = 0.4
 crop = "viewer"
-hide = ["about"]
+hide = ["about", "section", "topview"]
+window = [1100, 800]
 zoom = 5
 
 [[shot]]
 name = "laid_rope"
 alt = "A rope of three strands laid together, the braid word 1 2 repeated: each strand a helix, none crossing over or under another."
 spec = { source = "word", word = "1 2", n_strands = 3, repeat = 6 }
+portrait = true
 crop = "viewer"
-hide = ["about"]
+hide = ["about", "section", "topview"]
+window = [1100, 800]
 
 [[shot]]
 name = "woven_jack"
 alt = "Strands woven over a jack, six cubes on a seventh: each strand lying snug on the faces, over and under the strands it crosses."
 spec = { source = "weave", name = "jack" }
 crop = "viewer"
-hide = ["about"]
+hide = ["about", "section", "topview"]
+window = [1100, 800]
 wait = "made"
