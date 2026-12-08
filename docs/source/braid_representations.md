@@ -93,6 +93,21 @@ the reduced matrix gives the closure's **Alexander polynomial**
 ({func}`braidpy.properties.alexander_polynomial`), an invariant of the knot
 or link the braid closes into.
 
+A video on the Burau representation:
+
+```{raw} html
+<div class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/2U_34Rs0X-c"
+    title="A video on the Burau representation" loading="lazy"
+    style="width: 100%; aspect-ratio: 16 / 9; border: 0"
+    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen></iframe>
+</div>
+```
+
+[Watch it on YouTube](https://www.youtube.com/watch?v=2U_34Rs0X-c), where the
+page cannot show it.
+
 ## A normal form
 
 Of all the words making a braid, the **Garside normal form** picks one: a
