@@ -73,7 +73,9 @@ WHEEL_MS = 200
 # What the braid is waited for: settled, or, for a braid only made, made.
 WAITS = {
     "settled": "() => window.braidStudio?.result?.settled",
-    "made": "() => /Made in/.test(document.getElementById('status').textContent)",
+    # A result shown, and nothing more being worked on: no "…" in the status.
+    "made": "() => Boolean(window.braidStudio?.result)"
+    " && !document.getElementById('status').textContent.includes('…')",
 }
 # What a picture keeps: the whole window, or a part of the page by its id.
 CROPS = ("page", "viewer", "about", "form", "section", "topview")
