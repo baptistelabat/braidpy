@@ -18,7 +18,7 @@
 // And asked {type: "b3d", id, result, twist, d}, the braid made on the
 // marudai as braid3dmin saves it (b3d.js): {type: "b3d", id, text}.
 
-importScripts("tighten.js?v=92cfc54ee5", "rope.js?v=92cfc54ee5", "form.js?v=92cfc54ee5", "carried.js?v=92cfc54ee5", "marudai.js?v=92cfc54ee5", "b3d.js?v=92cfc54ee5");
+importScripts("tighten.js?v=21f2a5524f", "rope.js?v=21f2a5524f", "form.js?v=21f2a5524f", "carried.js?v=21f2a5524f", "marudai.js?v=21f2a5524f", "b3d.js?v=21f2a5524f");
 
 function status(text) {
   self.postMessage({ type: "status", text });
@@ -267,7 +267,10 @@ function byCarriers(id, result, job) {
   const laid = { ...result };
   delete laid.carriers;
   let shown = performance.now();
+  // Moments kept for the slider to replay: CARRIED_MOMENTS at most, evenly.
+  const samples = result.carriers.eyes.length;
   const made = makeByCarriers(result.carriers, {
+    frameEvery: Math.max(1, Math.ceil((samples - 1) / CARRIED_MOMENTS)),
     progress: ({ step, of, moment }) => {
       status(`Making it by its carriers… step ${step} of ${of}`);
       if (performance.now() - shown > 700) {
@@ -282,12 +285,12 @@ function byCarriers(id, result, job) {
   const out = onLevels(laid, fromFell(made.yarns), d);
   const last = result.carriers.eyes[result.carriers.eyes.length - 1];
   out.beads = carriedView({ ...made, eyes: last }, result.carriers, d);
-  // The yarns' middles at their nearest, where two cores pressed into each
-  // other: the deeper, the nearer they came to passing through each other.
-  if (made.deepest > 0) {
-    const core = 1 - result.carriers.settings.shell;
-    out.info.closest_approach = round((core - made.deepest) * d);
-  }
+  // The making as it went, moment by moment, for the slider: when (in steps
+  // of the machine), and its beads, how many made, and the carriers' eyes.
+  out.beads.moments = made.frames.map((frame) => ({
+    step: frame.sample / result.carriers.substeps,
+    ...carriedMoment({ ...frame, eyes: result.carriers.eyes[frame.sample] }, result.carriers, d),
+  }));
   out.notes = [
     ...(out.notes || []),
     "Made by its carriers going round, each pulling its yarn at a steady tension up through a forming ring, the yarns held where they cross by friction: the machine to scale, the yarns 0.4 mm thick.",
@@ -303,9 +306,7 @@ function byCarriers(id, result, job) {
 function carriedView(moment, job, d) {
   const ring = job.ring.height;
   return {
-    yarns: moment.yarns.map((flat) => flat.map((v, i) => round((i % 3 === 2 ? v - ring : v) * d))),
-    made: moment.made,
-    eyes: moment.eyes.map(([x, y]) => [round(x * d), round(y * d), round(-ring * d)]),
+    ...carriedMoment(moment, job, d),
     ring: { radius: job.ring.radius * d, wire: job.ring.wire * d },
     gears: Object.keys(job.deck.centres).map((name) => [
       round(job.deck.centres[name][0] * d),
@@ -313,6 +314,22 @@ function carriedView(moment, job, d) {
       round(job.deck.radii[name] * d),
     ]),
     deck: round(-ring * d),
+  };
+}
+
+// Moments of the making by carriers kept for the slider to replay, at most:
+// enough to follow every carrier's move, few enough to keep.
+const CARRIED_MOMENTS = 300;
+
+// A moment of the making by carriers, to the page's scale: every yarn's
+// beads, flat, the ring's middle at 0; how many of each are made; and the
+// carriers' eyes, on the deck.
+function carriedMoment(moment, job, d) {
+  const ring = job.ring.height;
+  return {
+    yarns: moment.yarns.map((flat) => Float32Array.from(flat, (v, i) => (i % 3 === 2 ? v - ring : v) * d)),
+    made: moment.made,
+    eyes: moment.eyes.map(([x, y]) => [round(x * d), round(y * d), round(-ring * d)]),
   };
 }
 

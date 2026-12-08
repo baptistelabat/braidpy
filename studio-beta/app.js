@@ -20,20 +20,22 @@
 //   info.js      the card: what is known of the braid
 //   controls.js  the view's controls, sharing and saving
 //   page.js      what they all share
-//   i18n.js      the page in the site's language, first
+//   i18n.js      the page in the site's language
+//   elsewhere.js another build of the studio, by a number after "#", first
 //
 // Each sets itself up as it loads, in this order.
 
-import "./i18n.js?v=92cfc54ee5";
-import "./fields.js?v=92cfc54ee5";
-import "./diagram.js?v=92cfc54ee5";
-import "./machine.js?v=92cfc54ee5";
-import "./editor.js?v=92cfc54ee5";
-import "./spec.js?v=92cfc54ee5";
-import "./workers.js?v=92cfc54ee5";
-import "./defaults.js?v=92cfc54ee5";
-import "./scene.js?v=92cfc54ee5";
-import "./insets.js?v=92cfc54ee5";
-import "./info.js?v=92cfc54ee5";
-import "./colours.js?v=92cfc54ee5";
-import "./controls.js?v=92cfc54ee5";
+import "./elsewhere.js?v=21f2a5524f";
+import "./i18n.js?v=21f2a5524f";
+import "./fields.js?v=21f2a5524f";
+import "./diagram.js?v=21f2a5524f";
+import "./machine.js?v=21f2a5524f";
+import "./editor.js?v=21f2a5524f";
+import "./spec.js?v=21f2a5524f";
+import "./workers.js?v=21f2a5524f";
+import "./defaults.js?v=21f2a5524f";
+import "./scene.js?v=21f2a5524f";
+import "./insets.js?v=21f2a5524f";
+import "./info.js?v=21f2a5524f";
+import "./colours.js?v=21f2a5524f";
+import "./controls.js?v=21f2a5524f";
