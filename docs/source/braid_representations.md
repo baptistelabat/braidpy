@@ -93,6 +93,35 @@ the reduced matrix gives the closure's **Alexander polynomial**
 ({func}`braidpy.properties.alexander_polynomial`), an invariant of the knot
 or link the braid closes into.
 
+Equal braids have equal matrices; whether different braids always have
+different ones — whether the representation is **faithful** — depends on
+the number of strands. It is for two and three strands (Magnus and Peluso,
+1969), and is not from five on: Moody found braids of nine strands or more
+with the identity's matrix (1991), Long and Paton of six (1993), Bigelow of
+five (1999). Four strands were long the open case; `Braid.to_matrix` cites
+a preprint of 2026 (arXiv:2607.05283) showing the representation faithful
+there too. braidpy relies on none of it: two braids are told apart exactly
+by handle reduction, or the Garside normal form ({meth}`Braid.__eq__
+<braidpy.braid.Braid.__eq__>`), and what the Burau matrix gives the
+comparison of braids is its characteristic polynomial, an invariant of a
+braid's conjugacy class that tells many apart but not all, faithful or not
+([comparing braids](comparing_braids.md#the-burau-polynomial-where-the-alexander-polynomial-vanishes)).
+
+A video on the Burau representation:
+
+```{raw} html
+<div class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/2U_34Rs0X-c"
+    title="A video on the Burau representation" loading="lazy"
+    style="width: 100%; aspect-ratio: 16 / 9; border: 0"
+    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen></iframe>
+</div>
+```
+
+[Watch it on YouTube](https://www.youtube.com/watch?v=2U_34Rs0X-c), where the
+page cannot show it.
+
 ## A normal form
 
 Of all the words making a braid, the **Garside normal form** picks one: a
