@@ -290,8 +290,10 @@ last ran (pytest-testmon).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">typecheck</span></code>, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">lint</span></code> and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">duplicates</span></code> check types, style and
 code copied rather than shared, in Python and JavaScript.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/braid_studio.yml</span></code> builds Braid Studio and makes a braid
-of every kind in a browser on every pull request touching braidpy or the
-page; on <code class="docutils literal notranslate"><span class="pre">develop</span></code> it publishes the site.</p></li>
+of every kind in a browser, and publishes it: a release’s under
+<code class="docutils literal notranslate"><span class="pre">studio/</span></code>, <code class="docutils literal notranslate"><span class="pre">develop</span></code>’s under <code class="docutils literal notranslate"><span class="pre">studio-beta/</span></code>, each pull request’s under
+<code class="docutils literal notranslate"><span class="pre">studio-pr/&lt;number&gt;/</span></code> (see <a class="reference internal" href="braid_studio_internals.html"><span class="std std-doc">Braid Studio’s
+internals</span></a>).</p></li>
 </ul>
 </section>
 <section id="documentation">

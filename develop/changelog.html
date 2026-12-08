@@ -115,6 +115,16 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>Braid Studio in three places: <code class="docutils literal notranslate"><span class="pre">studio/</span></code> is the last release, built when a
+version is tagged; <code class="docutils literal notranslate"><span class="pre">studio-beta/</span></code> is <code class="docutils literal notranslate"><span class="pre">develop</span></code>; and each pull request
+changing the studio has its own, <code class="docutils literal notranslate"><span class="pre">studio-pr/&lt;number&gt;/</span></code>, listed at
+<code class="docutils literal notranslate"><span class="pre">studio-pr/</span></code> and taken down once the pull request is closed. A studio’s
+address ending in <code class="docutils literal notranslate"><span class="pre">#235</span></code> opens pull request 235’s, to compare a braid
+across branches. They are published in minutes rather than the better
+part of an hour: the catalogs and the braids made with the site are kept
+from one build to the next by braidpy’s code, and the front page’s
+pictures shown as last taken (<code class="docutils literal notranslate"><span class="pre">snapshots.py</span> <span class="pre">--stale</span></code>) but by the night’s
+build and a release’s.</p></li>
 <li><p>Woven strands drawn snug (<code class="docutils literal notranslate"><span class="pre">braidpy.weave.snug</span></code>, issue #217): lying on the
 shape as yarns drawn taut over it would — straight across each face, round
 each convex edge, the strand over riding on the one under, touching — laid

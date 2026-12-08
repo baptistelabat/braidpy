@@ -112,7 +112,7 @@ static files, published with the documentation.</p>
      three.js tubes                     form.js or marudai.js
 </pre></div>
 </div>
-<ul class="simple">
+<ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">braidpy.web</span></code> is everything the page asks of braidpy: <code class="docutils literal notranslate"><span class="pre">catalog()</span></code>,
 what can be made, and <code class="docutils literal notranslate"><span class="pre">build(spec)</span></code>, the braid a description makes. Both
 answer in plain data, lists and numbers, so the page needs nothing of
@@ -166,18 +166,55 @@ pictures, and its front page shows none. Pictures are kept in
 <code class="docutils literal notranslate"><span class="pre">web/.snapshots</span></code>, each filed under a hash of the braid as made and settled
 with the site and of the code drawing it (<code class="docutils literal notranslate"><span class="pre">DRAWING</span></code>), so a build pictures
 only what changed; several are pictured at once, one page each.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/braid_studio.yml</span></code> builds and smoke-tests the site on
-every pull request touching braidpy or the page, without the braids made
-with the site (<code class="docutils literal notranslate"><span class="pre">--no-premade</span></code>): minutes, as nothing is published. On
-<code class="docutils literal notranslate"><span class="pre">develop</span></code>, it builds the site in full, settling and picturing only what
-changed since the last build, and publishes it to <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> under
-<code class="docutils literal notranslate"><span class="pre">studio/</span></code>, beside the documentation. Every night, it builds it in full
-from nothing, using nothing kept, and publishes it: what the caches would
-miss — a change to the page that the pictures’ hash does not count — is
-caught within a day. Run by hand on any other branch (Actions, Braid
-Studio, Run workflow), it builds in full from what <code class="docutils literal notranslate"><span class="pre">develop</span></code> kept, and
-publishes that branch under <code class="docutils literal notranslate"><span class="pre">studio-beta/</span></code>, replacing whatever beta was
-there.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/braid_studio.yml</span></code> builds the site in full, tries it in
+a real browser and publishes it on <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code>, beside the documentation:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>address</p></th>
+<th class="head"><p>what</p></th>
+<th class="head"><p>built</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">studio/</span></code></p></td>
+<td><p>the last release</p></td>
+<td><p>when a version tag is pushed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">studio-beta/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">develop</span></code></p></td>
+<td><p>on each push; every night from nothing</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">studio-pr/&lt;n&gt;/</span></code></p></td>
+<td><p>pull request <em>n</em></p></td>
+<td><p>on each push to it; taken down once it is closed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">studio-pr/&lt;name&gt;/</span></code></p></td>
+<td><p>another branch</p></td>
+<td><p>when run by hand on it (Actions, Braid Studio, Run workflow)</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">studio-pr/</span></code> lists the open pull requests’ studios
+(<code class="docutils literal notranslate"><span class="pre">web/pull_requests.html</span></code>), and any studio’s address ending in <code class="docutils literal notranslate"><span class="pre">#235</span></code>
+opens pull request 235’s (<code class="docutils literal notranslate"><span class="pre">web/elsewhere.js</span></code>): the same braid, compared
+across branches by changing only the number. A pull request from a fork
+is built without the braids made with the site and published nowhere,
+GitHub giving it no right to.</p>
+<p>What takes long is kept from one build to the next and done again only
+when what it comes from changed: the catalogs and the braids made with
+the site (<code class="docutils literal notranslate"><span class="pre">web/.made</span></code>, by braidpy’s code: a change to the page alone makes
+none again), each braid settled (<code class="docutils literal notranslate"><span class="pre">web/.settled</span></code>) and each picture
+(<code class="docutils literal notranslate"><span class="pre">web/.snapshots</span></code>). The studios of <code class="docutils literal notranslate"><span class="pre">develop</span></code> and of the pull requests show
+a braid whose picture is not kept as it now is by its last picture
+(<code class="docutils literal notranslate"><span class="pre">snapshots.py</span> <span class="pre">--stale</span></code>), perhaps a little behind it, rather than taking
+tens of minutes to picture them all again; the night’s build, which uses
+nothing kept, and a release’s picture every braid as it is. Run by hand
+with a version in <em>release</em>, the workflow builds and publishes that
+release’s studio from its tag.</p>
+<p>Each publishes with <code class="docutils literal notranslate"><span class="pre">.github/gh_pages.sh</span></code>, which replaces one studio’s
+folder and, when <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> has moved on meanwhile, publishes again on
+top of it.</p>
+</li>
 </ul>
 <section id="why-not-a-javascript-port-or-a-python-server">
 <h3>Why not a JavaScript port, or a Python server?<a class="headerlink" href="#why-not-a-javascript-port-or-a-python-server" title="Link to this heading"></a></h3>

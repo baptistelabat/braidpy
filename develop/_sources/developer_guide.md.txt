@@ -67,8 +67,10 @@ hints throughout.
 - `make typecheck`, `make lint` and `make duplicates` check types, style and
   code copied rather than shared, in Python and JavaScript.
 - `.github/workflows/braid_studio.yml` builds Braid Studio and makes a braid
-  of every kind in a browser on every pull request touching braidpy or the
-  page; on `develop` it publishes the site.
+  of every kind in a browser, and publishes it: a release's under
+  `studio/`, `develop`'s under `studio-beta/`, each pull request's under
+  `studio-pr/<number>/` (see [Braid Studio's
+  internals](braid_studio_internals.md)).
 
 ## Documentation
 
