@@ -6,6 +6,9 @@ What changed in each release of braidpy.
 
 ### New
 
+- Each pull request changing the documentation has it published, under
+  `docs-pr/<number>/`, until it is closed; `studio-pr/` lists each pull
+  request's documentation beside its studio.
 - Braid Studio in three places: `studio/` is the last release, built when a
   version is tagged; `studio-beta/` is `develop`; and each pull request
   changing the studio has its own, `studio-pr/<number>/`, listed at

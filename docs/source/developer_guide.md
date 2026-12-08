@@ -80,7 +80,9 @@ guide — and each page links to others rather than repeat them. The figures
 are drawn by `scripts/gen_docs_figures.py` from braidpy's own functions: change one,
 draw them again. On every push to `develop` that touches the pages or the
 code they are drawn from, the documentation workflow (`docs.yml`) builds
-them and publishes them to GitHub Pages under `develop/`. `make doc-deploy`
+them and publishes them to GitHub Pages under `develop/`; on every push to
+a pull request that does, under `docs-pr/<number>/`, taken down once it is
+closed and listed beside the pull requests' studios at `studio-pr/`. `make doc-deploy`
 publishes them by hand, under the branch's name, or under the release's tag
 from `main`.
 
