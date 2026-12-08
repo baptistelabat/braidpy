@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=21f2a5524f";
-import { showKin, showKind, showMaking } from "./info.js?v=21f2a5524f";
+import { onChosen, rebase } from "./colours.js?v=8709adb467";
+import { showKin, showKind, showMaking } from "./info.js?v=8709adb467";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=21f2a5524f";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=21f2a5524f";
-import { unpack } from "./frames.js?v=21f2a5524f";
-import { machineShapes, machineWanted } from "./machine.js?v=21f2a5524f";
-import { $ } from "./page.js?v=21f2a5524f";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=21f2a5524f";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=21f2a5524f";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=8709adb467";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=8709adb467";
+import { unpack } from "./frames.js?v=8709adb467";
+import { machineShapes, machineWanted } from "./machine.js?v=8709adb467";
+import { $ } from "./page.js?v=8709adb467";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=8709adb467";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=8709adb467";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -35,9 +35,12 @@ let settling = null; // {id, settle} while it works
 // A .b3d asked of the settler, waiting: its id and what to tell.
 let b3dAsked = null;
 let b3dCount = 0;
+// What the status last said of a braid made, and which: said again once
+// something loaded after it (worker.js's "loaded").
+let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=21f2a5524f");
+  settler = new Worker("settle.js?v=8709adb467");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -113,7 +116,11 @@ function withKind(result, key) {
 }
 
 function heard(data) {
-  if (data.type === "status") {
+  if (data.type === "loaded") {
+    // What was loading is loaded: the braid shown is said again, if it is
+    // still the braid asked for.
+    if (said?.id === pending) setStatus(said.text);
+  } else if (data.type === "status") {
     setStatus(shownAtOnce && shownAtOnce === pending ? `${AT_ONCE} ${data.text}` : data.text);
   } else if (data.type === "ready") {
     offer(data.catalog);
@@ -182,13 +189,15 @@ function heard(data) {
       if (madeBefore.size > KEEP) madeBefore.delete(madeBefore.keys().next().value);
     }
     shownAtOnce = data.premade ? data.id : 0;
-    setStatus(
-      data.premade
+    said = {
+      id: data.id,
+      text: data.premade
         ? AT_ONCE
         : data.seconds
           ? `Made in ${data.seconds.toFixed(1)} s.`
           : "Made before: shown again.",
-    );
+    };
+    setStatus(said.text);
     // The tight braid replaces the laid one where the view already is —
     // unless it was beaten up, much shorter than it was laid.
     if (rebase(data.result)) relink();
