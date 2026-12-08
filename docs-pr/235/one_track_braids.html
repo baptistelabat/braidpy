@@ -1,0 +1,340 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Braids of one track &mdash; braidpy 0.4.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Solving a braid’s shape numerically" href="solving_numerically.html" />
+    <link rel="prev" title="Why a braid’s shape has no closed form" href="why_no_closed_form.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            braidpy
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="braid_representations.html">Braid representations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braid_algebra.html">Braid algebra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing_braids.html">Comparing braids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="laid_rope.html">The shape of a laid rope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braided_tube.html">The shape of a braided tube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html">Why a braid’s shape has no closed form</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Braids of one track</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#uniform-braids-as-words">Uniform braids, as words</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#one-track">One track</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#searching-for-them">Searching for them</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-it-does-not-do">What it does not do</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horn_gear_layout.html">Laying out a horn gear machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rope_physics.html">Settling a braid by physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marudai.html">Making a braid on a marudai</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mesh_braids.html">Braiding over a mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="developer_guide.html">Developer guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">braidpy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="theory_manual.html">Theory manual</a></li>
+      <li class="breadcrumb-item active">Braids of one track</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/one_track_braids.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="braids-of-one-track">
+<h1>Braids of one track<a class="headerlink" href="#braids-of-one-track" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="why_no_closed_form.html"><span class="std std-doc">Why a braid’s shape has no closed form</span></a> §3.0 names
+a class of braids whose period has a lower bound whatever the width: the
+<strong>uniform</strong> braids, every strand one curve repeated at even phases. This page
+says what they are as braid words, widens them to the braids whose strands
+all follow <strong>one track</strong>, unevenly spaced along it, and lists both as primes
+are listed: by searching, the shortest first. <code class="docutils literal notranslate"><span class="pre">braidpy.one_track</span></code> does it.</p>
+<section id="uniform-braids-as-words">
+<h2>Uniform braids, as words<a class="headerlink" href="#uniform-braids-as-words" title="Link to this heading"></a></h2>
+<p>Over a period, a uniform braid of <em>n</em> strands is</p>
+<blockquote>
+<div><p><strong>αⁿ</strong>, for a braid α that takes the strands round all <em>n</em> slots in one
+cycle.</p>
+</div></blockquote>
+<p>Each strand goes through the <em>n</em> pieces of α in turn, one piece behind the
+strand before it, which is §3.0’s “strand <em>k</em> is strand 0 a fraction of a
+period later”. The converse holds too: any such α can be laid as one closed
+curve, the piece α gives strand <em>k</em> drawn as the <em>k</em>-th piece of the curve.
+So the family is exactly these α.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>braid</p></th>
+<th class="head"><p>α</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the plait, (σ₁σ₂⁻¹)³</p></td>
+<td><p>σ₁σ₂⁻¹</p></td>
+</tr>
+<tr class="row-odd"><td><p>a rope laid one turn a period</p></td>
+<td><p>σ₁σ₂…σₙ₋₁</p></td>
+</tr>
+<tr class="row-even"><td><p>the flat sinnets, ABOK #2976–#2998</p></td>
+<td><p>their repeating unit</p></td>
+</tr>
+</tbody>
+</table>
+<p>As braidpy compares braids (by their pattern, <code class="docutils literal notranslate"><span class="pre">BraidPattern</span></code>, see
+<a class="reference internal" href="comparing_braids.html"><span class="std std-doc">Comparing braids</span></a>), a braid is uniform exactly when
+its repeating unit, its cancelling crossings taken out, takes the strands
+round one cycle: a pattern keeps the cycles of its unit, and a power of a
+permutation is one cycle only if the permutation is. So
+<code class="docutils literal notranslate"><span class="pre">uniform_root(braid)</span></code> reads α off the word at once, and Braid Studio says
+it on every braid’s card, with the bound of §3.0: a period of at least as
+many yarns as there are strands.</p>
+</section>
+<section id="one-track">
+<h2>One track<a class="headerlink" href="#one-track" title="Link to this heading"></a></h2>
+<p>Carriers going round a single track of a braiding machine all follow one
+path, but need not be evenly spaced along it. A machine moves in steps, so
+its carriers sit on a grid of <em>N</em> even phases, some taken and some not:
+the braid is <em>n</em> of the <em>N</em> strands of a uniform braid αᴺ, the others taken
+out (<code class="docutils literal notranslate"><span class="pre">Braid.without_strand</span></code>). <code class="docutils literal notranslate"><span class="pre">Track</span></code> holds α, <em>N</em> and the phases taken;
+uniform is every phase taken.</p>
+<p>The bound of §3.0 holds for any track, and the nearest two strands set it.
+Two strands following one curve pass the same point of it, the second later
+by the phases between them, so the nearest two, <em>g</em> phases of <em>N</em> apart,
+need <em>g·P/N</em> of height there to keep a diameter apart:</p>
+<blockquote>
+<div><p><strong>P ≥ N·d / g</strong> — <code class="docutils literal notranslate"><span class="pre">Track.minimum_period</span></code>.</p>
+</div></blockquote>
+<p>Uniform, <em>g</em> = 1 and <em>N</em> = <em>n</em>, which is §3.0’s <em>P ≥ n·d</em>. Like it, the
+bound is never reached.</p>
+</section>
+<section id="searching-for-them">
+<h2>Searching for them<a class="headerlink" href="#searching-for-them" title="Link to this heading"></a></h2>
+<p>A one-track braid’s word shows neither α nor its phases, so it is not told
+from its word as a uniform one is. It is found as a prime is: by listing.
+<code class="docutils literal notranslate"><span class="pre">uniform_braids(n,</span> <span class="pre">c)</span></code> lists every α of at most <em>c</em> crossings, once per
+pattern, the shortest first; <code class="docutils literal notranslate"><span class="pre">one_track_braids(n,</span> <span class="pre">N,</span> <span class="pre">c)</span></code> takes every
+spacing of <em>n</em> strands among <em>N</em> phases of each, once per turn round the
+track; <code class="docutils literal notranslate"><span class="pre">find_track(braid,</span> <span class="pre">c,</span> <span class="pre">N)</span></code> looks a braid up among them, proven the
+same pattern by the conjugacy search where it is short enough.</p>
+<p>How many uniform braids there are, by the crossings of their shortest α:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>strands</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>3</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>6</p></th>
+<th class="head"><p>7</p></th>
+<th class="head"><p>8</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>2</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p></p></td>
+<td><p>3</p></td>
+<td><p></p></td>
+<td><p>4</p></td>
+<td><p></p></td>
+<td><p>14</p></td>
+<td><p></p></td>
+<td><p>36</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>6</p></td>
+<td><p></p></td>
+<td><p>22</p></td>
+<td><p></p></td>
+<td><p>120</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>10</p></td>
+<td><p></p></td>
+<td><p>64</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>Two strands are always uniform: σ₁ⁿ repeats σ₁ or σ₁⁻¹. Beyond, the counts
+go up only every other crossing: one cycle of <em>n</em> strands is a permutation
+of the parity of <em>n</em> − 1, and so is α’s number of crossings.</p>
+<p>Braids of one track that are not uniform, by the phases of their track and
+the crossings of its α, from α of at most six crossings — each counted
+once, with the fewest phases that make it:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>strands</p></th>
+<th class="head"><p>phases</p></th>
+<th class="head"><p>α of 3</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>6</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>4</p></td>
+<td><p>4</p></td>
+<td><p></p></td>
+<td><p>22</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>5</p></td>
+<td><p></p></td>
+<td><p>2</p></td>
+<td><p></p></td>
+<td><p>19</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>6</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>1</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>5</p></td>
+<td><p></p></td>
+<td><p>6</p></td>
+<td><p></p></td>
+<td><p>48</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>6</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>38</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>The first is three strands on a track of four phases, one left empty: α =
+σ₁σ₂σ₃⁻¹, gaps 1, 1 and 2, the braid σ₁σ₂⁻¹σ₁σ₂σ₁σ₂⁻¹. That word is its own
+repeating unit and brings every strand home, three loops and not one
+cycle, so it is no uniform braid. The table was made by
+<code class="docutils literal notranslate"><span class="pre">uniform_braids</span></code> and <code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code> in some ten minutes.</p>
+<p>A braid not found may still be of one track, with a longer α or more
+phases: the search is complete only up to what it is given. It grows fast,
+as (2<em>N</em> − 3) to the power of the crossings: five strands and six crossings
+take minutes.</p>
+</section>
+<section id="what-it-does-not-do">
+<h2>What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>A machine’s tracks.</strong> Fifteen carriers on one track are fifteen strands
+of perhaps forty phases, far past the search. Whether a machine’s
+carriers share one track is better read off the machine than off its
+braid; <code class="docutils literal notranslate"><span class="pre">horn_gear.tracks</span></code> counts a path entered at another time as
+another track, so it is not yet that count.</p></li>
+<li><p><strong>Cores.</strong> A strand standing still, as a machine’s core, follows no
+track, so a braid with one is not of one track.</p></li>
+<li><p><strong>The same braid by another unit.</strong> A pattern keeps the cycles of its
+unit, so (σ₁²σ₂)², which is the very braid (σ₁σ₂)³, is a pattern of its
+own and not uniform, though made over and over the two are the same cord.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="why_no_closed_form.html" class="btn btn-neutral float-left" title="Why a braid’s shape has no closed form" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solving_numerically.html" class="btn btn-neutral float-right" title="Solving a braid’s shape numerically" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
