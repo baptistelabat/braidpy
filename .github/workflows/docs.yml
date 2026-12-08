@@ -1,5 +1,5 @@
 name: Documentation
-run-name: Documentation — ${{ github.event.action == 'closed' && format('taking down pull request {0}''s', github.event.number) || github.event_name == 'pull_request' && format('pull request {0}', github.event.number) || github.ref_name }}
+run-name: Documentation — ${{ github.event.action == 'closed' && format('taking down pull request {0}''s', github.event.number) || github.event_name == 'pull_request' && format('pull request {0}', github.event.number) || startsWith(github.ref, 'refs/tags/') && format('release {0}', github.ref_name) || github.ref_name }}
 
 # The documentation, built whenever what it says changes — the pages, or
 # the docstrings and code they are drawn from — and published on GitHub
@@ -7,18 +7,20 @@ run-name: Documentation — ${{ github.event.action == 'closed' && format('takin
 #
 # | where          | what              | built                          |
 # |----------------|-------------------|--------------------------------|
+# | <version>/     | a release's       | its version tag pushed         |
 # | develop/       | develop's         | each push                      |
 # | docs-pr/<n>/   | pull request n's  | each push; gone once closed    |
 #
-# studio-pr/ lists the pull requests' documentation beside their studios
-# (web/pull_requests.html).  A pull request from a fork is built, which
-# checks its pages, and published nowhere: GitHub gives it no right to.
-# A release's is published by hand from main, under its tag (make
-# doc-deploy; docs/source/developer_guide.md).
+# The site's front page lists them all, with the studios
+# (.github/pages_index.py, written at each publishing).  A pull request from
+# a fork is built, which checks its pages, and published nowhere: GitHub
+# gives it no right to.  make doc-deploy publishes a release's by hand.
 
 on:
   push:
     branches: [develop]
+    # Not filtered by the paths below: GitHub does not, for tags.
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
     paths: &documented
       - "docs/**"
       - "src/**"
@@ -26,6 +28,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/docs.yml"
       - ".github/gh_pages.sh"
+      - ".github/pages_index.py"
   pull_request:
     types: [opened, synchronize, reopened, closed]
     paths: *documented
@@ -49,6 +52,8 @@ jobs:
         id: where
         env:
           EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
           NUMBER: ${{ github.event.number }}
           FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
@@ -56,6 +61,8 @@ jobs:
             path=""
           elif [ "$EVENT" = pull_request ]; then
             path="docs-pr/$NUMBER"
+          elif [[ "$REF" == refs/tags/* ]]; then
+            path="$REF_NAME"
           else
             path=develop
           fi
@@ -82,12 +89,6 @@ jobs:
           WHERE: ${{ steps.where.outputs.path }}
         run: .github/gh_pages.sh "$WHERE" docs/build/html "Documentation under $WHERE, from ${{ github.sha }}"
 
-      - name: List the pull requests' documentation and studios
-        if: startsWith(steps.where.outputs.path, 'docs-pr/')
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: .github/gh_pages.sh studio-pr/index.html web/pull_requests.html "The pull requests' studios and documentation, listed"
-
   # A pull request closed, merged or not: its documentation goes.
   take-down:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
@@ -97,7 +98,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github/gh_pages.sh
+          sparse-checkout: |
+            .github/gh_pages.sh
+            .github/pages_index.py
           sparse-checkout-cone-mode: false
 
       - name: Take the documentation down
