@@ -236,6 +236,18 @@ permutation forgets which strand passed over.</p>
 the reduced matrix gives the closure’s <strong>Alexander polynomial</strong>
 (<a class="reference internal" href="reference.html#braidpy.properties.alexander_polynomial" title="braidpy.properties.alexander_polynomial"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.properties.alexander_polynomial()</span></code></a>), an invariant of the knot
 or link the braid closes into.</p>
+<p>Equal braids have equal matrices; whether different braids always have
+different ones — whether the representation is <strong>faithful</strong> — depends on
+the number of strands. It is for two and three strands (Magnus and Peluso,
+1969), and is not from five on: Moody found braids of nine strands or more
+with the identity’s matrix (1991), Long and Paton of six (1993), Bigelow of
+five (1999). Four strands were long the open case; <code class="docutils literal notranslate"><span class="pre">Braid.to_matrix</span></code> cites
+a preprint of 2026 (arXiv:2607.05283) showing the representation faithful
+there too. braidpy relies on none of it: two braids are told apart exactly
+by handle reduction, or the Garside normal form (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Braid.__eq__</span></code>), and what the Burau matrix gives the
+comparison of braids is its characteristic polynomial, an invariant of a
+braid’s conjugacy class that tells many apart but not all, faithful or not
+(<a class="reference internal" href="comparing_braids.html#the-burau-polynomial-where-the-alexander-polynomial-vanishes"><span class="std std-ref">comparing braids</span></a>).</p>
 <p>A video on the Burau representation:</p>
 <div class="video">
   <iframe src="https://www.youtube-nocookie.com/embed/2U_34Rs0X-c"
