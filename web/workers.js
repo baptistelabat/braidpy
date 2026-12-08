@@ -184,6 +184,9 @@ function heard(data) {
     if (data.id !== pending) return;
     // Its kind, if worked out while it was being settled.
     withKind(data.result, keys.get(data.id));
+    // Drawn beside the form as when laid (editor.js): a braid made with the
+    // site, or made before, comes whole, never laid first.
+    document.dispatchEvent(new CustomEvent("braid-laid", { detail: data.result }));
     if (keys.has(data.id) && (data.seconds || data.premade)) {
       madeBefore.set(keys.get(data.id), data.result);
       if (madeBefore.size > KEEP) madeBefore.delete(madeBefore.keys().next().value);
