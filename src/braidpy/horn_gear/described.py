@@ -154,6 +154,31 @@ def _read(
     return pairs, axles, slots
 
 
+def _split_hint(components: list[set[str]]) -> str:
+    """For separate machines, the split gears they may have been meant to
+    share: gears of different machines whose names differ only by a last
+    letter, ``A3a`` and ``A3b``, written joined on their axle -- or
+    nothing, if no names are so."""
+    by_stem: dict[str, list[str]] = {}
+    for gears in components:
+        for gear in sorted(gears):
+            if "+" not in gear and re.fullmatch(r".*\d[A-Za-z]", gear):
+                by_stem.setdefault(gear[:-1], []).append(gear)
+    machine_of = {gear: k for k, gears in enumerate(components) for gear in gears}
+    axles = [
+        "+".join(parts)
+        for parts in by_stem.values()
+        if len({machine_of[part] for part in parts}) > 1
+    ]
+    if not axles:
+        return ""
+    return (
+        " If they are parts of split gears, join each on its axle: "
+        + " ".join(axles)
+        + "."
+    )
+
+
 def machine_from_graph(
     text: str, n_slots: int = 4, axials: str = "", loading: str = ""
 ) -> BraidingMachine:
@@ -238,9 +263,13 @@ def _meshed(text: str, n_slots: int) -> BraidingMachine:
             met.add((part, other))
         graph.add_edge(u, v)
     if not nx.is_connected(graph):
-        groups = [" ".join(sorted(part)) for part in nx.connected_components(graph)]
+        components = list(nx.connected_components(graph))
+        groups = [" ".join(sorted(part)) for part in components]
         raise ValueError(
-            "These gears make separate machines: " + "; ".join(groups) + "."
+            "These gears make separate machines: "
+            + "; ".join(groups)
+            + "."
+            + _split_hint(components)
         )
     colors = nx.bipartite.color(graph) if nx.is_bipartite(graph) else None
     if colors is None:
