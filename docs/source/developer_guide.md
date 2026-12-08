@@ -67,8 +67,10 @@ hints throughout.
 - `make typecheck`, `make lint` and `make duplicates` check types, style and
   code copied rather than shared, in Python and JavaScript.
 - `.github/workflows/braid_studio.yml` builds Braid Studio and makes a braid
-  of every kind in a browser on every pull request touching braidpy or the
-  page; on `develop` it publishes the site.
+  of every kind in a browser, and publishes it: a release's under
+  `studio/`, `develop`'s under `studio-beta/`, each pull request's under
+  `studio-pr/<number>/` (see [Braid Studio's
+  internals](braid_studio_internals.md)).
 
 ## Documentation
 
@@ -76,15 +78,19 @@ hints throughout.
 They are in three parts — the user manual, the theory manual and this
 guide — and each page links to others rather than repeat them. The figures
 are drawn by `scripts/gen_docs_figures.py` from braidpy's own functions: change one,
-draw them again. `make doc-deploy` publishes the pages to GitHub Pages, under
-the branch's name, or under the release's tag from `main`.
+draw them again. On every push to `develop` that touches the pages or the
+code they are drawn from, the documentation workflow (`docs.yml`) builds
+them and publishes them to GitHub Pages under `develop/`; on every push to
+a pull request that does, under `docs-pr/<number>/`, taken down once it is
+closed; and when a version is tagged, under the version. The site's front
+page lists them all, with Braid Studio's, and is written again each time
+(`.github/pages_index.py`). `make doc-deploy` publishes a release's by
+hand, from `main`, should its workflow have failed.
 
 ## Releasing
 
-A release needs `uv` (`uv sync` installs the documentation's Sphinx with the
-`dev` group) and Node's `npx`, which fetches `gh-pages-multi` for the
-documentation. Its steps, each by its own command, so that one failing
-stops the rest:
+A release needs `uv`. Its steps, each by its own command, so that one
+failing stops the rest:
 
 1. **On `develop`, a release PR** sets the version in `pyproject.toml`,
    `server.json` (twice) and `uv.lock` (`uv lock`), and turns `CHANGELOG.md`'s
@@ -103,9 +109,9 @@ stops the rest:
 
    Then it tags `main` with the version and pushes the tag. The release
    workflow (`release.yml`) builds the package and publishes it on PyPI,
-   refusing a tag that is not `pyproject.toml`'s version.
-4. **`make doc-deploy`**, from `main`, publishes the documentation under the
-   release's tag.
+   refusing a tag that is not `pyproject.toml`'s version; the tag also
+   publishes the release's documentation, under its version (`docs.yml`),
+   and its Braid Studio, under `studio/` (`braid_studio.yml`).
 
 If a tag went onto the wrong commit, nothing was published: the workflow
 refused it. Take it away, here and on GitHub, and run `make release` again:
