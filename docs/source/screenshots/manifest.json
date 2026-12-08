@@ -1,50 +1,138 @@
 {
   "ashley_sinnet": {
     "described": "3f73a642c4b1d8ce93d7db2608076094409e90ce0a4b05dd672b494fcb1b7fb3",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "band_word": {
+    "described": "7d9a6f3b51f79c9e4b2686deb48e0e9418c95dd3bbe623770c3f48e2aa369add",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "card_info": {
+    "described": "7c6021e289ee845ea982a1b30e4f3274cfc4fc0de9e73cdf3de49fc6cb2c71ff",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "card_kin": {
+    "described": "dbda4b9693d1cbde24af67ee4c196771595c1f9302f98d25e04d625920ba6533",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "card_making": {
+    "described": "6a22cd8a7d0156e75e959e2965de1d652dbd474a09fe9d9230bb504b7961c8da",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "carried_beads": {
     "described": "606124f388407f94f12b5a090c76510c2b0316c0ced31ccc147bf5f20d371a6d",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "disk_moves": {
+    "described": "49e071e2d5277a2d09b1ff17817d4b9ed013ccccabb2650856c11070de482b1f",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "form_defaults": {
+    "described": "7281c4062e579a3fca8023d119ba5237c7cfabc7f7fc8b3926e4ced15436d969",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "form_fields": {
+    "described": "2250fed5b3d646c0ea411c9aa70930cd2d5af96648a2c20b4206c969f657fcbe",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "form_source": {
+    "described": "86bc9cfe7ac49677865b610efe611247322dc8ae378da28137a4641444066cac",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "front_page": {
     "described": "c625769665d10ab526c159cbe6792f24a4c74cf01421f5d2f70982522ba4aaa3",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "hanging_sinnet": {
+    "described": "b97bd0c056007fd106281b01723baacfe1802256a54ab06a51af8207ef44cdfb",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "kongo_disk": {
     "described": "5d660333cbe69ea1bb6cdd6c008126a8656261829c82601d57dc9558a373596b",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "lace_card": {
+    "described": "b85aad8e737d056158422feed0835fa36b577c4aa53d746a9611d4ed6d9c991a",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "lace_plait": {
     "described": "7185a92794208f876fff665d818d382594327958091aabfec674e53be1c1fab8",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "lace_punched": {
+    "described": "9fe3340f0cb86b577440d79b142784cdfcd3ae6d502571df81983c1521e5739c",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "laid_rope": {
     "described": "47a9c2002cd0cac13ca550ca95f557a1bd197488c3e282f827eac33bcd70cf1c",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "machine_flat_9": {
     "described": "49b1593175f32d7f95bd1f1309f3dfadb60f752b547795f301f5f1d244812d12",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "machine_panel": {
+    "described": "2abadf6af1bbd801b02999ae808b73c92b988270a08c146e096d6dd52652b87c",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "marudai_making": {
     "described": "ec76166ae48f0be73af3a9a068bd7da7dd7acdb2868b47daa2a438a04db2e184",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "plait": {
     "described": "3fad7aa42de98322e5a386d7746bbf2108056bf3219be8e79c96856521093e91",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "plait_card": {
     "described": "2804cd6ca5a613f29c3b1e080d136152d1d20a294a4b7615109b3ce6c80bd71b",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "ring_word": {
+    "described": "e3c384a17b2a3c674e63c86e675fb09bced624d59480752135337ac178d2cc3f",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "shape_editor": {
+    "described": "be8fabe727300296511b36e45a57e813c67eb3621438787b68ade3bad8d60e01",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "sinnet_from_shape": {
     "described": "b7523157a43cf65afa8099b56e2a30a35f14effc9a78d6f52e4d8a9649a98716",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "soutache_core": {
+    "described": "0c96060104c350b863a7655f4e4af6cf928df9c22c1bca69c3133f54f7f4cba4",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "strands_colors": {
+    "described": "86d6551db98db83c6ceb86554401e1deab4427f97207e52e91a88b69688e9c8c",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "toolbar": {
+    "described": "bd3ffe1983c5e41fddc03c9fa33f3f8b5d5869fd724add04ef49c081c2163379",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "topview_disk": {
+    "described": "6f04878a23b5ae4e278cfdfac34472f09ebe6e98e2c3fba433538460c1e90b20",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "topview_sinnet": {
+    "described": "1481c5ed775bf0135d335ca2ecc5ed212ee4371afc44ec1fdad8078ad275b619",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "view_menu": {
+    "described": "be5072741f8c81c174b998916f4fe3e09dca5616452ef1aa037df929f7ff614e",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "weave_form": {
+    "described": "b9826d4f23bf9a08f79ee5a963e296d1be7b3ab02632b2809800a87e0eb6dae5",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
+  },
+  "word_diagram": {
+    "described": "0950c1b8822db59c3545c2e61354867e878915527d4ca8b75b6333877c6039db",
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   },
   "woven_jack": {
     "described": "541719af6adb6db5ee9c17b8d066d69cae6cafcc6882ac267a3e80bf7b17a581",
-    "code": "13bda994e3e34e814d2169e74530b501108f73e692fa0c99c1125e41ca507466"
+    "code": "499d169acd9cc8e2efe0666dcd513c77121c2f58b68edb7f8e92d30cdde15551"
   }
 }

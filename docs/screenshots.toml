@@ -177,6 +177,7 @@ name = "lace_punched"
 alt = "The lace machine's card, as punched, in the card's notes: a row of holes, filled and empty, a step a row."
 spec = { source = "lace", name = "lace_plait" }
 crop = "notes"
+window = [1400, 1400]
 
 [[shot]]
 name = "soutache_core"
