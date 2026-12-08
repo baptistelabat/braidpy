@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=8709adb467";
-import { showKin, showKind, showMaking } from "./info.js?v=8709adb467";
+import { onChosen, rebase } from "./colours.js?v=bee2d863cf";
+import { showKin, showKind, showMaking } from "./info.js?v=bee2d863cf";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=8709adb467";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=8709adb467";
-import { unpack } from "./frames.js?v=8709adb467";
-import { machineShapes, machineWanted } from "./machine.js?v=8709adb467";
-import { $ } from "./page.js?v=8709adb467";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=8709adb467";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=8709adb467";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=bee2d863cf";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=bee2d863cf";
+import { unpack } from "./frames.js?v=bee2d863cf";
+import { machineShapes, machineWanted } from "./machine.js?v=bee2d863cf";
+import { $ } from "./page.js?v=bee2d863cf";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=bee2d863cf";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=bee2d863cf";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=8709adb467");
+  settler = new Worker("settle.js?v=bee2d863cf");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -184,6 +184,9 @@ function heard(data) {
     if (data.id !== pending) return;
     // Its kind, if worked out while it was being settled.
     withKind(data.result, keys.get(data.id));
+    // Drawn beside the form as when laid (editor.js): a braid made with the
+    // site, or made before, comes whole, never laid first.
+    document.dispatchEvent(new CustomEvent("braid-laid", { detail: data.result }));
     if (keys.has(data.id) && (data.seconds || data.premade)) {
       madeBefore.set(keys.get(data.id), data.result);
       if (madeBefore.size > KEEP) madeBefore.delete(madeBefore.keys().next().value);
