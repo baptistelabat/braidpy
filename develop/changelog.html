@@ -235,6 +235,16 @@ stdio, as before. A test drives the server as a client does
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>A multiband machine’s carriers are drawn as a cable’s bundles are: each
+band in shades of its colour, lighter and darker in turn, so the bands
+are told apart and, within one, each carrier from its neighbours
+(<code class="docutils literal notranslate"><span class="pre">MultibandLine.carrier_colors</span></code>, <code class="docutils literal notranslate"><span class="pre">utils.bundle_colors</span></code>). A bundle too
+large for the shades’ step is given shorter steps, its shades within
+<code class="docutils literal notranslate"><span class="pre">utils.SHADE_MOST</span></code> of its colour, short of white and black.</p></li>
+<li><p>Braid diagrams (<code class="docutils literal notranslate"><span class="pre">Braid.plot</span></code>, <code class="docutils literal notranslate"><span class="pre">draw_diagram</span></code>) draw the console’s yellow
+strand in goldenrod, which can be seen on a white page. <code class="docutils literal notranslate"><span class="pre">draw_diagram</span></code>
+takes a colour for each strand (<code class="docutils literal notranslate"><span class="pre">colors</span></code>), and a cable’s bundles get
+their shades from <code class="docutils literal notranslate"><span class="pre">utils.bundle_colors</span></code>.</p></li>
 <li><p>Comparing braids (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">is_trivial</span></code>) first asks what can only prove
 them different: the strands’ ends, the crossings’ signs, the Burau
 matrix and the Lawrence–Krammer–Bigelow image of a vector, modulo a
@@ -321,6 +331,16 @@ alike.</p></li>
 <section id="documentation">
 <h3>Documentation<a class="headerlink" href="#documentation" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>The braid algebra page has a figure for each section, drawn by
+<code class="docutils literal notranslate"><span class="pre">scripts/gen_docs_figures.py</span></code>, which checks the claim each one
+illustrates: the group, Artin’s relations, a handle reduced to nothing,
+a word shortened, the twists, a conjugate and the same conjugate
+repeated (<code class="docutils literal notranslate"><span class="pre">(c</span> <span class="pre">b</span> <span class="pre">c⁻¹)ᵏ</span> <span class="pre">=</span> <span class="pre">c</span> <span class="pre">bᵏ</span> <span class="pre">c⁻¹</span></code>), and the plait laid double.</p></li>
+<li><p>The braid representations page begins with a braid in space: the plait
+drawn in depth, then seen from three sides, each view’s shadow and the
+word it gives, the plane chosen and the braid the same; and the braid algebra page shows a
+conjugate as the same braid seen from another side, the view turned past
+where two ends line up.</p></li>
 <li><p>A release is made by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">release</span></code> (<code class="docutils literal notranslate"><span class="pre">scripts/release.sh</span></code>): from an
 up-to-date <code class="docutils literal notranslate"><span class="pre">main</span></code>, with <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">server.json</span></code> and
 <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> agreeing on the version and no tag of it yet, it tags and
