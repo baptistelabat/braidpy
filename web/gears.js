@@ -34,6 +34,10 @@ const UNIT = 2;
 // A snapped place is taken when let go within this share of the gear's
 // radius of it.
 const SNAP_REACH = 0.8;
+// A place a gear could snap to: a cross this share of a unit each way, and
+// a click this many of its arms from its middle reaching it.
+const SPOT_SIZE = 0.3;
+const SPOT_REACH = 1.6;
 // A contact's marker, as a share of a unit.
 const CONTACT_SIZE = 0.18;
 // A drag is a drag once the pointer has moved this many pixels.
@@ -156,17 +160,23 @@ export function attachGears(holder) {
       ...ghosts.map((p) => ({ ...p, r })),
     ];
     if (!shown.length) shown.push({ x: 0, y: 0, r: UNIT });
-    const left = Math.min(...shown.map((c) => c.x - c.r)) - MARGIN * UNIT;
-    const right = Math.max(...shown.map((c) => c.x + c.r)) + MARGIN * UNIT;
-    const bottom = Math.min(...shown.map((c) => c.y - c.r)) - MARGIN * UNIT;
-    const top = Math.max(...shown.map((c) => c.y + c.r)) + MARGIN * UNIT;
-    view = { left, top: bottom, width: right - left, height: top - bottom };
-    drawing.setAttribute("viewBox", `${left} ${-top} ${right - left} ${top - bottom}`);
+    // Held still while a gear is dragged, so that it moves under the pointer.
+    if (!dragging?.moved || !view) {
+      const left = Math.min(...shown.map((c) => c.x - c.r)) - MARGIN * UNIT;
+      const right = Math.max(...shown.map((c) => c.x + c.r)) + MARGIN * UNIT;
+      const bottom = Math.min(...shown.map((c) => c.y - c.r)) - MARGIN * UNIT;
+      const top = Math.max(...shown.map((c) => c.y + c.r)) + MARGIN * UNIT;
+      view = { left, top: bottom, width: right - left, height: top - bottom };
+    }
+    drawing.setAttribute("viewBox", `${view.left} ${-(view.top + view.height)} ${view.width} ${view.height}`);
     const flip = (y) => -y;
     const stroke = UNIT * STROKE;
-    // Where a gear could go, snapped: a click puts one there.
+    // Where a gear could go, snapped: a small cross, the gear it would be
+    // dashed round it while the pointer is over it; a click puts one there.
     for (const p of ghosts) {
-      const ghost = svg("circle", {
+      const spot = svg("g");
+      spot.style.cursor = "copy";
+      const outline = svg("circle", {
         cx: p.x,
         cy: flip(p.y),
         r,
@@ -174,13 +184,25 @@ export function attachGears(holder) {
         stroke: muted,
         "stroke-width": stroke,
         "stroke-dasharray": `${UNIT * DASH}`,
+        visibility: "hidden",
       });
-      ghost.style.cursor = "copy";
+      outline.style.pointerEvents = "none";
+      const arm = UNIT * SPOT_SIZE;
+      const target = svg("circle", { cx: p.x, cy: flip(p.y), r: arm * SPOT_REACH, fill: "transparent" });
+      const cross = svg("path", {
+        d: `M ${p.x - arm} ${flip(p.y)} h ${2 * arm} M ${p.x} ${flip(p.y) - arm} v ${2 * arm}`,
+        stroke: muted,
+        "stroke-width": stroke,
+      });
+      cross.style.pointerEvents = "none";
       const title = svg("title");
       title.textContent = "Click to put a gear here";
-      ghost.append(title);
-      ghost.addEventListener("click", () => add(p.x, p.y));
-      drawing.append(ghost);
+      target.append(title);
+      spot.append(outline, target, cross);
+      spot.addEventListener("pointerenter", () => outline.setAttribute("visibility", "visible"));
+      spot.addEventListener("pointerleave", () => outline.setAttribute("visibility", "hidden"));
+      target.addEventListener("click", () => add(p.x, p.y));
+      drawing.append(spot);
     }
     for (const axle of model.axles) {
       const group = svg("g");
@@ -190,7 +212,7 @@ export function attachGears(holder) {
         r: radius(axle),
         fill: axle === chosen ? accent : "transparent",
         "fill-opacity": axle === chosen ? CHOSEN_TINT : 0,
-        stroke: axle === chosen ? accent : line,
+        stroke: axle === chosen ? accent : muted,
         "stroke-width": axle === chosen ? 2 * stroke : stroke,
       });
       circle.style.cursor = "grab";
@@ -218,12 +240,15 @@ export function attachGears(holder) {
     for (let i = 0; i < model.axles.length; i++) {
       for (let j = i + 1; j < model.axles.length; j++) {
         const [a, b] = [model.axles[i], model.axles[j]];
-        if (!touching(a, b)) continue;
-        const ra = radius(a), d = Math.hypot(b.x - a.x, b.y - a.y);
-        const x = a.x + ((b.x - a.x) * ra) / d, y = a.y + ((b.y - a.y) * ra) / d;
         const link = model.links.find(
           ([p, q]) => (a.parts.includes(p) && b.parts.includes(q)) || (a.parts.includes(q) && b.parts.includes(p)),
         );
+        // Meshing, touching or not (a gear split grows over its
+        // neighbours); touching, meshing or not.
+        if (!link && !touching(a, b)) continue;
+        const ra = radius(a), rb = radius(b);
+        const share = ra / (ra + rb);
+        const x = a.x + (b.x - a.x) * share, y = a.y + (b.y - a.y) * share;
         const dot = svg("circle", {
           cx: x,
           cy: flip(y),
@@ -248,14 +273,23 @@ export function attachGears(holder) {
     halve.textContent = chosen && chosen.parts.length > 1 ? "Join" : "Split";
     const known = shape();
     const lonely = alone(model);
+    // A split gear's part with no contact of its own yet.
+    const meshing = new Set(model.links.flat());
+    const unmet = model.axles.flatMap((a) =>
+      a.parts.length > 1 && a.parts.some((p) => meshing.has(p))
+        ? a.parts.filter((p) => !meshing.has(p)).map((p) => [a, p])
+        : [],
+    );
     help.textContent = !model.axles.length
       ? "Click to place the first gear."
-      : known?.error && graph.value === written
+      : known?.error && graph.value === written && !unmet.length
         ? known.error
         : lonely.length
           ? `${lonely.join(" ")} meshes with no gear: move it next to another.`
+          : unmet.length
+            ? `${unmet[0][1]} meshes with no gear: click a contact of ${unmet[0][0].parts.join("+")} to give it to ${unmet[0][1]}.`
           : snap.checked
-            ? "Click a dashed circle to put a gear there, drag a gear to another place, click a contact to change what meshes, click a gear to choose it."
+            ? "Click a cross to put a gear there, drag a gear to another place, click a contact to change what meshes, click a gear to choose it."
             : "Click to put a gear anywhere, drag one anywhere: it is kept where it is put, and drawn in against a gear it nearly touches.";
   }
 

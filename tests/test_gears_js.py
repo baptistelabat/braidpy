@@ -94,7 +94,9 @@ def test_four_gears_snapped_in_a_square_make_a_ring_that_turns(tmp_path):
 def test_a_gear_against_two_at_once_closes_the_ring(tmp_path):
     """Two gears apart, a third where it touches both: snapped there, it
     meshes with both."""
-    out = _run(tmp_path, steps=[["add", 0, 0, 4], ["add", 4, 0, 4]], n_slots=4, placed=False)
+    out = _run(
+        tmp_path, steps=[["add", 0, 0, 4], ["add", 4, 0, 4]], n_slots=4, placed=False
+    )
     both = [
         (x, y)
         for x, y in out["spots"]
