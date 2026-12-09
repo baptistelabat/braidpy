@@ -443,7 +443,9 @@ The studio has a form and a 3D view.
   its word shortened: its moves on a kumihimo disk, to make; a lace machine's punchcard, to make,
   copy or download — for a braid made round a core, on a ring of gears or
   as a ring word, made as a tube, the shortest stretch that repeated makes
-  it ([as a tube](making.md#as-a-tube)); and, when asked, a sinnet on Ashley's stand, to make. The
+  it ([as a tube](making.md#as-a-tube)); for a cable whose bundles are laid side by
+  side, its outer braid on a disk, each bobbin wound with its bundle's yarns
+  together, far fewer bobbins and moves; and, when asked, a sinnet on Ashley's stand, to make. The
   braid is drawn in the middle of what the card leaves free.
 
   ```{screenshot} card_info

@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's *Make it as…* makes a cable whose bundles are laid side
+  by side as its outer braid on a kumihimo disk, each bobbin wound with its
+  bundle's yarns together: the plait laid double (ABOK #2972) is three
+  bobbins of two yarns, five moves a repeat, rather than six bobbins and
+  sixteen.
 - Braid Studio makes braids of braids: *Braid of braids* takes a braid
   word and makes each of its strands a bundle, one size for all or one
   each, its strands side by side, twisted or braided inside, through every
