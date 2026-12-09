@@ -265,6 +265,12 @@ def find_cabling(
     if sizes is not None:
         return _cabled_as(braid, list(sizes))
     best = _as_written(braid)
+    for start, read, grouping in _lined_up(braid):
+        if best is None or len(grouping) < len(best.inner):
+            best = _fewer(best, _cabled_as(read, grouping), start)
+    # A braid repeating a short unit, tried from each point of it: few, and
+    # found where crossings alike single out no bundle, as in a braid of
+    # pairs all crossing alike.
     for start, read in _rotations(braid):
         best = _fewer(best, _as_written(read), start)
     if conjugates and (best is None or len(best.inner) > 2):
@@ -318,9 +324,7 @@ def _crossed_alike(crossed: list[list[int]], sizes: Sequence[int]) -> bool:
     return True
 
 
-def _fewer(
-    best: Cabling | None, found: Cabling | None, start: Braid
-) -> Cabling | None:
+def _fewer(best: Cabling | None, found: Cabling | None, start: Braid) -> Cabling | None:
     """``found``, read from ``start``, if it has fewer bundles than
     ``best``."""
     if found is None or (best is not None and len(found.inner) >= len(best.inner)):
@@ -328,19 +332,85 @@ def _fewer(
     return replace(found, start=start)
 
 
+#: The longest repeating unit :func:`find_cabling` tries from each of its
+#: points; a longer word is left to its conjugates.
+MOST_ROTATIONS = 32
+
+
 def _rotations(braid: Braid) -> list[tuple[Braid, Braid]]:
-    """The braid read from each point of its repeating unit but the first:
-    ``(p, q p … q p)`` for the unit ``p q``, the braid being ``p · (q p)ʳ ·
-    p⁻¹``."""
+    """The braid read from each point of its repeating unit but the first,
+    for a braid repeated and its unit short (:data:`MOST_ROTATIONS`):
+    ``(p, q p … q p)`` for the unit ``p q``, the braid being
+    ``p · (q p)ʳ · p⁻¹``."""
     from braidpy.pure_braid import repeating_unit
 
-    unit = repeating_unit(braid.generators)
-    times = len(braid.generators) // len(unit) if unit else 0
+    unit = repeating_unit([g for g in braid.generators if g])
+    times = len([g for g in braid.generators if g]) // len(unit) if unit else 0
+    if times < 2 or len(unit) > MOST_ROTATIONS:
+        return []
     n = braid.n_strands
     return [
         (Braid(unit[:k], n), Braid((unit[k:] + unit[:k]) * times, n))
         for k in range(1, len(unit))
     ]
+
+
+def _alike(crossed: list[list[int]]) -> list[set[int]]:
+    """The strands that may be one bundle: each with those that cross every
+    other strand as often as it does (:func:`_crossed_alike`), strands by
+    where they start."""
+    n = len(crossed)
+    classes: list[set[int]] = []
+    for a in range(n):
+        for found in classes:
+            b = next(iter(found))
+            if all(crossed[a][x] == crossed[b][x] for x in range(n) if x not in (a, b)):
+                found.add(a)
+                break
+        else:
+            classes.append({a})
+    return classes
+
+
+def _lined_up(braid: Braid) -> list[tuple[Braid, Braid, list[int]]]:
+    """Where in its word the braid could start for its bundles to be
+    neighbours: the strands that may be one bundle (:func:`_alike`) side by
+    side there, each such point once, but the word's own start.  For each,
+    ``(p, q p, sizes)``, the word ``p q`` read from after ``p`` — the braid
+    is ``p · q p · p⁻¹`` — and its bundles' sizes as they then stand.
+
+    One pass over the word, rather than a cabling sought from every point.
+    """
+    n = braid.n_strands
+    classes = [c for c in _alike(_pair_crossings(braid)) if len(c) > 1]
+    if not classes:
+        return []
+    word = [g for g in braid.generators if g]
+    at = list(range(n))  # at[slot]: the strand there
+    found = []
+    seen: set[tuple[int, ...]] = set()
+    for k, g in enumerate(word):
+        slot = abs(g) - 1
+        at[slot], at[slot + 1] = at[slot + 1], at[slot]
+        place = {strand: s for s, strand in enumerate(at)}
+        if not all(
+            max(place[x] for x in c) - min(place[x] for x in c) == len(c) - 1
+            for c in classes
+        ):
+            continue
+        sizes: list[int] = []
+        s = 0
+        while s < n:
+            mine = next((c for c in classes if at[s] in c), {at[s]})
+            sizes.append(len(mine))
+            s += len(mine)
+        key = tuple(sizes)
+        if k + 1 == len(word) or key in seen:
+            continue
+        seen.add(key)
+        done = word[: k + 1]
+        found.append((Braid(done, n), Braid(word[k + 1 :] + done, n), sizes))
+    return found
 
 
 def _in_summit(braid: Braid, best: Cabling | None, limit: int | None) -> Cabling | None:
