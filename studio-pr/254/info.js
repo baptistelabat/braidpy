@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=0bc09cf0e4";
-import { englishText, tr } from "./i18n.js?v=0bc09cf0e4";
-import { $, round } from "./page.js?v=0bc09cf0e4";
-import { lastResult } from "./scene.js?v=0bc09cf0e4";
-import { widestAcross } from "./section.js?v=0bc09cf0e4";
-import { writeSpec } from "./spec.js?v=0bc09cf0e4";
-import { pending, submit, worker } from "./workers.js?v=0bc09cf0e4";
+import { catalog } from "./fields.js?v=70798c79f3";
+import { englishText, tr } from "./i18n.js?v=70798c79f3";
+import { $, round } from "./page.js?v=70798c79f3";
+import { lastResult } from "./scene.js?v=70798c79f3";
+import { widestAcross } from "./section.js?v=70798c79f3";
+import { writeSpec } from "./spec.js?v=70798c79f3";
+import { pending, submit, worker } from "./workers.js?v=70798c79f3";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -73,6 +73,9 @@ export function describe(result, seconds) {
     // braid of the bundles, to make on its own, and what runs inside each.
     ["Cabled", info.cabled && cabledText(info.cabled)],
     ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
+    // Its bundles together only read from another point of the braid: the
+    // crossings to start after (braidpy.cabling.Cabling.start).
+    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
     [
       "Inner braids",
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
@@ -312,9 +315,9 @@ export function showMaking(making) {
 // to copy.
 // A cable in words: its outer braid's strands, each made of how many,
 // side by side or braided inside.
-function cabledText({ n, sizes, laid }) {
+function cabledText({ n, sizes, laid, inside }) {
   const alike = sizes.every((k) => k === sizes[0]);
-  const how = laid ? "side by side" : "braided";
+  const how = { laid: "side by side", twisted: "twisted", braided: "braided" }[inside ?? (laid ? "laid" : "braided")];
   return alike
     ? `${n} strands, each made of ${sizes[0]} ${how}`
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;
