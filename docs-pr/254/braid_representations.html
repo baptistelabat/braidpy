@@ -266,10 +266,18 @@ with the identity’s matrix (1991), Long and Paton of six (1993), Bigelow of
 five (1999). Four strands were long the open case; <code class="docutils literal notranslate"><span class="pre">Braid.to_matrix</span></code> cites
 a preprint of 2026 (arXiv:2607.05283) showing the representation faithful
 there too. braidpy relies on none of it: two braids are told apart exactly
-by handle reduction, or the Garside normal form (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Braid.__eq__</span></code>), and what the Burau matrix gives the
-comparison of braids is its characteristic polynomial, an invariant of a
-braid’s conjugacy class that tells many apart but not all, faithful or not
+by handle reduction, or the Garside normal form (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Braid.__eq__</span></code>), the Burau matrix only proving first, when
+it can, that two braids differ. What else it gives the comparison of braids
+is its characteristic polynomial, an invariant of a braid’s conjugacy class
+that tells many apart but not all, faithful or not
 (<a class="reference internal" href="comparing_braids.html#the-burau-polynomial-where-the-alexander-polynomial-vanishes"><span class="std std-ref">comparing braids</span></a>).</p>
+<p>The <strong>Lawrence–Krammer–Bigelow representation</strong> is faithful for every
+number of strands (Bigelow 2001, Krammer 2002): matrices <code class="docutils literal notranslate"><span class="pre">n(n−1)/2</span></code> square in
+two variables <code class="docutils literal notranslate"><span class="pre">q</span></code> and <code class="docutils literal notranslate"><span class="pre">t</span></code>, Krammer’s σₖ moving only the basis vectors
+<code class="docutils literal notranslate"><span class="pre">x_{i,j}</span></code> with <code class="docutils literal notranslate"><span class="pre">i</span></code> or <code class="docutils literal notranslate"><span class="pre">j</span></code> at <code class="docutils literal notranslate"><span class="pre">k</span></code> or <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">1</span></code>
+(<a class="reference internal" href="reference.html#braidpy.properties.lkb_matrix_mod" title="braidpy.properties.lkb_matrix_mod"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.properties.lkb_matrix_mod()</span></code></a>, modulo a prime at integers <code class="docutils literal notranslate"><span class="pre">q</span></code>
+and <code class="docutils literal notranslate"><span class="pre">t</span></code>). braidpy uses it to prove two braids different before deciding
+exactly (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p>
 <p>A video on the Burau representation:</p>
 <div class="video">
   <iframe src="https://www.youtube-nocookie.com/embed/2U_34Rs0X-c"

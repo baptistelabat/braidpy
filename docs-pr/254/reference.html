@@ -81,6 +81,10 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.alexander_on_circle"><code class="docutils literal notranslate"><span class="pre">alexander_on_circle()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.burau_polynomial_on_circle"><code class="docutils literal notranslate"><span class="pre">burau_polynomial_on_circle()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.burau_matrix_mod"><code class="docutils literal notranslate"><span class="pre">burau_matrix_mod()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.LKB_Q"><code class="docutils literal notranslate"><span class="pre">LKB_Q</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.LKB_T"><code class="docutils literal notranslate"><span class="pre">LKB_T</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.lkb_image_mod"><code class="docutils literal notranslate"><span class="pre">lkb_image_mod()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.lkb_matrix_mod"><code class="docutils literal notranslate"><span class="pre">lkb_matrix_mod()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.burau_polynomial_mod"><code class="docutils literal notranslate"><span class="pre">burau_polynomial_mod()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.conjugacy_class"><code class="docutils literal notranslate"><span class="pre">conjugacy_class()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.permutation"><code class="docutils literal notranslate"><span class="pre">permutation()</span></code></a></li>
@@ -98,7 +102,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.find_cabling"><code class="docutils literal notranslate"><span class="pre">find_cabling()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.MOST_START_CROSSINGS"><code class="docutils literal notranslate"><span class="pre">MOST_START_CROSSINGS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.MOST_STRANDS_GROUPED"><code class="docutils literal notranslate"><span class="pre">MOST_STRANDS_GROUPED</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.BURAU_AT"><code class="docutils literal notranslate"><span class="pre">BURAU_AT</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.artin_from_band"><code class="docutils literal notranslate"><span class="pre">artin_from_band()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.band_left_normal_form"><code class="docutils literal notranslate"><span class="pre">band_left_normal_form()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.band_letters"><code class="docutils literal notranslate"><span class="pre">band_letters()</span></code></a></li>
@@ -1374,15 +1377,19 @@ but not faithful for n_strand&gt;=5.
 <span class="sig-name descname"><span class="pre">is_trivial</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.is_trivial" title="Link to this definition"></a></dt>
 <dd><p>Check if the braid is trivial (identity braid): no crossing at
 all, however its word is written (<code class="docutils literal notranslate"><span class="pre">σ₁σ₁⁻¹</span></code> is trivial).</p>
-<p>By Dehornoy’s handle reduction (<a class="reference internal" href="#module-braidpy.handles_reduction" title="braidpy.handles_reduction"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.handles_reduction</span></code></a>): a
-braid is trivial exactly when its Dehornoy sign is 0.  It is the
-faster on most braids; but it can blow up on long words of many
-strands (ABOK #3082’s, 61 strands and 1800 crossings: minutes).  So
-it is given <code class="docutils literal notranslate"><span class="pre">HANDLE_REDUCTION_S</span></code> seconds, and then the braid’s
-left normal form decides
-(<a class="reference internal" href="#braidpy.garside_canonical_form.artin_left_normal_form" title="braidpy.garside_canonical_form.artin_left_normal_form"><code class="xref py py-func docutils literal notranslate"><span class="pre">artin_left_normal_form()</span></code></a>):
-trivial exactly when it is no half twist and no factor (three
-seconds there).</p>
+<p>What can only say “not trivial” is asked first, cheapest first, each
+exact: its strands end where they began, its crossings’ signs add up
+to none, its Burau matrix (modulo a prime) is the identity, and its
+Lawrence–Krammer–Bigelow matrix fixes a vector
+(<a class="reference internal" href="#braidpy.properties.lkb_image_mod" title="braidpy.properties.lkb_image_mod"><code class="xref py py-func docutils literal notranslate"><span class="pre">lkb_image_mod()</span></code></a>).  The last is faithful:
+almost every braid that is not trivial fails it, in a pass over the
+word.  A braid that passes them all is then decided exactly: by
+Dehornoy’s handle reduction (<a class="reference internal" href="#module-braidpy.handles_reduction" title="braidpy.handles_reduction"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.handles_reduction</span></code></a>),
+trivial exactly when its Dehornoy sign is 0, if its word is short
+(<code class="docutils literal notranslate"><span class="pre">HANDLE_REDUCTION_MOST_CROSSINGS</span></code>) and that takes less than
+<code class="docutils literal notranslate"><span class="pre">HANDLE_REDUCTION_S</span></code> seconds; by its left normal form otherwise
+(<a class="reference internal" href="#braidpy.garside_canonical_form.artin_left_normal_form" title="braidpy.garside_canonical_form.artin_left_normal_form"><code class="xref py py-func docutils literal notranslate"><span class="pre">artin_left_normal_form()</span></code></a>),
+trivial exactly when it is no half twist and no factor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>True if the braid is trivial.</p>
@@ -1909,6 +1916,64 @@ strands, and modulo a prime two may agree by chance).</p>
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.properties.LKB_Q">
+<span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">LKB_Q</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">7919</span></span><a class="headerlink" href="#braidpy.properties.LKB_Q" title="Link to this definition"></a></dt>
+<dd><p>Where <a class="reference internal" href="#braidpy.properties.lkb_image_mod" title="braidpy.properties.lkb_image_mod"><code class="xref py py-func docutils literal notranslate"><span class="pre">lkb_image_mod()</span></code></a> and Braid.is_trivial take the representation:
+any q and t, neither 0 nor 1 modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>.  Fixed, so that a
+braid’s image is the same each time; a braid that is not trivial and yet
+fixed by them all is one in some sixty million, and is then decided
+exactly anyway.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.properties.LKB_T">
+<span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">LKB_T</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">104729</span></span><a class="headerlink" href="#braidpy.properties.LKB_T" title="Link to this definition"></a></dt>
+<dd><p>Where <a class="reference internal" href="#braidpy.properties.lkb_image_mod" title="braidpy.properties.lkb_image_mod"><code class="xref py py-func docutils literal notranslate"><span class="pre">lkb_image_mod()</span></code></a> and Braid.is_trivial take the representation:
+any q and t, neither 0 nor 1 modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>.  Fixed, so that a
+braid’s image is the same each time; a braid that is not trivial and yet
+fixed by them all is one in some sixty million, and is then decided
+exactly anyway.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.properties.lkb_image_mod">
+<span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">lkb_image_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">7919</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">104729</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.properties.lkb_image_mod" title="Link to this definition"></a></dt>
+<dd><p>The braid’s Lawrence–Krammer–Bigelow matrix times <code class="docutils literal notranslate"><span class="pre">vector</span></code>, exactly,
+modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>, at integers <code class="docutils literal notranslate"><span class="pre">q</span></code> and <code class="docutils literal notranslate"><span class="pre">t</span></code>, the matrix never made:
+each crossing a pass over the vector, <code class="docutils literal notranslate"><span class="pre">n(n−1)/2</span></code> long, rather than a
+matrix product.  A matrix of column vectors gives the matrix times it.</p>
+<p>The representation is faithful (Bigelow 2001, Krammer 2002): two braids
+differ exactly when their matrices do, as polynomials in q and t.  So a
+braid moving a vector, at any q and t, is surely not trivial; one
+fixing it is, but for a chance of one in about <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>, for a
+vector and point chosen without regard to the braid
+(Freivalds 1977; Schwartz 1980, Zippel 1979).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid, of three strands or more.</p></li>
+<li><p><strong>vector</strong> – Its coordinates, <code class="docutils literal notranslate"><span class="pre">n(n−1)/2</span></code> of them, modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>;
+or a matrix with that many rows.</p></li>
+<li><p><strong>q</strong> – The first variable’s value: not 0 or 1 modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>.</p></li>
+<li><p><strong>t</strong> – The second’s: not 0 modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A new array, the image.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.properties.lkb_matrix_mod">
+<span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">lkb_matrix_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">7919</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">104729</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.properties.lkb_matrix_mod" title="Link to this definition"></a></dt>
+<dd><p>The braid’s Lawrence–Krammer–Bigelow matrix at integers <code class="docutils literal notranslate"><span class="pre">q</span></code> and
+<code class="docutils literal notranslate"><span class="pre">t</span></code>, exactly, modulo <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code> (<a class="reference internal" href="#braidpy.properties.lkb_image_mod" title="braidpy.properties.lkb_image_mod"><code class="xref py py-func docutils literal notranslate"><span class="pre">lkb_image_mod()</span></code></a>), as a numpy
+array of integers, <code class="docutils literal notranslate"><span class="pre">n(n−1)/2</span></code> square; the column of <code class="docutils literal notranslate"><span class="pre">x_{i,j}</span></code> is
+its image, <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> in order.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.properties.burau_polynomial_mod">
 <span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">burau_polynomial_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.properties.burau_polynomial_mod" title="Link to this definition"></a></dt>
@@ -2300,18 +2365,6 @@ long one the super summit set gives.</p>
 <span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">MOST_STRANDS_GROUPED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#braidpy.cabling.MOST_STRANDS_GROUPED" title="Link to this definition"></a></dt>
 <dd><p>The most strands whose every grouping into bundles <a class="reference internal" href="#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a>
 tries, 2ⁿ⁻¹ of them: past it, only bundles all alike.</p>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="braidpy.cabling.BURAU_AT">
-<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">BURAU_AT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#braidpy.cabling.BURAU_AT" title="Link to this definition"></a></dt>
-<dd><p>any
-integer but 0, 1 and multiples of the prime.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Where the Burau matrices <code class="xref py py-func docutils literal notranslate"><span class="pre">_burau_differs()</span></code> compares are taken</p>
-</dd>
-</dl>
 </dd></dl>
 
 <p id="module-braidpy.band_canonical_form">Braids in band generators (Birman, Ko and Lee, 1998): the strands round
