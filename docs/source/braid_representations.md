@@ -3,6 +3,25 @@
 A braid can be written down many ways. braidpy reads and writes each of
 these, and moves between them.
 
+## Strands in space, and the view a word is read from
+
+A braid is strands in space, running from one end to the other without
+turning back. To write it down, it is looked at from one side: its shadow on
+a plane across the view, each crossing of the shadow told over or under by
+which strand is nearer. That shadow is the braid's **diagram**, and its
+crossings, in order down the braid, are its **word**.
+
+Which side it is looked from is a choice, the plane's, not the braid's: the
+strands are the same, and so is the braid, from whatever side. Its word is
+not: looked at from another side, the same braid gives another word, even
+with more crossings. The words of the views round a braid are **conjugates**
+of one another ({doc}`braid_algebra`): turning the view past where two ends
+line up moves a crossing from one end of the word to the other, and looking
+from behind swaps σᵢ for σₙ₋ᵢ, the word seen after a half twist,
+`Δ b Δ⁻¹`. Closed up, every view gives the same knot or link.
+
+![One plait seen from three sides: its ends from above with the plane of each view, the shadow, and the word it gives](representation_views.svg)
+
 ## A braid word
 
 A braid on `n` strands is written as its crossings in order, each an Artin

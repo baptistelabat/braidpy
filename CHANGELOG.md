@@ -196,6 +196,11 @@ What changed in each release of braidpy.
   illustrates: the group, Artin's relations, a handle reduced to nothing,
   a word shortened, the twists, a conjugate and the same conjugate
   repeated (`(c b c⁻¹)ᵏ = c bᵏ c⁻¹`), and the plait laid double.
+- The braid representations page begins with a braid in space: the plait
+  seen from three sides, each view's shadow and the word it gives, the
+  plane chosen and the braid the same; and the braid algebra page shows a
+  conjugate as the same braid seen from another side, the view turned past
+  where two ends line up.
 - A release is made by `make release` (`scripts/release.sh`): from an
   up-to-date `main`, with `pyproject.toml`, `server.json` and
   `CHANGELOG.md` agreeing on the version and no tag of it yet, it tags and

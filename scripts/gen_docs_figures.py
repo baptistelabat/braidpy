@@ -1684,6 +1684,218 @@ def algebra_cabling(png_dir: Path | None) -> None:
     )
 
 
+#: The plait in space the views are of: the symmetric flat braid
+#: (braidpy.symmetric_braid), its swing across, its swing over and under,
+#: and its period, in the drawing's units.
+PLAIT_SWING, PLAIT_RIDE, PLAIT_PERIOD = 1.0, 0.6, 6.0
+#: How far into its period the plait is read from: at its very start its
+#: three ends lie on one line, a view along which sees two as one.
+PLAIT_FROM = PLAIT_PERIOD / 24
+#: Heights looked at, drawing the strands; five times as many reading a
+#: word off them, so that no crossing slips between two.
+VIEW_SAMPLES = 4000
+#: Pieces each strand is drawn in, nearest last: short beside the distance
+#: between crossings, few enough for their joins not to show.
+VIEW_PIECES = 100
+
+
+class _Turned:
+    """A strand of the plait in space seen from ``angle`` round the axis,
+    read from :data:`PLAIT_FROM`: across the view first, then towards the
+    viewer (over, braid_word's "higher"), then along the axis."""
+
+    def __init__(self, strand, angle: float) -> None:
+        self.strand, self.angle = strand, angle
+
+    @property
+    def length(self) -> float:
+        return self.strand.length
+
+    def position(self, z: float) -> tuple[float, float, float]:
+        x, y, _ = self.strand.position(z + PLAIT_FROM)
+        c, s = math.cos(self.angle), math.sin(self.angle)
+        return (c * x + s * y, -s * x + c * y, z)
+
+
+def _plait_seen(angle_deg: float) -> list:
+    from braidpy.symmetric_braid import figure_eight_strands
+
+    strands = figure_eight_strands(PLAIT_SWING, PLAIT_RIDE, PLAIT_PERIOD)
+    return [_Turned(s, math.radians(angle_deg)) for s in strands]
+
+
+def _word_seen(angle_deg: float) -> list[int]:
+    from braidpy.symmetric_braid import braid_word
+
+    return braid_word(_plait_seen(angle_deg), VIEW_SAMPLES * 5)
+
+
+def _draw_seen(ax, angle_deg: float) -> None:
+    """The plait's shadow seen from ``angle_deg`` round its axis, hanging
+    down the page: short pieces drawn farthest first, each edged in white,
+    so a nearer strand hides the one behind it."""
+    from matplotlib.collections import LineCollection
+
+    from braidpy.braid_diagram import strand_color
+
+    pieces = []
+    for index, strand in enumerate(_plait_seen(angle_deg)):
+        points = [
+            strand.position(strand.length * k / VIEW_SAMPLES)
+            for k in range(VIEW_SAMPLES + 1)
+        ]
+        screen = [(x, z, y) for x, y, z in points]
+        step = VIEW_SAMPLES // VIEW_PIECES
+        # Each piece's colour runs on a little into its neighbours, its white
+        # edge not: where a neighbour's edge, drawn after it, cuts into it at
+        # the join, its own colour covers the cut again.
+        reach = step // 4
+        for start in range(0, VIEW_SAMPLES, step):
+            run = screen[start : start + step + 1]
+            longer = screen[max(start - reach, 0) : start + step + 1 + reach]
+            depth = sum(p[2] for p in run) / len(run)
+            pieces.append(
+                (
+                    depth,
+                    [(p[0], p[1]) for p in run],
+                    [(p[0], p[1]) for p in longer],
+                    index,
+                )
+            )
+    pieces.sort(key=lambda piece: piece[0])
+    # One collection, each piece's white edge just before the piece, farthest
+    # first: square ends, so an edge hides only what passes behind it.
+    segments, colors, widths = [], [], []
+    for _, run, longer, index in pieces:
+        segments += [run, longer]
+        colors += ["white", strand_color(index)]
+        widths += [7.0, 3.0]
+    ax.add_collection(
+        LineCollection(segments, colors=colors, linewidths=widths, capstyle="butt")
+    )
+    ax.autoscale_view()
+    ax.set_aspect("equal")
+    ax.invert_yaxis()
+    ax.axis("off")
+
+
+def _ends_from_above(ax, angle_deg: float) -> None:
+    """The plait's top ends seen from above, and an arrow for the way it is
+    looked at from ``angle_deg``."""
+    from braidpy.braid_diagram import strand_color
+
+    for index, strand in enumerate(_plait_seen(0.0)):
+        x, y, _ = strand.position(0.0)
+        ax.plot([x], [y], "o", ms=9, color=strand_color(index))
+    a = math.radians(angle_deg)
+    # The viewer stands on the near side: +y, turned by the angle.
+    toward = (-math.sin(a), math.cos(a))
+    reach = 1.9 * PLAIT_SWING
+    ax.annotate(
+        "",
+        xy=(0.55 * reach * toward[0], 0.55 * reach * toward[1]),
+        xytext=(reach * toward[0], reach * toward[1]),
+        arrowprops={"arrowstyle": "-|>", "color": MUTED, "lw": 1.5},
+    )
+    ax.add_patch(
+        plt.Circle((0, 0), 1.25 * PLAIT_SWING, fill=False, color=MUTED, ls=":")
+    )
+    # The plane the shadow falls on, beyond the braid, and each end carried
+    # onto it straight away from the viewer.
+    across = (math.cos(a), math.sin(a))
+    beyond = -1.6 * PLAIT_SWING
+    plane = [
+        (beyond * toward[0] + s * across[0], beyond * toward[1] + s * across[1])
+        for s in (-1.5 * PLAIT_SWING, 1.5 * PLAIT_SWING)
+    ]
+    ax.plot(*zip(*plane), color=INK, lw=1.5)
+    for index, strand in enumerate(_plait_seen(0.0)):
+        x, y, _ = strand.position(0.0)
+        along = x * across[0] + y * across[1]
+        foot = (
+            beyond * toward[0] + along * across[0],
+            beyond * toward[1] + along * across[1],
+        )
+        ax.plot([x, foot[0]], [y, foot[1]], color=strand_color(index), lw=1, ls=":")
+        ax.plot([foot[0]], [foot[1]], "s", ms=5, color=strand_color(index))
+    ax.set_xlim(-reach * 1.1, reach * 1.1)
+    # Looking down from the top end, the braid hanging away: +y down the
+    # page, so that the viewer, below, has left and right as the shadow has.
+    ax.set_ylim(reach * 1.1, -reach * 1.1)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+
+def representation_views(png_dir: Path | None) -> None:
+    """One plait in space, seen from three sides: above, as it stands; below,
+    its shadow on the plane across the view, the diagram, and the word it
+    gives. Three words, one braid."""
+    from braidpy import Braid
+    from braidpy.conjugacy import are_conjugate
+
+    angles = (0.0, 90.0, 180.0)
+    braids = [Braid(_word_seen(a), 3) for a in angles]
+    # Not even as many crossings from every side.
+    assert len({len(b.generators) for b in braids}) > 1
+    assert all(are_conjugate(b, braids[0]) for b in braids)
+    half = Braid([], 3).half_twist()
+    assert braids[2] == half * braids[0] * half.inverse()  # seen from behind
+    fig, axes = plt.subplots(
+        2, len(angles), figsize=(10, 8.0), gridspec_kw={"height_ratios": [1, 3]}
+    )
+    for column, (angle, braid) in enumerate(zip(angles, braids)):
+        _ends_from_above(axes[0][column], angle)
+        axes[0][column].set_title(f"seen from {angle:.0f}°", fontsize=11)
+        _draw_seen(axes[1][column], angle)
+        axes[1][column].set_title(braid.format(), fontsize=9)
+    _save(
+        fig,
+        "representation_views",
+        png_dir,
+        _wrapped(
+            "One plait in space, seen from three sides round its axis. Above: its ends "
+            "seen from above, the way it is looked at (arrow) and the plane its "
+            "shadow falls on, each end carried onto it. Below: the shadow, and the "
+            "word it gives. The words differ, even in length, and "
+            "are one braid: the plane is a choice, not the braid's."
+        ),
+    )
+
+
+def conjugate_view_turned(png_dir: Path | None) -> None:
+    """The view of a plait turned past where two of its ends line up: the
+    crossing they then make moves from one end of the word to the other, a
+    conjugate."""
+    from braidpy import Braid
+
+    before, after = 5.0, 45.0
+    first, then = _word_seen(before), _word_seen(after)
+    assert first != then
+    # The crossing at one end of the first word is at the other in the next.
+    assert then[1:] == first[:-1] or then[:-1] == first[1:]
+    fig, axes = plt.subplots(
+        2, 2, figsize=(7.5, 8.0), gridspec_kw={"height_ratios": [1, 3]}
+    )
+    for column, (angle, word) in enumerate(((before, first), (after, then))):
+        _ends_from_above(axes[0][column], angle)
+        axes[0][column].set_title(
+            f"ends from above, seen from {angle:.0f}°", fontsize=10
+        )
+        _draw_seen(axes[1][column], angle)
+        axes[1][column].set_title(Braid(word, 3).format(), fontsize=10)
+    _save(
+        fig,
+        "conjugate_view_turned",
+        png_dir,
+        _wrapped(
+            f"The plait seen from {before:.0f}° and from {after:.0f}°. Between, two "
+            "of its ends pass one behind the other, at the top and at the bottom "
+            "alike: the crossing they make leaves one end of the word and comes in "
+            "at the other. Turning the view conjugates the word."
+        ),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--png", type=Path, default=None, help="also write PNG copies")
@@ -1710,6 +1922,8 @@ def main() -> int:
     machine_size_survey(args.png)
     ashley_shapes(args.png)
     ashley_grids(args.png)
+    print("braid representations:")
+    representation_views(args.png)
     print("braid algebra:")
     algebra_group(args.png)
     algebra_relations(args.png)
@@ -1718,8 +1932,9 @@ def main() -> int:
     algebra_twists(args.png)
     algebra_conjugate(args.png)
     algebra_conjugate_repeated(args.png)
+    conjugate_view_turned(args.png)
     algebra_cabling(args.png)
-    print("\n23 figures written to docs/source/")
+    print("\n25 figures written to docs/source/")
     return 0
 
 

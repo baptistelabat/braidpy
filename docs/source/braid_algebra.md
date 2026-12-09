@@ -92,6 +92,15 @@ goes from 448 crossings to 364.
 
 ![A braid and a conjugate of it](algebra_conjugate.svg)
 
+A conjugate is also the same braid seen from another side. A braid's word
+is read off its shadow on a plane across the view
+({doc}`braid_representations`); turn the view round the braid's axis and,
+each time two ends pass one behind the other, at the top and the bottom
+alike, the crossing they make leaves one end of the word and comes in at the
+other: the word is conjugated by that crossing.
+
+![The plait seen from two sides, either side of where two of its ends line up](conjugate_view_turned.svg)
+
 A conjugate repeated is the braid repeated, seen after the same `c`:
 `(c b c⁻¹)ᵏ = c bᵏ c⁻¹`, each `c⁻¹` meeting the next `c`. Worked round
 and round, a braid read from another point is the same pattern, only its
