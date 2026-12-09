@@ -127,21 +127,69 @@ each other once, in two orders, make the same braid.</p></li>
 <section id="deciding-whether-two-words-are-the-same-braid">
 <h2>Deciding whether two words are the same braid<a class="headerlink" href="#deciding-whether-two-words-are-the-same-braid" title="Link to this heading"></a></h2>
 <p>This is the <strong>word problem</strong>. <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">==</span> <span class="pre">b</span></code> asks whether <code class="docutils literal notranslate"><span class="pre">a·b⁻¹</span></code> is the trivial
-braid (<code class="docutils literal notranslate"><span class="pre">is_trivial()</span></code>), and braidpy answers that two ways:</p>
+braid (<code class="docutils literal notranslate"><span class="pre">is_trivial()</span></code>). braidpy first asks what can only answer “not
+trivial”, cheapest first, then decides exactly:</p>
 <ul class="simple">
-<li><p><strong>Handle reduction</strong> (Dehornoy) removes <em>handles</em> — a <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> and a <code class="docutils literal notranslate"><span class="pre">σᵢ⁻¹</span></code>
-(or the other way round) with neither <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> nor <code class="docutils literal notranslate"><span class="pre">σᵢ₋₁</span></code> between them — until
-none is left; a word is the trivial braid exactly when it reduces to
-nothing (<a class="reference internal" href="reference.html#module-braidpy.handles_reduction" title="braidpy.handles_reduction"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.handles_reduction</span></code></a>). It is the faster on most
-braids, but no good bound on it is proven, and on long words of many
-strands it can blow up.</p></li>
-<li><p>So it is given a few seconds, and if it has not decided, the braids’
-<strong>Garside normal forms</strong> do (<a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>), braidpy’s own
-(<a class="reference internal" href="reference.html#module-braidpy.garside_canonical_form" title="braidpy.garside_canonical_form"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.garside_canonical_form</span></code></a>): the word read with its half twists
-kept at its end, each factor made left-weighted with those before it in one
-pass back. ABOK #3082, 61 strands, against itself rewritten, takes three
-seconds so.</p></li>
+<li><p><strong>Its strands, and its crossings’ signs.</strong> A trivial braid’s strands end
+where they began, and its crossings’ signs add up to none, however it is
+written: one pass over the word each.</p></li>
+<li><p><strong>Its matrices</strong>, modulo a prime: its Burau matrix
+(<a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>) must be the identity, and its
+<strong>Lawrence–Krammer–Bigelow</strong> matrix must leave a vector where it is
+(<a class="reference internal" href="reference.html#braidpy.properties.lkb_image_mod" title="braidpy.properties.lkb_image_mod"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.properties.lkb_image_mod()</span></code></a>). Equal braids always have equal
+matrices, so neither ever calls a trivial braid otherwise. The second is
+faithful (Bigelow 2001, Krammer 2002): a braid that is not trivial moves
+the vector, but for a chance of one in tens of millions, and is then
+decided exactly all the same. It costs a pass over the word, each crossing
+a pass over the vector, <code class="docutils literal notranslate"><span class="pre">n(n−1)/2</span></code> long, the matrix never made (the vector
+stands for it, as in Freivalds’ check of a matrix product).</p></li>
+<li><p><strong>Exactly</strong>, for a braid that passes them all, as a trivial one does:
+<strong>handle reduction</strong> (Dehornoy) for a short word, which removes <em>handles</em>
+— a <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> and a <code class="docutils literal notranslate"><span class="pre">σᵢ⁻¹</span></code> (or the other way round) with neither <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> nor
+<code class="docutils literal notranslate"><span class="pre">σᵢ₋₁</span></code> between them — until none is left, a word being the trivial braid
+exactly when it reduces to nothing (<a class="reference internal" href="reference.html#module-braidpy.handles_reduction" title="braidpy.handles_reduction"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.handles_reduction</span></code></a>);
+and the <strong>Garside normal form</strong> for a longer one, or one handle reduction
+is slow on (<a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>, braidpy’s own
+<a class="reference internal" href="reference.html#module-braidpy.garside_canonical_form" title="braidpy.garside_canonical_form"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.garside_canonical_form</span></code></a>): the word read with its half twists
+kept at its end, each factor made left-weighted with those before it in
+one pass back. No good bound on handle reduction is proven; measured on
+random words of 4 to 16 strands, it is the quicker only on short words of
+many strands, and from a few hundred crossings the normal form is the
+quicker by far (1000 crossings of 8 strands: 26 seconds against 0.6).
+ABOK #3082, 61 strands, against itself rewritten, takes a few seconds by
+its normal form, and nearly two minutes by handle reduction.</p></li>
 </ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Measured, <code class="docutils literal notranslate"><span class="pre">is_trivial()</span></code>, random words</p></th>
+<th class="head"><p>4 strands, 5000 crossings</p></th>
+<th class="head"><p>8 strands, 5000</p></th>
+<th class="head"><p>16 strands, 5000</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>trivial, before</p></td>
+<td><p>33 s</p></td>
+<td><p>40 s</p></td>
+<td><p>50 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>trivial, now</p></td>
+<td><p>3.1 s</p></td>
+<td><p>8.0 s</p></td>
+<td><p>19.8 s</p></td>
+</tr>
+<tr class="row-even"><td><p>not trivial but pure, signs adding to none, before</p></td>
+<td><p>33 s</p></td>
+<td><p>42 s</p></td>
+<td><p>50 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>the same, now</p></td>
+<td><p>0.03 s</p></td>
+<td><p>0.04 s</p></td>
+<td><p>0.05 s</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="shortening-a-word">
 <h2>Shortening a word<a class="headerlink" href="#shortening-a-word" title="Link to this heading"></a></h2>

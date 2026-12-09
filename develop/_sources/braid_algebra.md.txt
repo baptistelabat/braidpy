@@ -32,20 +32,44 @@ Braid([1, 2, 1], n_strands=3) == Braid([2, 1, 2], n_strands=3)  # True
 ## Deciding whether two words are the same braid
 
 This is the **word problem**. `a == b` asks whether `a·b⁻¹` is the trivial
-braid (`is_trivial()`), and braidpy answers that two ways:
+braid (`is_trivial()`). braidpy first asks what can only answer "not
+trivial", cheapest first, then decides exactly:
 
-- **Handle reduction** (Dehornoy) removes *handles* — a `σᵢ` and a `σᵢ⁻¹`
-  (or the other way round) with neither `σᵢ` nor `σᵢ₋₁` between them — until
-  none is left; a word is the trivial braid exactly when it reduces to
-  nothing ({mod}`braidpy.handles_reduction`). It is the faster on most
-  braids, but no good bound on it is proven, and on long words of many
-  strands it can blow up.
-- So it is given a few seconds, and if it has not decided, the braids'
-  **Garside normal forms** do ({doc}`braid_representations`), braidpy's own
-  ({mod}`braidpy.garside_canonical_form`): the word read with its half twists
-  kept at its end, each factor made left-weighted with those before it in one
-  pass back. ABOK #3082, 61 strands, against itself rewritten, takes three
-  seconds so.
+- **Its strands, and its crossings' signs.** A trivial braid's strands end
+  where they began, and its crossings' signs add up to none, however it is
+  written: one pass over the word each.
+- **Its matrices**, modulo a prime: its Burau matrix
+  ({doc}`braid_representations`) must be the identity, and its
+  **Lawrence–Krammer–Bigelow** matrix must leave a vector where it is
+  ({func}`braidpy.properties.lkb_image_mod`). Equal braids always have equal
+  matrices, so neither ever calls a trivial braid otherwise. The second is
+  faithful (Bigelow 2001, Krammer 2002): a braid that is not trivial moves
+  the vector, but for a chance of one in tens of millions, and is then
+  decided exactly all the same. It costs a pass over the word, each crossing
+  a pass over the vector, `n(n−1)/2` long, the matrix never made (the vector
+  stands for it, as in Freivalds' check of a matrix product).
+- **Exactly**, for a braid that passes them all, as a trivial one does:
+  **handle reduction** (Dehornoy) for a short word, which removes *handles*
+  — a `σᵢ` and a `σᵢ⁻¹` (or the other way round) with neither `σᵢ` nor
+  `σᵢ₋₁` between them — until none is left, a word being the trivial braid
+  exactly when it reduces to nothing ({mod}`braidpy.handles_reduction`);
+  and the **Garside normal form** for a longer one, or one handle reduction
+  is slow on ({doc}`braid_representations`, braidpy's own
+  {mod}`braidpy.garside_canonical_form`): the word read with its half twists
+  kept at its end, each factor made left-weighted with those before it in
+  one pass back. No good bound on handle reduction is proven; measured on
+  random words of 4 to 16 strands, it is the quicker only on short words of
+  many strands, and from a few hundred crossings the normal form is the
+  quicker by far (1000 crossings of 8 strands: 26 seconds against 0.6).
+  ABOK #3082, 61 strands, against itself rewritten, takes a few seconds by
+  its normal form, and nearly two minutes by handle reduction.
+
+| Measured, `is_trivial()`, random words | 4 strands, 5000 crossings | 8 strands, 5000 | 16 strands, 5000 |
+|---|---|---|---|
+| trivial, before | 33 s | 40 s | 50 s |
+| trivial, now | 3.1 s | 8.0 s | 19.8 s |
+| not trivial but pure, signs adding to none, before | 33 s | 42 s | 50 s |
+| the same, now | 0.03 s | 0.04 s | 0.05 s |
 
 ## Shortening a word
 

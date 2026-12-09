@@ -115,6 +115,10 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>The Lawrence–Krammer–Bigelow representation, faithful for every number of
+strands: <code class="docutils literal notranslate"><span class="pre">properties.lkb_matrix_mod</span></code>, and <code class="docutils literal notranslate"><span class="pre">lkb_image_mod</span></code>, a braid’s
+matrix times a vector without the matrix, modulo a prime at integers q
+and t.</p></li>
 <li><p>Cables are found whose bundles lie together only from another point of
 the word: where alike strands line up, or among the braid’s conjugates
 (<code class="docutils literal notranslate"><span class="pre">find_cabling(conjugates=True)</span></code>), with where they were read from
@@ -231,6 +235,13 @@ stdio, as before. A test drives the server as a client does
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>Comparing braids (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">is_trivial</span></code>) first asks what can only prove
+them different: the strands’ ends, the crossings’ signs, the Burau
+matrix and the Lawrence–Krammer–Bigelow image of a vector, modulo a
+prime; then decides exactly, by handle reduction for words of up to 200
+crossings (<code class="docutils literal notranslate"><span class="pre">HANDLE_REDUCTION_MOST_CROSSINGS</span></code>), by the Garside normal form
+for longer ones. The same answers; on long random words, braids that
+differ are told so a thousand times faster, equal ones 2 to 10 times.</p></li>
 <li><p>Packages add to braidpy’s catalogues under the entry point group
 <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs</span></code>, as braidpy’s names are spelled. The group’s name
 before, <code class="docutils literal notranslate"><span class="pre">braidpy.catalogues</span></code>, is still read, with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>,
@@ -258,6 +269,9 @@ of the time it took, with the same result.</p></li>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">properties.burau_matrix_mod</span></code> and <code class="docutils literal notranslate"><span class="pre">burau_polynomial_mod</span></code> took a 0 in a
+word, a place kept, for a crossing, and changed the matrix’s last row:
+σ₁·0·σ₂ was not σ₁σ₂.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">find_cabling(conjugates=True)</span></code> finds a cable whose outer braid is not
 pure, its bundles each ending where another began, as the plait laid
 double once rather than three times. It also says where the braid is
