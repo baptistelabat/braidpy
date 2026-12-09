@@ -44,7 +44,8 @@ in the pages and the build, the files both sides change most.
    extended with what installed packages add to it
    ({func}`~braidpy.catalog.extended`): a package of the site's own names,
    by [entry points](https://packaging.python.org/en/latest/specifications/entry-points/)
-   in the group `braidpy.catalogues`, a dict of
+   in the group `braidpy.catalogs` (`braidpy.catalogues`, its name before,
+   still read for now, with a warning), a dict of
    {class}`~braidpy.catalog.Entry` to add to a catalogue, by its module
    name. The profile's `packages` name the site's packages, and the build
    runs braidpy with them, so that the page, the braids made with the site
@@ -111,7 +112,7 @@ designer/
 name = "designer-braids"
 version = "0.1"
 
-[project.entry-points."braidpy.catalogues"]
+[project.entry-points."braidpy.catalogs"]
 machine_catalog = "designer_braids:MACHINES"
 ```
 
