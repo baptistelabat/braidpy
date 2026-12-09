@@ -276,6 +276,36 @@ def burau_polynomial_on_circle(
 PRIME = 67108859
 
 
+def burau_matrix_mod(braid: Braid, t: int):
+    """The braid's reduced Burau matrix at an integer ``t``, exactly, modulo
+    :data:`PRIME`, as a numpy array of integers.
+
+    The Burau representation is a homomorphism: two braids whose matrices
+    differ are different braids, found in a few milliseconds where
+    comparing them crossing by crossing (``==``) can take seconds.  Equal
+    matrices prove nothing (the representation is not faithful from five
+    strands, and modulo a prime two may agree by chance).
+
+    Args:
+        braid: The braid.
+        t: The Burau variable's value; not a multiple of :data:`PRIME`.
+    """
+    one = _ModPrime(1)
+    return _burau_product(braid, _ModPrime(t), one, _ModPrime(0), PRIME)
+
+
+class _ModPrime(int):
+    """An integer modulo :data:`PRIME`, as far as a generator's Burau row
+    needs (:func:`~braidpy.braid.reduced_burau_generator`): negated and
+    divided, without sympy, which the web page does not load."""
+
+    def __neg__(self) -> "_ModPrime":
+        return _ModPrime(-int(self) % PRIME)
+
+    def __truediv__(self, other: int) -> "_ModPrime":  # type: ignore[override]
+        return _ModPrime(int(self) * pow(int(other), -1, PRIME) % PRIME)
+
+
 def burau_polynomial_mod(braid: Braid, t: int, repeats: int = 1) -> tuple[int, ...]:
     """The characteristic polynomial ``det(x − Bᵏ)`` of the braid's reduced
     Burau matrix ``B``, the braid repeated ``k = repeats`` times, at an

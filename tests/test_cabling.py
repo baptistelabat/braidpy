@@ -149,3 +149,44 @@ def test_a_braid_is_a_power_of_the_half_twist_or_none(word, k, turns):
 def test_what_runs_in_the_bundles_is_told_laid_twisted_or_braided(inner, inside):
     found = find_cabling(cable(PLAIT, inner))
     assert found is not None and found.inside == inside
+
+
+def _hidden(conjugator, braid):
+    """The braid read from another point, and written in its normal form,
+    where no trace of the conjugator is left in the word."""
+    from braidpy.conjugacy import _normal_form, _word
+
+    moved = conjugator * braid * conjugator.inverse()
+    return moved, Braid(_word(_normal_form(moved), braid.n_strands), braid.n_strands)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("conjugator", [[2], [2, -4, 3], [3, 1, -5]])
+def test_a_cable_read_from_elsewhere_is_found_among_its_conjugates(conjugator):
+    """The plait laid double, its strands apart where the word starts: found
+    from the super summit set, with the start it is read from, the braid
+    exactly."""
+    moved, written = _hidden(Braid(conjugator, 6), cable(PLAIT**3, 2))
+    found = find_cabling(written, conjugates=True)
+    assert found is not None
+    assert found.sizes == (2, 2, 2)
+    assert found.whole() == moved
+
+
+@pytest.mark.slow
+def test_a_cable_started_mid_repeat_is_found_among_its_conjugates():
+    """The plait laid double begun three crossings into its repeat, where
+    every strand crosses the others alike and nothing tells the pairs."""
+    unit = list(cable(PLAIT, 2).generators)
+    braid = Braid((unit[3:] + unit[:3]) * 3, 6)
+    found = find_cabling(braid, conjugates=True)
+    assert found is not None and found.sizes == (2, 2, 2)
+    assert found.start is not None and found.whole() == braid
+
+
+def test_conjugators_take_the_braid_to_each_of_its_summit_conjugates():
+    from braidpy.conjugacy import _word, summit_conjugators
+
+    braid = Braid([1, 2, -1, 3, 2, -3, 1], 4)
+    for (twists, factors), start in summit_conjugators(braid).items():
+        assert start.inverse() * braid * start == Braid(_word((twists, factors), 4), 4)
