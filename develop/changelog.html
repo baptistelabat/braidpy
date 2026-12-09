@@ -115,6 +115,16 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>A braid’s crossings in layers, those of a layer made at once: its
+Cartier–Foata normal form (<code class="docutils literal notranslate"><span class="pre">Braid.layers()</span></code>), its number of steps
+(<code class="docutils literal notranslate"><span class="pre">depth()</span></code>), the braid with its layers as steps (<code class="docutils literal notranslate"><span class="pre">layered()</span></code>), written
+<code class="docutils literal notranslate"><span class="pre">(σ₁σ₃)σ₂(σ₁σ₃)</span></code> (<code class="docutils literal notranslate"><span class="pre">format(layered=True)</span></code>) and read back
+(<code class="docutils literal notranslate"><span class="pre">braidword.parse_process</span></code>). <code class="docutils literal notranslate"><span class="pre">parse_word</span></code> reads crossings in
+parentheses, and <code class="docutils literal notranslate"><span class="pre">format()</span></code>’s own <code class="docutils literal notranslate"><span class="pre">σ₁σ₂⁻¹</span></code>, subscripts and all.</p></li>
+<li><p>Braid diagrams in layers (<code class="docutils literal notranslate"><span class="pre">Braid.plot(layered=True)</span></code>, <code class="docutils literal notranslate"><span class="pre">draw_diagram</span></code>,
+<code class="docutils literal notranslate"><span class="pre">strand_paths</span></code>): crossings that touch no strand in common side by side,
+at one height, as braid-visualiser’s compact style drew them before
+braidpy drew its own diagrams; as many heights as the braid’s depth.</p></li>
 <li><p>The Lawrence–Krammer–Bigelow representation, faithful for every number of
 strands: <code class="docutils literal notranslate"><span class="pre">properties.lkb_matrix_mod</span></code>, and <code class="docutils literal notranslate"><span class="pre">lkb_image_mod</span></code>, a braid’s
 matrix times a vector without the matrix, modulo a prime at integers q
