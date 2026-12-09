@@ -80,6 +80,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.alexander_polynomial"><code class="docutils literal notranslate"><span class="pre">alexander_polynomial()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.alexander_on_circle"><code class="docutils literal notranslate"><span class="pre">alexander_on_circle()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.burau_polynomial_on_circle"><code class="docutils literal notranslate"><span class="pre">burau_polynomial_on_circle()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.burau_matrix_mod"><code class="docutils literal notranslate"><span class="pre">burau_matrix_mod()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.burau_polynomial_mod"><code class="docutils literal notranslate"><span class="pre">burau_polynomial_mod()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.properties.conjugacy_class"><code class="docutils literal notranslate"><span class="pre">conjugacy_class()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.permutation"><code class="docutils literal notranslate"><span class="pre">permutation()</span></code></a></li>
@@ -96,6 +97,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.slid_to_end"><code class="docutils literal notranslate"><span class="pre">slid_to_end()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.find_cabling"><code class="docutils literal notranslate"><span class="pre">find_cabling()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.MOST_STRANDS_GROUPED"><code class="docutils literal notranslate"><span class="pre">MOST_STRANDS_GROUPED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.BURAU_AT"><code class="docutils literal notranslate"><span class="pre">BURAU_AT</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.artin_from_band"><code class="docutils literal notranslate"><span class="pre">artin_from_band()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.band_left_normal_form"><code class="docutils literal notranslate"><span class="pre">band_left_normal_form()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.band_letters"><code class="docutils literal notranslate"><span class="pre">band_letters()</span></code></a></li>
@@ -139,6 +141,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.are_conjugate"><code class="docutils literal notranslate"><span class="pre">are_conjugate()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_braid"><code class="docutils literal notranslate"><span class="pre">same_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_pattern"><code class="docutils literal notranslate"><span class="pre">same_pattern()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_conjugators"><code class="docutils literal notranslate"><span class="pre">summit_conjugators()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.super_summit_set"><code class="docutils literal notranslate"><span class="pre">super_summit_set()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.topology_catalog.Method"><code class="docutils literal notranslate"><span class="pre">Method</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.topology_catalog.Topology"><code class="docutils literal notranslate"><span class="pre">Topology</span></code></a></li>
@@ -1885,6 +1888,26 @@ circle so that it does not vanish there.</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.properties.burau_matrix_mod">
+<span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">burau_matrix_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.properties.burau_matrix_mod" title="Link to this definition"></a></dt>
+<dd><p>The braid’s reduced Burau matrix at an integer <code class="docutils literal notranslate"><span class="pre">t</span></code>, exactly, modulo
+<code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>, as a numpy array of integers.</p>
+<p>The Burau representation is a homomorphism: two braids whose matrices
+differ are different braids, found in a few milliseconds where
+comparing them crossing by crossing (<code class="docutils literal notranslate"><span class="pre">==</span></code>) can take seconds.  Equal
+matrices prove nothing (the representation is not faithful from five
+strands, and modulo a prime two may agree by chance).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>t</strong> – The Burau variable’s value; not a multiple of <code class="xref py py-data docutils literal notranslate"><span class="pre">PRIME</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.properties.burau_polynomial_mod">
 <span class="sig-prename descclassname"><span class="pre">braidpy.properties.</span></span><span class="sig-name descname"><span class="pre">burau_polynomial_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.properties.burau_polynomial_mod" title="Link to this definition"></a></dt>
 <dd><p>The characteristic polynomial <code class="docutils literal notranslate"><span class="pre">det(x</span> <span class="pre">−</span> <span class="pre">Bᵏ)</span></code> of the braid’s reduced
@@ -2077,11 +2100,13 @@ outer and inner braids).  <a class="reference internal" href="#braidpy.cabling.f
 are round where the braid’s word starts, as a word made as a cable is.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="braidpy.cabling.Cabling">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">Cabling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.cabling.Cabling" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">Cabling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.cabling.Cabling" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>A braid as β ∘ (β₁, …, βₙ): <code class="docutils literal notranslate"><span class="pre">outer</span></code>, of n strands, its bundles’
 braid, and <code class="docutils literal notranslate"><span class="pre">inner</span></code>, what runs in each bundle, by the strand of
-<code class="docutils literal notranslate"><span class="pre">outer</span></code> it starts as.</p>
+<code class="docutils literal notranslate"><span class="pre">outer</span></code> it starts as.  Found in the braid read from another starting
+point, <code class="docutils literal notranslate"><span class="pre">start</span></code>: the braid is <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">·</span> <span class="pre">β</span> <span class="pre">∘</span> <span class="pre">(β₁,</span> <span class="pre">…,</span> <span class="pre">βₙ)</span> <span class="pre">·</span> <span class="pre">start⁻¹</span></code>;
+None where it is so as written.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="braidpy.cabling.Cabling.outer">
 <span class="sig-name descname"><span class="pre">outer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span><a class="headerlink" href="#braidpy.cabling.Cabling.outer" title="Link to this definition"></a></dt>
@@ -2090,6 +2115,11 @@ braid, and <code class="docutils literal notranslate"><span class="pre">inner</s
 <dl class="py attribute">
 <dt class="sig sig-object py" id="braidpy.cabling.Cabling.inner">
 <span class="sig-name descname"><span class="pre">inner</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.cabling.Cabling.inner" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#braidpy.cabling.Cabling.start" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -2121,6 +2151,12 @@ half turns (<a class="reference internal" href="#braidpy.cabling.half_twist_powe
 <dt class="sig sig-object py" id="braidpy.cabling.Cabling.braid">
 <span class="sig-name descname"><span class="pre">braid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.cabling.Cabling.braid" title="Link to this definition"></a></dt>
 <dd><p>The braid of every strand: <a class="reference internal" href="#braidpy.cabling.cable" title="braidpy.cabling.cable"><code class="xref py py-func docutils literal notranslate"><span class="pre">cable()</span></code></a> of the two.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.whole">
+<span class="sig-name descname"><span class="pre">whole</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.cabling.Cabling.whole" title="Link to this definition"></a></dt>
+<dd><p>The braid it was found in: <a class="reference internal" href="#braidpy.cabling.Cabling.braid" title="braidpy.cabling.Cabling.braid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">braid()</span></code></a>, read from <code class="docutils literal notranslate"><span class="pre">start</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -2207,28 +2243,45 @@ along their bundles to its end: by the place each bundle ends at.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.cabling.find_cabling">
-<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">find_cabling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.cabling.Cabling" title="braidpy.cabling.Cabling"><span class="pre">Cabling</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.cabling.find_cabling" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">find_cabling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">conjugates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.cabling.Cabling" title="braidpy.cabling.Cabling"><span class="pre">Cabling</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.cabling.find_cabling" title="Link to this definition"></a></dt>
 <dd><p>The braid as β ∘ (β₁, …, βₙ), its bundles of strands neighbours
-where its word starts.</p>
+where its word starts, or, asked, where it starts elsewhere.</p>
 <p>Every bundle’s first strand alone makes the outer braid; the braid with
 that cabled out of it must then leave each bundle to itself, its inner
 braids side by side.</p>
 <p>A braid cabled so is also cabled more finely, a bundle’s neighbours
 taken as bundles of one: the fewest bundles are given, alike if they
 can be.</p>
+<p>Its bundles’ strands may be apart where the word starts, and come
+together read from another point: a conjugate of the braid, the same
+braid made from elsewhere.  A braid repeated is tried from each point of
+its repeat, cheaply.  With <code class="docutils literal notranslate"><span class="pre">conjugates</span></code>, every braid of its super
+summit set is tried, from the round curves each keeps (Benardete,
+Gutiérrez and Nitecki: a reducible braid has such a conjugate there,
+<a class="reference internal" href="#braidpy.braid.Braid.is_reducible" title="braidpy.braid.Braid.is_reducible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">braidpy.braid.Braid.is_reducible()</span></code></a>) — exponential at worst, and so
+up to <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.  The cabling found elsewhere says where it
+starts (<a class="reference internal" href="#braidpy.cabling.Cabling.start" title="braidpy.cabling.Cabling.start"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Cabling.start</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>braid</strong> – The braid.</p></li>
-<li><p><strong>sizes</strong> – How many strands each bundle has, left to right; if not
-given, every way of grouping its strands is tried, the fewest
-bundles first — up to <a class="reference internal" href="#braidpy.cabling.MOST_STRANDS_GROUPED" title="braidpy.cabling.MOST_STRANDS_GROUPED"><code class="xref py py-data docutils literal notranslate"><span class="pre">MOST_STRANDS_GROUPED</span></code></a> strands; past
-them, only bundles all alike.</p></li>
+<li><p><strong>sizes</strong> – How many strands each bundle has, left to right, as the word
+starts; if not given, every way of grouping its strands is
+tried, the fewest bundles first — up to
+<a class="reference internal" href="#braidpy.cabling.MOST_STRANDS_GROUPED" title="braidpy.cabling.MOST_STRANDS_GROUPED"><code class="xref py py-data docutils literal notranslate"><span class="pre">MOST_STRANDS_GROUPED</span></code></a> strands; past them, only bundles
+all alike.</p></li>
+<li><p><strong>conjugates</strong> – Whether to look in the braid’s super summit set too.</p></li>
+<li><p><strong>limit</strong> – The most braids of the super summit set to look through;
+None for no limit.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Its cabling; None if it is none with bundles of more than one strand
-and more than one bundle.</p>
+<dd class="field-even"><p>Its cabling, with the fewest bundles found; None if it is none with
+bundles of more than one strand and more than one bundle.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>braidpy.conjugacy.SuperSummitSetTooLarge</strong></a> – With <code class="docutils literal notranslate"><span class="pre">conjugates</span></code>, if
+    the super summit set has more than <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2238,6 +2291,18 @@ and more than one bundle.</p>
 <span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">MOST_STRANDS_GROUPED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#braidpy.cabling.MOST_STRANDS_GROUPED" title="Link to this definition"></a></dt>
 <dd><p>The most strands whose every grouping into bundles <a class="reference internal" href="#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a>
 tries, 2ⁿ⁻¹ of them: past it, only bundles all alike.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.cabling.BURAU_AT">
+<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">BURAU_AT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#braidpy.cabling.BURAU_AT" title="Link to this definition"></a></dt>
+<dd><p>any
+integer but 0, 1 and multiples of the prime.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Where the Burau matrices <code class="xref py py-func docutils literal notranslate"><span class="pre">_burau_differs()</span></code> compares are taken</p>
+</dd>
+</dl>
 </dd></dl>
 
 <p id="module-braidpy.band_canonical_form">Braids in band generators (Birman, Ko and Lee, 1998): the strands round
@@ -3398,6 +3463,28 @@ different already: no search is made.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.summit_conjugators">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">summit_conjugators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.summit_conjugators" title="Link to this definition"></a></dt>
+<dd><p>Every conjugate of a braid in its super summit set, each with a braid
+<code class="docutils literal notranslate"><span class="pre">c</span></code> that conjugates the braid to it: the conjugate is <code class="docutils literal notranslate"><span class="pre">c⁻¹</span> <span class="pre">·</span> <span class="pre">braid</span> <span class="pre">·</span>
+<span class="pre">c</span></code>, the braid read from another starting point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>limit</strong> – The most braids to find; None for no limit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Each conjugate, in left normal form, and its conjugating braid.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it has more than <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
 </dd>
 </dl>
 </dd></dl>

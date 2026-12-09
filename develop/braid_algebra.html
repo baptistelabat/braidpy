@@ -193,6 +193,17 @@ and of what, and its <em>Braid of braids</em> makes one
 (<a class="studio-link reference external" href="../studio-beta/make.html#source=cabled&amp;word=1+-2&amp;n_strands=3&amp;repeat=6&amp;sizes=2&amp;inside=twisted&amp;half_turns=2">a plait of twisted pairs</a>). As braids, Ashley’s double flat sinnets #2971 and #2972 are one:
 the plait laid double. #2971 turns each pair over at one edge and back at
 the other, which the ribbon shows and the braid does not.</p>
+<p>A bundle’s strands need not lie together where the word begins: the plait
+laid double, read from a crossing that parts a pair, is the same braid
+seen after another, a conjugate <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">·</span> <span class="pre">(β</span> <span class="pre">∘</span> <span class="pre">(β₁,</span> <span class="pre">…,</span> <span class="pre">βₙ))</span> <span class="pre">·</span> <span class="pre">c⁻¹</span></code>.
+<code class="docutils literal notranslate"><span class="pre">find_cabling</span></code> first looks for the point in the word where strands that
+cross every other strand alike lie side by side, and reads the braid from
+there; with <code class="docutils literal notranslate"><span class="pre">conjugates=True</span></code>, it then looks through the braid’s
+conjugates, its super summit set (<a class="reference internal" href="reference.html#braidpy.conjugacy.summit_conjugators" title="braidpy.conjugacy.summit_conjugators"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.summit_conjugators()</span></code></a>
+gives each with the braid taking it there), for one whose bundles lie
+together. Either way the cabling found says where it was read from
+(<code class="docutils literal notranslate"><span class="pre">Cabling.start</span></code>), and <code class="docutils literal notranslate"><span class="pre">Cabling.whole()</span></code> is the braid again. Braid
+Studio’s card says it: <em>bundles together after</em> that braid.</p>
 </section>
 <section id="further">
 <h2>Further<a class="headerlink" href="#further" title="Link to this heading"></a></h2>
