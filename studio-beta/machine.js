@@ -6,10 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=bee2d863cf";
-import { drawTracks } from "./insets.js?v=bee2d863cf";
-import { inTime } from "./page.js?v=bee2d863cf";
-import { worker } from "./workers.js?v=bee2d863cf";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=76c2106b53";
+import { drawTracks } from "./insets.js?v=76c2106b53";
+import { inTime } from "./page.js?v=76c2106b53";
+import { worker } from "./workers.js?v=76c2106b53";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
@@ -24,6 +24,12 @@ import { worker } from "./workers.js?v=bee2d863cf";
 // a step is seen to turn.
 export const machineShapes = new Map();
 export let machineWanted = null;
+
+// Your own horn gear machine, by name: its slots and the gears that mesh
+// (braidpy.web.machines.OWN_GEARS).
+export function ownGearsName(graph, nSlots) {
+  return `gears:${nSlots}:${graph.trim().split(/\s+/).join(" ")}`;
+}
 
 function askMachine(name) {
   machineWanted = name;
@@ -124,7 +130,7 @@ export function attachMachine(holder) {
   const machineName = () => {
     if (names.value !== "custom") return names.value;
     if (gears && card) return `lace:${gears.value}:${words(card)}`;
-    if (graph && slots) return `gears:${slots.value}:${words(graph)}`;
+    if (graph && slots) return ownGearsName(graph.value, slots.value);
     return names.value;
   };
   const shape = () => machineShapes.get(machineName());

@@ -5,11 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=bee2d863cf";
-import { attachEditor, attachShape } from "./editor.js?v=bee2d863cf";
-import { attachMachine } from "./machine.js?v=bee2d863cf";
-import { $ } from "./page.js?v=bee2d863cf";
-import { submit } from "./workers.js?v=bee2d863cf";
+import { attachDiagram } from "./diagram.js?v=76c2106b53";
+import { attachEditor, attachShape } from "./editor.js?v=76c2106b53";
+import { attachMachine } from "./machine.js?v=76c2106b53";
+import { attachGears } from "./gears.js?v=76c2106b53";
+import { $ } from "./page.js?v=76c2106b53";
+import { submit } from "./workers.js?v=76c2106b53";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -60,6 +61,59 @@ const FIELDS = {
     },
     { name: "n_strands", label: "How many", kind: "number", min: 2, max: 32 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+  ],
+  // A braid of braids (braidpy.web.cables): every strand of a braid word a
+  // bundle, laid, twisted or braided inside.
+  cabled: [
+    {
+      name: "word",
+      label: "Braid word of the bundles",
+      kind: "textarea",
+      hint: "The braid the bundles make, as a braid word: 1 -2 is a plait of three bundles.",
+    },
+    { name: "n_strands", label: "How many", kind: "number", min: 2, max: 16 },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    {
+      name: "sizes",
+      label: "Strands in each bundle",
+      kind: "text",
+      hint: "2 for every bundle, or one number each, as 1 3 1: a strand alone, or a bundle of up to 6.",
+    },
+    {
+      name: "inside",
+      label: "Inside each bundle",
+      kind: "choice",
+      choices: [
+        ["laid", "Side by side"],
+        ["twisted", "Twisted"],
+        ["braided", "Braided"],
+      ],
+    },
+    {
+      name: "half_turns",
+      label: "Half turns each repeat",
+      kind: "number",
+      min: -12,
+      max: 12,
+      hint: "How far a twisted bundle turns each repeat, the other way below 0: a pair's single crossing is a half turn.",
+    },
+    {
+      name: "inner",
+      label: "Braid word inside",
+      kind: "text",
+      hint: "A braided bundle's own braid word each repeat, on its own strands; a bundle too small for it is laid.",
+    },
+    {
+      name: "where",
+      label: "Made",
+      kind: "choice",
+      choices: [
+        ["each", "Through every repeat"],
+        ["start", "All at the start"],
+        ["end", "All at the end"],
+      ],
+      hint: "The same braid wherever the inside is made, slid along its bundles; the yarns show where.",
+    },
   ],
   kumihimo: [
     {
@@ -181,7 +235,7 @@ const FIELDS = {
       label: "Gears that mesh",
       kind: "textarea",
       custom: true,
-      hint: "Each pair of gears that mesh, as A-B: A-B B-C C-D D-A is four gears in a ring. A gear with its own number of slots is written A:6 wherever it is named. A split gear is written as its parts, each meshing with its own neighbours, joined on their axle: A-B1 B2-C B1+B2 is two plaits side by side, B split in two; a gear may be split in more parts, as H1+H2+H3. Neighbours turn opposite ways, so a ring of an odd number of gears cannot turn. Starts from the machine chosen before.",
+      hint: "Each pair of gears that mesh, as A-B: A-B B-C C-D D-A is four gears in a ring. A gear with its own number of slots is written A:6 wherever it is named. A split gear is written as its parts, each meshing with its own neighbours, joined on their axle: A-B1 B2-C B1+B2 is two plaits side by side, B split in two; a gear may be split in more parts, as H1+H2+H3. Neighbours turn opposite ways, so a ring of an odd number of gears cannot turn. Every gear may be placed, as A@1.5,-2, a gear of n slots √n across its radius: the machine is then kept as placed, each contact where its neighbour lies. Starts from the machine chosen before.",
     },
     { name: "n_slots", label: "Slots per gear", kind: "number", min: 2, max: 24, custom: true },
     {
@@ -396,6 +450,7 @@ export function renderFields(source, values = {}) {
   if (source === "mobidai" || source === "sinnet") attachEditor(source, holder);
   if (source === "shape") attachShape(holder);
   if (source === "word") attachDiagram(holder);
+  if (source === "machine") attachGears(holder);
   if (source === "machine" || source === "lace") attachMachine(holder);
   if (about.examples) attachExamples(source, about.examples, holder);
 }
