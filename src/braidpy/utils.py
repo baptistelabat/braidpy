@@ -67,6 +67,20 @@ def shaded(color: str, share: float) -> str:
     return "#" + "".join(f"{c:02x}" for c in mixed)
 
 
+def bundle_colors(sizes: Sequence[int], step: float) -> list[str]:
+    """A colour for each strand of a cable (:mod:`braidpy.cabling`), by
+    where it starts: each bundle in shades of one colour of
+    :data:`PALETTE`, lighter and darker in turn about it, ``step`` (0 to 1,
+    :func:`shaded`) further each time."""
+    colors = []
+    for bundle, size in enumerate(sizes):
+        base = PALETTE[bundle % len(PALETTE)]
+        for k in range(size):
+            share = (k + 1) // 2 * step
+            colors.append(shaded(base, share if k % 2 else -share))
+    return colors
+
+
 def colorize_by_index(text: str, index: int) -> str:
     """Colorize a string using a repeating color based on index (starting at 0).
 

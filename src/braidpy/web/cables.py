@@ -13,7 +13,7 @@ from collections.abc import Callable
 from typing import Any, cast
 
 from braidpy.braidword import parse_word
-from braidpy.utils import PALETTE, shaded
+from braidpy.utils import bundle_colors
 from braidpy.web._settings import Cabled
 from braidpy.web._types import Example, Result, Source, Spec
 
@@ -132,12 +132,7 @@ def _from_cabled(spec: Spec) -> Result:
     )
     # Each bundle in shades of its strand's colour, lighter and darker in
     # turn about it.
-    colors = []
-    for bundle, size in enumerate(sizes):
-        base = PALETTE[bundle % len(PALETTE)]
-        for k in range(size):
-            step = (k + 1) // 2 * Cabled.shade_step
-            colors.append(shaded(base, step if k % 2 else -step))
+    colors = bundle_colors(sizes, Cabled.shade_step)
     for strand, color in zip(result["strands"], colors):
         strand["colour"] = color
     return result

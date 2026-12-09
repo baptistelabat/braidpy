@@ -12,6 +12,8 @@ b * b.inverse() == Braid([], n_strands=3)  # True
 b**3  # b followed by itself twice more
 ```
 
+![A braid, its inverse, and the two together: no crossing left](algebra_group.svg)
+
 ## Artin's relations
 
 Every braid is a product of the generators `σ₁ … σₙ₋₁` and their inverses,
@@ -28,6 +30,8 @@ other by these relations (Artin, 1925):
 Braid([1, 3], n_strands=4) == Braid([3, 1], n_strands=4)  # True
 Braid([1, 2, 1], n_strands=3) == Braid([2, 1, 2], n_strands=3)  # True
 ```
+
+![Artin's relations drawn: far crossings commute; the braid relation](algebra_relations.svg)
 
 ## Deciding whether two words are the same braid
 
@@ -46,6 +50,8 @@ braid (`is_trivial()`), and braidpy answers that two ways:
   kept at its end, each factor made left-weighted with those before it in one
   pass back. ABOK #3082, 61 strands, against itself rewritten, takes three
   seconds so.
+
+![A handle and the same braid with it reduced](algebra_handle.svg)
 
 ## Shortening a word
 
@@ -69,16 +75,22 @@ finding one is hard in general. Braid Studio shows the shorter word under
 the braid's own, when it finds one; the catalogue's rectangular braid of 14
 goes from 448 crossings to 364.
 
+![A word of four crossings shortened to two](algebra_shortening.svg)
+
 ## Twists and conjugates
 
 - **The half twist** `Δ` turns the whole braid over by half a turn
   (`half_twist()`), and **the full twist** `Δ²` by a whole turn
   (`full_twist()`). The full twist commutes with every braid: it generates
   the centre of the group. `full_twists()` counts how many a braid holds.
+
+![The half twist and the full twist on four strands](algebra_twists.svg)
 - **Conjugates.** `c b c⁻¹` is `b` seen after `c`
   (`c * b * c.inverse()`). Conjugate braids close into the
   same knot or link, which is why braids are compared up to conjugacy
   ({func}`braidpy.properties.conjugacy_class`).
+
+![A braid and a conjugate of it](algebra_conjugate.svg)
 
 ## Cabling: braids of braids
 
@@ -95,6 +107,8 @@ and of what, and its *Braid of braids* makes one
 ({studio}`a plait of twisted pairs <cabled_plait>`). As braids, Ashley's double flat sinnets #2971 and #2972 are one:
 the plait laid double. #2971 turns each pair over at one edge and back at
 the other, which the ribbon shows and the braid does not.
+
+![The plait, and the plait laid double, each pair in shades of one colour](algebra_cabling.svg)
 
 ## Further
 

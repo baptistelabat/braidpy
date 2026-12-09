@@ -1369,6 +1369,221 @@ def ashley_grids(png_dir: Path | None) -> None:
     )
 
 
+def _diagrams(panels: Sequence[tuple], between: Sequence[str]) -> object:
+    """Braid diagrams side by side, each ``(caption, braid)`` or ``(caption,
+    braid, colors)``, a sign between each and the next (``=``, ``→``); the
+    figure."""
+    from braidpy.braid_diagram import draw_diagram, strand_color
+
+    sizes = [(panel[1].n_strands, max(len(panel[1].generators), 1)) for panel in panels]
+    widths = [0.9 + 0.55 * n for n, _ in sizes]
+    tall = max(length for _, length in sizes)
+    fig, axes = plt.subplots(
+        1,
+        len(panels),
+        figsize=(sum(widths) + 0.6 * len(between), 1.3 + 0.42 * tall),
+        gridspec_kw={"width_ratios": widths},
+        squeeze=False,
+    )
+    for k, (ax, (caption, braid, *colors)) in enumerate(zip(axes[0], panels)):
+        if braid.generators:
+            draw_diagram(
+                braid,
+                ax=ax,
+                title="",
+                line_width=2.6,
+                colors=colors[0] if colors else None,
+            )
+        else:  # no crossing: straight down, which draw_diagram does not draw
+            for strand in range(braid.n_strands):
+                ax.plot([strand, strand], [0, tall], color=strand_color(strand), lw=2.6)
+            ax.set_xlim(-0.8, braid.n_strands - 0.2)
+            ax.set_aspect("equal")
+            ax.axis("off")
+        ax.set_ylim(tall * 1.05, -0.1 * tall)
+        ax.set_title(caption, fontsize=11, pad=8)
+        if k < len(between):
+            ax.annotate(
+                between[k],
+                xy=(1.0, 0.5),
+                xycoords="axes fraction",
+                xytext=(10, 0),
+                textcoords="offset points",
+                fontsize=20,
+                color=MUTED,
+                va="center",
+            )
+    fig.tight_layout(w_pad=2.5)
+    return fig
+
+
+def algebra_group(png_dir: Path | None) -> None:
+    """A braid, its inverse its mirror image, and the two together: no
+    crossing at all."""
+    from braidpy import Braid
+
+    b = Braid([1, -2], 3)
+    together = b * b.inverse()
+    assert together == Braid([], 3)
+    _save(
+        _diagrams(
+            [
+                ("b = σ₁σ₂⁻¹", b),
+                ("b⁻¹", b.inverse()),
+                ("b · b⁻¹", together),
+                ("1", Braid([], 3)),
+            ],
+            ["·", "=", "="],
+        ),
+        "algebra_group",
+        png_dir,
+        _wrapped(
+            "A braid, its inverse — its mirror image, read back up — and the two "
+            "followed one by the other: pulled tight, no crossing is left."
+        ),
+    )
+
+
+def algebra_relations(png_dir: Path | None) -> None:
+    """Artin's two relations, each side drawn: far crossings commute; three
+    strands crossing each other once, in either order."""
+    from braidpy import Braid
+
+    far = (Braid([1, 3], 4), Braid([3, 1], 4))
+    three = (Braid([1, 2, 1], 3), Braid([2, 1, 2], 3))
+    assert far[0] == far[1] and three[0] == three[1]
+    fig = _diagrams(
+        [
+            ("σ₁σ₃", far[0]),
+            ("σ₃σ₁", far[1]),
+            ("σ₁σ₂σ₁", three[0]),
+            ("σ₂σ₁σ₂", three[1]),
+        ],
+        ["=", "    ", "="],
+    )
+    _save(
+        fig,
+        "algebra_relations",
+        png_dir,
+        _wrapped(
+            "Artin's relations. Left: crossings of four different strands, in "
+            "either order. Right: three strands each crossing the others once, "
+            "the middle one passing under, then over — the same braid."
+        ),
+    )
+
+
+def algebra_handle(png_dir: Path | None) -> None:
+    """A handle, σ₁ … σ₁⁻¹ with only σ₂ between, and the same braid with the
+    handle reduced: its ends' crossing taken out, what was between them
+    conjugated round."""
+    from braidpy import Braid
+
+    handle = Braid([1, 2, -1], 3)
+    reduced = Braid([-2, 1, 2], 3)
+    assert handle == reduced
+    _save(
+        _diagrams([("σ₁σ₂σ₁⁻¹", handle), ("σ₂⁻¹σ₁σ₂", reduced)], ["="]),
+        "algebra_handle",
+        png_dir,
+        _wrapped(
+            "A handle: σ₁ and σ₁⁻¹ with only σ₂ between. Reduced, the σ₁s go and "
+            "the σ₂ between becomes σ₂⁻¹σ₁σ₂. Repeated until no handle is left, "
+            "the word is empty exactly when the braid is trivial."
+        ),
+    )
+
+
+def algebra_shortening(png_dir: Path | None) -> None:
+    """A word with a crossing and its inverse kept apart, and the same braid
+    shortened: the far crossing between them commutes out of the way."""
+    from braidpy import Braid
+
+    long = Braid([1, 3, -1, 2], 4)
+    short = long.shortened()
+    assert short == long and len(short.generators) == 2
+    _save(
+        _diagrams([("σ₁σ₃σ₁⁻¹σ₂", long), (short.format(), short)], ["="]),
+        "algebra_shortening",
+        png_dir,
+        _wrapped(
+            "Shortening: σ₃ commutes past σ₁⁻¹, which then meets σ₁ and cancels. "
+            "Four crossings become two."
+        ),
+    )
+
+
+def algebra_twists(png_dir: Path | None) -> None:
+    """The half twist and the full twist on four strands."""
+    from braidpy import Braid
+
+    half = Braid([], 4).half_twist()
+    full = Braid([], 4).full_twist()
+    assert half * half == full and full.full_twists() == 1
+    _save(
+        _diagrams([("Δ", half), ("Δ²", full)], ["   "]),
+        "algebra_twists",
+        png_dir,
+        _wrapped(
+            "The half twist Δ turns four strands over by half a turn, the order "
+            "of their ends reversed; twice, Δ², a whole turn, every strand back "
+            "in its place."
+        ),
+    )
+
+
+def algebra_conjugate(png_dir: Path | None) -> None:
+    """A braid and a conjugate of it: the same braid seen after another."""
+    from braidpy import Braid
+    from braidpy.conjugacy import are_conjugate
+
+    b, c = Braid([1, 2], 4), Braid([3], 4)
+    seen = c * b * c.inverse()
+    assert are_conjugate(seen, b) and seen != b
+    _save(
+        _diagrams([("b = σ₁σ₂", b), ("c b c⁻¹, c = σ₃", seen)], ["~"]),
+        "algebra_conjugate",
+        png_dir,
+        _wrapped(
+            "b, and b seen after c = σ₃: c, then b, then c undone. Closed up, "
+            "the two make the same link."
+        ),
+    )
+
+
+def algebra_cabling(png_dir: Path | None) -> None:
+    """The plait, and the plait laid double, its bundles found again."""
+    from braidpy import Braid
+    from braidpy.cabling import cable, find_cabling
+    from braidpy.utils import PALETTE, bundle_colors
+    from braidpy.web._settings import Cabled
+
+    plait = Braid([1, -2], 3)
+    double = cable(plait, 2)
+    found = find_cabling(double)
+    assert found is not None and found.sizes == (2, 2, 2) and found.outer == plait
+    _save(
+        _diagrams(
+            [
+                ("β = σ₁σ₂⁻¹", plait, PALETTE[:3]),
+                (
+                    "β ∘ (1, 1, 1)",
+                    double,
+                    bundle_colors(found.sizes, Cabled.shade_step),
+                ),
+            ],
+            ["→"],
+        ),
+        "algebra_cabling",
+        png_dir,
+        _wrapped(
+            "Cabling: each strand of the plait made a pair, side by side, each "
+            "pair in shades of its strand's colour. A crossing of two pairs is "
+            "four crossings of their strands."
+        ),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--png", type=Path, default=None, help="also write PNG copies")
@@ -1395,7 +1610,15 @@ def main() -> int:
     machine_size_survey(args.png)
     ashley_shapes(args.png)
     ashley_grids(args.png)
-    print("\n15 figures written to docs/source/")
+    print("braid algebra:")
+    algebra_group(args.png)
+    algebra_relations(args.png)
+    algebra_handle(args.png)
+    algebra_shortening(args.png)
+    algebra_twists(args.png)
+    algebra_conjugate(args.png)
+    algebra_cabling(args.png)
+    print("\n22 figures written to docs/source/")
     return 0
 
 
