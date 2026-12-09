@@ -62,7 +62,7 @@ def test_a_braid_of_braids_that_cannot_be_is_refused_saying_why(given, said):
         cabled_word(_spec(**given))
 
 
-def test_each_bundle_is_in_shades_of_one_colour():
+def test_each_bundle_is_in_shades_of_one_color():
     result = build(_spec(repeat=2), tighten=False)
     colors = [s["colour"] for s in result["strands"]]
     # Each pair: its bundle's colour, then a lighter shade of it.
