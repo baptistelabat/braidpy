@@ -88,6 +88,11 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.components"><code class="docutils literal notranslate"><span class="pre">components()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.closing_repeats"><code class="docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.repeating_unit"><code class="docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.Cabling"><code class="docutils literal notranslate"><span class="pre">Cabling</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.side_by_side"><code class="docutils literal notranslate"><span class="pre">side_by_side()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.cable"><code class="docutils literal notranslate"><span class="pre">cable()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.find_cabling"><code class="docutils literal notranslate"><span class="pre">find_cabling()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.MOST_STRANDS_GROUPED"><code class="docutils literal notranslate"><span class="pre">MOST_STRANDS_GROUPED</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.artin_from_band"><code class="docutils literal notranslate"><span class="pre">artin_from_band()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.band_left_normal_form"><code class="docutils literal notranslate"><span class="pre">band_left_normal_form()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.band_canonical_form.band_letters"><code class="docutils literal notranslate"><span class="pre">band_letters()</span></code></a></li>
@@ -1529,12 +1534,14 @@ reducible is pseudo-Anosov.</p>
 super summit set (<a class="reference internal" href="#braidpy.conjugacy.super_summit_set" title="braidpy.conjugacy.super_summit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.super_summit_set()</span></code></a>): a
 reducible braid has a conjugate there that keeps a round curve
 (Benardete, Gutiérrez and Nitecki 1993; Calvez, <em>Fast Nielsen–Thurston
-classification of braids</em>, theorem 10), and of that set’s braids
-<code class="docutils literal notranslate"><span class="pre">∆^p</span> <span class="pre">·</span> <span class="pre">A_1</span> <span class="pre">⋯</span> <span class="pre">A_r</span></code> the one keeps the round curve round strands
-<code class="docutils literal notranslate"><span class="pre">i…j</span></code> when every <code class="docutils literal notranslate"><span class="pre">A_k</span></code> carries strands <code class="docutils literal notranslate"><span class="pre">i…j</span></code> back to them, and
-<code class="docutils literal notranslate"><span class="pre">∆^p</span></code>, for an odd <code class="docutils literal notranslate"><span class="pre">p</span></code>, when <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">j</span></code> is one more than the number
-of strands — the middle curve, which the half twist turns round and
-back.</p>
+classification of braids</em>, theorem 10).  Of that set’s braids
+<code class="docutils literal notranslate"><span class="pre">∆^p</span> <span class="pre">·</span> <span class="pre">A_1</span> <span class="pre">⋯</span> <span class="pre">A_r</span></code>, the one keeps the round curve round strands
+<code class="docutils literal notranslate"><span class="pre">i…j</span></code> when, followed through its factors, the curve stays round —
+each factor, a braid of no crossing twice, carries strands side by
+side to strands side by side, wherever they go, and an odd <code class="docutils literal notranslate"><span class="pre">∆^p</span></code>
+turns the positions end for end — and comes back round <code class="docutils literal notranslate"><span class="pre">i…j</span></code>.
+The curves round a cable’s bundles (<a class="reference internal" href="#module-braidpy.cabling" title="braidpy.cabling"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.cabling</span></code></a>) go
+round the braid as its bundles do, and come back.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>limit</strong> – The most braids of the super summit set to find; None for
@@ -2033,6 +2040,141 @@ track runs round, say.</p>
 <dd class="field-odd"><p>The unit</p>
 </dd>
 </dl>
+</dd></dl>
+
+<p id="module-braidpy.cabling">Cabling: a braid whose strands are each a bundle, a braid inside each.</p>
+<p>A plait of three made with every strand doubled is a plait of six: each
+strand of the plait has become a pair, carried along flat as a ribbon.  The
+pairs may lie side by side, laid, or twist round each other, or each be a
+braid of its own; and a strand may become three, or more, or stay one.
+Braid theory calls this <strong>cabling</strong>: the braid of the bundles is the
+<em>outer</em> braid (the <em>tubular braid</em>), what runs inside each bundle its
+<em>inner</em> braid (an <em>interior braid</em>), and the braid they make, of all the
+strands, is written as one braid plugged into the strands of another:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>β ∘ (β₁, …, βₙ)
+</pre></div>
+</div>
+<p>β, of n strands, the outer braid; βᵢ, of kᵢ strands, what runs in the
+bundle that starts as β’s i-th strand; k₁ + … + kₙ strands in all
+(<a class="reference internal" href="#braidpy.cabling.cable" title="braidpy.cabling.cable"><code class="xref py py-func docutils literal notranslate"><span class="pre">cable()</span></code></a>).  Laid, every βᵢ is the trivial braid: the plain cable.
+Each crossing σⱼ of β becomes its two bundles crossing, flat: every strand
+of one passing every strand of the other, the same way over, kᵢ·kᵢ₊₁
+crossings.  Two pairs crossing are four: σ₂σ₁σ₃σ₂.</p>
+<p>An inner braid slides along its bundle, through every crossing of the
+bundles, to the braid’s start or to its end, so the two parts come apart:
+here the inner braids are all at the start, then the plain cable.  Slid to
+the end, each lands on the bundle its strand reaches, β’s permutation
+relabelling them.</p>
+<p>A braid so made keeps the round curves about its bundles: it is
+<em>reducible</em> (<a class="reference internal" href="#braidpy.braid.Braid.is_reducible" title="braidpy.braid.Braid.is_reducible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">braidpy.braid.Braid.is_reducible()</span></code></a>), and the bundles are
+those curves (Birman, Lubotzky and McCarthy’s canonical reduction system;
+González-Meneses and Wiest, <em>Reducible braids and Garside theory</em>, for the
+outer and inner braids).  <a class="reference internal" href="#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a> finds them when the bundles
+are round where the braid’s word starts, as a word made as a cable is.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">Cabling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.cabling.Cabling" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A braid as β ∘ (β₁, …, βₙ): <code class="docutils literal notranslate"><span class="pre">outer</span></code>, of n strands, its bundles’
+braid, and <code class="docutils literal notranslate"><span class="pre">inner</span></code>, what runs in each bundle, by the strand of
+<code class="docutils literal notranslate"><span class="pre">outer</span></code> it starts as.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.outer">
+<span class="sig-name descname"><span class="pre">outer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span><a class="headerlink" href="#braidpy.cabling.Cabling.outer" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.inner">
+<span class="sig-name descname"><span class="pre">inner</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.cabling.Cabling.inner" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.sizes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sizes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.cabling.Cabling.sizes" title="Link to this definition"></a></dt>
+<dd><p>How many strands each bundle has, by the strand it starts as.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.laid">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">laid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#braidpy.cabling.Cabling.laid" title="Link to this definition"></a></dt>
+<dd><p>Whether every bundle’s strands lie side by side, untwisted.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.cabling.Cabling.braid">
+<span class="sig-name descname"><span class="pre">braid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.cabling.Cabling.braid" title="Link to this definition"></a></dt>
+<dd><p>The braid of every strand: <a class="reference internal" href="#braidpy.cabling.cable" title="braidpy.cabling.cable"><code class="xref py py-func docutils literal notranslate"><span class="pre">cable()</span></code></a> of the two.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.cabling.side_by_side">
+<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">side_by_side</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braids</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.cabling.side_by_side" title="Link to this definition"></a></dt>
+<dd><p>Braids next to each other, none crossing another: β₁ ⊗ … ⊗ βₙ, the
+first on the strands at the left.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.cabling.cable">
+<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">cable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.cabling.cable" title="Link to this definition"></a></dt>
+<dd><p>β ∘ (β₁, …, βₙ): every strand of <code class="docutils literal notranslate"><span class="pre">outer</span></code> made a bundle, with a
+braid inside it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>outer</strong> – β, the bundles’ braid.</p></li>
+<li><p><strong>inner</strong> – What runs in each bundle, by the strand of <code class="docutils literal notranslate"><span class="pre">outer</span></code> it
+starts as: a braid for each; one braid, alike in all; or a
+number of strands, laid side by side in all.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the inner braids at its start, then each
+crossing of <code class="docutils literal notranslate"><span class="pre">outer</span></code> as its two bundles crossing.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The braid of every strand</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there is not one inner braid for each strand.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.cabling.find_cabling">
+<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">find_cabling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.cabling.Cabling" title="braidpy.cabling.Cabling"><span class="pre">Cabling</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.cabling.find_cabling" title="Link to this definition"></a></dt>
+<dd><p>The braid as β ∘ (β₁, …, βₙ), its bundles of strands neighbours
+where its word starts.</p>
+<p>Every bundle’s first strand alone makes the outer braid; the braid with
+that cabled out of it must then leave each bundle to itself, its inner
+braids side by side.</p>
+<p>A braid cabled so is also cabled more finely, a bundle’s neighbours
+taken as bundles of one: the fewest bundles are given, alike if they
+can be.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>sizes</strong> – How many strands each bundle has, left to right; if not
+given, every way of grouping its strands is tried, the fewest
+bundles first — up to <a class="reference internal" href="#braidpy.cabling.MOST_STRANDS_GROUPED" title="braidpy.cabling.MOST_STRANDS_GROUPED"><code class="xref py py-data docutils literal notranslate"><span class="pre">MOST_STRANDS_GROUPED</span></code></a> strands; past
+them, only bundles all alike.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Its cabling; None if it is none with bundles of more than one strand
+and more than one bundle.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.cabling.MOST_STRANDS_GROUPED">
+<span class="sig-prename descclassname"><span class="pre">braidpy.cabling.</span></span><span class="sig-name descname"><span class="pre">MOST_STRANDS_GROUPED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#braidpy.cabling.MOST_STRANDS_GROUPED" title="Link to this definition"></a></dt>
+<dd><p>The most strands whose every grouping into bundles <a class="reference internal" href="#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a>
+tries, 2ⁿ⁻¹ of them: past it, only bundles all alike.</p>
 </dd></dl>
 
 <p id="module-braidpy.band_canonical_form">Braids in band generators (Birman, Ko and Lee, 1998): the strands round
@@ -3794,13 +3936,17 @@ n: the number of iterations to get back to initial order of strands</p>
 <dd><p>ABOK 2971: “If the same method of turning edges is applied where units
 of two or three parallel round cords are used, instead of single
 strands, a distinctive sinnet results”</p>
-<p>ABOK 2972, its parallel twin, is not made yet: “In this sinnet the
-strands are double and parallel. The effect is very different from the
-last, in which the edges were turned.”</p>
+<p>ABOK 2972, its parallel twin: “In this sinnet the strands are double
+and parallel. The effect is very different from the last, in which the
+edges were turned.”  It is the plait cabled, each strand a pair laid
+side by side (<a class="reference internal" href="#braidpy.cabling.cable" title="braidpy.cabling.cable"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.cabling.cable()</span></code></a>).  As braids the two are the
+same: 2971 turns each pair over at one edge and back at the other, a
+half twist and its undoing, which the ribbon shows and the braid does
+not.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>parallel</strong> – ABOK 2972 rather than 2971: not made yet.</p></li>
+<li><p><strong>parallel</strong> – ABOK 2972 rather than 2971.</p></li>
 <li><p><strong>draw</strong> – Draw the braid as it is made (the default); False only builds it.</p></li>
 </ul>
 </dd>
@@ -4000,8 +4146,8 @@ led over its neighbour to the right is <code class="docutils literal notranslate
 <dt class="sig sig-object py" id="braidpy.braid_catalog.ASHLEY_PLATS">
 <span class="sig-prename descclassname"><span class="pre">braidpy.braid_catalog.</span></span><span class="sig-name descname"><span class="pre">ASHLEY_PLATS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid_catalog.AshleyPlat" title="braidpy.braid_catalog.AshleyPlat"><span class="pre">AshleyPlat</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{2976:</span> <span class="pre">AshleyPlat(shape='French',</span> <span class="pre">n_strands=7,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('u1</span> <span class="pre">o1</span> <span class="pre">u1',</span> <span class="pre">'u1</span> <span class="pre">o1</span> <span class="pre">u1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2977:</span> <span class="pre">AshleyPlat(shape='French',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o1</span> <span class="pre">u1',</span> <span class="pre">'u1</span> <span class="pre">o1</span> <span class="pre">u1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2980:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('u3</span> <span class="pre">o1',</span> <span class="pre">'o3'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2981:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o1</span> <span class="pre">u1',</span> <span class="pre">'u1</span> <span class="pre">o2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2982:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=7,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('u3</span> <span class="pre">o1',</span> <span class="pre">'u1</span> <span class="pre">o1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2983:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=7,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('u2</span> <span class="pre">o1',</span> <span class="pre">'u2</span> <span class="pre">o1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2984:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=7,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('u2</span> <span class="pre">o2',</span> <span class="pre">'o2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2985:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=9,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('u2</span> <span class="pre">o2',</span> <span class="pre">'u2</span> <span class="pre">o2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2986:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=11,</span> <span class="pre">n_left=6,</span> <span class="pre">leads=('u2</span> <span class="pre">o3',</span> <span class="pre">'u2</span> <span class="pre">o3'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2987:</span> <span class="pre">AshleyPlat(shape='flat',</span> <span class="pre">n_strands=11,</span> <span class="pre">n_left=6,</span> <span class="pre">leads=('u2</span> <span class="pre">o2</span> <span class="pre">u1',</span> <span class="pre">'u2</span> <span class="pre">o2</span> <span class="pre">u1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2988:</span> <span class="pre">AshleyPlat(shape='French',</span> <span class="pre">n_strands=5,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o2',</span> <span class="pre">'o2',</span> <span class="pre">'u2',</span> <span class="pre">'u2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2989:</span> <span class="pre">AshleyPlat(shape='duplex',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o3',</span> <span class="pre">'o2',</span> <span class="pre">'u3',</span> <span class="pre">'u2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2990:</span> <span class="pre">AshleyPlat(shape='twill',</span> <span class="pre">n_strands=9,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('u1</span> <span class="pre">o3',</span> <span class="pre">'u1</span> <span class="pre">o3',</span> <span class="pre">'u2</span> <span class="pre">o2',</span> <span class="pre">'u2</span> <span class="pre">o2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2991:</span> <span class="pre">AshleyPlat(shape='twill',</span> <span class="pre">n_strands=10,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('o2</span> <span class="pre">u2',</span> <span class="pre">'o2</span> <span class="pre">u2</span> <span class="pre">o1',</span> <span class="pre">'o2</span> <span class="pre">u2',</span> <span class="pre">'o2</span> <span class="pre">u3'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2992:</span> <span class="pre">AshleyPlat(shape='twill',</span> <span class="pre">n_strands=10,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('o1</span> <span class="pre">u3',</span> <span class="pre">'o1</span> <span class="pre">u3</span> <span class="pre">o1',</span> <span class="pre">'o1</span> <span class="pre">u3',</span> <span class="pre">'o1</span> <span class="pre">u4'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2994:</span> <span class="pre">AshleyPlat(shape='doubled-edge</span> <span class="pre">flat',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o1</span> <span class="pre">u2',</span> <span class="pre">'o2',</span> <span class="pre">'u1</span> <span class="pre">o2',</span> <span class="pre">'u2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2995:</span> <span class="pre">AshleyPlat(shape='doubled-edge</span> <span class="pre">flat',</span> <span class="pre">n_strands=7,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o2</span> <span class="pre">u1',</span> <span class="pre">'u1</span> <span class="pre">o2',</span> <span class="pre">'u2</span> <span class="pre">o1',</span> <span class="pre">'o1</span> <span class="pre">u2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2996:</span> <span class="pre">AshleyPlat(shape='doubled-edge</span> <span class="pre">flat',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('u1</span> <span class="pre">o2</span> <span class="pre">u1',</span> <span class="pre">'u1</span> <span class="pre">o2',</span> <span class="pre">'o1</span> <span class="pre">u2</span> <span class="pre">o1',</span> <span class="pre">'o1</span> <span class="pre">u2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2997:</span> <span class="pre">AshleyPlat(shape='doubled-edge</span> <span class="pre">flat',</span> <span class="pre">n_strands=10,</span> <span class="pre">n_left=6,</span> <span class="pre">leads=('u2</span> <span class="pre">o2</span> <span class="pre">u1',</span> <span class="pre">'u2</span> <span class="pre">o2',</span> <span class="pre">'o2</span> <span class="pre">u2</span> <span class="pre">o1',</span> <span class="pre">'o2</span> <span class="pre">u2'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">2998:</span> <span class="pre">AshleyPlat(shape='doubled-edge</span> <span class="pre">flat',</span> <span class="pre">n_strands=11,</span> <span class="pre">n_left=6,</span> <span class="pre">leads=('u1</span> <span class="pre">o2</span> <span class="pre">u1</span> <span class="pre">o1',</span> <span class="pre">'u2</span> <span class="pre">o1</span> <span class="pre">u2',</span> <span class="pre">'o1</span> <span class="pre">u1</span> <span class="pre">o2</span> <span class="pre">u1',</span> <span class="pre">'o1</span> <span class="pre">u2</span> <span class="pre">o1</span> <span class="pre">u1',</span> <span class="pre">'o2</span> <span class="pre">u1</span> <span class="pre">o2',</span> <span class="pre">'u1</span> <span class="pre">o1</span> <span class="pre">u2</span> <span class="pre">o1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">3001:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o2',</span> <span class="pre">'o2'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3002:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=12,</span> <span class="pre">n_left=6,</span> <span class="pre">leads=('o3',</span> <span class="pre">'o3'),</span> <span class="pre">method='square',</span> <span class="pre">first='right'),</span> <span class="pre">3003:</span> <span class="pre">AshleyPlat(shape='half</span> <span class="pre">round',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o1',</span> <span class="pre">'o1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3004:</span> <span class="pre">AshleyPlat(shape='half</span> <span class="pre">round',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o1',</span> <span class="pre">'o1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3005:</span> <span class="pre">AshleyPlat(shape='half</span> <span class="pre">round',</span> <span class="pre">n_strands=10,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('o2',</span> <span class="pre">'o2'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3006:</span> <span class="pre">AshleyPlat(shape='half</span> <span class="pre">round',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o1</span> <span class="pre">u1',</span> <span class="pre">'o1</span> <span class="pre">u1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3007:</span> <span class="pre">AshleyPlat(shape='ellipse',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o1</span> <span class="pre">u2',</span> <span class="pre">'o1</span> <span class="pre">u1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3008:</span> <span class="pre">AshleyPlat(shape='ellipse',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o2',</span> <span class="pre">'o1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3009:</span> <span class="pre">AshleyPlat(shape='ellipse',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o3',</span> <span class="pre">'o1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3010:</span> <span class="pre">AshleyPlat(shape='ellipse',</span> <span class="pre">n_strands=10,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('o3',</span> <span class="pre">'o2'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3011:</span> <span class="pre">AshleyPlat(shape='round',</span> <span class="pre">n_strands=6,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o1</span> <span class="pre">u1',</span> <span class="pre">'o1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3012:</span> <span class="pre">AshleyPlat(shape='round',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o1</span> <span class="pre">u1</span> <span class="pre">o1',</span> <span class="pre">'o1</span> <span class="pre">u1</span> <span class="pre">o1'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3013:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=5,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o1',</span> <span class="pre">'o2'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3014:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=7,</span> <span class="pre">n_left=4,</span> <span class="pre">leads=('o2',</span> <span class="pre">'o2'),</span> <span class="pre">method='square',</span> <span class="pre">first='left'),</span> <span class="pre">3017:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=4,</span> <span class="pre">n_left=3,</span> <span class="pre">leads=('o2',</span> <span class="pre">'o1',</span> <span class="pre">'u2',</span> <span class="pre">'u1'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">3018:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=8,</span> <span class="pre">n_left=5,</span> <span class="pre">leads=('o4',</span> <span class="pre">'o3',</span> <span class="pre">'u4',</span> <span class="pre">'u3'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left'),</span> <span class="pre">3019:</span> <span class="pre">AshleyPlat(shape='square',</span> <span class="pre">n_strands=12,</span> <span class="pre">n_left=7,</span> <span class="pre">leads=('o6',</span> <span class="pre">'o5',</span> <span class="pre">'u6',</span> <span class="pre">'u5'),</span> <span class="pre">method='plat',</span> <span class="pre">first='left')}</span></span><a class="headerlink" href="#braidpy.braid_catalog.ASHLEY_PLATS" title="Link to this definition"></a></dt>
 <dd><p>The plat sinnets of <em>The Ashley Book of Knots</em> (chapter 38) made as its
-text says, by number.  Left out: those of doubled strands (#2972,
-#2978, coachwhipping #3015, #3016), the “trick” sinnet #2993, #2979
+text says, by number.  Left out: those of doubled strands (#2978,
+coachwhipping #3015, #3016; #2971 and #2972 are made as such), the “trick” sinnet #2993, #2979
 (#2976 made another way, the same braid), and the round sinnets worked
 turning in the hand (#3021 on), which are ring words.</p>
 </dd></dl>

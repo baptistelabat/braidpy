@@ -80,6 +80,21 @@ goes from 448 crossings to 364.
   same knot or link, which is why braids are compared up to conjugacy
   ({func}`braidpy.properties.conjugacy_class`).
 
+## Cabling: braids of braids
+
+A plait whose every strand is a pair is a plait of six. Each strand of a
+braid β made a bundle, with a braid βᵢ inside it, is written
+`β ∘ (β₁, …, βₙ)`: braids plug into the strands of braids. The pairs may lie
+side by side, twist, or be braids of their own, and the bundles need not be
+alike. An inner braid slides along its bundle to the start or the end, so
+the outer braid and the inner ones come apart, and the braid is
+*reducible*: round curves about the bundles come back round them.
+{mod}`braidpy.cabling` makes such a braid (`cable`) and finds the bundles
+of one (`find_cabling`); Braid Studio's card says when a braid is a cable,
+and of what. As braids, Ashley's double flat sinnets #2971 and #2972 are one:
+the plait laid double. #2971 turns each pair over at one edge and back at
+the other, which the ribbon shows and the braid does not.
+
 ## Further
 
 - {doc}`comparing_braids`: whether two braids are alike however written,

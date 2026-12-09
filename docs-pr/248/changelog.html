@@ -119,6 +119,13 @@
 graph, as <code class="docutils literal notranslate"><span class="pre">A&#64;1.5,-2</span></code>, keeps the machine as placed rather than laid out,
 each contact where its neighbour lies (<code class="docutils literal notranslate"><span class="pre">machine_from_graph</span></code>), and is
 written back so (<code class="docutils literal notranslate"><span class="pre">graph_of</span></code>). Braid Studio’s own machine takes it too.</p></li>
+<li><p>Cabling, braids of braids (<code class="docutils literal notranslate"><span class="pre">braidpy.cabling</span></code>): every strand of a braid
+made a bundle of strands, laid side by side, twisted or braided inside,
+<code class="docutils literal notranslate"><span class="pre">β</span> <span class="pre">∘</span> <span class="pre">(β₁,</span> <span class="pre">…,</span> <span class="pre">βₙ)</span></code> (<code class="docutils literal notranslate"><span class="pre">cable</span></code>); and the bundles found again in a braid made so
+(<code class="docutils literal notranslate"><span class="pre">find_cabling</span></code>). Braid Studio’s card says when a braid is a cable: its
+outer braid, to make on its own, and what runs in each bundle. Ashley’s
+#2972, the parallel double flat sinnet, is in the catalogue, made as the
+plait laid double; as a braid it is #2971.</p></li>
 <li><p>The documentation introduces its subjects with pictures of Braid Studio:
 the front page, the plait and its card, a kumihimo disk, the marudai,
 Ashley’s stand and a sinnet from its shape, a braiding machine, the lace
@@ -221,6 +228,9 @@ square of gears placed by hand, carriers come in line with the centre at
 those moments, crossed at once, and some crossings were lost. The
 catalogue’s words are unchanged, but for the tubular braider of 12’s,
 the same braid with its commuting crossings in another order.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Braid.is_reducible</span></code> follows the round curve through the normal form’s
+factors, wherever they carry it: a cable, whose bundles go round the
+braid and come back, was said to be pseudo-Anosov.</p></li>
 <li><p>Braid Studio draws a braid before saying which of periodic, reducible or
 pseudo-Anosov it is. Classifying some braids of a few dozen crossings
 takes seconds natively and a minute in the browser, and the braid waited

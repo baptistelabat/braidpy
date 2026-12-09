@@ -51,6 +51,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#deciding-whether-two-words-are-the-same-braid">Deciding whether two words are the same braid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#shortening-a-word">Shortening a word</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#twists-and-conjugates">Twists and conjugates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cabling-braids-of-braids">Cabling: braids of braids</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#further">Further</a></li>
 </ul>
 </li>
@@ -176,6 +177,21 @@ the centre of the group. <code class="docutils literal notranslate"><span class=
 same knot or link, which is why braids are compared up to conjugacy
 (<a class="reference internal" href="reference.html#braidpy.properties.conjugacy_class" title="braidpy.properties.conjugacy_class"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.properties.conjugacy_class()</span></code></a>).</p></li>
 </ul>
+</section>
+<section id="cabling-braids-of-braids">
+<h2>Cabling: braids of braids<a class="headerlink" href="#cabling-braids-of-braids" title="Link to this heading"></a></h2>
+<p>A plait whose every strand is a pair is a plait of six. Each strand of a
+braid β made a bundle, with a braid βᵢ inside it, is written
+<code class="docutils literal notranslate"><span class="pre">β</span> <span class="pre">∘</span> <span class="pre">(β₁,</span> <span class="pre">…,</span> <span class="pre">βₙ)</span></code>: braids plug into the strands of braids. The pairs may lie
+side by side, twist, or be braids of their own, and the bundles need not be
+alike. An inner braid slides along its bundle to the start or the end, so
+the outer braid and the inner ones come apart, and the braid is
+<em>reducible</em>: round curves about the bundles come back round them.
+<a class="reference internal" href="reference.html#module-braidpy.cabling" title="braidpy.cabling"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.cabling</span></code></a> makes such a braid (<code class="docutils literal notranslate"><span class="pre">cable</span></code>) and finds the bundles
+of one (<code class="docutils literal notranslate"><span class="pre">find_cabling</span></code>); Braid Studio’s card says when a braid is a cable,
+and of what. As braids, Ashley’s double flat sinnets #2971 and #2972 are one:
+the plait laid double. #2971 turns each pair over at one edge and back at
+the other, which the ribbon shows and the braid does not.</p>
 </section>
 <section id="further">
 <h2>Further<a class="headerlink" href="#further" title="Link to this heading"></a></h2>
