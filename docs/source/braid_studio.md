@@ -102,6 +102,19 @@ The studio has a form and a 3D view.
   A band word: any two strands crossing in front of those between.
   ```
 
+- **Braid of braids** makes every strand of a braid word a bundle of
+  strands ({doc}`braid_algebra`'s cabling): *Strands in each bundle*, one
+  number for all or one each (`1 3 1`, a strand laid triple between two
+  alone); *Inside each bundle*, side by side, twisted so many half turns
+  each repeat, or braided by a braid word of its own; and where the inside
+  is made, through every repeat or all at one end — the same braid, its
+  inside slid along its bundles, though not the same yarns. Each bundle is
+  drawn in shades of one colour, and the card says it is a cable, of what.
+
+  ```{screenshot} cabled_plait
+  A plait of twisted pairs: each pair twists round itself as the pairs plait.
+  ```
+
 - **Your own machine…** is any horn gear machine, written as the gears that
   mesh: `A-B B-C C-D D-A` is four gears in a ring, a gear with its own
   number of slots `A:6`, the others with *Slots per gear* (4 to start

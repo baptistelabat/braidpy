@@ -58,6 +58,15 @@ terminal_colors = {
 }
 
 
+def shaded(color: str, share: float) -> str:
+    """A colour ``#rrggbb`` made lighter, towards white, by ``share`` of the
+    way there (0 to 1), or darker, towards black, for a negative share."""
+    channels = [int(color[k : k + 2], 16) for k in (1, 3, 5)]
+    end = 255 if share > 0 else 0
+    mixed = [round(c + (end - c) * abs(share)) for c in channels]
+    return "#" + "".join(f"{c:02x}" for c in mixed)
+
+
 def colorize_by_index(text: str, index: int) -> str:
     """Colorize a string using a repeating color based on index (starting at 0).
 

@@ -6,6 +6,12 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio makes braids of braids: *Braid of braids* takes a braid
+  word and makes each of its strands a bundle, one size for all or one
+  each, its strands side by side, twisted or braided inside, through every
+  repeat or all at one end; each bundle in shades of one colour.
+  `braidpy.cabling.cable_each` makes the inside once each repeat, and
+  `slid_to_end` slides it to the braid's end.
 - Cabling, braids of braids (`braidpy.cabling`): every strand of a braid
   made a bundle of strands, laid side by side, twisted or braided inside,
   `β ∘ (β₁, …, βₙ)` (`cable`); and the bundles found again in a braid made so

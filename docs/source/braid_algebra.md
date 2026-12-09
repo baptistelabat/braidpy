@@ -91,7 +91,8 @@ the outer braid and the inner ones come apart, and the braid is
 *reducible*: round curves about the bundles come back round them.
 {mod}`braidpy.cabling` makes such a braid (`cable`) and finds the bundles
 of one (`find_cabling`); Braid Studio's card says when a braid is a cable,
-and of what. As braids, Ashley's double flat sinnets #2971 and #2972 are one:
+and of what, and its *Braid of braids* makes one
+({studio}`a plait of twisted pairs <cabled_plait>`). As braids, Ashley's double flat sinnets #2971 and #2972 are one:
 the plait laid double. #2971 turns each pair over at one edge and back at
 the other, which the ribbon shows and the braid does not.
 

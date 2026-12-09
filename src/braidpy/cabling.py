@@ -128,6 +128,46 @@ def cable(outer: Braid, inner: Sequence[Braid] | Braid | int) -> Braid:
     return Braid(word, sum(sizes))
 
 
+def cable_each(outer: Braid, inner: Sequence[Braid], times: int) -> Braid:
+    """``outer`` cabled and made ``times`` times over, each bundle's inner
+    braid made once each time, at the start of it: a twisted pair twisting
+    as the braid goes, rather than all at one end
+    (``cable(outer ** times, ...)``, the same braid, its inner braids slid).
+
+    Bundles unlike change places as ``outer`` takes their strands round, so
+    each time the inner braids go where their bundles have gone.
+
+    Args:
+        outer: β, the bundles' braid, made once.
+        inner: What runs in each bundle, by the strand of ``outer`` it
+            starts as: one braid each.
+        times: How many times over.
+
+    Returns:
+        The braid of every strand.
+    """
+    if len(inner) != outer.n_strands:
+        raise ValueError(
+            f"{len(inner)} inner braids for {outer.n_strands} strands: give one each."
+        )
+    now = list(inner)  # by position, as each time begins
+    word: list[int] = []
+    for _ in range(times):
+        word += cable(outer, now).generators
+        now = slid_to_end(outer, now)
+    return Braid(word, sum(b.n_strands for b in inner))
+
+
+def slid_to_end(outer: Braid, inner: Sequence[Braid]) -> list[Braid]:
+    """Inner braids, by the strand of ``outer`` each bundle starts as, slid
+    along their bundles to its end: by the place each bundle ends at.
+
+    ``β ∘ (β₁, …, βₙ) = β ∘ (1, …, 1) · (γ₁ ⊗ … ⊗ γₙ)``, the γ these.
+    """
+    order = outer.perm()  # order[p]: the strand that ends at place p, from 1
+    return [inner[order[place] - 1] for place in range(outer.n_strands)]
+
+
 def _only(braid: Braid, kept: Sequence[int]) -> Braid:
     """The braid of the strands ``kept`` alone (numbered from 1 by where
     they start), the others taken out."""

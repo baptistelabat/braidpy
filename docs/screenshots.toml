@@ -112,6 +112,14 @@ hide = ["about", "section", "topview", ".toolbar"]
 trim = true
 
 [[shot]]
+name = "cabled_plait"
+alt = "A plait of three twisted pairs, made as a braid of braids: each pair in two shades of one colour, twisting round itself as the pairs plait."
+spec = { source = "cabled", word = "1 -2", n_strands = 3, repeat = 6, sizes = "2", inside = "twisted", half_turns = 2 }
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+
+[[shot]]
 name = "woven_jack"
 alt = "Strands woven over a jack, six cubes on a seventh: each strand lying snug on the faces, over and under the strands it crosses."
 spec = { source = "weave", name = "jack" }

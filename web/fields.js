@@ -61,6 +61,59 @@ const FIELDS = {
     { name: "n_strands", label: "How many", kind: "number", min: 2, max: 32 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
   ],
+  // A braid of braids (braidpy.web.cables): every strand of a braid word a
+  // bundle, laid, twisted or braided inside.
+  cabled: [
+    {
+      name: "word",
+      label: "Braid word of the bundles",
+      kind: "textarea",
+      hint: "The braid the bundles make, as a braid word: 1 -2 is a plait of three bundles.",
+    },
+    { name: "n_strands", label: "How many", kind: "number", min: 2, max: 16 },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    {
+      name: "sizes",
+      label: "Strands in each bundle",
+      kind: "text",
+      hint: "2 for every bundle, or one number each, as 1 3 1: a strand alone, or a bundle of up to 6.",
+    },
+    {
+      name: "inside",
+      label: "Inside each bundle",
+      kind: "choice",
+      choices: [
+        ["laid", "Side by side"],
+        ["twisted", "Twisted"],
+        ["braided", "Braided"],
+      ],
+    },
+    {
+      name: "half_turns",
+      label: "Half turns each repeat",
+      kind: "number",
+      min: -12,
+      max: 12,
+      hint: "How far a twisted bundle turns each repeat, the other way below 0: a pair's single crossing is a half turn.",
+    },
+    {
+      name: "inner",
+      label: "Braid word inside",
+      kind: "text",
+      hint: "A braided bundle's own braid word each repeat, on its own strands; a bundle too small for it is laid.",
+    },
+    {
+      name: "where",
+      label: "Made",
+      kind: "choice",
+      choices: [
+        ["each", "Through every repeat"],
+        ["start", "All at the start"],
+        ["end", "All at the end"],
+      ],
+      hint: "The same braid wherever the inside is made, slid along its bundles; the yarns show where.",
+    },
+  ],
   kumihimo: [
     {
       name: "pattern",
