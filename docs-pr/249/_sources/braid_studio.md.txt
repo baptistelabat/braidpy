@@ -111,7 +111,10 @@ The studio has a form and a 3D view.
   other way; a ring goes clockwise from the gear whose name sorts first,
   whichever way the pairs are written. Every gear may also be placed,
   `A@1.5,-2`, to keep the machine as placed rather than laid out. It starts
-  from the machine chosen before, written so.
+  from the machine chosen before, written so. braidpy works out the rest — which way each gear turns, where they
+  meet, how it loads — as {mod}`braidpy.horn_gear.described` says, and
+  says why a graph cannot be a machine: a ring of an odd number of gears,
+  gears in two separate machines.
 
   Or draw it, under the text, which follows as you go. *Snap next to the
   gears placed* ticked, a cross marks each place a gear could go: against a
@@ -130,10 +133,7 @@ The studio has a form and a 3D view.
 
   ```{screenshot} gear_editor
   The twin plait drawn: its middle gear split, a part meshing with each neighbour.
-  ``` braidpy works out the rest — which way each gear turns, where they
-  meet, how it loads — as {mod}`braidpy.horn_gear.described` says, and
-  says why a graph cannot be a machine: a ring of an odd number of gears,
-  gears in two separate machines.
+  ```
 - A braiding machine is drawn from above in the panel, as it starts: its
   gears, the contacts between them and every slot, its carriers on them,
   and its tracks, each in a colour of its own: the closed paths its

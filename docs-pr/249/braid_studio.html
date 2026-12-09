@@ -221,7 +221,10 @@ as you like. The first gear named turns anticlockwise, its neighbours the
 other way; a ring goes clockwise from the gear whose name sorts first,
 whichever way the pairs are written. Every gear may also be placed,
 <code class="docutils literal notranslate"><span class="pre">A&#64;1.5,-2</span></code>, to keep the machine as placed rather than laid out. It starts
-from the machine chosen before, written so.</p>
+from the machine chosen before, written so. braidpy works out the rest — which way each gear turns, where they
+meet, how it loads — as <a class="reference internal" href="reference.html#module-braidpy.horn_gear.described" title="braidpy.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.described</span></code></a> says, and
+says why a graph cannot be a machine: a ring of an odd number of gears,
+gears in two separate machines.</p>
 <p>Or draw it, under the text, which follows as you go. <em>Snap next to the
 gears placed</em> ticked, a cross marks each place a gear could go: against a
 gear already there, a quarter turn apart round it, the square grid of a
@@ -241,13 +244,6 @@ said under the drawing, as braidpy says it.</p>
 </a>
 <figcaption>
 <p><span class="caption-text">The twin plait drawn: its middle gear split, a part meshing with each neighbour. <a class="studio-link reference external" href="../../studio-beta/make.html#source=machine&amp;name=custom&amp;graph=A-Ba+Bb-C+Ba%2BBb&amp;n_slots=4">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
-<div class="legend">
-<div class="highlight-braidpy notranslate"><div class="highlight"><pre><span></span>meet, how it loads — as {mod}`braidpy.horn_gear.described` says, and
-says why a graph cannot be a machine: a ring of an odd number of gears,
-gears in two separate machines.
-</pre></div>
-</div>
-</div>
 </figcaption>
 </figure>
 </li>
