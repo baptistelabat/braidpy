@@ -1694,6 +1694,23 @@ PLAIT_FROM = PLAIT_PERIOD / 24
 #: Heights looked at, drawing the strands; five times as many reading a
 #: word off them, so that no crossing slips between two.
 VIEW_SAMPLES = 4000
+#: The strands' width on the page, in points, and the white edge round
+#: each that hides what passes behind it.
+STRAND_WIDTH, EDGE_WIDTH = 3.0, 4.0
+#: In the picture in depth, how much paler and thinner the farthest part of
+#: a strand is than the nearest, as shares (0 to 1).
+FARTHEST_PALER, FARTHEST_THINNER = 0.55, 0.35
+#: The tube the plait runs in, its radius, and the points its rims are
+#: drawn with.
+TUBE = 1.25 * PLAIT_SWING
+RING_SAMPLES = 120
+#: Where the picture in depth looks from: round the axis, and above, in
+#: degrees; and the sides the views look from.
+SPACE_ANGLE_DEG, SPACE_TILT_DEG = 30.0, 22.0
+#: The strands' width in the picture in depth, in points: thicker than in
+#: the shadows, as strands of yarn.
+SPACE_STRAND_WIDTH = 6.0
+VIEWS_DEG = (0.0, 90.0, 180.0)
 #: Pieces each strand is drawn in, nearest last: short beside the distance
 #: between crossings, few enough for their joins not to show.
 VIEW_PIECES = 100
@@ -1730,21 +1747,36 @@ def _word_seen(angle_deg: float) -> list[int]:
     return braid_word(_plait_seen(angle_deg), VIEW_SAMPLES * 5)
 
 
-def _draw_seen(ax, angle_deg: float) -> None:
-    """The plait's shadow seen from ``angle_deg`` round its axis, hanging
-    down the page: short pieces drawn farthest first, each edged in white,
-    so a nearer strand hides the one behind it."""
+def _screen(point, tilt_deg: float) -> tuple[float, float, float]:
+    """A point of a strand seen (across, along, towards the viewer) put on
+    the page from ``tilt_deg`` above: across, down the page, and its depth."""
+    x, y, z = point
+    tilt = math.radians(tilt_deg)
+    return (x, z * math.cos(tilt) + y * math.sin(tilt), y)
+
+
+def _draw_seen(
+    ax, angle_deg: float, tilt_deg: float = 0.0, shade: bool = False, width: float = 0.0
+) -> None:
+    """The plait seen from ``angle_deg`` round its axis, hanging down the
+    page: flat, its shadow, or from ``tilt_deg`` above.  Short pieces drawn
+    farthest first, each edged in white, so a nearer strand hides the one
+    behind it; with ``shade``, the farther the paler and the thinner, so
+    that the picture reads in depth.  ``width`` is the strands', in points,
+    :data:`STRAND_WIDTH` if not given."""
     from matplotlib.collections import LineCollection
+    from matplotlib.colors import to_rgb
 
     from braidpy.braid_diagram import strand_color
 
+    deepest = PLAIT_SWING + PLAIT_RIDE  # how far a point can be from the axis
     pieces = []
     for index, strand in enumerate(_plait_seen(angle_deg)):
         points = [
             strand.position(strand.length * k / VIEW_SAMPLES)
             for k in range(VIEW_SAMPLES + 1)
         ]
-        screen = [(x, z, y) for x, y, z in points]
+        screen = [_screen(point, tilt_deg) for point in points]
         step = VIEW_SAMPLES // VIEW_PIECES
         # Each piece's colour runs on a little into its neighbours, its white
         # edge not: where a neighbour's edge, drawn after it, cuts into it at
@@ -1766,10 +1798,14 @@ def _draw_seen(ax, angle_deg: float) -> None:
     # One collection, each piece's white edge just before the piece, farthest
     # first: square ends, so an edge hides only what passes behind it.
     segments, colors, widths = [], [], []
-    for _, run, longer, index in pieces:
+    for depth, run, longer, index in pieces:
+        near = (depth / deepest + 1) / 2 if shade else 1.0  # 0 far, 1 near
+        paler = (1 - near) * FARTHEST_PALER
+        color = tuple(c + (1 - c) * paler for c in to_rgb(strand_color(index)))
+        thick = (width or STRAND_WIDTH) * (1 - (1 - near) * FARTHEST_THINNER)
         segments += [run, longer]
-        colors += ["white", strand_color(index)]
-        widths += [7.0, 3.0]
+        colors += ["white", color]
+        widths += [thick + EDGE_WIDTH, thick]
     ax.add_collection(
         LineCollection(segments, colors=colors, linewidths=widths, capstyle="butt")
     )
@@ -1777,6 +1813,73 @@ def _draw_seen(ax, angle_deg: float) -> None:
     ax.set_aspect("equal")
     ax.invert_yaxis()
     ax.axis("off")
+
+
+def _ring(ax, angle_deg: float, tilt_deg: float, z: float) -> None:
+    """The tube's rim, round the axis at height ``z``, dotted."""
+    a = math.radians(angle_deg)
+    rim = []
+    for k in range(RING_SAMPLES + 1):
+        s = 2 * math.pi * k / RING_SAMPLES
+        x, y = TUBE * math.cos(s), TUBE * math.sin(s)
+        seen = (
+            math.cos(a) * x + math.sin(a) * y,
+            -math.sin(a) * x + math.cos(a) * y,
+            z,
+        )
+        rim.append(_screen(seen, tilt_deg)[:2])
+    ax.plot(*zip(*rim), color=MUTED, lw=1, ls=":", zorder=0)
+
+
+def representation_space(png_dir: Path | None) -> None:
+    """The plait in space, from a little above and to one side: its strands
+    in depth, the tube they run in, and the sides the next figure looks
+    from, arrows at its foot."""
+    from braidpy.braid_diagram import strand_color
+
+    angle, tilt = SPACE_ANGLE_DEG, SPACE_TILT_DEG
+    fig, ax = plt.subplots(figsize=(5.2, 7.2))
+    _draw_seen(ax, angle, tilt, shade=True, width=SPACE_STRAND_WIDTH)
+    for z in (0.0, PLAIT_PERIOD):
+        _ring(ax, angle, tilt, z)
+    # The strands' ends, on top: where each starts.
+    for index, strand in enumerate(_plait_seen(angle)):
+        x, y, z = _screen(strand.position(0.0), tilt)
+        ax.plot([x], [y], "o", ms=7, color=strand_color(index), zorder=5)
+    # The sides the next figure looks from, at the foot of the tube.
+    a = math.radians(angle)
+    for view in VIEWS_DEG:
+        v = math.radians(view)
+        toward = (-math.sin(v), math.cos(v))  # where the viewer stands
+
+        def at(r: float, toward=toward) -> tuple[float, float]:
+            x, y = r * toward[0], r * toward[1]
+            seen = (
+                math.cos(a) * x + math.sin(a) * y,
+                -math.sin(a) * x + math.cos(a) * y,
+                PLAIT_PERIOD,
+            )
+            return _screen(seen, tilt)[:2]
+
+        ax.annotate(
+            "",
+            xy=at(1.1 * TUBE),
+            xytext=at(1.9 * TUBE),
+            arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 1.3},
+        )
+        ax.text(*at(2.15 * TUBE), f"{view:.0f}°", ha="center", va="center", fontsize=9)
+    ax.relim()
+    ax.autoscale_view()
+    _save(
+        fig,
+        "representation_space",
+        png_dir,
+        _wrapped(
+            "A plait in space: three strands running down a tube (its rims dotted), "
+            "the farther parts paler. The arrows at its foot are three sides it can "
+            "be looked at from, as the next figure does."
+        ),
+    )
 
 
 def _ends_from_above(ax, angle_deg: float) -> None:
@@ -1797,9 +1900,7 @@ def _ends_from_above(ax, angle_deg: float) -> None:
         xytext=(reach * toward[0], reach * toward[1]),
         arrowprops={"arrowstyle": "-|>", "color": MUTED, "lw": 1.5},
     )
-    ax.add_patch(
-        plt.Circle((0, 0), 1.25 * PLAIT_SWING, fill=False, color=MUTED, ls=":")
-    )
+    ax.add_patch(plt.Circle((0, 0), TUBE, fill=False, color=MUTED, ls=":"))
     # The plane the shadow falls on, beyond the braid, and each end carried
     # onto it straight away from the viewer.
     across = (math.cos(a), math.sin(a))
@@ -1833,7 +1934,7 @@ def representation_views(png_dir: Path | None) -> None:
     from braidpy import Braid
     from braidpy.conjugacy import are_conjugate
 
-    angles = (0.0, 90.0, 180.0)
+    angles = VIEWS_DEG
     braids = [Braid(_word_seen(a), 3) for a in angles]
     # Not even as many crossings from every side.
     assert len({len(b.generators) for b in braids}) > 1
@@ -1923,6 +2024,7 @@ def main() -> int:
     ashley_shapes(args.png)
     ashley_grids(args.png)
     print("braid representations:")
+    representation_space(args.png)
     representation_views(args.png)
     print("braid algebra:")
     algebra_group(args.png)
@@ -1934,7 +2036,7 @@ def main() -> int:
     algebra_conjugate_repeated(args.png)
     conjugate_view_turned(args.png)
     algebra_cabling(args.png)
-    print("\n25 figures written to docs/source/")
+    print("\n26 figures written to docs/source/")
     return 0
 
 
