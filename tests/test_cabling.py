@@ -133,10 +133,10 @@ def test_ashleys_duplex_sinnet_is_one_strand_laid_double():
         ([1, -2], 3, None),
     ],
 )
-def test_a_braid_is_so_many_half_turns_of_its_strands_or_none(word, k, turns):
-    from braidpy.cabling import half_turns
+def test_a_braid_is_so_many_half_twist_power_of_its_strands_or_none(word, k, turns):
+    from braidpy.cabling import half_twist_power
 
-    assert half_turns(Braid(word, k)) == turns
+    assert half_twist_power(Braid(word, k)) == turns
 
 
 @pytest.mark.parametrize(
