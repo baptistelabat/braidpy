@@ -17,6 +17,13 @@ What changed in each release of braidpy.
   graph, as `A@1.5,-2`, keeps the machine as placed rather than laid out,
   each contact where its neighbour lies (`machine_from_graph`), and is
   written back so (`graph_of`). Braid Studio's own machine takes it too.
+- Cabling, braids of braids (`braidpy.cabling`): every strand of a braid
+  made a bundle of strands, laid side by side, twisted or braided inside,
+  `β ∘ (β₁, …, βₙ)` (`cable`); and the bundles found again in a braid made so
+  (`find_cabling`). Braid Studio's card says when a braid is a cable: its
+  outer braid, to make on its own, and what runs in each bundle. Ashley's
+  #2972, the parallel double flat sinnet, is in the catalogue, made as the
+  plait laid double; as a braid it is #2971.
 - The documentation introduces its subjects with pictures of Braid Studio:
   the front page, the plait and its card, a kumihimo disk, the marudai,
   Ashley's stand and a sinnet from its shape, a braiding machine, the lace
@@ -116,6 +123,9 @@ What changed in each release of braidpy.
   those moments, crossed at once, and some crossings were lost. The
   catalogue's words are unchanged, but for the tubular braider of 12's,
   the same braid with its commuting crossings in another order.
+- `Braid.is_reducible` follows the round curve through the normal form's
+  factors, wherever they carry it: a cable, whose bundles go round the
+  braid and come back, was said to be pseudo-Anosov.
 - Braid Studio draws a braid before saying which of periodic, reducible or
   pseudo-Anosov it is. Classifying some braids of a few dozen crossings
   takes seconds natively and a minute in the browser, and the braid waited

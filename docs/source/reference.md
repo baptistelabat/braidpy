@@ -53,6 +53,10 @@ Braid words, their notations, operations and properties.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.cabling
+   :members:
+   :show-inheritance:
+
 .. automodule:: braidpy.band_canonical_form
    :members:
    :show-inheritance:

@@ -69,6 +69,14 @@ export function describe(result, seconds) {
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
     ["Full twists", info.garside && info.garside.full_twists],
+    // Each strand of another braid made a bundle (braidpy.cabling): the
+    // braid of the bundles, to make on its own, and what runs inside each.
+    ["Cabled", info.cabled && cabledText(info.cabled)],
+    ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
+    [
+      "Inner braids",
+      info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
+    ],
     ["Word", info.word, { layout: "row" }],
     ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
@@ -97,7 +105,7 @@ export function describe(result, seconds) {
       element.textContent = text;
       element.title = text;
       detail.append(element);
-      if (code.layout) detail.append(wordActions(text, code.layout, info.n_strands));
+      if (code.layout) detail.append(wordActions(text, code.layout, code.strands ?? info.n_strands));
     } else {
       detail.textContent = value;
     }
@@ -284,6 +292,16 @@ export function showMaking(making) {
 
 // A braid's own word, to make again as a braid word — the same braid — or
 // to copy.
+// A cable in words: its outer braid's strands, each made of how many,
+// side by side or braided inside.
+function cabledText({ n, sizes, laid }) {
+  const alike = sizes.every((k) => k === sizes[0]);
+  const how = laid ? "side by side" : "braided";
+  return alike
+    ? `${n} strands, each made of ${sizes[0]} ${how}`
+    : `${n} strands, made of ${sizes.join(" ")} ${how}`;
+}
+
 function wordActions(word, layout, strands) {
   const actions = document.createElement("span");
   actions.className = "actions";

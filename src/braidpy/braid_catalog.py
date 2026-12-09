@@ -246,21 +246,30 @@ def double_flat3(
     of two or three parallel round cords are used, instead of single
     strands, a distinctive sinnet results"
 
-    ABOK 2972, its parallel twin, is not made yet: "In this sinnet the
-    strands are double and parallel. The effect is very different from the
-    last, in which the edges were turned."
+    ABOK 2972, its parallel twin: "In this sinnet the strands are double
+    and parallel. The effect is very different from the last, in which the
+    edges were turned."  It is the plait cabled, each strand a pair laid
+    side by side (:func:`braidpy.cabling.cable`).  As braids the two are the
+    same: 2971 turns each pair over at one edge and back at the other, a
+    half twist and its undoing, which the ribbon shows and the braid does
+    not.
 
     Args:
-        parallel: ABOK 2972 rather than 2971: not made yet.
+        parallel: ABOK 2972 rather than 2971.
         draw: Draw the braid as it is made (the default); False only builds it.
 
     Returns:
         Braid: the braid object describing the single step to realize the braid
         n: the number of iterations to get back to initial order of strands
     """
-    if parallel:
-        raise NotImplementedError("ABOK 2972, the parallel double flat sinnet")
     n = 3
+    if parallel:
+        from braidpy.cabling import cable
+
+        b = cable((a(1) * a(-2).n(n)) ** n, 2)
+        if draw:
+            b.draw()
+        return b, n
     n_multiple = 2
     step: Braid = a(1)
     for i in range(n_multiple):
@@ -522,8 +531,8 @@ class AshleyPlat:
 
 
 #: The plat sinnets of *The Ashley Book of Knots* (chapter 38) made as its
-#: text says, by number.  Left out: those of doubled strands (#2972,
-#: #2978, coachwhipping #3015, #3016), the "trick" sinnet #2993, #2979
+#: text says, by number.  Left out: those of doubled strands (#2978,
+#: coachwhipping #3015, #3016; #2971 and #2972 are made as such), the "trick" sinnet #2993, #2979
 #: (#2976 made another way, the same braid), and the round sinnets worked
 #: turning in the hand (#3021 on), which are ring words.
 ASHLEY_PLATS: dict[int, AshleyPlat] = {
@@ -697,6 +706,11 @@ CATALOG: dict[str, Entry[Braid]] = {
         "Double flat sinnet of 3 (ABOK 2971)",
         lambda: double_flat3(draw=False)[0],
         (ashley(2971),),
+    ),
+    "double_flat3_parallel": Entry(
+        "Parallel double flat sinnet of 3 (ABOK 2972)",
+        lambda: double_flat3(parallel=True, draw=False)[0],
+        (ashley(2972),),
     ),
     "square4": Entry(
         "Square sinnet of 4 (ABOK 2999)",
