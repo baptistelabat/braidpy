@@ -109,8 +109,9 @@ The studio has a form and a 3D view.
   (two plaits side by side), in as many parts as wanted. Gears may be named
   as you like. The first gear named turns anticlockwise, its neighbours the
   other way; a ring goes clockwise from the gear whose name sorts first,
-  whichever way the pairs are written. It starts from the machine chosen
-  before, written so. braidpy works out the rest — which way each gear turns, where they
+  whichever way the pairs are written. Every gear may also be placed,
+  `A@1.5,-2`, to keep the machine as placed rather than laid out. It starts
+  from the machine chosen before, written so. braidpy works out the rest — which way each gear turns, where they
   meet, how it loads — as {mod}`braidpy.horn_gear.described` says, and
   says why a graph cannot be a machine: a ring of an odd number of gears,
   gears in two separate machines.
