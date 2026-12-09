@@ -103,12 +103,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
-- A ring of gears' braid is read from just off its centre, as its ring
-  word round an axis already was: carriers in line with the exact centre
-  at one moment, by the machine's symmetry, crossed at once and some
-  crossings were lost. The triaxial braider of 16's ring word was another
-  braid; the tubular braiders' words are the same braids, their commuting
-  crossings in another order.
+- A ring of gears' braid is read from carriers sampled half a sample
+  late, between the moments a step starts: on a symmetric machine, as a
+  square of gears placed by hand, carriers come in line with the centre at
+  those moments, crossed at once, and some crossings were lost. The
+  catalogue's words are unchanged, but for the tubular braider of 12's,
+  the same braid with its commuting crossings in another order.
 - Braid Studio draws a braid before saying which of periodic, reducible or
   pseudo-Anosov it is. Classifying some braids of a few dozen crossings
   takes seconds natively and a minute in the browser, and the braid waited

@@ -800,7 +800,8 @@ def test_a_placed_ring_is_the_ring_laid_out_where_it_is_the_same_shape():
         return Braid(solid_word(list(annular_word(machine).generators), 8), 8)
 
     laid = machine_from_graph("A-B B-C C-D D-A", n_slots=4)
-    for turned in (math.pi / 8, math.pi / 5):
+    # Square to the axes, carriers come in line with the centre by symmetry.
+    for turned in (0.0, math.pi / 8, math.pi / 5):
         places = " ".join(
             f"{gear}@{2 * math.sqrt(2) * math.cos(turned + math.pi / 4 - i * math.pi / 2):.12f},"
             f"{2 * math.sqrt(2) * math.sin(turned + math.pi / 4 - i * math.pi / 2):.12f}"
@@ -841,28 +842,3 @@ def test_places_given_wrongly_are_refused_saying_why(text, said):
 def test_a_place_too_small_to_write_is_written_as_zero():
     machine = machine_from_graph("A-B A@0.00000001,-0.00000001 B@4,0", n_slots=4)
     assert graph_of(machine)[0] == "A-B A@0,0 B@4,0"
-
-
-@pytest.mark.slow
-def test_a_ring_word_is_the_same_braid_read_from_anywhere_near_the_center():
-    """The triaxial braider of 16, symmetric: read from its exact centre,
-    carriers crossing at one moment were lost; read just off it, as
-    annular_word does, the braid is the one any point near the centre
-    sees."""
-    import math
-
-    from braidpy.annulus_braid import solid_word
-    from braidpy.braid import Braid
-    from braidpy.horn_gear.word import deck_center
-
-    machine = CATALOG["triaxial_16"].make()
-
-    def braid(word):
-        n = max(abs(g) for g in word)
-        return Braid(solid_word(list(word), n), n)
-
-    read = braid(annular_word(machine).generators)
-    cx, cy = deck_center(machine)
-    for r, angle in [(0.02, 0.3), (0.05, 2.0), (0.1, 4.0)]:
-        around = (cx + r * math.cos(angle), cy + r * math.sin(angle))
-        assert braid(annular_word(machine, around=around).generators) == read

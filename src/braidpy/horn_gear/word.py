@@ -78,6 +78,7 @@ def _trajectories(
     n_steps: int | None,
     n_substeps: int,
     scale: float,
+    late: float = 0.0,
 ):
     """Carrier positions in the deck plane, one cycle by default — as long as
     this loading takes to be back as it started
@@ -100,6 +101,7 @@ def _trajectories(
         carrier_positions=carriers,
         n_substeps=n_substeps,
         scale=scale,
+        late=late,
     )
     axials = getattr(machine, "axials", ())
     if not axials:
@@ -282,7 +284,11 @@ def annular_word(
         The crossings, and how far each carrier wound round the centre.
 
     """
-    tracks = _trajectories(machine, carriers, n_steps, n_substeps, scale)
+    # Each sample a little late, between the moments a step starts, when a
+    # machine's symmetry puts carriers in line with the point: read at such
+    # a moment, they cross at once, more than one crossing to a sample, and
+    # some are lost.  The period read is the same, a little later.
+    tracks = _trajectories(machine, carriers, n_steps, n_substeps, scale, late=_LATE)
     if around is None:
         around = deck_center(machine, scale=scale)
 
@@ -291,15 +297,6 @@ def annular_word(
     offsets = (
         np.column_stack([tracks.xy[cid][:, 0] - around[0] for cid in ids]),
         np.column_stack([tracks.xy[cid][:, 1] - around[1] for cid in ids]),
-    )
-    # Read from just off the point, as ring_word reads round its axis:
-    # carriers in line with the point itself at one moment, by the
-    # machine's symmetry, would cross at once, more than one crossing to a
-    # sample, and some be lost.
-    clearance = float(np.hypot(*offsets).min())
-    offsets = (
-        offsets[0] - _OFF_AXIS * clearance * math.cos(_ASKEW),
-        offsets[1] - _OFF_AXIS * clearance * math.sin(_ASKEW),
     )
     radius = np.hypot(offsets[0], offsets[1])
     angle = np.unwrap(np.arctan2(offsets[1], offsets[0]), axis=0)
@@ -336,6 +333,10 @@ def annular_word(
 # small no two strands at different angles change order, the same at both
 # ends of a period, the carriers being where they were.
 _LEVEL_TURNS = 1e-6
+# How late a ring of gears' carriers are sampled to read its braid round
+# its centre, as a share of a sample (annular_word): halfway between
+# samples, at no moment its symmetry puts carriers in line.
+_LATE = 0.5
 # The axis is read from a point this fraction of its clearance away, in a
 # direction along no line of the machine's symmetry (_ASKEW radians): no
 # strand comes nearer the axis than its clearance, so the braid round the
