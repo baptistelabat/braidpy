@@ -190,3 +190,18 @@ def test_conjugators_take_the_braid_to_each_of_its_summit_conjugates():
     braid = Braid([1, 2, -1, 3, 2, -3, 1], 4)
     for (twists, factors), start in summit_conjugators(braid).items():
         assert start.inverse() * braid * start == Braid(_word((twists, factors), 4), 4)
+
+
+@pytest.mark.parametrize("conjugator", [[2], [2, -4, 3]])
+def test_a_cable_whose_outer_braid_moves_its_bundles_is_found_among_its_conjugates(
+    conjugator,
+):
+    """The plait laid double once, not a pure braid: each pair ends where
+    another began, and is found all the same, from a start of a crossing or
+    two rather than the super summit set's long one."""
+    braid = Braid(conjugator, 6) * cable(Braid([1, -2], 3), 2)
+    braid = braid * Braid(conjugator, 6).inverse()
+    found = find_cabling(braid, conjugates=True)
+    assert found is not None and found.sizes == (2, 2, 2)
+    assert found.whole() == braid
+    assert found.start is not None and len(found.start.generators) <= 2
