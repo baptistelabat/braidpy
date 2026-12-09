@@ -115,6 +115,9 @@ class Cabled(TypedDict):
     inner: list[str]
     laid: bool
     inside: str
+    # The braid it is found in, read from where this word ends: "" for the
+    # word's own start (Cabling.start).
+    start: str
 
 
 class Info(TypedDict, total=False):

@@ -39,7 +39,7 @@ are round where the braid's word starts, as a word made as a cable is.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 
 from braidpy.braid import Braid
@@ -49,10 +49,13 @@ from braidpy.braid import Braid
 class Cabling:
     """A braid as β ∘ (β₁, …, βₙ): ``outer``, of n strands, its bundles'
     braid, and ``inner``, what runs in each bundle, by the strand of
-    ``outer`` it starts as."""
+    ``outer`` it starts as.  Found in the braid read from another starting
+    point, ``start``: the braid is ``start · β ∘ (β₁, …, βₙ) · start⁻¹``;
+    None where it is so as written."""
 
     outer: Braid
     inner: tuple[Braid, ...]
+    start: Braid | None = None
 
     @property
     def sizes(self) -> tuple[int, ...]:
@@ -78,6 +81,11 @@ class Cabling:
     def braid(self) -> Braid:
         """The braid of every strand: :func:`cable` of the two."""
         return cable(self.outer, self.inner)
+
+    def whole(self) -> Braid:
+        """The braid it was found in: :meth:`braid`, read from ``start``."""
+        made = self.braid()
+        return made if self.start is None else self.start * made * self.start.inverse()
 
 
 def half_turns(braid: Braid) -> int | None:
@@ -208,9 +216,14 @@ def _only(braid: Braid, kept: Sequence[int]) -> Braid:
     return braid
 
 
-def find_cabling(braid: Braid, sizes: Optional[Sequence[int]] = None) -> Cabling | None:
+def find_cabling(
+    braid: Braid,
+    sizes: Optional[Sequence[int]] = None,
+    conjugates: bool = False,
+    limit: int | None = 200,
+) -> Cabling | None:
     """The braid as β ∘ (β₁, …, βₙ), its bundles of strands neighbours
-    where its word starts.
+    where its word starts, or, asked, where it starts elsewhere.
 
     Every bundle's first strand alone makes the outer braid; the braid with
     that cabled out of it must then leave each bundle to itself, its inner
@@ -220,19 +233,48 @@ def find_cabling(braid: Braid, sizes: Optional[Sequence[int]] = None) -> Cabling
     taken as bundles of one: the fewest bundles are given, alike if they
     can be.
 
+    Its bundles' strands may be apart where the word starts, and come
+    together read from another point: a conjugate of the braid, the same
+    braid made from elsewhere.  A braid repeated is tried from each point of
+    its repeat, cheaply.  With ``conjugates``, every braid of its super
+    summit set is tried, from the round curves each keeps (Benardete,
+    Gutiérrez and Nitecki: a reducible braid has such a conjugate there,
+    :meth:`braidpy.braid.Braid.is_reducible`) — exponential at worst, and so
+    up to ``limit`` braids.  The cabling found elsewhere says where it
+    starts (:attr:`Cabling.start`).
+
     Args:
         braid: The braid.
-        sizes: How many strands each bundle has, left to right; if not
-            given, every way of grouping its strands is tried, the fewest
-            bundles first — up to :data:`MOST_STRANDS_GROUPED` strands; past
-            them, only bundles all alike.
+        sizes: How many strands each bundle has, left to right, as the word
+            starts; if not given, every way of grouping its strands is
+            tried, the fewest bundles first — up to
+            :data:`MOST_STRANDS_GROUPED` strands; past them, only bundles
+            all alike.
+        conjugates: Whether to look in the braid's super summit set too.
+        limit: The most braids of the super summit set to look through;
+            None for no limit.
 
     Returns:
-        Its cabling; None if it is none with bundles of more than one strand
-        and more than one bundle.
+        Its cabling, with the fewest bundles found; None if it is none with
+        bundles of more than one strand and more than one bundle.
+
+    Raises:
+        braidpy.conjugacy.SuperSummitSetTooLarge: With ``conjugates``, if
+            the super summit set has more than ``limit`` braids.
     """
     if sizes is not None:
         return _cabled_as(braid, list(sizes))
+    best = _as_written(braid)
+    for start, read in _rotations(braid):
+        best = _fewer(best, _as_written(read), start)
+    if conjugates and (best is None or len(best.inner) > 2):
+        best = _in_summit(braid, best, limit)
+    return best
+
+
+def _as_written(braid: Braid) -> Cabling | None:
+    """The cabling with the fewest bundles, neighbours where the word
+    starts."""
     ends = braid.perm()
     for grouping in _groupings(braid.n_strands):
         if _ends_together(ends, grouping):
@@ -240,6 +282,82 @@ def find_cabling(braid: Braid, sizes: Optional[Sequence[int]] = None) -> Cabling
             if found is not None:
                 return found
     return None
+
+
+def _fewer(
+    best: Cabling | None, found: Cabling | None, start: Braid
+) -> Cabling | None:
+    """``found``, read from ``start``, if it has fewer bundles than
+    ``best``."""
+    if found is None or (best is not None and len(found.inner) >= len(best.inner)):
+        return best
+    return replace(found, start=start)
+
+
+def _rotations(braid: Braid) -> list[tuple[Braid, Braid]]:
+    """The braid read from each point of its repeating unit but the first:
+    ``(p, q p … q p)`` for the unit ``p q``, the braid being ``p · (q p)ʳ ·
+    p⁻¹``."""
+    from braidpy.pure_braid import repeating_unit
+
+    unit = repeating_unit(braid.generators)
+    times = len(braid.generators) // len(unit) if unit else 0
+    n = braid.n_strands
+    return [
+        (Braid(unit[:k], n), Braid((unit[k:] + unit[:k]) * times, n))
+        for k in range(1, len(unit))
+    ]
+
+
+def _in_summit(braid: Braid, best: Cabling | None, limit: int | None) -> Cabling | None:
+    """The cabling with the fewest bundles among the braid's conjugates in
+    its super summit set, from the round curves each keeps: bundles of
+    neighbours that come back together, through ``Δ^p`` and every factor
+    (:func:`braidpy.braid._round_back`)."""
+    from braidpy.braid import _round_back
+    from braidpy.conjugacy import _word, summit_conjugators
+
+    n = braid.n_strands
+    for (twists, factors), start in summit_conjugators(braid, limit).items():
+        blocks = [
+            (first, last)
+            for first in range(n - 1)
+            for last in range(first + 1, n)
+            if not (first == 0 and last == n - 1)
+            and _round_back(set(range(first, last + 1)), twists, factors, n)
+        ]
+        if not blocks:
+            continue
+        read = Braid(_word((twists, factors), n), n)
+        for grouping in _block_groupings(blocks, n):
+            if best is not None and len(grouping) >= len(best.inner):
+                continue
+            best = _fewer(best, _cabled_as(read, grouping), start)
+        if best is not None and len(best.inner) == 2:
+            break
+    return best
+
+
+def _block_groupings(blocks: list[tuple[int, int]], n: int) -> list[list[int]]:
+    """Ways of grouping n strands into bundles each one of ``blocks``
+    (first and last strand, from 0) or a strand alone, the bundles apart:
+    the fewest bundles first."""
+    found: set[tuple[int, ...]] = set()
+
+    def grow(at: int, sizes: tuple[int, ...]) -> None:
+        if at == n:
+            found.add(sizes)
+            return
+        grow(at + 1, sizes + (1,))
+        for first, last in blocks:
+            if first == at:
+                grow(last + 1, sizes + (last - first + 1,))
+
+    grow(0, ())
+    return sorted(
+        (list(s) for s in found if 1 < len(s) < n),
+        key=lambda s: (len(s), s),
+    )
 
 
 #: The most strands whose every grouping into bundles :func:`find_cabling`

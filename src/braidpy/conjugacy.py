@@ -59,6 +59,7 @@ __all__ = [
     "are_conjugate",
     "same_braid",
     "same_pattern",
+    "summit_conjugators",
     "super_summit_set",
 ]
 
@@ -102,32 +103,43 @@ def _conjugated(x: NormalForm, u: Permutation) -> NormalForm:
     return left_weighted(p - 1, (first, *factors, u))
 
 
-def _cycled(x: NormalForm) -> NormalForm:
+# A conjugating braid, as a word: ``y = c⁻¹ x c`` with ``c`` this.
+Conjugator = list[int]
+
+
+def _cycled(x: NormalForm) -> tuple[NormalForm, Conjugator]:
+    """``A_1`` taken round to the end: conjugated by ``τ^p(A_1)``."""
     p, factors = x
     if not factors:
-        return x
-    return left_weighted(p, (*factors[1:], _turned(factors[0], p)))
+        return x, []
+    first = _turned(factors[0], p)
+    return left_weighted(p, (*factors[1:], first)), permutation_word(first)
 
 
-def _decycled(x: NormalForm) -> NormalForm:
+def _decycled(x: NormalForm) -> tuple[NormalForm, Conjugator]:
+    """``A_r`` taken round to the front: conjugated by ``A_r⁻¹``."""
     p, factors = x
     if not factors:
-        return x
-    return left_weighted(p, (_turned(factors[-1], p), *factors[:-1]))
+        return x, []
+    last = factors[-1]
+    word = [-g for g in reversed(permutation_word(last))]
+    return left_weighted(p, (_turned(last, p), *factors[:-1])), word
 
 
-def _summit(x: NormalForm, step, better) -> NormalForm:
+def _summit(x: NormalForm, step, better) -> tuple[NormalForm, Conjugator]:
     """Step on until no step makes it better: once a step has come back to a
-    braid already seen, none will (Elrifai–Morton)."""
+    braid already seen, none will (Elrifai–Morton).  With what conjugates
+    ``x`` to where it stopped."""
     seen = {x}
+    taken: Conjugator = []
     while True:
-        y = step(x)
+        y, by = step(x)
         if better(y, x):
             seen = {y}
         elif y in seen:
-            return x
+            return x, taken
         seen.add(y)
-        x = y
+        x, taken = y, taken + by
 
 
 def _inf(x: NormalForm) -> int:
@@ -138,10 +150,11 @@ def _sup(x: NormalForm) -> int:
     return x[0] + len(x[1])
 
 
-def _in_summit(x: NormalForm) -> NormalForm:
-    """A conjugate in the super summit set."""
-    x = _summit(x, _cycled, lambda y, z: _inf(y) > _inf(z))
-    return _summit(x, _decycled, lambda y, z: _sup(y) < _sup(z))
+def _in_summit(x: NormalForm) -> tuple[NormalForm, Conjugator]:
+    """A conjugate in the super summit set, and what conjugates ``x`` to it."""
+    x, first = _summit(x, _cycled, lambda y, z: _inf(y) > _inf(z))
+    x, then = _summit(x, _decycled, lambda y, z: _sup(y) < _sup(z))
+    return x, first + then
 
 
 def _inversions(a: Permutation) -> set[tuple[int, int]]:
@@ -216,12 +229,37 @@ def super_summit_set(braid: Braid, limit: int | None = 10000) -> set[NormalForm]
     Raises:
         SuperSummitSetTooLarge: if it has more than ``limit`` braids.
     """
-    return _search(_in_summit(_normal_form(braid)), braid.n_strands, limit)
+    return set(summit_conjugators(braid, limit))
 
 
-def _search(start: NormalForm, n: int, limit: int | None) -> set[NormalForm]:
+def summit_conjugators(
+    braid: Braid, limit: int | None = 10000
+) -> dict[NormalForm, Braid]:
+    """Every conjugate of a braid in its super summit set, each with a braid
+    ``c`` that conjugates the braid to it: the conjugate is ``c⁻¹ · braid ·
+    c``, the braid read from another starting point.
+
+    Args:
+        braid: The braid.
+        limit: The most braids to find; None for no limit.
+
+    Returns:
+        Each conjugate, in left normal form, and its conjugating braid.
+
+    Raises:
+        SuperSummitSetTooLarge: if it has more than ``limit`` braids.
+    """
+    n = braid.n_strands
+    start, taken = _in_summit(_normal_form(braid))
+    words = _search(start, n, limit)
+    return {x: Braid(taken + word, n) for x, word in words.items()}
+
+
+def _search(start: NormalForm, n: int, limit: int | None) -> dict[NormalForm, Conjugator]:
+    """The super summit set from ``start``, each braid with what conjugates
+    ``start`` to it."""
     atoms = [_swap(n, i) for i in range(1, n)]
-    found = {start}
+    found: dict[NormalForm, Conjugator] = {start: []}
     queue = deque([start])
     while queue:
         x = queue.popleft()
@@ -229,7 +267,7 @@ def _search(start: NormalForm, n: int, limit: int | None) -> set[NormalForm]:
         for u in {_minimal(x, inverse, a) for a in atoms}:
             y = _conjugated(x, u)
             if y not in found:
-                found.add(y)
+                found[y] = found[x] + permutation_word(u)
                 if limit is not None and len(found) > limit:
                     raise SuperSummitSetTooLarge(
                         f"more than {limit} braids in the super summit set"
@@ -256,7 +294,7 @@ def are_conjugate(a: Braid, b: Braid, limit: int | None = 10000) -> bool:
     if a.n_strands != b.n_strands:
         return False
     n = a.n_strands
-    x, y = _in_summit(_normal_form(a)), _in_summit(_normal_form(b))
+    x, y = _in_summit(_normal_form(a))[0], _in_summit(_normal_form(b))[0]
     if (_inf(x), _sup(x)) != (_inf(y), _sup(y)):
         return False
     return y in _search(x, n, limit)
