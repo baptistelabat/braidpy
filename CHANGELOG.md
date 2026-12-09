@@ -121,6 +121,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Braid diagrams (`Braid.plot`, `draw_diagram`) draw the console's yellow
+  strand in goldenrod, which can be seen on a white page. `draw_diagram`
+  takes a colour for each strand (`colors`), and a cable's bundles get
+  their shades from `utils.bundle_colors`.
 - Packages add to braidpy's catalogues under the entry point group
   `braidpy.catalogs`, as braidpy's names are spelled. The group's name
   before, `braidpy.catalogues`, is still read, with a `DeprecationWarning`,
@@ -187,6 +191,10 @@ What changed in each release of braidpy.
 
 ### Documentation
 
+- The braid algebra page has a figure for each section, drawn by
+  `scripts/gen_docs_figures.py`, which checks the claim each one
+  illustrates: the group, Artin's relations, a handle reduced to nothing,
+  a word shortened, the twists, a conjugate, and the plait laid double.
 - A release is made by `make release` (`scripts/release.sh`): from an
   up-to-date `main`, with `pyproject.toml`, `server.json` and
   `CHANGELOG.md` agreeing on the version and no tag of it yet, it tags and

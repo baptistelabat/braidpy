@@ -1369,10 +1369,19 @@ def ashley_grids(png_dir: Path | None) -> None:
     )
 
 
-def _diagrams(panels: Sequence[tuple], between: Sequence[str]) -> object:
+#: What a band behind a stretch of a braid diagram is shaded in.
+BAND = "#fde68a"
+
+
+def _diagrams(
+    panels: Sequence[tuple],
+    between: Sequence[str],
+    bands: Sequence[tuple[int, int] | None] = (),
+) -> object:
     """Braid diagrams side by side, each ``(caption, braid)`` or ``(caption,
-    braid, colors)``, a sign between each and the next (``=``, ``→``); the
-    figure."""
+    braid, colors)``, a sign between each and the next (``=``, ``→``), and
+    behind each, if given, a band over its crossings ``(first, last)``,
+    from 0; the figure."""
     from braidpy.braid_diagram import draw_diagram, strand_color
 
     sizes = [(panel[1].n_strands, max(len(panel[1].generators), 1)) for panel in panels]
@@ -1401,6 +1410,9 @@ def _diagrams(panels: Sequence[tuple], between: Sequence[str]) -> object:
             ax.set_aspect("equal")
             ax.axis("off")
         ax.set_ylim(tall * 1.05, -0.1 * tall)
+        band = bands[k] if k < len(bands) else None
+        if band is not None:
+            ax.axhspan(band[0], band[1] + 1, color=BAND, zorder=0, lw=0)
         ax.set_title(caption, fontsize=11, pad=8)
         if k < len(between):
             ax.annotate(
@@ -1474,22 +1486,51 @@ def algebra_relations(png_dir: Path | None) -> None:
 
 
 def algebra_handle(png_dir: Path | None) -> None:
-    """A handle, σ₁ … σ₁⁻¹ with only σ₂ between, and the same braid with the
-    handle reduced: its ends' crossing taken out, what was between them
-    conjugated round."""
+    """A trivial braid reduced to nothing: its handle, σ₁ … σ₁⁻¹ with only
+    σ₂ between, shaded; the handle reduced, what replaces it shaded; the
+    crossings that then meet their inverses cancelled."""
     from braidpy import Braid
+    from braidpy.handles_reduction import dehornoy_handle_indices, reduce_handle
+    from braidpy.shortening import free_reduced
 
-    handle = Braid([1, 2, -1], 3)
-    reduced = Braid([-2, 1, 2], 3)
-    assert handle == reduced
+    word = [1, 2, 1, -2, -1, -2]  # σ₁σ₂σ₁ (σ₂σ₁σ₂)⁻¹, the braid relation
+    assert Braid(word, 3).is_trivial()
+    found = dehornoy_handle_indices(word)
+    assert found is not None
+    i, j = found
+    reduced = (
+        word[:i] + [int(g) for g in reduce_handle(word[i : j + 1])] + word[j + 1 :]
+    )
+    assert len(free_reduced(reduced)) == 0
+
+    def written(w: list[int]) -> str:
+        return Braid(w, 3).format()
+
     _save(
-        _diagrams([("σ₁σ₂σ₁⁻¹", handle), ("σ₂⁻¹σ₁σ₂", reduced)], ["="]),
+        _diagrams(
+            [
+                (
+                    written(word[:i])
+                    + "·["
+                    + written(word[i : j + 1])
+                    + "]·"
+                    + written(word[j + 1 :]),
+                    Braid(word, 3),
+                ),
+                (written(reduced), Braid(reduced, 3)),
+                ("1", Braid([], 3)),
+            ],
+            ["→", "→"],
+            # The handle, and what it is reduced to.
+            [(i, j), (i, j + len(reduced) - len(word))],
+        ),
         "algebra_handle",
         png_dir,
         _wrapped(
-            "A handle: σ₁ and σ₁⁻¹ with only σ₂ between. Reduced, the σ₁s go and "
-            "the σ₂ between becomes σ₂⁻¹σ₁σ₂. Repeated until no handle is left, "
-            "the word is empty exactly when the braid is trivial."
+            "Handle reduction, on a word for the trivial braid. Its handle, in "
+            "brackets and shaded: σ₁ and σ₁⁻¹ with only σ₂ between, the blue strand "
+            "moving one place left and back. Reduced, the σ₁s go and the σ₂⁻¹ between becomes "
+            "σ₂⁻¹σ₁⁻¹σ₂; each crossing then meets its inverse, and nothing is left."
         ),
     )
 
