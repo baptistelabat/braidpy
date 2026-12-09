@@ -371,6 +371,8 @@ export const catalogs = {
 "{#} strands, each made of {#} braided": "{} brins, chacun fait de {} tressés",
 "{#} strands, made of {} side by side": "{} brins, faits de {} côte à côte",
 "{#} strands, made of {} braided": "{} brins, faits de {} tressés",
+"{#} strands, each made of {#} twisted": "{} brins, chacun fait de {} torsadés",
+"{#} strands, made of {} twisted": "{} brins, faits de {} torsadés",
 "Kind": "Nature",
 "periodic": "périodique",
 "reducible": "réductible",

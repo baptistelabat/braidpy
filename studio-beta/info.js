@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=76c2106b53";
-import { englishText, tr } from "./i18n.js?v=76c2106b53";
-import { $, round } from "./page.js?v=76c2106b53";
-import { lastResult } from "./scene.js?v=76c2106b53";
-import { widestAcross } from "./section.js?v=76c2106b53";
-import { writeSpec } from "./spec.js?v=76c2106b53";
-import { pending, submit, worker } from "./workers.js?v=76c2106b53";
+import { catalog } from "./fields.js?v=c6373a590c";
+import { englishText, tr } from "./i18n.js?v=c6373a590c";
+import { $, round } from "./page.js?v=c6373a590c";
+import { lastResult } from "./scene.js?v=c6373a590c";
+import { widestAcross } from "./section.js?v=c6373a590c";
+import { writeSpec } from "./spec.js?v=c6373a590c";
+import { pending, submit, worker } from "./workers.js?v=c6373a590c";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -312,9 +312,9 @@ export function showMaking(making) {
 // to copy.
 // A cable in words: its outer braid's strands, each made of how many,
 // side by side or braided inside.
-function cabledText({ n, sizes, laid }) {
+function cabledText({ n, sizes, laid, inside }) {
   const alike = sizes.every((k) => k === sizes[0]);
-  const how = laid ? "side by side" : "braided";
+  const how = { laid: "side by side", twisted: "twisted", braided: "braided" }[inside ?? (laid ? "laid" : "braided")];
   return alike
     ? `${n} strands, each made of ${sizes[0]} ${how}`
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;
