@@ -8,7 +8,7 @@ import pytest
 
 from braidpy.braid import Braid
 from braidpy.braid_catalog import double_flat3
-from braidpy.cabling import Cabling, cable, find_cabling, side_by_side
+from braidpy.cabling import Cabling, cable, find_cabling, side_by_side, slid_to_end
 
 PLAIT = Braid([1, -2], 3) ** 3
 
@@ -32,13 +32,27 @@ def test_cabling_keeps_products_and_inverses():
     assert cable(first.inverse(), 3) == cable(first, 3).inverse()
 
 
-def test_an_inner_braid_slides_to_the_end_onto_the_bundle_its_strand_reaches():
-    outer = Braid([1, -2, -2], 3)
+@pytest.mark.parametrize("outer", [Braid([1, -2, -2], 3), Braid([1, -2], 3)])
+def test_an_inner_braid_slides_to_the_end_onto_the_bundle_its_strand_reaches(outer):
+    """A swap, and a turn of three, whose strands do not come back by the
+    way they went."""
     inner = [Braid([1], 2), Braid([-1, -1], 2), Braid([1, 1, 1], 2)]
-    at_end: list[Braid] = [Braid([], 2)] * 3
-    for strand, reached in enumerate(outer.perm()):
-        at_end[reached - 1] = inner[strand]
+    at_end = slid_to_end(outer, inner)
     assert cable(outer, inner) == cable(outer, 2) * side_by_side(at_end)
+
+
+@pytest.mark.parametrize("sizes", [(2, 2, 2), (1, 3, 1), (2, 1, 3)])
+def test_a_braid_cabled_each_repeat_is_the_braid_cabled_once(sizes):
+    """The inner braids made once each repeat, rather than all at the
+    start: the same braid, its bundles unlike or not, and found again."""
+    from braidpy.cabling import cable_each
+
+    outer = Braid([1, -2], 3)
+    inner = [Braid([1] * (k - 1), k) for k in sizes]
+    each = cable_each(outer, inner, 3)
+    assert each == cable(outer**3, [b**3 for b in inner])
+    found = find_cabling(each, list(sizes))
+    assert found is not None and found.outer == outer**3
 
 
 @pytest.mark.parametrize(

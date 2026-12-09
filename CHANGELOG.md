@@ -6,6 +6,12 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio makes braids of braids: *Braid of braids* takes a braid
+  word and makes each of its strands a bundle, one size for all or one
+  each, its strands side by side, twisted or braided inside, through every
+  repeat or all at one end; each bundle in shades of one colour.
+  `braidpy.cabling.cable_each` makes the inside once each repeat, and
+  `slid_to_end` slides it to the braid's end.
 - Braid Studio: draw your own horn gear machine. Under *Gears that mesh*,
   click to put gears down and drag them about: snapped next to the gears
   placed, on the square grid of a matrix machine or closing a ring, only

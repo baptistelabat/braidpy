@@ -69,6 +69,101 @@ class Word:
     starts: ClassVar[dict[str, Default]] = {"word": "1 -2", "n_strands": 3, "repeat": 6}
 
 
+# ------------------------------------------------------------- cabled braids
+
+
+class Cabled:
+    """A braid of braids (braidpy.cabling): a braid word whose every strand
+    is a bundle of strands, side by side, twisted or braided inside."""
+
+    word = Text("word", "1 -2")
+    n_strands = Count("n_strands", 3, low=2, high=16)
+    repeat = Count("repeat", 6, low=1, high=50)
+    # How many strands each bundle has: one number for all, or one each.
+    sizes = Text("sizes", "2")
+    most_in_bundle = 6
+    most_strands = 32
+    # What runs inside each bundle: nothing, a twist, or a braid word.
+    inside = Text("inside", "twisted")
+    insides = ("laid", "twisted", "braided")
+    # A twisted bundle turns so many half turns each repeat (a pair's σ₁).
+    half_turns = Count("half_turns", 1, low=-12, high=12)
+    # A braided bundle's word, each repeat, on its own strands.
+    inner = Text("inner", "1 -2")
+    # Where the inside is made: through every repeat, or all at one end;
+    # the same braid, the inside slid along its bundles.
+    where = Text("where", "each")
+    wheres = ("each", "start", "end")
+    # How far each strand of a bundle is shaded from its bundle's colour,
+    # lighter and darker in turn (utils.shaded).
+    shade_step = 0.28
+    shown = (word, n_strands, repeat, sizes, inside, half_turns, inner, where)
+    starts: ClassVar[dict[str, Default]] = {
+        "word": "1 -2",
+        "n_strands": 3,
+        "repeat": 6,
+        "sizes": "2",
+        "inside": "twisted",
+        "half_turns": 1,
+        "inner": "1 -2",
+        "where": "each",
+    }
+    # Braids to start from, each as the form's fields and a title.
+    examples: ClassVar[list[dict[str, Default]]] = [
+        {
+            "title": "Plait laid double (ABOK 2972)",
+            "word": "1 -2",
+            "n_strands": 3,
+            "repeat": 3,
+            "sizes": "2",
+            "inside": "laid",
+        },
+        {
+            "title": "Plait of twisted pairs",
+            "word": "1 -2",
+            "n_strands": 3,
+            "repeat": 6,
+            "sizes": "2",
+            "inside": "twisted",
+            "half_turns": 2,
+        },
+        {
+            "title": "Plait of plaits",
+            "word": "1 -2",
+            "n_strands": 3,
+            "repeat": 3,
+            "sizes": "3",
+            "inside": "braided",
+            "inner": "1 -2",
+        },
+        {
+            "title": "Plait, one strand laid triple",
+            "word": "1 -2",
+            "n_strands": 3,
+            "repeat": 3,
+            "sizes": "1 3 1",
+            "inside": "laid",
+        },
+        {
+            "title": "Square sinnet of 4, laid double",
+            "word": "-1 -2 -2 3 2 2",
+            "n_strands": 4,
+            "repeat": 2,
+            "sizes": "2",
+            "inside": "laid",
+        },
+        {
+            "title": "Plait of pairs twisted the other way",
+            "word": "1 -2",
+            "n_strands": 3,
+            "repeat": 6,
+            "sizes": "2",
+            "inside": "twisted",
+            "half_turns": -2,
+        },
+    ]
+
+
 # ------------------------------------------------------------------- cores
 
 # The core a braid is made round: as whatever makes it is built (a
