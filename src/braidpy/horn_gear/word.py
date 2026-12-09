@@ -292,6 +292,15 @@ def annular_word(
         np.column_stack([tracks.xy[cid][:, 0] - around[0] for cid in ids]),
         np.column_stack([tracks.xy[cid][:, 1] - around[1] for cid in ids]),
     )
+    # Read from just off the point, as ring_word reads round its axis:
+    # carriers in line with the point itself at one moment, by the
+    # machine's symmetry, would cross at once, more than one crossing to a
+    # sample, and some be lost.
+    clearance = float(np.hypot(*offsets).min())
+    offsets = (
+        offsets[0] - _OFF_AXIS * clearance * math.cos(_ASKEW),
+        offsets[1] - _OFF_AXIS * clearance * math.sin(_ASKEW),
+    )
     radius = np.hypot(offsets[0], offsets[1])
     angle = np.unwrap(np.arctan2(offsets[1], offsets[0]), axis=0)
 

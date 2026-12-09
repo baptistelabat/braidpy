@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- A horn gear machine may be placed: every gear's centre given in its
+  graph, as `A@1.5,-2`, keeps the machine as placed rather than laid out,
+  each contact where its neighbour lies (`machine_from_graph`), and is
+  written back so (`graph_of`). Braid Studio's own machine takes it too.
 - The documentation introduces its subjects with pictures of Braid Studio:
   the front page, the plait and its card, a kumihimo disk, the marudai,
   Ashley's stand and a sinnet from its shape, a braiding machine, the lace
@@ -99,6 +103,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- A ring of gears' braid is read from just off its centre, as its ring
+  word round an axis already was: carriers in line with the exact centre
+  at one moment, by the machine's symmetry, crossed at once and some
+  crossings were lost. The triaxial braider of 16's ring word was another
+  braid; the tubular braiders' words are the same braids, their commuting
+  crossings in another order.
 - Braid Studio draws a braid before saying which of periodic, reducible or
   pseudo-Anosov it is. Classifying some braids of a few dozen crossings
   takes seconds natively and a minute in the browser, and the braid waited
