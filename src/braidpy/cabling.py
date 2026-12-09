@@ -40,6 +40,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import permutations
 from typing import Optional
 
 from braidpy.braid import Braid
@@ -276,8 +277,44 @@ def find_cabling(
         if best is None or len(grouping) < len(best.inner):
             best = _fewer(best, _cabled_as(read, grouping), start)
     if conjugates and (best is None or len(best.inner) > 2):
-        best = _in_summit(braid, best, limit)
+        found = _in_summit(braid, best, limit)
+        if found is not best and found is not None:
+            best = _tidied(braid, found)
     return best
+
+
+#: The most crossings of a start :func:`_tidied` tries in place of the
+#: long one the super summit set gives.
+MOST_START_CROSSINGS = 2
+
+
+def _tidied(braid: Braid, found: Cabling) -> Cabling:
+    """The cabling found among the conjugates, read instead from a start of
+    a crossing or two if one shows as many bundles side by side
+    (:data:`MOST_START_CROSSINGS`): the super summit set's own conjugator
+    is long, crossings that only go round the braid and back."""
+    n = braid.n_strands
+    # Its bundles' sizes in any order: read from elsewhere, they may stand
+    # in another.
+    sizes = [list(p) for p in sorted(set(permutations(found.sizes)))]
+    letters = [g for i in range(1, n) for g in (i, -i)]
+    words: list[list[int]] = [[]]
+    for _ in range(MOST_START_CROSSINGS):
+        words = [w + [g] for w in words for g in letters if not w or w[-1] != -g]
+        for word in words:
+            start = Braid(word, n)
+            read = start.inverse() * braid * start
+            ends = read.perm()
+            crossed = _pair_crossings(read)
+            for grouping in sizes:
+                if not (
+                    _ends_together(ends, grouping) and _crossed_alike(crossed, grouping)
+                ):
+                    continue
+                again = _cabled_as(read, grouping)
+                if again is not None:
+                    return replace(again, start=start)
+    return found
 
 
 def _as_written(braid: Braid) -> Cabling | None:
@@ -395,9 +432,10 @@ def _lined_up(braid: Braid) -> list[tuple[Braid, Braid, list[int]]]:
 def _in_summit(braid: Braid, best: Cabling | None, limit: int | None) -> Cabling | None:
     """The cabling with the fewest bundles among the braid's conjugates in
     its super summit set, from the round curves each keeps: bundles of
-    neighbours that come back together, through ``Δ^p`` and every factor
-    (:func:`braidpy.braid._round_back`)."""
-    from braidpy.braid import _round_back
+    neighbours that stay side by side through ``Δ^p`` and every factor and
+    come back as the same bundles, each where it began or where another
+    did (:func:`_kept_round`), as an outer braid that is not pure moves
+    them."""
     from braidpy.conjugacy import _word, summit_conjugators
 
     n = braid.n_strands
@@ -407,21 +445,47 @@ def _in_summit(braid: Braid, best: Cabling | None, limit: int | None) -> Cabling
             for first in range(n - 1)
             for last in range(first + 1, n)
             if not (first == 0 and last == n - 1)
-            and _round_back(set(range(first, last + 1)), twists, factors, n)
+            and _kept_round([last - first + 1], twists, factors, n, first)
         ]
-        if not blocks:
-            continue
-        read = Braid(_word((twists, factors), n), n)
-        crossed = _pair_crossings(read)
+        read: Braid | None = None
         for grouping in _block_groupings(blocks, n):
             if best is not None and len(grouping) >= len(best.inner):
+                break
+            if not _kept_round(grouping, twists, factors, n):
                 continue
+            if read is None:
+                read = Braid(_word((twists, factors), n), n)
+                crossed = _pair_crossings(read)
             if not _crossed_alike(crossed, grouping):
                 continue
             best = _fewer(best, _cabled_as(read, grouping), start)
         if best is not None and len(best.inner) == 2:
             break
     return best
+
+
+def _kept_round(
+    sizes: Sequence[int],
+    twists: int,
+    factors: Sequence[Sequence[int]],
+    n: int,
+    first: int | None = None,
+) -> bool:
+    """Whether ``Δ^twists · A_1 ⋯ A_r`` keeps the round curves round the
+    bundles of these sizes (neighbours, from the left, or from strand
+    ``first`` for one bundle alone) round: followed through ``Δ`` and each
+    factor ``A_k`` (``A_k[j]``, where position j ends), each bundle's
+    strands stay side by side, and, for a whole grouping, the bundles end
+    where the bundles began, in whatever order."""
+    at = 0 if first is None else first
+    starts = [at + sum(sizes[:t]) for t in range(len(sizes))]
+    bundles = [frozenset(range(s, s + k)) for s, k in zip(starts, sizes, strict=True)]
+    now = [frozenset(n - 1 - s for s in b) for b in bundles] if twists % 2 else bundles
+    for a in factors:
+        now = [frozenset(a[s] for s in b) for b in now]
+        if any(max(b) - min(b) != len(b) - 1 for b in now):
+            return False
+    return first is not None or set(now) == set(bundles)
 
 
 def _block_groupings(blocks: list[tuple[int, int]], n: int) -> list[list[int]]:
@@ -502,27 +566,10 @@ def _cabled_as(braid: Braid, sizes: list[int]) -> Cabling | None:
         for start, size in zip(starts, sizes, strict=True)
     )
     laid_inner = side_by_side(inner)
-    if _burau_differs(rest, laid_inner) or rest != laid_inner:
+    if rest != laid_inner:
         return None
     # As short as they go: a pair turned over and back is no twist at all.
     return Cabling(outer, tuple(_short(braid) for braid in inner))
-
-
-#: Where the Burau matrices :func:`_burau_differs` compares are taken: any
-#: integer but 0, 1 and multiples of the prime.
-BURAU_AT = 3
-
-
-def _burau_differs(one: Braid, other: Braid) -> bool:
-    """Whether the two braids' Burau matrices differ, so that they are
-    surely different braids: cheap, before comparing them exactly."""
-    import numpy as np
-
-    from braidpy.properties import burau_matrix_mod
-
-    return not np.array_equal(
-        burau_matrix_mod(one, BURAU_AT), burau_matrix_mod(other, BURAU_AT)
-    )
 
 
 def _short(braid: Braid) -> Braid:

@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- The Lawrence–Krammer–Bigelow representation, faithful for every number of
+  strands: `properties.lkb_matrix_mod`, and `lkb_image_mod`, a braid's
+  matrix times a vector without the matrix, modulo a prime at integers q
+  and t.
 - Cables are found whose bundles lie together only from another point of
   the word: where alike strands line up, or among the braid's conjugates
   (`find_cabling(conjugates=True)`), with where they were read from
@@ -125,6 +129,13 @@ What changed in each release of braidpy.
   strand in goldenrod, which can be seen on a white page. `draw_diagram`
   takes a colour for each strand (`colors`), and a cable's bundles get
   their shades from `utils.bundle_colors`.
+- Comparing braids (`==`, `is_trivial`) first asks what can only prove
+  them different: the strands' ends, the crossings' signs, the Burau
+  matrix and the Lawrence–Krammer–Bigelow image of a vector, modulo a
+  prime; then decides exactly, by handle reduction for words of up to 200
+  crossings (`HANDLE_REDUCTION_MOST_CROSSINGS`), by the Garside normal form
+  for longer ones. The same answers; on long random words, braids that
+  differ are told so a thousand times faster, equal ones 2 to 10 times.
 - Packages add to braidpy's catalogues under the entry point group
   `braidpy.catalogs`, as braidpy's names are spelled. The group's name
   before, `braidpy.catalogues`, is still read, with a `DeprecationWarning`,
@@ -150,6 +161,15 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- `properties.burau_matrix_mod` and `burau_polynomial_mod` took a 0 in a
+  word, a place kept, for a crossing, and changed the matrix's last row:
+  σ₁·0·σ₂ was not σ₁σ₂.
+- `find_cabling(conjugates=True)` finds a cable whose outer braid is not
+  pure, its bundles each ending where another began, as the plait laid
+  double once rather than three times. It also says where the braid is
+  read from (`Cabling.start`) in a crossing or two, as σ₂ for the plait
+  laid double seen after σ₂, rather than as the conjugator the super summit
+  search ends with, a word of 81 crossings for that same braid.
 - A ring of gears' braid is read from carriers sampled half a sample
   late, between the moments a step starts: on a symmetric machine, as a
   square of gears placed by hand, carriers come in line with the centre at

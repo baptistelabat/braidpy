@@ -72,6 +72,8 @@ def _scaled_burau_product(
     else:
         matrix = np.eye(m, dtype=np.int64)
     for generator in braid.generators:
+        if not generator:
+            continue  # no crossing: a word may hold one as a place kept
         i = abs(generator) - 1
         if generator not in rows:
             row = reduced_burau_generator(generator, braid.n_strands, t, one, zero)[i]
@@ -304,6 +306,152 @@ class _ModPrime(int):
 
     def __truediv__(self, other: int) -> "_ModPrime":  # type: ignore[override]
         return _ModPrime(int(self) * pow(int(other), -1, PRIME) % PRIME)
+
+
+# The Lawrence–Krammer–Bigelow representation (Lawrence 1990, Krammer 2002,
+# Bigelow 2001): faithful for every number of strands, where Burau's is not
+# from five.  Its matrices are n(n−1)/2 square, on a basis x_{i,j}, i < j,
+# and Krammer's σ_k moves only the x_{i,j} with i or j at k or k + 1:
+#
+#   σ_k x_{k,k+1} = t q² x_{k,k+1}
+#   σ_k x_{i,k}   = (1 − q) x_{i,k} + q x_{i,k+1}                 i < k
+#   σ_k x_{i,k+1} = x_{i,k} + t q^{k−i+1} (q − 1) x_{k,k+1}        i < k
+#   σ_k x_{k,j}   = t q (q − 1) x_{k,k+1} + q x_{k+1,j}            k+1 < j
+#   σ_k x_{k+1,j} = x_{k,j} + (1 − q) x_{k+1,j}                    k+1 < j
+#   σ_k x_{i,j}   = x_{i,j} + t q^{k−i} (q − 1)² x_{k,k+1}         i < k < k+1 < j
+#
+# and leaves the others.  Every x but e = x_{k,k+1} goes into its own block
+# (a pair, or itself), and some of e besides: with e last, σ_k is
+# [[A, 0], [r, λ]], A block diagonal, λ = t q², and its inverse is
+# [[A⁻¹, 0], [−r A⁻¹ / λ, 1/λ]].  Applied to a vector, either costs a pass
+# over the n(n−1)/2 coordinates, no matrix made.
+
+#: Where :func:`lkb_image_mod` and Braid.is_trivial take the representation:
+#: any q and t, neither 0 nor 1 modulo :data:`PRIME`.  Fixed, so that a
+#: braid's image is the same each time; a braid that is not trivial and yet
+#: fixed by them all is one in some sixty million, and is then decided
+#: exactly anyway.
+LKB_Q, LKB_T = 7919, 104729
+
+
+def _lkb_index(n: int) -> dict[tuple[int, int], int]:
+    """The basis x_{i,j}, 1 ≤ i < j ≤ n, by position."""
+    pairs = [(i, j) for i in range(1, n + 1) for j in range(i + 1, n + 1)]
+    return {pair: at for at, pair in enumerate(pairs)}
+
+
+def _lkb_generator(k: int, n: int, q: int, t: int):
+    """σ_k at q and t, modulo :data:`PRIME`, as what applying it needs: e's
+    position and λ; the pairs' positions, each pair's block A and its
+    inverse, row by row; and r, the share of e each coordinate gives, by
+    position."""
+    import numpy as np
+
+    p = PRIME
+    at = _lkb_index(n)
+    e = at[(k, k + 1)]
+    firsts, seconds, blocks, shares = [], [], [], {}
+    for i in range(1, k):
+        # (x_{i,k}, x_{i,k+1}): columns their images, rows their parts.
+        firsts.append(at[(i, k)])
+        seconds.append(at[(i, k + 1)])
+        blocks.append(((1 - q) % p, 1, q % p, 0))
+        shares[at[(i, k + 1)]] = t * pow(q, k - i + 1, p) * (q - 1) % p
+    for j in range(k + 2, n + 1):
+        firsts.append(at[(k, j)])
+        seconds.append(at[(k + 1, j)])
+        blocks.append((0, 1, q % p, (1 - q) % p))
+        shares[at[(k, j)]] = t * q * (q - 1) % p
+        for i in range(1, k):
+            shares[at[(i, j)]] = t * pow(q, k - i, p) * (q - 1) ** 2 % p
+    inverses = []
+    for a, b, c, d in blocks:
+        det = pow((a * d - b * c) % p, -1, p)
+        inverses.append((d * det % p, -b * det % p, -c * det % p, a * det % p))
+    share_at = np.array(sorted(shares), dtype=np.int64)
+    return {
+        "e": e,
+        "lam": t * q * q % p,
+        "lam_inv": pow(t * q * q % p, -1, p),
+        "first": np.array(firsts, dtype=np.int64),
+        "second": np.array(seconds, dtype=np.int64),
+        "block": np.array(blocks, dtype=np.int64).reshape(-1, 4),
+        "inverse": np.array(inverses, dtype=np.int64).reshape(-1, 4),
+        "share_at": share_at,
+        "share": np.array([shares[s] for s in share_at], dtype=np.int64),
+    }
+
+
+def _lkb_apply(generator: int, g, v) -> None:
+    """``v ← σ v`` in place, for σ the generator or its inverse: v a vector
+    of the n(n−1)/2 coordinates, or a matrix of them as rows."""
+    p = PRIME
+    first, second = g["first"], g["second"]
+    blocks = g["block"] if generator > 0 else g["inverse"]
+    a, b, c, d = (blocks[:, k].reshape((-1,) + (1,) * (v.ndim - 1)) for k in range(4))
+    x, y = v[first], v[second]
+    if generator > 0:
+        # e takes its share of each coordinate as it was.
+        shared = (
+            g["share"].reshape((-1,) + (1,) * (v.ndim - 1)) * v[g["share_at"]]
+        ) % p
+        v[g["e"]] = (g["lam"] * v[g["e"]] + shared.sum(axis=0)) % p
+        v[first], v[second] = (a * x + b * y) % p, (c * x + d * y) % p
+    else:
+        # The others first; e then gives back the share of them as they are.
+        v[first], v[second] = (a * x + b * y) % p, (c * x + d * y) % p
+        shared = (
+            g["share"].reshape((-1,) + (1,) * (v.ndim - 1)) * v[g["share_at"]]
+        ) % p
+        v[g["e"]] = (v[g["e"]] - shared.sum(axis=0)) % p * g["lam_inv"] % p
+
+
+def lkb_image_mod(braid: Braid, vector, q: int = LKB_Q, t: int = LKB_T):
+    """The braid's Lawrence–Krammer–Bigelow matrix times ``vector``, exactly,
+    modulo :data:`PRIME`, at integers ``q`` and ``t``, the matrix never made:
+    each crossing a pass over the vector, ``n(n−1)/2`` long, rather than a
+    matrix product.  A matrix of column vectors gives the matrix times it.
+
+    The representation is faithful (Bigelow 2001, Krammer 2002): two braids
+    differ exactly when their matrices do, as polynomials in q and t.  So a
+    braid moving a vector, at any q and t, is surely not trivial; one
+    fixing it is, but for a chance of one in about :data:`PRIME`, for a
+    vector and point chosen without regard to the braid
+    (Freivalds 1977; Schwartz 1980, Zippel 1979).
+
+    Args:
+        braid: The braid, of three strands or more.
+        vector: Its coordinates, ``n(n−1)/2`` of them, modulo :data:`PRIME`;
+            or a matrix with that many rows.
+        q: The first variable's value: not 0 or 1 modulo :data:`PRIME`.
+        t: The second's: not 0 modulo :data:`PRIME`.
+
+    Returns:
+        A new array, the image.
+    """
+    import numpy as np
+
+    n = braid.n_strands
+    gens = {
+        k: _lkb_generator(k, n, q, t) for k in {abs(g) for g in braid.generators if g}
+    }
+    v = np.array(vector, dtype=np.int64) % PRIME
+    # B v = σ_1 (σ_2 ( … σ_L v)): the last crossing first.
+    for g in reversed(braid.generators):
+        if g:
+            _lkb_apply(int(g), gens[abs(g)], v)
+    return v
+
+
+def lkb_matrix_mod(braid: Braid, q: int = LKB_Q, t: int = LKB_T):
+    """The braid's Lawrence–Krammer–Bigelow matrix at integers ``q`` and
+    ``t``, exactly, modulo :data:`PRIME` (:func:`lkb_image_mod`), as a numpy
+    array of integers, ``n(n−1)/2`` square; the column of ``x_{i,j}`` is
+    its image, ``i < j`` in order."""
+    import numpy as np
+
+    m = braid.n_strands * (braid.n_strands - 1) // 2
+    return lkb_image_mod(braid, np.eye(m, dtype=np.int64), q, t)
 
 
 def burau_polynomial_mod(braid: Braid, t: int, repeats: int = 1) -> tuple[int, ...]:
