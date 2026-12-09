@@ -64,9 +64,40 @@ class Cabling:
         """Whether every bundle's strands lie side by side, untwisted."""
         return all(braid.is_trivial() for braid in self.inner)
 
+    @property
+    def inside(self) -> str:
+        """What runs in the bundles: ``"laid"``, side by side, nothing in
+        any; ``"twisted"``, nothing but each bundle turned whole, so many
+        half turns (:func:`half_turns`); ``"braided"``, anything else."""
+        if self.laid:
+            return "laid"
+        if all(half_turns(braid) is not None for braid in self.inner):
+            return "twisted"
+        return "braided"
+
     def braid(self) -> Braid:
         """The braid of every strand: :func:`cable` of the two."""
         return cable(self.outer, self.inner)
+
+
+def half_turns(braid: Braid) -> int | None:
+    """How many half turns of all its strands together the braid is, Δᵐ
+    (Garside's half twist, the other way for m below 0): a pair's σ₁ᵐ, a
+    bundle twisted whole; None if it is no such twist.  The trivial braid
+    is none, 0."""
+    from braidpy.braid_catalog import garside_half_twist_braid
+
+    k = braid.n_strands
+    if k < 2:
+        return 0
+    per_half = k * (k - 1) // 2
+    total = sum(1 if g > 0 else -1 for g in braid.generators if g)
+    if total % per_half:
+        return None
+    m = total // per_half
+    half = garside_half_twist_braid(k)
+    twist = half**m if m >= 0 else half.inverse() ** -m
+    return m if braid == twist else None
 
 
 def side_by_side(braids: Sequence[Braid]) -> Braid:

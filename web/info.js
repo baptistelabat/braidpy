@@ -312,9 +312,9 @@ export function showMaking(making) {
 // to copy.
 // A cable in words: its outer braid's strands, each made of how many,
 // side by side or braided inside.
-function cabledText({ n, sizes, laid }) {
+function cabledText({ n, sizes, laid, inside }) {
   const alike = sizes.every((k) => k === sizes[0]);
-  const how = laid ? "side by side" : "braided";
+  const how = { laid: "side by side", twisted: "twisted", braided: "braided" }[inside ?? (laid ? "laid" : "braided")];
   return alike
     ? `${n} strands, each made of ${sizes[0]} ${how}`
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;

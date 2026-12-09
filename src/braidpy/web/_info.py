@@ -104,6 +104,7 @@ def _cabled(braid) -> Cabled | None:
         "sizes": list(found.sizes),
         "inner": [" ".join(str(int(g)) for g in b.generators) for b in found.inner],
         "laid": found.laid,
+        "inside": found.inside,
     }
 
 

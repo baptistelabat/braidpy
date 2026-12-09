@@ -106,13 +106,15 @@ class Cabled(TypedDict):
     """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
     braid's word and strands, how many strands each of its bundles has, and
     the word inside each, by the strand it starts as; laid when none has
-    any crossing."""
+    any crossing; and what is inside, laid, twisted or braided
+    (:attr:`braidpy.cabling.Cabling.inside`)."""
 
     outer: str
     n: int
     sizes: list[int]
     inner: list[str]
     laid: bool
+    inside: str
 
 
 class Info(TypedDict, total=False):

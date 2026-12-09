@@ -119,3 +119,30 @@ def test_ashleys_duplex_sinnet_is_one_strand_laid_double():
     assert found is not None
     assert found.sizes == (1, 1, 2, 1, 1)
     assert found.laid
+
+
+@pytest.mark.parametrize(
+    "word, k, turns",
+    [
+        ([1, 1, 1], 2, 3),
+        ([-1, -1], 2, -2),
+        ([1, 2, 1], 3, 1),
+        ([2, 1, 2, 1, 2, 1], 3, 2),
+        ([], 3, 0),
+        ([1, 2], 3, None),
+        ([1, -2], 3, None),
+    ],
+)
+def test_a_braid_is_so_many_half_turns_of_its_strands_or_none(word, k, turns):
+    from braidpy.cabling import half_turns
+
+    assert half_turns(Braid(word, k)) == turns
+
+
+@pytest.mark.parametrize(
+    "inner, inside",
+    [(2, "laid"), (Braid([1, 1], 2), "twisted"), (Braid([1, -2], 3), "braided")],
+)
+def test_what_runs_in_the_bundles_is_told_laid_twisted_or_braided(inner, inside):
+    found = find_cabling(cable(PLAIT, inner))
+    assert found is not None and found.inside == inside
