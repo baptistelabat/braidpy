@@ -30,6 +30,7 @@ mistake before:
 | Yarn physics, a marudai, in Python | `rope`, `form`, `marudai` (ports of `web/*.js`) |
 | Colours, Plotly play/pause controls | `utils.PALETTE`, `utils.play_controls` |
 | A catalogue of braids | `catalog.Entry`, each catalogue's `CATALOG` |
+| Your own horn gear machine drawn: snap places, meshing, the graph written | `web/gearmodel.js` (drawn by `web/gears.js`) |
 | Defaults and limits for the web page | `web/_settings.py` |
 | The page in another language: a text by its English | `web/i18n.js`, `web/locales/` |
 

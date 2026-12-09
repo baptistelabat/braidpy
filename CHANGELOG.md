@@ -6,6 +6,13 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio: draw your own horn gear machine. Under *Gears that mesh*,
+  click to put gears down and drag them about: snapped next to the gears
+  placed, on the square grid of a matrix machine or closing a ring, only
+  which gears mesh is written; placed freely, where each one is, too. Gears
+  that touch mesh; a contact clicked unmeshes them, or gives it to another
+  part of a split gear; a gear chosen takes a slot more or fewer, splits in
+  two or joins again. The text and the drawing follow each other.
 - A horn gear machine may be placed: every gear's centre given in its
   graph, as `A@1.5,-2`, keeps the machine as placed rather than laid out,
   each contact where its neighbour lies (`machine_from_graph`), and is

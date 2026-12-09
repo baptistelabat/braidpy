@@ -8,6 +8,7 @@
 import { attachDiagram } from "./diagram.js";
 import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
+import { attachGears } from "./gears.js";
 import { $ } from "./page.js";
 import { submit } from "./workers.js";
 
@@ -396,6 +397,7 @@ export function renderFields(source, values = {}) {
   if (source === "mobidai" || source === "sinnet") attachEditor(source, holder);
   if (source === "shape") attachShape(holder);
   if (source === "word") attachDiagram(holder);
+  if (source === "machine") attachGears(holder);
   if (source === "machine" || source === "lace") attachMachine(holder);
   if (about.examples) attachExamples(source, about.examples, holder);
 }

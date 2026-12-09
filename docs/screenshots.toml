@@ -167,6 +167,13 @@ spec = { source = "machine", name = "flat_9" }
 crop = ["label.field:has(#field-carriers)", "div.editor.machine"]
 
 [[shot]]
+name = "gear_editor"
+alt = "Your own horn gear machine drawn in the form: the twin plait, its middle gear split in two parts on one axle, each meshing with its own neighbour, the contacts marked, the crosses where another gear could snap, and the gears that mesh written above."
+spec = { source = "machine", name = "custom", graph = "A-Ba Bb-C Ba+Bb", n_slots = 4 }
+crop = ["label.field:has(#field-graph)", "div.editor.gears"]
+window = [1400, 1500]
+
+[[shot]]
 name = "lace_card"
 alt = "The lace machine's plait: its card typed by gear names, a step after another, and its ring of gears drawn, threaded."
 spec = { source = "lace", name = "lace_plait" }
