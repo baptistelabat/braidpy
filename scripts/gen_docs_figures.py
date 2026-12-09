@@ -1379,12 +1379,14 @@ def _diagrams(
     panels: Sequence[tuple],
     between: Sequence[str],
     bands: Sequence[Sequence[tuple] | tuple[int, int] | None] = (),
+    dividers: Sequence[Sequence[int]] = (),
 ) -> object:
     """Braid diagrams side by side, each ``(caption, braid)`` or ``(caption,
     braid, colors)``, a sign between each and the next (``=``, ``→``), and
     behind each, if given, bands over its crossings: ``(first, last)``, from
     0, or a list of them, each with a colour after it if not :data:`BAND`;
-    the figure."""
+    and dotted lines across it before the crossings ``dividers`` lists, as
+    between the repeats of a word; the figure."""
     from braidpy.braid_diagram import draw_diagram, strand_color
 
     sizes = [(panel[1].n_strands, max(len(panel[1].generators), 1)) for panel in panels]
@@ -1420,6 +1422,8 @@ def _diagrams(
             ax.axhspan(
                 first, last + 1, color=shade[0] if shade else BAND, zorder=0, lw=0
             )
+        for at in dividers[k] if k < len(dividers) else []:
+            ax.axhline(at, color=MUTED, linestyle=(0, (2, 3)), lw=1.2, zorder=0)
         ax.set_title(caption, fontsize=11, pad=8)
         if k < len(between):
             ax.annotate(
@@ -1629,12 +1633,18 @@ def algebra_conjugate_repeated(png_dir: Path | None) -> None:
             ],
             ["="],
             [meet, ends],
+            # Between the repeats: of c b c⁻¹ on the left, of b on the right.
+            [
+                [k * len(unit) for k in range(1, times)],
+                [len(c) + k * len(b) for k in range(times + 1)],
+            ],
         ),
         "algebra_conjugate_repeated",
         png_dir,
         _wrapped(
             f"The conjugate c b c⁻¹ (b = σ₁σ₂, c = σ₃) repeated {times} times, as a "
-            "braid is worked round and round. Shaded yellow, each c⁻¹ meets the next "
+            "braid is worked round and round, each repeat between dotted lines. "
+            "Shaded yellow, each c⁻¹ meets the next "
             "c and they cancel: what is left is b repeated, with c only at the start "
             "and c⁻¹ only at the end, shaded blue."
         ),
