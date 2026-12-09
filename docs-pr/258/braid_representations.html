@@ -46,6 +46,7 @@
 <li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Braid representations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a-braid-in-space-and-the-word-read-from-one-side">A braid in space, and the word read from one side</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-braid-word">A braid word</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-ring-word-round-a-core">A ring word, round a core</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#in-band-generators">In band generators</a></li>
@@ -101,6 +102,26 @@
 <h1>Braid representations<a class="headerlink" href="#braid-representations" title="Link to this heading"></a></h1>
 <p>A braid can be written down many ways. braidpy reads and writes each of
 these, and moves between them.</p>
+<section id="a-braid-in-space-and-the-word-read-from-one-side">
+<h2>A braid in space, and the word read from one side<a class="headerlink" href="#a-braid-in-space-and-the-word-read-from-one-side" title="Link to this heading"></a></h2>
+<p>A braid is strands in space, running from one end to the other without
+ever turning back, as down a tube.</p>
+<p><img alt="A plait in space: three strands running down a tube, the farther parts paler, and arrows for three sides it can be looked at from" src="_images/representation_space.svg" /></p>
+<p>To write it down, it is looked at from one side, and what is seen is its
+shadow on a plane across the view, as on a wall behind it. Where the shadows
+of two strands cross, the strand nearer the viewer passes in front. That
+shadow is the braid’s <strong>diagram</strong>. Read from the top down, each crossing is
+named by the places it swaps, counted from the left: <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> when the strand in
+place <code class="docutils literal notranslate"><span class="pre">i</span></code> passes in front of the one in place <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">σᵢ⁻¹</span></code> when it passes
+behind. The crossings in order are the braid’s <strong>word</strong>, as the next section
+writes them.</p>
+<p>Which side the braid is looked from is a choice. The strands are the same
+from every side, and so is the braid; its word is not. From another side,
+the same braid gives another word, sometimes with more crossings. How the
+words of one braid seen from different sides are related is told under
+<em>Conjugates</em> in <a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>.</p>
+<p><img alt="One plait seen from three sides: its ends from above with the plane of each view, the shadow, and the word it gives" src="_images/representation_views.svg" /></p>
+</section>
 <section id="a-braid-word">
 <h2>A braid word<a class="headerlink" href="#a-braid-word" title="Link to this heading"></a></h2>
 <p>A braid on <code class="docutils literal notranslate"><span class="pre">n</span></code> strands is written as its crossings in order, each an Artin
