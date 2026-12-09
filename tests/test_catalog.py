@@ -45,3 +45,29 @@ def test_the_mobidai_braid_keeps_its_old_name():
     from braidpy.mobidai_catalog import CataloguedBraid, CataloguedMobidai
 
     assert CataloguedBraid is CataloguedMobidai
+
+
+def test_a_package_under_the_group_s_old_name_is_read_and_warned_of(monkeypatch):
+    """A package adding to a catalogue under braidpy.catalogues, the
+    group's name before American spelling: its braids are added all the
+    same, with a warning to use braidpy.catalogs."""
+    import importlib.metadata
+
+    from braidpy.catalog import GROUP, OLD_GROUP, Entry, extended
+
+    added = {"theirs": Entry("Their braid", lambda: None)}
+
+    class Point:
+        value = "their_package:MACHINES"
+
+        @staticmethod
+        def load():
+            return added
+
+    def entry_points(group, name):
+        return [Point()] if group == OLD_GROUP else []
+
+    monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
+    with pytest.warns(DeprecationWarning, match=GROUP):
+        merged = extended("machine_catalog", {"ours": Entry("Our braid", lambda: None)})
+    assert list(merged) == ["ours", "theirs"]
