@@ -243,6 +243,7 @@ def strand_paths(
     spacing: float = 1.0,
     amplitude: float = 0.2,
     profile: Profile = LINEAR,
+    layered: bool = False,
 ) -> list[StrandPath]:
     """The path of every strand of a braid.
 
@@ -258,26 +259,47 @@ def strand_paths(
         spacing: Distance between neighbouring slots.
         amplitude: How far off the axis a crossing strand rides.
         profile: How a strand travels sideways within a segment.
+        layered: A segment for each of the braid's layers
+            (:meth:`~braidpy.braid.Braid.layers`), its crossings made at
+            once, side by side; a segment for each generator otherwise.
 
     Returns:
         One :class:`StrandPath` per strand, in strand order.
     """
     generators = list(braid.generators)
     n_strands = braid.n_strands or max(abs(g) for g in generators) + 1
-    history = braid.slot_history()
+    if layered:
+        steps = braid.layers()
+        slots_now = list(range(n_strands))
+        history = [slots_now.copy()]
+        for step in steps:
+            for g in step:  # a layer's crossings touch no strand in common
+                lower = abs(g) - 1
+                for strand, slot in enumerate(slots_now):
+                    if slot == lower:
+                        slots_now[strand] = lower + 1
+                    elif slot == lower + 1:
+                        slots_now[strand] = lower
+            history.append(slots_now.copy())
+    else:
+        steps = [(g,) for g in generators]
+        history = braid.slot_history()
 
     paths = []
     for strand in range(n_strands):
         slots = tuple(row[strand] for row in history)
         signs = []
-        for segment, generator in enumerate(generators):
+        for segment, step in enumerate(steps):
             here = slots[segment]
-            if not generator or here == slots[segment + 1]:
+            crossing = next(
+                (g for g in step if g and here in (abs(g) - 1, abs(g))), None
+            )
+            if crossing is None or here == slots[segment + 1]:
                 signs.append(0)
                 continue
-            lower = abs(generator) - 1
-            over = (here == lower and generator > 0) or (
-                here == lower + 1 and generator < 0
+            lower = abs(crossing) - 1
+            over = (here == lower and crossing > 0) or (
+                here == lower + 1 and crossing < 0
             )
             signs.append(1 if over else -1)
         paths.append(

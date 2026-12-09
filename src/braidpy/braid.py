@@ -230,6 +230,7 @@ class Braid:
         inverse_generator_symbols: Optional[list[str]] = None,
         zero_symbol: str = "e",
         separator: str = "",
+        layered: bool = False,
     ) -> str:
         """
         Allow to format the braid word following different formats.
@@ -243,6 +244,10 @@ class Braid:
             inverse_generator_symbols(Optional(list[str])): Default to ["σ₁⁻¹", ...]
             zero_symbol (Optional(str)): Default to "e
             separator(Optional(str)): Default to ""
+            layered: Write the word in its layers (:meth:`layers`), the
+                crossings of a layer of several in parentheses:
+                ``(σ₁σ₃)σ₂(σ₁σ₃)``, as :func:`~braidpy.braidword.parse_process`
+                reads it back.
 
         Returns:
             str: the formatted braid word
@@ -257,17 +262,62 @@ class Braid:
                 for i in range(self.n_strands)
             ]
 
-        word = ""
-        for i, gen in enumerate(self.generators):
+        def symbol(gen: int) -> str:
             if gen > 0:
-                word = word + generator_symbols[gen - 1]
-            elif gen < 0:
-                word = word + inverse_generator_symbols[-gen - 1]
-            else:
-                word = word + zero_symbol
-            if i < len(self.generators) - 1:
-                word += separator
-        return f"{word}"
+                return generator_symbols[gen - 1]
+            if gen < 0:
+                return inverse_generator_symbols[-gen - 1]
+            return zero_symbol
+
+        if layered:
+            return separator.join(
+                symbol(layer[0])
+                if len(layer) == 1
+                else "(" + separator.join(symbol(g) for g in layer) + ")"
+                for layer in self.layers()
+            )
+        return separator.join(symbol(gen) for gen in self.generators)
+
+    def layers(self) -> list[tuple[int, ...]]:
+        """The crossings in layers, those of a layer made at once: the
+        word's Cartier–Foata normal form (Cartier and Foata 1969).
+
+        Two crossings at slots ``i`` and ``j`` touch no strand in common
+        when ``|i − j| ≥ 2``, and commute: they can be made at the same
+        time. Each crossing goes in the layer after the last one holding a
+        crossing at its slot or either neighbouring slot, as early as it
+        can, a layer's crossings by slot. The layers are the same however
+        the word is written by swapping such crossings, and as few as any
+        grouping of it into steps of crossings made at once: their number
+        is its :meth:`depth`. No crossing (``0``) is left out.
+
+        Returns:
+            The layers, in order, each its crossings as signed generators.
+        """
+        layer_of_slot = [-1] * (self.n_strands + 1)  # the last layer at a slot
+        layers: list[list[int]] = []
+        for g in self.generators:
+            if not g:
+                continue
+            slot = abs(g)
+            nearby = layer_of_slot[max(slot - 1, 0) : slot + 2]
+            at = max(nearby) + 1
+            if at == len(layers):
+                layers.append([])
+            layers[at].append(g)
+            layer_of_slot[slot] = at
+        return [tuple(sorted(layer, key=abs)) for layer in layers]
+
+    def depth(self) -> int:
+        """How many steps the braid takes, its crossings that touch no
+        strand in common made at once: the number of its :meth:`layers`."""
+        return len(self.layers())
+
+    def layered(self) -> "Braid":
+        """The same braid, its steps its :meth:`layers`: crossings made at
+        once kept together, as :meth:`format` writes them with
+        ``layered=True``."""
+        return Braid(self.layers(), self.n_strands)
 
     def no_zero(self) -> "Braid":
         """Suppress all the zero steps (multiplication by neutral element).
@@ -1060,6 +1110,7 @@ class Braid:
         title: Optional[str] = None,
         save: Optional[str] = None,
         ax=None,
+        layered: bool = False,
     ) -> "Braid":
         """Draw the braid as a 2D diagram, running down the page.
 
@@ -1088,6 +1139,9 @@ class Braid:
             title: Heading; the braid's word by default, and "" for none.
             save: Path to write the figure to, if wanted.
             ax: Axes to draw on; a new figure otherwise.
+            layered: Crossings that touch no strand in common side by side,
+                at one height (:meth:`layers`), as braid-visualiser's
+                compact style drew them.
 
         Returns:
             Braid: self, so the call can be chained.
@@ -1106,6 +1160,7 @@ class Braid:
             title=title,
             save=save,
             ax=ax,
+            layered=layered,
         )
         return self
 

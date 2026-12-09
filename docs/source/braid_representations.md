@@ -23,6 +23,28 @@ the usual notations:
 
 In letters, `a` is `σ₁`, `b` is `σ₂` and so on; a capital is the inverse.
 
+**Crossings made at once.** Crossings at slots `i` and `j` with
+`|i − j| ≥ 2` touch no strand in common: they commute, and a hand or a
+machine makes them at the same time. A braid's steps may say so, a tuple
+for crossings made at once: `Braid([(1, 3), 2, (1, 3)], 3)`, written
+`(σ₁σ₃)σ₂(σ₁σ₃)` (an empty tuple, `()`, is a step where nothing crosses).
+`braid.layers()` groups any word so, each crossing in the earliest layer
+it can be: its **Cartier–Foata normal form** (Cartier and Foata, 1969), the
+same however crossings far apart are swapped, and in as few steps as can
+be, the braid's `depth()`. `braid.layered()` is the braid with its layers as
+steps, `braid.format(layered=True)` writes them, and
+{func}`~braidpy.braidword.parse_process` reads them back
+({func}`~braidpy.braidword.parse_word` reads the crossings, in order, and
+reads `format()`'s own `σ₁σ₂⁻¹` too).
+
+```python
+b = Braid([1, 3, 2, 3, 1, -2, 4], n_strands=5)
+b.layers()  # [(1, 3), (2,), (1, 3), (-2, 4)]
+b.depth()  # 4 steps for 7 crossings
+b.format(layered=True)  # '(σ₁σ₃)σ₂(σ₁σ₃)(σ₂⁻¹σ₄)'
+b.plot(layered=True)  # a layer's crossings side by side: 4 heights, not 7
+```
+
 ## A ring word, round a core
 
 A tube's strands go round its axis, and a braid word, its strands in a
