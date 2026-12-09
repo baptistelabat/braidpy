@@ -252,25 +252,37 @@ class MultibandLine(BraidingMachine):
     def carrier_colors(
         self, carriers: Optional[dict[int, tuple[str, int]]] = None
     ) -> dict[int, str] | None:
-        """Every carrier in its band's colour, so the bands can be told
-        apart in the braid they make together.
+        """Every carrier in a shade of its band's colour, as a cable's
+        bundles are drawn (:func:`~braidpy.utils.bundle_colors`): the bands
+        told apart in the braid they make together, and within a band, each
+        carrier from its neighbours.
 
         Args:
             carriers: Carrier number -> (gear, slot) it starts at; the
                 machine's own loading if None.
 
         Returns:
-            Carrier number -> colour: the palette's first for the first band,
-            its second for the next, and so on.
+            Carrier number -> colour: shades of the palette's first for the
+            first band, of its second for the next, and so on; within a
+            band, in the carriers' order.
         """
-        from braidpy.utils import PALETTE
+        from braidpy.utils import bundle_colors
 
         if carriers is None:
             carriers = self.default_carriers()
-        return {
-            k: PALETTE[(self.band_of(gear) or 0) % len(PALETTE)]
-            for k, (gear, _) in carriers.items()
-        }
+        band = {k: self.band_of(gear) or 0 for k, (gear, _) in carriers.items()}
+        sizes = [0] * (max(band.values(), default=0) + 1)
+        for b in band.values():
+            sizes[b] += 1
+        shades = bundle_colors(sizes)
+        first = [sum(sizes[:b]) for b in range(len(sizes))]
+        taken = [0] * len(sizes)
+        colors = {}
+        for k in sorted(carriers):
+            b = band[k]
+            colors[k] = shades[first[b] + taken[b]]
+            taken[b] += 1
+        return colors
 
     def preferred_layout(
         self, scale: float = 1.0

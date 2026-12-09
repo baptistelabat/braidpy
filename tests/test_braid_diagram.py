@@ -39,7 +39,20 @@ def test_the_diagram_uses_the_same_palette_as_the_console():
     for index, console in terminal_colors.items():
         if console.startswith("rgb("):
             continue  # a plotly spelling, translated below
+        if console == "yellow":
+            continue  # darker on a white page, below
         assert DIAGRAM_COLORS[index] == console
+
+
+def test_yellow_is_drawn_darker_to_be_seen_on_white():
+    """The console's yellow, barely seen on a white page, is drawn as a
+    darker yellow: still the same strand's colour, at a glance."""
+    from matplotlib.colors import to_rgb
+
+    index = next(i for i, name in terminal_colors.items() if name == "yellow")
+    red, green, blue = to_rgb(DIAGRAM_COLORS[index])
+    assert red > blue and green > blue  # a yellow
+    assert sum((red, green, blue)) < sum(to_rgb("yellow"))  # darker
 
 
 def test_every_color_is_one_matplotlib_can_actually_draw():
