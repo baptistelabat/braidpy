@@ -104,10 +104,19 @@ five (1999). Four strands were long the open case; `Braid.to_matrix` cites
 a preprint of 2026 (arXiv:2607.05283) showing the representation faithful
 there too. braidpy relies on none of it: two braids are told apart exactly
 by handle reduction, or the Garside normal form ({meth}`Braid.__eq__
-<braidpy.braid.Braid.__eq__>`), and what the Burau matrix gives the
-comparison of braids is its characteristic polynomial, an invariant of a
-braid's conjugacy class that tells many apart but not all, faithful or not
+<braidpy.braid.Braid.__eq__>`), the Burau matrix only proving first, when
+it can, that two braids differ. What else it gives the comparison of braids
+is its characteristic polynomial, an invariant of a braid's conjugacy class
+that tells many apart but not all, faithful or not
 ([comparing braids](comparing_braids.md#the-burau-polynomial-where-the-alexander-polynomial-vanishes)).
+
+The **Lawrence–Krammer–Bigelow representation** is faithful for every
+number of strands (Bigelow 2001, Krammer 2002): matrices `n(n−1)/2` square in
+two variables `q` and `t`, Krammer's σₖ moving only the basis vectors
+`x_{i,j}` with `i` or `j` at `k` or `k + 1`
+({func}`braidpy.properties.lkb_matrix_mod`, modulo a prime at integers `q`
+and `t`). braidpy uses it to prove two braids different before deciding
+exactly ({doc}`braid_algebra`).
 
 A video on the Burau representation:
 

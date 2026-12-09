@@ -566,27 +566,10 @@ def _cabled_as(braid: Braid, sizes: list[int]) -> Cabling | None:
         for start, size in zip(starts, sizes, strict=True)
     )
     laid_inner = side_by_side(inner)
-    if _burau_differs(rest, laid_inner) or rest != laid_inner:
+    if rest != laid_inner:
         return None
     # As short as they go: a pair turned over and back is no twist at all.
     return Cabling(outer, tuple(_short(braid) for braid in inner))
-
-
-#: Where the Burau matrices :func:`_burau_differs` compares are taken: any
-#: integer but 0, 1 and multiples of the prime.
-BURAU_AT = 3
-
-
-def _burau_differs(one: Braid, other: Braid) -> bool:
-    """Whether the two braids' Burau matrices differ, so that they are
-    surely different braids: cheap, before comparing them exactly."""
-    import numpy as np
-
-    from braidpy.properties import burau_matrix_mod
-
-    return not np.array_equal(
-        burau_matrix_mod(one, BURAU_AT), burau_matrix_mod(other, BURAU_AT)
-    )
 
 
 def _short(braid: Braid) -> Braid:
