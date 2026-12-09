@@ -276,12 +276,46 @@ def _as_written(braid: Braid) -> Cabling | None:
     """The cabling with the fewest bundles, neighbours where the word
     starts."""
     ends = braid.perm()
+    crossed = _pair_crossings(braid)
     for grouping in _groupings(braid.n_strands):
-        if _ends_together(ends, grouping):
+        if _ends_together(ends, grouping) and _crossed_alike(crossed, grouping):
             found = _cabled_as(braid, grouping)
             if found is not None:
                 return found
     return None
+
+
+def _pair_crossings(braid: Braid) -> list[list[int]]:
+    """How many times each two strands cross, signs added, the strands by
+    where they start: one pass over the word."""
+    n = braid.n_strands
+    crossed = [[0] * n for _ in range(n)]
+    at = list(range(n))  # at[slot]: the strand there
+    for g in braid.generators:
+        if not g:
+            continue
+        slot = abs(g) - 1
+        a, b = at[slot], at[slot + 1]
+        sign = 1 if g > 0 else -1
+        crossed[a][b] += sign
+        crossed[b][a] += sign
+        at[slot], at[slot + 1] = b, a
+    return crossed
+
+
+def _crossed_alike(crossed: list[list[int]], sizes: Sequence[int]) -> bool:
+    """Whether every strand of each bundle crosses every strand of each
+    other bundle as often, as a cable's do: each crossing of two bundles
+    crosses every pair of their strands once, the same way, and nothing
+    inside a bundle crosses another's.  Cheap, and needed: a grouping
+    failing it is no cabling, and is not asked further."""
+    starts = [sum(sizes[:t]) for t in range(len(sizes))]
+    bundles = [range(s, s + k) for s, k in zip(starts, sizes, strict=True)]
+    for i, one in enumerate(bundles):
+        for other in bundles[i + 1 :]:
+            if len({crossed[a][b] for a in one for b in other}) > 1:
+                return False
+    return True
 
 
 def _fewer(
@@ -329,8 +363,11 @@ def _in_summit(braid: Braid, best: Cabling | None, limit: int | None) -> Cabling
         if not blocks:
             continue
         read = Braid(_word((twists, factors), n), n)
+        crossed = _pair_crossings(read)
         for grouping in _block_groupings(blocks, n):
             if best is not None and len(grouping) >= len(best.inner):
+                continue
+            if not _crossed_alike(crossed, grouping):
                 continue
             best = _fewer(best, _cabled_as(read, grouping), start)
         if best is not None and len(best.inner) == 2:
