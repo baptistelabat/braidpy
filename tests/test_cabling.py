@@ -131,12 +131,15 @@ def test_ashleys_duplex_sinnet_is_one_strand_laid_double():
         ([], 3, 0),
         ([1, 2], 3, None),
         ([1, -2], 3, None),
+        # A half twist and a plait's crossings: their signs add up to one
+        # half twist, but it is no power of it.
+        ([1, 2, 1, 1, -2], 3, None),
     ],
 )
-def test_a_braid_is_so_many_half_turns_of_its_strands_or_none(word, k, turns):
-    from braidpy.cabling import half_turns
+def test_a_braid_is_a_power_of_the_half_twist_or_none(word, k, turns):
+    from braidpy.cabling import half_twist_power
 
-    assert half_turns(Braid(word, k)) == turns
+    assert half_twist_power(Braid(word, k)) == turns
 
 
 @pytest.mark.parametrize(
