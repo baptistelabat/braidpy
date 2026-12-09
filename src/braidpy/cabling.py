@@ -64,9 +64,47 @@ class Cabling:
         """Whether every bundle's strands lie side by side, untwisted."""
         return all(braid.is_trivial() for braid in self.inner)
 
+    @property
+    def inside(self) -> str:
+        """What runs in the bundles: ``"laid"``, side by side, nothing in
+        any; ``"twisted"``, nothing but each bundle turned whole, so many
+        half turns (:func:`half_twist_power`); ``"braided"``, anything else."""
+        if self.laid:
+            return "laid"
+        if all(half_twist_power(braid) is not None for braid in self.inner):
+            return "twisted"
+        return "braided"
+
     def braid(self) -> Braid:
         """The braid of every strand: :func:`cable` of the two."""
         return cable(self.outer, self.inner)
+
+
+def half_twist_power(braid: Braid) -> int | None:
+    """The braid as a power of Garside's half twist Δ of all its strands:
+    the m with braid = Δᵐ (the other way for m below 0), a pair's σ₁ᵐ, a
+    bundle twisted whole; 0 for the trivial braid.  None for any braid that
+    is no such power — one with crossings of its own besides its twists, as
+    a twist and a plait, is not one.
+
+    Δ crosses every pair of the k strands once, k(k−1)/2 crossings, all one
+    way, and crossings' signs add up the same however a braid is written:
+    a braid whose signs add up to no whole number of half twists is none;
+    one whose do is Δᵐ if it is that braid.
+    """
+    from braidpy.braid_catalog import garside_half_twist_braid
+
+    k = braid.n_strands
+    if k < 2:
+        return 0
+    crossings_per_half_twist = k * (k - 1) // 2
+    exponent_sum = sum(1 if g > 0 else -1 for g in braid.generators if g)
+    if exponent_sum % crossings_per_half_twist:
+        return None
+    m = exponent_sum // crossings_per_half_twist
+    half = garside_half_twist_braid(k)
+    power = half**m if m >= 0 else half.inverse() ** -m
+    return m if braid == power else None
 
 
 def side_by_side(braids: Sequence[Braid]) -> Braid:

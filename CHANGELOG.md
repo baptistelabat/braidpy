@@ -6,6 +6,9 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's card says a cable's bundles are twisted when each is only
+  turned whole, so many half turns, rather than braided
+  (`Cabling.inside`, `cabling.half_twist_power`).
 - Braid Studio's *Make it as…* makes a cable whose bundles are laid side
   by side as its outer braid on a kumihimo disk, each bobbin wound with its
   bundle's yarns together: the plait laid double (ABOK #2972) is three

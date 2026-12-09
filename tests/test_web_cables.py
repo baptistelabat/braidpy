@@ -87,3 +87,4 @@ def test_every_example_is_a_cable_the_card_finds(example):
     asked = [int(k) for k in sizes] * (n if len(sizes) == 1 else 1)
     assert info["cabled"]["sizes"] == asked
     assert info["cabled"]["laid"] == (example["inside"] == "laid")
+    assert info["cabled"]["inside"] == example["inside"]
