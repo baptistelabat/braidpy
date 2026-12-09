@@ -163,6 +163,7 @@ def draw_diagram(
     save: Optional[str] = None,
     ax: Optional[plt.Axes] = None,
     colors: Optional[Sequence[str]] = None,
+    layered: bool = False,
 ) -> plt.Axes:
     """Draw a braid as a diagram, running down the page.
 
@@ -185,11 +186,14 @@ def draw_diagram(
         ax: Axes to draw on; a new figure otherwise.
         colors: A colour for each strand, by where it starts, as for a
             cable's bundles each in shades of one; ``color`` wins over it.
+        layered: Crossings that touch no strand in common side by side, at
+            one height (:meth:`~braidpy.braid.Braid.layers`): as many
+            heights as the braid's depth, rather than one a crossing.
 
     Returns:
         The axes drawn on.
     """
-    paths = strand_paths(braid, amplitude=amplitude, profile=profile)
+    paths = strand_paths(braid, amplitude=amplitude, profile=profile, layered=layered)
     pieces = diagram_segments(paths, n_samples=n_samples, gap=gap)
     n_strands = len(paths)
     length = paths[0].length if paths else 1

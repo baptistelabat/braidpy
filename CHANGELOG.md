@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- A braid's crossings in layers, those of a layer made at once: its
+  Cartier–Foata normal form (`Braid.layers()`), its number of steps
+  (`depth()`), the braid with its layers as steps (`layered()`), written
+  `(σ₁σ₃)σ₂(σ₁σ₃)` (`format(layered=True)`) and read back
+  (`braidword.parse_process`). `parse_word` reads crossings in
+  parentheses, and `format()`'s own `σ₁σ₂⁻¹`, subscripts and all.
+- Braid diagrams in layers (`Braid.plot(layered=True)`, `draw_diagram`,
+  `strand_paths`): crossings that touch no strand in common side by side,
+  at one height, as braid-visualiser's compact style drew them before
+  braidpy drew its own diagrams; as many heights as the braid's depth.
 - The Lawrence–Krammer–Bigelow representation, faithful for every number of
   strands: `properties.lkb_matrix_mod`, and `lkb_image_mod`, a braid's
   matrix times a vector without the matrix, modulo a prime at integers q
