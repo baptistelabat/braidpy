@@ -6,6 +6,17 @@ What changed in each release of braidpy.
 
 ### New
 
+- Cables are found whose bundles lie together only from another point of
+  the word: where alike strands line up, or among the braid's conjugates
+  (`find_cabling(conjugates=True)`), with where they were read from
+  (`Cabling.start`, `Cabling.whole()`). `conjugacy.summit_conjugators`
+  gives each of a braid's summit conjugates with the braid taking it
+  there. Braid Studio's card says after which braid the bundles come
+  together.
+- `find_cabling` rules a grouping out by its Burau matrix, modulo a prime,
+  before comparing braids crossing by crossing: a long braid that is no
+  cable is answered in a second or two rather than minutes
+  (`properties.burau_matrix_mod`).
 - Braid Studio's card says a cable's bundles are twisted when each is only
   turned whole, so many half turns, rather than braided
   (`Cabling.inside`, `cabling.half_twist_power`).

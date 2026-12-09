@@ -96,6 +96,18 @@ and of what, and its *Braid of braids* makes one
 the plait laid double. #2971 turns each pair over at one edge and back at
 the other, which the ribbon shows and the braid does not.
 
+A bundle's strands need not lie together where the word begins: the plait
+laid double, read from a crossing that parts a pair, is the same braid
+seen after another, a conjugate `c · (β ∘ (β₁, …, βₙ)) · c⁻¹`.
+`find_cabling` first looks for the point in the word where strands that
+cross every other strand alike lie side by side, and reads the braid from
+there; with `conjugates=True`, it then looks through the braid's
+conjugates, its super summit set ({func}`braidpy.conjugacy.summit_conjugators`
+gives each with the braid taking it there), for one whose bundles lie
+together. Either way the cabling found says where it was read from
+(`Cabling.start`), and `Cabling.whole()` is the braid again. Braid
+Studio's card says it: *bundles together after* that braid.
+
 ## Further
 
 - {doc}`comparing_braids`: whether two braids are alike however written,

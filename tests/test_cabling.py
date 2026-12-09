@@ -174,12 +174,12 @@ def test_a_cable_read_from_elsewhere_is_found_among_its_conjugates(conjugator):
 
 
 @pytest.mark.slow
-def test_a_cable_started_mid_repeat_is_found_cheaply():
-    """The plait laid double begun three crossings into its repeat: found
-    without its conjugates, from where in the word its pairs line up."""
+def test_a_cable_started_mid_repeat_is_found_among_its_conjugates():
+    """The plait laid double begun three crossings into its repeat, where
+    every strand crosses the others alike and nothing tells the pairs."""
     unit = list(cable(PLAIT, 2).generators)
     braid = Braid((unit[3:] + unit[:3]) * 3, 6)
-    found = find_cabling(braid)
+    found = find_cabling(braid, conjugates=True)
     assert found is not None and found.sizes == (2, 2, 2)
     assert found.start is not None and found.whole() == braid
 

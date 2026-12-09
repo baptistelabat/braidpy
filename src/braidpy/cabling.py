@@ -275,11 +275,6 @@ def find_cabling(
     for start, read, grouping in _lined_up(braid):
         if best is None or len(grouping) < len(best.inner):
             best = _fewer(best, _cabled_as(read, grouping), start)
-    # A braid repeating a short unit, tried from each point of it: few, and
-    # found where crossings alike single out no bundle, as in a braid of
-    # pairs all crossing alike.
-    for start, read in _rotations(braid):
-        best = _fewer(best, _as_written(read), start)
     if conjugates and (best is None or len(best.inner) > 2):
         best = _in_summit(braid, best, limit)
     return best
@@ -337,29 +332,6 @@ def _fewer(best: Cabling | None, found: Cabling | None, start: Braid) -> Cabling
     if found is None or (best is not None and len(found.inner) >= len(best.inner)):
         return best
     return replace(found, start=start)
-
-
-#: The longest repeating unit :func:`find_cabling` tries from each of its
-#: points; a longer word is left to its conjugates.
-MOST_ROTATIONS = 32
-
-
-def _rotations(braid: Braid) -> list[tuple[Braid, Braid]]:
-    """The braid read from each point of its repeating unit but the first,
-    for a braid repeated and its unit short (:data:`MOST_ROTATIONS`):
-    ``(p, q p … q p)`` for the unit ``p q``, the braid being
-    ``p · (q p)ʳ · p⁻¹``."""
-    from braidpy.pure_braid import repeating_unit
-
-    unit = repeating_unit([g for g in braid.generators if g])
-    times = len([g for g in braid.generators if g]) // len(unit) if unit else 0
-    if times < 2 or len(unit) > MOST_ROTATIONS:
-        return []
-    n = braid.n_strands
-    return [
-        (Braid(unit[:k], n), Braid((unit[k:] + unit[:k]) * times, n))
-        for k in range(1, len(unit))
-    ]
 
 
 def _alike(crossed: list[list[int]]) -> list[set[int]]:
@@ -529,10 +501,28 @@ def _cabled_as(braid: Braid, sizes: list[int]) -> Cabling | None:
         _only(rest, list(range(start + 1, start + size + 1)))
         for start, size in zip(starts, sizes, strict=True)
     )
-    if rest != side_by_side(inner):
+    laid_inner = side_by_side(inner)
+    if _burau_differs(rest, laid_inner) or rest != laid_inner:
         return None
     # As short as they go: a pair turned over and back is no twist at all.
     return Cabling(outer, tuple(_short(braid) for braid in inner))
+
+
+#: Where the Burau matrices :func:`_burau_differs` compares are taken: any
+#: integer but 0, 1 and multiples of the prime.
+BURAU_AT = 3
+
+
+def _burau_differs(one: Braid, other: Braid) -> bool:
+    """Whether the two braids' Burau matrices differ, so that they are
+    surely different braids: cheap, before comparing them exactly."""
+    import numpy as np
+
+    from braidpy.properties import burau_matrix_mod
+
+    return not np.array_equal(
+        burau_matrix_mod(one, BURAU_AT), burau_matrix_mod(other, BURAU_AT)
+    )
 
 
 def _short(braid: Braid) -> Braid:

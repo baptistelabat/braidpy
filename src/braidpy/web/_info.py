@@ -110,7 +110,8 @@ def _cabled_info(found) -> Cabled:
         "laid": found.laid,
         "inside": found.inside,
         "start": (
-            "" if found.start is None
+            ""
+            if found.start is None
             else " ".join(str(int(g)) for g in found.start.generators)
         ),
     }

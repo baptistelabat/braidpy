@@ -255,7 +255,9 @@ def summit_conjugators(
     return {x: Braid(taken + word, n) for x, word in words.items()}
 
 
-def _search(start: NormalForm, n: int, limit: int | None) -> dict[NormalForm, Conjugator]:
+def _search(
+    start: NormalForm, n: int, limit: int | None
+) -> dict[NormalForm, Conjugator]:
     """The super summit set from ``start``, each braid with what conjugates
     ``start`` to it."""
     atoms = [_swap(n, i) for i in range(1, n)]
