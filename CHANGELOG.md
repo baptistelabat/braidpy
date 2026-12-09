@@ -12,6 +12,17 @@ What changed in each release of braidpy.
   repeat or all at one end; each bundle in shades of one colour.
   `braidpy.cabling.cable_each` makes the inside once each repeat, and
   `slid_to_end` slides it to the braid's end.
+- Braid Studio: draw your own horn gear machine. Under *Gears that mesh*,
+  click to put gears down and drag them about: snapped next to the gears
+  placed, on the square grid of a matrix machine or closing a ring, only
+  which gears mesh is written; placed freely, where each one is, too. Gears
+  that touch mesh; a contact clicked unmeshes them, or gives it to another
+  part of a split gear; a gear chosen takes a slot more or fewer, splits in
+  two or joins again. The text and the drawing follow each other.
+- A horn gear machine may be placed: every gear's centre given in its
+  graph, as `A@1.5,-2`, keeps the machine as placed rather than laid out,
+  each contact where its neighbour lies (`machine_from_graph`), and is
+  written back so (`graph_of`). Braid Studio's own machine takes it too.
 - Cabling, braids of braids (`braidpy.cabling`): every strand of a braid
   made a bundle of strands, laid side by side, twisted or braided inside,
   `β ∘ (β₁, …, βₙ)` (`cable`); and the bundles found again in a braid made so
@@ -112,6 +123,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- A ring of gears' braid is read from carriers sampled half a sample
+  late, between the moments a step starts: on a symmetric machine, as a
+  square of gears placed by hand, carriers come in line with the centre at
+  those moments, crossed at once, and some crossings were lost. The
+  catalogue's words are unchanged, but for the tubular braider of 12's,
+  the same braid with its commuting crossings in another order.
 - `Braid.is_reducible` follows the round curve through the normal form's
   factors, wherever they carry it: a cable, whose bundles go round the
   braid and come back, was said to be pseudo-Anosov.
