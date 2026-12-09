@@ -146,6 +146,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- `find_cabling(conjugates=True)` finds a cable whose outer braid is not
+  pure, its bundles each ending where another began, as the plait laid
+  double once rather than three times. It also says where the braid is
+  read from (`Cabling.start`) in a crossing or two, as σ₂ for the plait
+  laid double seen after σ₂, rather than as the conjugator the super summit
+  search ends with, a word of 81 crossings for that same braid.
 - A ring of gears' braid is read from carriers sampled half a sample
   late, between the moments a step starts: on a symmetric machine, as a
   square of gears placed by hand, carriers come in line with the centre at
