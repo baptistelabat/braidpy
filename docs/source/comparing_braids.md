@@ -8,6 +8,10 @@ side. To say whether two braids are alike — and to suggest, for a braid of you
 own, the braids it is most like — the comparison has to be about the braid's
 *topology*, not about how it happens to have been written.
 
+```{screenshot} plait_card
+The plait's card in Braid Studio: what it is, and, under *Also made as*, the other ways of making the same braid, found by comparing.
+```
+
 {mod}`braidpy.similarity` does so with a **fingerprint**: a few numbers that
 do not change however the braid is written, and a distance between
 fingerprints.

@@ -592,3 +592,123 @@ def test_turning_a_kumihimo_disk_round_is_a_full_twist():
     turned = Braid(tuple(Kumihimo(8).move("RRRR").braid_word), n_strands=8)
     assert turned.full_twists() == 1
     assert turned.without_full_twists() == Braid((1, -1), n_strands=8)
+
+
+@pytest.mark.parametrize("n", [3, 5, 8])
+def test_layers_are_the_cartier_foata_form(n):
+    """Each layer's crossings touch no strand in common, each crossing is
+    as early as it can be (one in the layer before touches it), the layers
+    make the same braid, and swapping crossings far apart leaves them."""
+    import random
+    from itertools import pairwise
+
+    rng = random.Random(n)
+    for _ in range(30):
+        word = [
+            rng.choice([1, -1]) * rng.randrange(1, n)
+            for _ in range(rng.randrange(0, 40))
+        ]
+        braid = Braid(word, n)
+        layers = braid.layers()
+        for k, layer in enumerate(layers):
+            slots = sorted(abs(g) for g in layer)
+            assert all(b - a >= 2 for a, b in pairwise(slots))
+            if k:
+                before = {abs(g) for g in layers[k - 1]}
+                assert all(before & {s - 1, s, s + 1} for s in slots)
+        assert sorted(word) == sorted(g for layer in layers for g in layer)
+        assert braid.layered() == braid and braid.depth() == len(layers)
+        swapped = list(word)
+        for _ in range(len(word)):
+            a = rng.randrange(max(len(word) - 1, 1))
+            if a + 1 < len(word) and abs(abs(swapped[a]) - abs(swapped[a + 1])) >= 2:
+                swapped[a], swapped[a + 1] = swapped[a + 1], swapped[a]
+        assert Braid(swapped, n).layers() == layers
+
+
+def test_a_layered_word_is_written_and_read_back():
+    from braidpy.braidword import parse_process, parse_word
+
+    braid = Braid([1, 3, 2, 3, 1, -2, 0, 4], 5)
+    assert braid.layers() == [(1, 3), (2,), (1, 3), (-2, 4)]
+    assert braid.depth() == 4
+    written = braid.format(layered=True)
+    assert written == "(σ₁σ₃)σ₂(σ₁σ₃)(σ₂⁻¹σ₄)"
+    assert parse_process(written) == [(1, 3), 2, (1, 3), (-2, 4)]
+    assert Braid(parse_process(written), 5) == braid
+    assert parse_word(braid.no_zero().format()) == braid.no_zero().generators
+    assert parse_word("(1 3) 2") == [1, 3, 2]
+    with pytest.raises(ValueError):
+        parse_process("((1 3) 2)")
+    with pytest.raises(ValueError):
+        parse_process("(1 3")
+
+
+@pytest.mark.parametrize("n", [3, 5, 7])
+def test_a_layered_diagram_is_the_same_braid_in_fewer_heights(n):
+    """Drawn in layers, the strands make the braid they were drawn from, as
+    many heights as its depth: read back off the curves."""
+    import random
+
+    from braidpy.parametric_strand import strand_paths
+    from braidpy.symmetric_braid import braid_word
+
+    rng = random.Random(n)
+    for _ in range(10):
+        word = [
+            rng.choice([1, -1]) * rng.randrange(1, n)
+            for _ in range(rng.randrange(1, 25))
+        ]
+        braid = Braid(word, n)
+        paths = strand_paths(braid, layered=True)
+        assert paths[0].length == braid.depth()
+        # Read short of the very end: a path is periodic, its end its start.
+        ending = [_ShortOfTheEnd(path) for path in paths]
+        assert Braid(braid_word(ending, 4000 * braid.depth()), n) == braid
+
+
+class _ShortOfTheEnd:
+    """A strand's path, its last point taken just before the end, where a
+    closed path would be back at its start."""
+
+    def __init__(self, path) -> None:
+        self.path = path
+
+    @property
+    def length(self) -> float:
+        return self.path.length
+
+    def position(self, z: float):
+        return self.path.position(min(z, self.path.length * (1 - 1e-9)))
+
+
+@pytest.mark.parametrize("n", [3, 5, 8])
+def test_is_trivial_agrees_with_the_normal_form(n):
+    """Trivial or not, as the Garside normal form decides, whichever way
+    is_trivial gets there: words and their rewrites, and the same with a
+    pure braid slipped in."""
+    import random
+
+    from braidpy.garside_canonical_form import artin_left_normal_form
+
+    rng = random.Random(n)
+    for _ in range(20):
+        word = [
+            rng.choice([1, -1]) * rng.randrange(1, n)
+            for _ in range(rng.randrange(1, 60))
+        ]
+        other = list(word)
+        for _ in range(10):
+            g = rng.choice([1, -1]) * rng.randrange(1, n)
+            at = rng.randrange(len(other) + 1)
+            other[at:at] = [g, -g]
+        if rng.random() < 0.5:
+            k = rng.randrange(1, n - 1)
+            at = rng.randrange(len(other) + 1)
+            other[at:at] = [k, k, -(k + 1), -(k + 1)]
+        both = word + [-g for g in reversed(other)]
+        expected = artin_left_normal_form(both, n) == (0, ())
+        # A 0 is no crossing, wherever it is kept.
+        for _ in range(3):
+            both.insert(rng.randrange(len(both) + 1), 0)
+        assert Braid(both, n).is_trivial() == expected

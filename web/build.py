@@ -85,6 +85,8 @@ PAGE = [
     "fields.js",
     "diagram.js",
     "machine.js",
+    "gears.js",
+    "gearmodel.js",
     "editor.js",
     "spec.js",
     "workers.js",
@@ -373,18 +375,32 @@ def _as_json(site: Path, data: dict) -> None:
     (site / "catalogue.json").write_text(json.dumps(data["catalog"]))
 
 
-def _making_key(packages: Sequence[str]) -> str:
-    """A hash of everything that says the site's catalogs and the braids
-    made with it: braidpy's code, this script, and the site's own packages
-    (their folders, whole)."""
+def fingerprint(tops: Sequence[Path]) -> str:
+    """A hash of files and folders, whole: each file's path and bytes, in
+    order, Python's caches left out.  Two trees share it only when every
+    file of them is the same.
+
+    Args:
+        tops: The files and folders.
+
+    Returns:
+        The hash, in hexadecimal.
+    """
     key = hashlib.sha256()
-    for top in [*(ROOT / name for name in MAKING), *map(Path, packages)]:
+    for top in tops:
         files = sorted(top.rglob("*")) if top.is_dir() else [top]
         for path in files:
             if path.is_file() and "__pycache__" not in path.parts:
                 key.update(str(path.relative_to(top.parent)).encode())
                 key.update(path.read_bytes())
     return key.hexdigest()
+
+
+def _making_key(packages: Sequence[str]) -> str:
+    """A hash of everything that says the site's catalogs and the braids
+    made with it: braidpy's code, this script, and the site's own packages
+    (their folders, whole)."""
+    return fingerprint([*(ROOT / name for name in MAKING), *map(Path, packages)])
 
 
 def _made_kept(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) -> bool:

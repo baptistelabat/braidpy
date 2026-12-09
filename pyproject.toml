@@ -103,6 +103,12 @@ braidpy = ["py.typed"]
 # (CLAUDE.md). So pyupgrade's UP045 is not wanted.
 ignore = ["C408", "UP045"]
 
+[tool.ruff.lint.isort]
+# The page's own scripts, imported by their neighbours in web/: local,
+# wherever a package of the same name (PyPA's build) is installed, so that
+# imports sort alike on every machine.
+known-local-folder = ["build", "smoke_test"]
+
 [tool.mypy]
 # Libraries without type information.
 [[tool.mypy.overrides]]

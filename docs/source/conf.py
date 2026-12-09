@@ -3,6 +3,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.abspath("../../src/braidpy"))
+# The documentation's own extensions: the pictures of Braid Studio.
+sys.path.insert(0, os.path.abspath("_ext"))
 
 # -- Project information
 
@@ -28,6 +30,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.napoleon",
     "myst_parser",
+    "screenshot",
 ]
 
 # $...$ for inline maths, and the aligned environments the geometry

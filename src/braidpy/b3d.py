@@ -17,14 +17,18 @@ standard library, so that Braid Studio can read a design in the browser too.
 How a file is read:
 
 - **Where the yarns start**: the first list of where the yarns are that
-  names each yarn once.  braid3d, and braidpy after it, write with each step
-  where the yarns are before it, the first step's list left as it was by
-  braid3d and where they start by braidpy: either way, that list is the
-  start.
+  names each yarn once, given with the first step that moves any: braid3d,
+  and braidpy after it, write with each step where the yarns are before it,
+  and so before the first move.  The list braid3d leaves with its very first
+  step, before any move, may be the yarns as it last laid them out, spaced
+  otherwise, and is only taken where no step that moves says where they
+  are.
 - **A step** moves the yarns standing at its moves' first angles, as braid3d
-  does, each to its second angle, the short way round, one after another in
-  the order given, but for a yarn going where another of the step is
-  leaving, which waits for it to go, as a braider makes room.
+  does — the yarn a move names, where braid3d names it (``id``) — each to
+  its second angle, the short way round, one after another in the order
+  given, but for a yarn going where another of the step is leaving, which
+  waits for it to go, as a braider makes room.  A yarn may be moved twice
+  in a step, on from where its first move left it.
 - **A repeat** first moves the yarns back to where the repeated steps found
   them, then plays those steps again, so many times.  Moving them back must
   pass no yarn over another, which is checked: the yarns keep their order
@@ -33,7 +37,10 @@ How a file is read:
 - **The disk**: angles become the slots of a disk of as few slots as hold
   them all exactly; a design whose angles fall on no such disk is given as
   few as keep every yarn in its order round the disk and every move going
-  the same way round.  The braid is the same; only the spacing differs.  A
+  the same way round; and yarns laid closer than any such disk's slots, as
+  braid3d lets them be, go on one in their order round it, each as near its
+  own place as the others leave room for.  The braid is the same; only the
+  spacing differs.  A
   move of exactly half a turn, which the file cannot say the way round of,
   goes round as a mobidai's does.  braidpy writes a move of half a turn or
   more as two steps, each less than half a turn, so it is read going round
@@ -48,6 +55,7 @@ import json
 import math
 import urllib.parse
 from collections.abc import Iterator, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -105,11 +113,13 @@ class Group:
     """Moves made together: a step's, or a repeat's moving the yarns back.
 
     Attributes:
-        moves: Each move's angles, from and to, in the order given.
+        moves: Each move's angles, from and to, in the order given, and the
+            yarn it moves where the file names it (braid3d's ``id``), else
+            None.
         back: Whether it moves the yarns back, passing none over another.
     """
 
-    moves: tuple[tuple[float, float], ...]
+    moves: tuple[tuple[float, float, int | None], ...]
     back: bool = False
 
 
@@ -165,13 +175,23 @@ class Design:
 
 
 def _start(steps: Sequence[dict[str, Any]], n: int) -> dict[int, float]:
-    """Where each yarn starts: the first list of where the yarns are that
-    names each yarn once."""
-    for step in steps:
+    """Where each yarn starts: the list of where the yarns are that names
+    each yarn once, given with the first step that moves any, before its
+    moves; else the first such list given."""
+
+    def whole(step: dict[str, Any]) -> bool:
         poss = step.get("poss") or []
-        if sorted(int(p["id"]) for p in poss) == list(range(n)):
-            return {int(p["id"]): float(p["angle"]) for p in poss}
-    raise ValueError("The file never says where every yarn is: nowhere to start.")
+        return sorted(int(p["id"]) for p in poss) == list(range(n))
+
+    moving = next((s for s in steps if s.get("type") == "threadMove"), None)
+    given = (
+        moving
+        if moving is not None and whole(moving)
+        else next((s for s in steps if whole(s)), None)
+    )
+    if given is None:
+        raise ValueError("The file never says where every yarn is: nowhere to start.")
+    return {int(p["id"]): float(p["angle"]) for p in given["poss"]}
 
 
 def _repeated_from(steps: Sequence[dict[str, Any]], k: int) -> int:
@@ -184,7 +204,13 @@ def _repeated_from(steps: Sequence[dict[str, Any]], k: int) -> int:
 
 def _back(step: dict[str, Any]) -> Group:
     """A repeat's moving the yarns back."""
-    return Group(tuple((float(m["from"]), float(m["to"])) for m in step["moves"]), True)
+    return Group(tuple(_move(m) for m in step["moves"]), True)
+
+
+def _move(move: dict[str, Any]) -> tuple[float, float, int | None]:
+    """A move's angles, from and to, and the yarn it names, if any."""
+    yarn = move.get("id")
+    return float(move["from"]), float(move["to"]), None if yarn is None else int(yarn)
 
 
 def _groups(
@@ -198,9 +224,7 @@ def _groups(
         step = steps[k]
         kind = step.get("type")
         if kind == "threadMove":
-            yield Group(
-                tuple((float(m["from"]), float(m["to"])) for m in step["moves"])
-            )
+            yield Group(tuple(_move(m) for m in step["moves"]))
         elif kind == "repeat":
             again = _repeated_from(steps, k)
             for _ in range(int(step.get("repeatTimes") or 0)):
@@ -210,9 +234,12 @@ def _groups(
             raise ValueError(f"Step {k} is a {kind!r} step: not read here.")
 
 
-def _found(where: dict[int, float], angle: float) -> int:
-    """The yarn standing at an angle."""
-    for yarn, at in where.items():
+def _found(
+    where: dict[int, float], angle: float, moved: AbstractSet[int] = frozenset()
+) -> int:
+    """The yarn standing at an angle: one not yet ``moved`` first, as two may
+    stand there in a step, one come where the other is leaving."""
+    for yarn, at in sorted(where.items(), key=lambda item: item[0] in moved):
         if abs(_wrap(at - angle)) < _SAME_ANGLE:
             return yarn
     raise ValueError(f"A move starts at {math.degrees(angle):.1f}°, where no yarn is.")
@@ -227,18 +254,24 @@ def _order(where: dict[int, float]) -> tuple[int, ...]:
 
 def _played(groups: Sequence[Group], where: dict[int, float]):
     """Each group as the yarns it moves, in the order given, with the angles
-    each goes from and to; ``where`` follows them."""
+    each goes from and to; ``where`` follows them, move after move, so that
+    a yarn may go on from where an earlier move of the step left it.  A move
+    naming its yarn moves that one."""
     for group in groups:
         before = dict(where)
-        moved = [(_found(before, start), end) for start, end in group.moves]
-        for yarn, end in moved:
+        made: list[tuple[int, float, float]] = []
+        for start, end, named in group.moves:
+            yarn = (
+                named if named in where else _found(where, start, {y for y, *_ in made})
+            )
+            made.append((yarn, where[yarn], end))
             where[yarn] = end
         if group.back and _order(where) != _order(before):
             raise ValueError(
                 "Moving the yarns back for a repeat passes one over another: "
                 "not read here."
             )
-        yield group, [(yarn, before[yarn], end) for yarn, end in moved]
+        yield group, made
 
 
 def _same_places(these, those) -> bool:
@@ -256,14 +289,17 @@ def _slot_of(angle: float, n_slots: int) -> int:
     return round(_wrap(angle) % _TURN / _TURN * n_slots) % n_slots + 1
 
 
-def _fits(angles: Sequence[float], turns, n: int) -> bool:
+def _fits(angles: Sequence[float], turns, n: int, slot_of=None) -> bool:
     """Whether a disk of ``n`` slots keeps the angles apart — and so in their
-    order round it — and each move going the same way round."""
-    if len({_slot_of(angle, n) for angle in angles}) < len(angles):
+    order round it — and each move going the same way round; an angle put
+    on its slot by ``slot_of``, by default its own place on the disk."""
+    if slot_of is None:
+        slot_of = lambda angle: _slot_of(angle, n)
+    if len({slot_of(angle) for angle in angles}) < len(angles):
         return False
     for start, end in turns:
         turn = _wrap(end - start)
-        steps = (_slot_of(end, n) - _slot_of(start, n)) % n
+        steps = (slot_of(end) - slot_of(start)) % n
         if abs(turn) < _SAME_ANGLE:
             continue
         if abs(abs(turn) - math.pi) < _HALF:
@@ -286,9 +322,37 @@ def _exact(angles: Sequence[float], n: int) -> bool:
     )
 
 
-def _disk(angles: Sequence[float], turns, most: int) -> int:
-    """The fewest slots holding the angles: exactly if a disk does, else
-    keeping their order and the moves' ways round."""
+def _spread(distinct: Sequence[float], n: int) -> dict[float, int] | None:
+    """The angles on a disk of ``n`` slots in their order round it, each on
+    the slot nearest its own place that the angles before it leave free;
+    None if they go round further than the disk."""
+    ranked = sorted(distinct, key=lambda angle: _wrap(angle) % _TURN)
+    if not ranked:
+        return {}
+    # Read round from the widest gap between two angles, where the disk has
+    # most room to wrap.
+    turned = [_wrap(angle) % _TURN for angle in ranked]
+    gaps = [
+        (turned[(k + 1) % len(turned)] - turned[k]) % _TURN for k in range(len(turned))
+    ]
+    first = (gaps.index(max(gaps)) + 1) % len(ranked)
+    ranked = ranked[first:] + ranked[:first]
+    origin = _wrap(ranked[0]) % _TURN
+    places: list[int] = []
+    for angle in ranked:
+        nearest = round((origin + (_wrap(angle) - origin) % _TURN) / _TURN * n)
+        places.append(nearest if not places else max(nearest, places[-1] + 1))
+    if places and places[-1] - places[0] >= n:
+        return None
+    return {angle: place % n + 1 for angle, place in zip(ranked, places)}
+
+
+def _disk(angles: Sequence[float], turns, most: int):
+    """The fewest slots holding the angles, and the slot of each angle:
+    exactly if a disk does; else at their own places, keeping their order
+    and the moves' ways round; else, for yarns placed closer than a disk's
+    slots, in their order round it, each as near its own place as the
+    others leave room for."""
     distinct: list[float] = []
     for angle in angles:
         if all(abs(_wrap(angle - seen)) >= _SAME_ANGLE for seen in distinct):
@@ -296,10 +360,24 @@ def _disk(angles: Sequence[float], turns, most: int) -> int:
     least = max(1, len(distinct))
     for n in range(least, most + 1):
         if _exact(distinct, n) and _fits(distinct, turns, n):
-            return n
+            return n, lambda angle, n=n: _slot_of(angle, n)
     for n in range(least, most + 1):
         if _fits(distinct, turns, n):
-            return n
+            return n, lambda angle, n=n: _slot_of(angle, n)
+    for n in range(least, most + 1):
+        spread = _spread(distinct, n)
+        if spread is None:
+            continue
+
+        def slot_of(angle: float, spread=spread) -> int:
+            return next(
+                slot
+                for seen, slot in spread.items()
+                if abs(_wrap(angle - seen)) < _SAME_ANGLE
+            )
+
+        if _fits(distinct, turns, n, slot_of):
+            return n, slot_of
     raise ValueError(f"Its yarns stand too close together for a disk of {most} slots.")
 
 
@@ -316,9 +394,15 @@ def _in_turn(
     """A group's moves as slot moves made one after another: in the order
     given, a move to where another of the group is leaving waiting for it;
     moving the yarns back, also passing no other yarn.  ``slot`` follows."""
-    left = [(yarn, target) for yarn, target in moved if target != slot[yarn]]
+    left = list(moved)
     while left:
         for k, (yarn, target) in enumerate(left):
+            # A yarn moved twice in a step goes on only once it has gone.
+            if any(other == yarn for other, _ in left[:k]):
+                continue
+            if target == slot[yarn]:
+                del left[k]
+                break
             taken = {s for other, s in slot.items() if other != yarn}
             if target in taken:
                 continue
@@ -375,14 +459,14 @@ def mobidai_from_b3d(
         end for _, moved in played for *_, end in moved
     ]
     turns = [(start, end) for _, moved in played for _, start, end in moved]
-    n = _disk(angles, turns, most_slots)
+    n, slot_of = _disk(angles, turns, most_slots)
 
-    slot = {yarn: _slot_of(angle, n) for yarn, angle in design.start.items()}
+    slot = {yarn: slot_of(angle) for yarn, angle in design.start.items()}
     yarns = sorted(slot)
     starts = [slot[yarn] for yarn in yarns]
     moves: list[tuple[int, int]] = []
     for group, moved in played:
-        targets = [(yarn, _slot_of(end, n)) for yarn, _, end in moved]
+        targets = [(yarn, slot_of(end)) for yarn, _, end in moved]
         moves += _in_turn(group, targets, slot, n)
     return (
         CatalogedMobidai(

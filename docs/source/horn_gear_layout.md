@@ -8,6 +8,10 @@ stand and how large they are. This page says how braidpy places them in a
 machine whose gears make rings, as a matrix of gears does, when each contact
 hands over, and how large a machine must be for its bobbins.
 
+```{screenshot} machine_flat_9
+A flat braiding machine of nine carriers on a single track, laid out and turning in Braid Studio.
+```
+
 ## Gears that mesh touch, no others overlap
 
 Gear $i$ stands at $p_i$ and is drawn with radius $r_i$, by convention

@@ -35,6 +35,9 @@ let settling = null; // {id, settle} while it works
 // A .b3d asked of the settler, waiting: its id and what to tell.
 let b3dAsked = null;
 let b3dCount = 0;
+// What the status last said of a braid made, and which: said again once
+// something loaded after it (worker.js's "loaded").
+let said = null;
 function startSettler() {
   if (settler) settler.terminate();
   settler = new Worker("settle.js");
@@ -113,7 +116,11 @@ function withKind(result, key) {
 }
 
 function heard(data) {
-  if (data.type === "status") {
+  if (data.type === "loaded") {
+    // What was loading is loaded: the braid shown is said again, if it is
+    // still the braid asked for.
+    if (said?.id === pending) setStatus(said.text);
+  } else if (data.type === "status") {
     setStatus(shownAtOnce && shownAtOnce === pending ? `${AT_ONCE} ${data.text}` : data.text);
   } else if (data.type === "ready") {
     offer(data.catalog);
@@ -177,18 +184,23 @@ function heard(data) {
     if (data.id !== pending) return;
     // Its kind, if worked out while it was being settled.
     withKind(data.result, keys.get(data.id));
+    // Drawn beside the form as when laid (editor.js): a braid made with the
+    // site, or made before, comes whole, never laid first.
+    document.dispatchEvent(new CustomEvent("braid-laid", { detail: data.result }));
     if (keys.has(data.id) && (data.seconds || data.premade)) {
       madeBefore.set(keys.get(data.id), data.result);
       if (madeBefore.size > KEEP) madeBefore.delete(madeBefore.keys().next().value);
     }
     shownAtOnce = data.premade ? data.id : 0;
-    setStatus(
-      data.premade
+    said = {
+      id: data.id,
+      text: data.premade
         ? AT_ONCE
         : data.seconds
           ? `Made in ${data.seconds.toFixed(1)} s.`
           : "Made before: shown again.",
-    );
+    };
+    setStatus(said.text);
     // The tight braid replaces the laid one where the view already is —
     // unless it was beaten up, much shorter than it was laid.
     if (rebase(data.result)) relink();

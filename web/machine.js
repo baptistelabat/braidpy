@@ -25,6 +25,12 @@ import { worker } from "./workers.js";
 export const machineShapes = new Map();
 export let machineWanted = null;
 
+// Your own horn gear machine, by name: its slots and the gears that mesh
+// (braidpy.web.machines.OWN_GEARS).
+export function ownGearsName(graph, nSlots) {
+  return `gears:${nSlots}:${graph.trim().split(/\s+/).join(" ")}`;
+}
+
 function askMachine(name) {
   machineWanted = name;
   if (machineShapes.has(name)) document.dispatchEvent(new CustomEvent("machine-shape"));
@@ -124,7 +130,7 @@ export function attachMachine(holder) {
   const machineName = () => {
     if (names.value !== "custom") return names.value;
     if (gears && card) return `lace:${gears.value}:${words(card)}`;
-    if (graph && slots) return `gears:${slots.value}:${words(graph)}`;
+    if (graph && slots) return ownGearsName(graph.value, slots.value);
     return names.value;
   };
   const shape = () => machineShapes.get(machineName());
