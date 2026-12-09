@@ -131,3 +131,95 @@ def test_a_braid_that_stays_small_is_never_scaled():
     scaled, log_scale = _scaled_burau_product(braid, t, 1 + 0j, 0j, largest=_LARGEST)
     assert log_scale == 0.0
     assert np.array_equal(scaled, _burau_product(braid, t, 1 + 0j, 0j))
+
+
+# The Lawrence–Krammer–Bigelow representation.
+
+LKB_AT = [(7919, 104729), (12345, 678), (2, 3)]
+
+
+def _lkb(word, n, q, t):
+    from braidpy.properties import lkb_matrix_mod
+
+    return lkb_matrix_mod(Braid(word, n), q, t)
+
+
+@pytest.mark.parametrize("q, t", LKB_AT)
+@pytest.mark.parametrize("n", [3, 4, 5, 6])
+def test_lkb_keeps_artins_relations(n, q, t):
+    """σ_k σ_{k+1} σ_k = σ_{k+1} σ_k σ_{k+1}, far crossings commute, and a
+    crossing undone is none: the matrices make a representation."""
+    import numpy as np
+
+    one = np.eye(n * (n - 1) // 2, dtype=np.int64)
+    for k in range(1, n - 1):
+        assert np.array_equal(
+            _lkb([k, k + 1, k], n, q, t), _lkb([k + 1, k, k + 1], n, q, t)
+        )
+    for a in range(1, n):
+        assert np.array_equal(_lkb([a, -a], n, q, t), one)
+        assert np.array_equal(_lkb([-a, a], n, q, t), one)
+        for b in range(a + 2, n):
+            assert np.array_equal(_lkb([a, b], n, q, t), _lkb([b, a], n, q, t))
+
+
+def test_lkb_is_krammers():
+    """σ_k's images of the basis, as Krammer gives them, read off its
+    columns: one of each of his cases, on six strands, σ_3."""
+    from braidpy.properties import PRIME, _lkb_index
+
+    n, k, q, t = 6, 3, 12345, 678
+    at = _lkb_index(n)
+    m = _lkb([k], n, q, t)
+
+    def image(i, j):
+        column = m[:, at[(i, j)]]
+        return {pair: int(column[a]) for pair, a in at.items() if column[a]}
+
+    p = PRIME
+    assert image(3, 4) == {(3, 4): t * q * q % p}
+    assert image(1, 3) == {(1, 3): (1 - q) % p, (1, 4): q}
+    assert image(1, 4) == {(1, 3): 1, (3, 4): t * pow(q, 3, p) * (q - 1) % p}
+    assert image(3, 6) == {(3, 4): t * q * (q - 1) % p, (4, 6): q}
+    assert image(4, 6) == {(3, 6): 1, (4, 6): (1 - q) % p}
+    assert image(1, 2) == {(1, 2): 1}
+    assert image(5, 6) == {(5, 6): 1}
+    assert image(2, 5) == {(2, 5): 1, (3, 4): t * q * (q - 1) ** 2 % p}
+
+
+def test_lkb_image_of_a_vector_is_the_matrix_times_it():
+    import numpy as np
+
+    from braidpy.properties import PRIME, lkb_image_mod, lkb_matrix_mod
+
+    braid = Braid([1, -3, 2, 2, -1, 4, -2, 3], 5)
+    vector = np.random.default_rng(0).integers(0, PRIME, 10)
+    expected = [
+        sum(int(a) * int(b) for a, b in zip(row, vector)) % PRIME
+        for row in lkb_matrix_mod(braid)
+    ]
+    assert list(lkb_image_mod(braid, vector)) == expected
+
+
+def test_lkb_tells_apart_braids_burau_alone_does_not():
+    """Pure braids whose crossings add up to none, and yet not trivial: the
+    Lawrence–Krammer–Bigelow matrix moves a vector for each."""
+    import numpy as np
+
+    from braidpy.properties import PRIME, lkb_image_mod
+
+    for word, n in [([1, 1, -2, -2], 3), ([1, 2, 2, 1, -3, -3, -1, -1], 4)]:
+        vector = np.random.default_rng(1).integers(0, PRIME, n * (n - 1) // 2)
+        assert not np.array_equal(lkb_image_mod(Braid(word, n), vector), vector)
+
+
+def test_a_place_kept_in_a_word_is_no_crossing_for_burau():
+    """A 0 in a word is no crossing: the Burau matrix modulo a prime, and
+    the polynomial from it, are those of the word without it."""
+    import numpy as np
+
+    from braidpy.properties import burau_matrix_mod, burau_polynomial_mod
+
+    kept, plain = Braid([1, 0, -2, 0, 1], 3), Braid([1, -2, 1], 3)
+    assert np.array_equal(burau_matrix_mod(kept, 3), burau_matrix_mod(plain, 3))
+    assert burau_polynomial_mod(kept, 3) == burau_polynomial_mod(plain, 3)
