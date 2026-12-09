@@ -35,6 +35,16 @@ permutation is one cycle only if the permutation is. So
 it on every braid's card, with the bound of §3.0: a period of at least as
 many yarns as there are strands.
 
+*Uniform* is not Nielsen–Thurston's *periodic*, a braid some power of which
+is a power of the full twist (`is_periodic()`, the kind Braid Studio's card
+names a row above): the two are unrelated. The plait is uniform, and neither
+periodic nor reducible: it is pseudo-Anosov. The idea itself is known to
+celestial mechanicians as a **simple choreography**, *N* bodies chasing each
+other round one closed curve at a constant phase shift (Chenciner, Gerver,
+Montgomery and Simó, 2002; the figure-eight orbit of Chenciner and
+Montgomery, 2000); a 2025 paper on the braids they make (arXiv:2505.01867)
+calls α the *primitive braid word*.
+
 ## One track
 
 Carriers going round a single track of a braiding machine all follow one

@@ -322,6 +322,6 @@ def find_track(
     mine = _cancelled(braid).pattern()
     for track in one_track_braids(n, max_phases or n, max_crossings):
         theirs = _cancelled(track.braid()).pattern()
-        if mine.alike(theirs) and mine == theirs:
+        if mine == theirs:  # fingerprints first, the search only if they agree
             return track
     return None
