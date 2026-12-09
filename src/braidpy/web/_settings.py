@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
+from braidpy.utils import SHADE_STEP
 from braidpy.weave.geometry import LIFT
 from braidpy.web._spec import Colors, Count, Number, Text
 from braidpy.web._types import Default
@@ -96,7 +97,7 @@ class Cabled:
     wheres = ("each", "start", "end")
     # How far each strand of a bundle is shaded from its bundle's colour,
     # lighter and darker in turn (utils.shaded).
-    shade_step = 0.28
+    shade_step = SHADE_STEP
     shown = (word, n_strands, repeat, sizes, inside, half_turns, inner, where)
     starts: ClassVar[dict[str, Default]] = {
         "word": "1 -2",

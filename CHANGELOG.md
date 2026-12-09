@@ -121,6 +121,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- A multiband machine's carriers are drawn as a cable's bundles are: each
+  band in shades of its colour, lighter and darker in turn, so the bands
+  are told apart and, within one, each carrier from its neighbours
+  (`MultibandLine.carrier_colors`, `utils.bundle_colors`). A bundle too
+  large for the shades' step is given shorter steps, its shades within
+  `utils.SHADE_MOST` of its colour, short of white and black.
 - Braid diagrams (`Braid.plot`, `draw_diagram`) draw the console's yellow
   strand in goldenrod, which can be seen on a white page. `draw_diagram`
   takes a colour for each strand (`colors`), and a cable's bundles get
