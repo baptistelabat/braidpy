@@ -106,6 +106,7 @@ def half_twist_power(braid: Braid) -> int | None:
     power = half**m if m >= 0 else half.inverse() ** -m
     return m if braid == power else None
 
+
 def side_by_side(braids: Sequence[Braid]) -> Braid:
     """Braids next to each other, none crossing another: β₁ ⊗ … ⊗ βₙ, the
     first on the strands at the left."""
