@@ -78,6 +78,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Packages add to braidpy's catalogues under the entry point group
+  `braidpy.catalogs`, as braidpy's names are spelled. The group's name
+  before, `braidpy.catalogues`, is still read, with a `DeprecationWarning`,
+  for this release and the next.
 - Braid Studio's catalogued braids are longer where they were short for
   their width: each sinnet, kumihimo disk braid and shape example that,
   settled on a marudai, came out shorter than it is wide now comes with

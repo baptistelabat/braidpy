@@ -167,7 +167,7 @@ PACKAGE = {
 name = "own-braids"
 version = "0.1"
 
-[project.entry-points."braidpy.catalogues"]
+[project.entry-points."braidpy.catalogs"]
 machine_catalog = "own_braids:MACHINES"
 
 [build-system]
