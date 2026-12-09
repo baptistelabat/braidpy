@@ -82,6 +82,41 @@ def reduced_burau_generator(generator: int, n_strands: int, t, one, zero) -> lis
 # before its Garside normal form decides instead (Braid.is_trivial).
 HANDLE_REDUCTION_S = 5.0
 
+# The longest word handle reduction is tried on, in crossings, to say
+# whether it is trivial (Braid.is_trivial); a longer one goes to its Garside
+# normal form at once.  Measured on random words of 4 to 16 strands, handle
+# reduction is the quicker only on short words of many strands, by a few
+# milliseconds; from 500 crossings it is several times slower, at 1000 up to
+# forty, and at 4000 it had not finished in two minutes where the normal
+# form took seconds.
+HANDLE_REDUCTION_MOST_CROSSINGS = 200
+
+
+def _surely_not_trivial(braid: "Braid") -> bool:
+    """Whether the braid's image under a representation, modulo a prime,
+    proves it is not trivial: its Burau matrix not the identity, or its
+    Lawrence–Krammer–Bigelow matrix moving a fixed vector.  Both are
+    homomorphisms, so a trivial braid passes both, always; and the second is
+    faithful, so a braid that is not trivial almost never does."""
+    import numpy as np
+
+    from braidpy.properties import (
+        LKB_Q,
+        LKB_T,
+        PRIME,
+        burau_matrix_mod,
+        lkb_image_mod,
+    )
+
+    n = braid.n_strands
+    if not np.array_equal(
+        burau_matrix_mod(braid, LKB_Q), np.eye(n - 1, dtype=np.int64)
+    ):
+        return True
+    vector = np.random.default_rng(n).integers(0, PRIME, n * (n - 1) // 2)
+    return not np.array_equal(lkb_image_mod(braid, vector, LKB_Q, LKB_T), vector)
+
+
 # Define a type alias for clarity
 SignedCrossingIndex = int
 BraidingStep = SignedCrossingIndex | tuple[SignedCrossingIndex, ...]
@@ -757,15 +792,19 @@ class Braid:
         """Check if the braid is trivial (identity braid): no crossing at
         all, however its word is written (``σ₁σ₁⁻¹`` is trivial).
 
-        By Dehornoy's handle reduction (:mod:`braidpy.handles_reduction`): a
-        braid is trivial exactly when its Dehornoy sign is 0.  It is the
-        faster on most braids; but it can blow up on long words of many
-        strands (ABOK #3082's, 61 strands and 1800 crossings: minutes).  So
-        it is given ``HANDLE_REDUCTION_S`` seconds, and then the braid's
-        left normal form decides
-        (:func:`~braidpy.garside_canonical_form.artin_left_normal_form`):
-        trivial exactly when it is no half twist and no factor (three
-        seconds there).
+        What can only say "not trivial" is asked first, cheapest first, each
+        exact: its strands end where they began, its crossings' signs add up
+        to none, its Burau matrix (modulo a prime) is the identity, and its
+        Lawrence–Krammer–Bigelow matrix fixes a vector
+        (:func:`~braidpy.properties.lkb_image_mod`).  The last is faithful:
+        almost every braid that is not trivial fails it, in a pass over the
+        word.  A braid that passes them all is then decided exactly: by
+        Dehornoy's handle reduction (:mod:`braidpy.handles_reduction`),
+        trivial exactly when its Dehornoy sign is 0, if its word is short
+        (``HANDLE_REDUCTION_MOST_CROSSINGS``) and that takes less than
+        ``HANDLE_REDUCTION_S`` seconds; by its left normal form otherwise
+        (:func:`~braidpy.garside_canonical_form.artin_left_normal_form`),
+        trivial exactly when it is no half twist and no factor.
 
         Returns:
             bool: True if the braid is trivial.
@@ -781,13 +820,25 @@ class Braid:
         crossings = self.no_zero().generators
         if not crossings:
             return True
-        try:
-            reduced = dehornoy_reduce_core(
-                crossings, HandleReductionMode.COMPARE, time_out_s=HANDLE_REDUCTION_S
-            )
-        except HandleReducedButUnexpectedResult:
-            return artin_left_normal_form(crossings, self.n_strands) == (0, ())
-        return reduced.sign == 0
+        if sum(1 if g > 0 else -1 for g in crossings) != 0:
+            return False
+        if list(self.perm()) != list(range(1, self.n_strands + 1)):
+            return False
+        if self.n_strands == 2:
+            return True  # σ₁ⁿ, n the signs' sum
+        if _surely_not_trivial(self):
+            return False
+        if len(crossings) <= HANDLE_REDUCTION_MOST_CROSSINGS:
+            try:
+                reduced = dehornoy_reduce_core(
+                    crossings,
+                    HandleReductionMode.COMPARE,
+                    time_out_s=HANDLE_REDUCTION_S,
+                )
+                return reduced.sign == 0
+            except HandleReducedButUnexpectedResult:
+                pass
+        return artin_left_normal_form(crossings, self.n_strands) == (0, ())
 
     def permutations(self, plot: bool = False) -> list[list[int]]:
         """Return the permutations induced by the braid"""

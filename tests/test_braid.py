@@ -680,3 +680,35 @@ class _ShortOfTheEnd:
 
     def position(self, z: float):
         return self.path.position(min(z, self.path.length * (1 - 1e-9)))
+
+
+@pytest.mark.parametrize("n", [3, 5, 8])
+def test_is_trivial_agrees_with_the_normal_form(n):
+    """Trivial or not, as the Garside normal form decides, whichever way
+    is_trivial gets there: words and their rewrites, and the same with a
+    pure braid slipped in."""
+    import random
+
+    from braidpy.garside_canonical_form import artin_left_normal_form
+
+    rng = random.Random(n)
+    for _ in range(20):
+        word = [
+            rng.choice([1, -1]) * rng.randrange(1, n)
+            for _ in range(rng.randrange(1, 60))
+        ]
+        other = list(word)
+        for _ in range(10):
+            g = rng.choice([1, -1]) * rng.randrange(1, n)
+            at = rng.randrange(len(other) + 1)
+            other[at:at] = [g, -g]
+        if rng.random() < 0.5:
+            k = rng.randrange(1, n - 1)
+            at = rng.randrange(len(other) + 1)
+            other[at:at] = [k, k, -(k + 1), -(k + 1)]
+        both = word + [-g for g in reversed(other)]
+        expected = artin_left_normal_form(both, n) == (0, ())
+        # A 0 is no crossing, wherever it is kept.
+        for _ in range(3):
+            both.insert(rng.randrange(len(both) + 1), 0)
+        assert Braid(both, n).is_trivial() == expected
