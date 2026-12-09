@@ -92,6 +92,13 @@ goes from 448 crossings to 364.
 
 ![A braid and a conjugate of it](algebra_conjugate.svg)
 
+A conjugate repeated is the braid repeated, seen after the same `c`:
+`(c b c⁻¹)ᵏ = c bᵏ c⁻¹`, each `c⁻¹` meeting the next `c`. Worked round
+and round, a braid read from another point is the same pattern, only its
+two ends differ.
+
+![A conjugate repeated three times, and the same braid with the inner pairs cancelled](algebra_conjugate_repeated.svg)
+
 ## Cabling: braids of braids
 
 A plait whose every strand is a pair is a plait of six. Each strand of a

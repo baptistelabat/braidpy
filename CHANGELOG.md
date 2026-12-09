@@ -194,7 +194,8 @@ What changed in each release of braidpy.
 - The braid algebra page has a figure for each section, drawn by
   `scripts/gen_docs_figures.py`, which checks the claim each one
   illustrates: the group, Artin's relations, a handle reduced to nothing,
-  a word shortened, the twists, a conjugate, and the plait laid double.
+  a word shortened, the twists, a conjugate and the same conjugate
+  repeated (`(c b c⁻¹)ᵏ = c bᵏ c⁻¹`), and the plait laid double.
 - A release is made by `make release` (`scripts/release.sh`): from an
   up-to-date `main`, with `pyproject.toml`, `server.json` and
   `CHANGELOG.md` agreeing on the version and no tag of it yet, it tags and

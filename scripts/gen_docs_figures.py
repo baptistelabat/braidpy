@@ -1369,19 +1369,22 @@ def ashley_grids(png_dir: Path | None) -> None:
     )
 
 
-#: What a band behind a stretch of a braid diagram is shaded in.
+#: What a band behind a stretch of a braid diagram is shaded in, by
+#: default; ENDS for a second kind beside it.
 BAND = "#fde68a"
+ENDS = "#bfdbfe"
 
 
 def _diagrams(
     panels: Sequence[tuple],
     between: Sequence[str],
-    bands: Sequence[tuple[int, int] | None] = (),
+    bands: Sequence[Sequence[tuple] | tuple[int, int] | None] = (),
 ) -> object:
     """Braid diagrams side by side, each ``(caption, braid)`` or ``(caption,
     braid, colors)``, a sign between each and the next (``=``, ``→``), and
-    behind each, if given, a band over its crossings ``(first, last)``,
-    from 0; the figure."""
+    behind each, if given, bands over its crossings: ``(first, last)``, from
+    0, or a list of them, each with a colour after it if not :data:`BAND`;
+    the figure."""
     from braidpy.braid_diagram import draw_diagram, strand_color
 
     sizes = [(panel[1].n_strands, max(len(panel[1].generators), 1)) for panel in panels]
@@ -1410,9 +1413,13 @@ def _diagrams(
             ax.set_aspect("equal")
             ax.axis("off")
         ax.set_ylim(tall * 1.05, -0.1 * tall)
-        band = bands[k] if k < len(bands) else None
-        if band is not None:
-            ax.axhspan(band[0], band[1] + 1, color=BAND, zorder=0, lw=0)
+        here = bands[k] if k < len(bands) else None
+        if here and isinstance(here[0], int):
+            here = [here]
+        for first, last, *shade in here or []:
+            ax.axhspan(
+                first, last + 1, color=shade[0] if shade else BAND, zorder=0, lw=0
+            )
         ax.set_title(caption, fontsize=11, pad=8)
         if k < len(between):
             ax.annotate(
@@ -1592,6 +1599,48 @@ def algebra_conjugate(png_dir: Path | None) -> None:
     )
 
 
+def algebra_conjugate_repeated(png_dir: Path | None) -> None:
+    """A conjugate repeated, as a braid is worked round and round: each
+    c⁻¹ meets the next c and they cancel, so (c b c⁻¹)ᵏ is c bᵏ c⁻¹, the
+    same pattern repeated but at its two ends."""
+    from braidpy import Braid
+    from braidpy.shortening import free_reduced
+
+    times = 3
+    b, c = [1, 2], [3]
+    inverse = [-g for g in reversed(c)]
+    unit = c + b + inverse
+    repeated = unit * times
+    tidy = c + b * times + inverse
+    assert list(free_reduced(repeated)) == tidy
+    assert Braid(repeated, 4) == Braid(tidy, 4)
+    # Where each c⁻¹ meets the next c, in the repeated word.
+    meet = [
+        (k * len(unit) - len(inverse), k * len(unit) + len(c) - 1)
+        for k in range(1, times)
+    ]
+    ends = [(0, len(c) - 1, ENDS), (len(tidy) - len(inverse), len(tidy) - 1, ENDS)]
+    power = str(times).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
+    _save(
+        _diagrams(
+            [
+                (f"(c b c⁻¹){power}", Braid(repeated, 4)),
+                (f"c b{power} c⁻¹", Braid(tidy, 4)),
+            ],
+            ["="],
+            [meet, ends],
+        ),
+        "algebra_conjugate_repeated",
+        png_dir,
+        _wrapped(
+            f"The conjugate c b c⁻¹ (b = σ₁σ₂, c = σ₃) repeated {times} times, as a "
+            "braid is worked round and round. Shaded yellow, each c⁻¹ meets the next "
+            "c and they cancel: what is left is b repeated, with c only at the start "
+            "and c⁻¹ only at the end, shaded blue."
+        ),
+    )
+
+
 def algebra_cabling(png_dir: Path | None) -> None:
     """The plait, and the plait laid double, its bundles found again."""
     from braidpy import Braid
@@ -1658,8 +1707,9 @@ def main() -> int:
     algebra_shortening(args.png)
     algebra_twists(args.png)
     algebra_conjugate(args.png)
+    algebra_conjugate_repeated(args.png)
     algebra_cabling(args.png)
-    print("\n22 figures written to docs/source/")
+    print("\n23 figures written to docs/source/")
     return 0
 
 
