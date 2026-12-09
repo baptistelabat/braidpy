@@ -50,12 +50,12 @@ __all__ = [
     "strand_color",
 ]
 
-# terminal_colors is written for the console and for plotly, and its last
-# entry is a plotly colour string that matplotlib cannot read.  Translate the
-# ones that need it and leave the rest alone, so the two palettes stay the
-# same colours in the same order.
+# terminal_colors is written for the console and for plotly: its last entry
+# is a plotly colour string that matplotlib cannot read, and its yellow, bright
+# on a dark console, is barely seen on a white page.  Translate those and leave
+# the rest alone, so the two palettes stay the same colours in the same order.
 DIAGRAM_COLORS: dict[int, str] = {
-    index: {"rgb(0,128,128)": "teal"}.get(name, name)
+    index: {"rgb(0,128,128)": "teal", "yellow": "goldenrod"}.get(name, name)
     for index, name in terminal_colors.items()
 }
 
@@ -162,6 +162,7 @@ def draw_diagram(
     title: Optional[str] = None,
     save: Optional[str] = None,
     ax: Optional[plt.Axes] = None,
+    colors: Optional[Sequence[str]] = None,
 ) -> plt.Axes:
     """Draw a braid as a diagram, running down the page.
 
@@ -182,6 +183,8 @@ def draw_diagram(
         title: Heading; the braid's word by default, and "" for none.
         save: Path to write the figure to, if wanted.
         ax: Axes to draw on; a new figure otherwise.
+        colors: A colour for each strand, by where it starts, as for a
+            cable's bundles each in shades of one; ``color`` wins over it.
 
     Returns:
         The axes drawn on.
@@ -195,7 +198,7 @@ def draw_diagram(
         _, ax = plt.subplots(figsize=(1.1 + 0.7 * n_strands, 1.4 + 0.75 * length))
 
     for index, runs in enumerate(pieces):
-        shade = color or strand_color(index)
+        shade = color or (colors[index] if colors else strand_color(index))
         for run in runs:
             ax.plot(
                 run[:, 0],
