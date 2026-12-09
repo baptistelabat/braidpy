@@ -21,7 +21,7 @@ from braidpy.web._settings import (
     MOST_CROSSINGS_SHORTENED,
     MOST_STRANDS_CLASSIFIED,
 )
-from braidpy.web._types import Info
+from braidpy.web._types import Cabled, Info
 
 #: Whether the braid's kind is left for later (:func:`braidpy.web.classify`),
 #: by a page that draws the braid first: some braids of a few dozen crossings
@@ -72,6 +72,11 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
                 # As Braid.full_twists has it, without computing it twice.
                 "full_twists": math.floor((least + most) / 4 + 0.5),
             }
+            # Each strand of another braid made a bundle of strands: the
+            # braid of the bundles, and what runs inside each.
+            cabled = _cabled(braid)
+            if cabled is not None:
+                info["cabled"] = cabled
         # Which of periodic, reducible or pseudo-Anosov the braid is
         # (Nielsen–Thurston), now or, for a page, later.
         if (
@@ -83,6 +88,23 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
             else:
                 info.update(_kind(braid))
     return info
+
+
+def _cabled(braid) -> Cabled | None:
+    """The braid as a cable of another (:func:`braidpy.cabling.find_cabling`),
+    or None."""
+    from braidpy.cabling import find_cabling
+
+    found = find_cabling(braid)
+    if found is None:
+        return None
+    return {
+        "outer": " ".join(str(int(g)) for g in found.outer.generators),
+        "n": found.outer.n_strands,
+        "sizes": list(found.sizes),
+        "inner": [" ".join(str(int(g)) for g in b.generators) for b in found.inner],
+        "laid": found.laid,
+    }
 
 
 def _kind(braid) -> Info:
