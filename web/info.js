@@ -232,6 +232,24 @@ export function showMaking(making) {
     );
   }
 
+  // A cable of bundles laid side by side: its outer braid, each bobbin
+  // wound with its bundle's yarns together (braidpy.making._bundled).
+  if (making.bundled) {
+    const bundled = making.bundled;
+    const moves = bundled.moves.split(", ").length;
+    const yarns = bundled.yarns;
+    const alike = yarns.every((k) => k === yarns[0]);
+    item(
+      link("Kumihimo disk, yarns wound together", bundled.spec),
+      muted(
+        alike
+          ? ` ${yarns.length} bobbins, each wound with ${yarns[0]} yarns, ${moves} moves a repeat `
+          : ` ${yarns.length} bobbins, wound with ${yarns.join(" ")} yarns, ${moves} moves a repeat `,
+      ),
+      small("Copy moves", (button) => copyText(bundled.moves, button)),
+    );
+  }
+
   const sinnet = item(
     document.createTextNode("Ashley's stand "),
     small("Find a sinnet", (button) => {

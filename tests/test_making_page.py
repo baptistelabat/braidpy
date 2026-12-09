@@ -170,3 +170,27 @@ def test_a_tube_is_shown_made_as_a_tube():
 )
 def test_a_braid_not_made_round_a_core_is_shown_as_before(spec):
     assert not for_page(_info(spec))["lace"]["tube"]
+
+
+def test_a_cable_laid_double_is_made_as_its_outer_braid_on_doubled_bobbins():
+    """ABOK #2972, the plait laid double: on a disk, as the plait itself,
+    each of its three bobbins wound with two yarns; the moves make the
+    plait."""
+    shown = for_page(_info({"source": "cabled", "repeat": 6, "inside": "laid"}))
+    bundled = shown["bundled"]
+    assert bundled["yarns"] == [2, 2, 2]
+    moves = DiskMoves(
+        bundled["spec"]["n_slots"],
+        tuple(int(s) for s in bundled["spec"]["slots"].split()),
+        tuple(
+            tuple(int(p) for p in m.split(">")) for m in bundled["moves"].split(", ")
+        ),
+    )
+    assert alike(disk_braid(moves), Braid((1, -2), 3))
+    assert len(bundled["moves"].split(", ")) < len(shown["disk"]["moves"].split(", "))
+
+
+def test_a_braid_whose_bundles_twist_is_not_made_on_doubled_bobbins():
+    shown = for_page(_info({"source": "cabled", "repeat": 6, "inside": "twisted"}))
+    assert "bundled" not in shown
+    assert "bundled" not in for_page(_info(PLAIT))
