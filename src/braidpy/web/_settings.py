@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
+from braidpy.horn_gear.hexagonal import MOST_RADIUS
 from braidpy.utils import SHADE_STEP
 from braidpy.weave.geometry import LIFT
 from braidpy.web._spec import Colors, Count, Number, Text
@@ -410,6 +411,22 @@ class Carried:
     # The most steps of the machine it is made over: a step takes about a
     # second for a few carriers, in the page.
     most_steps = 24
+
+
+class Hexagonal:
+    """A hexagonal braiding machine (:mod:`braidpy.horn_gear.hexagonal`), its
+    programme run so many passes; threaded as it is, unless ``carriers`` says
+    otherwise.  Yarns are a fifth of a gear radius, as on a horn gear machine
+    (:class:`Machine`)."""
+
+    name = Text("name", "hex_lace_7")
+    cycles = Count("cycles", 6, low=1, high=24)
+    # Your own: the gears from the middle one to an edge, whether its notches
+    # have switches ("yes" or "no"), and its programme, a line a step.
+    radius = Count("radius", 1, low=1, high=MOST_RADIUS)
+    switches = Text("switches", "no")
+    program = Text("program", "")
+    shown = (name, cycles)
 
 
 class Lace:

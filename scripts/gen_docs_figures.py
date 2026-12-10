@@ -1997,6 +1997,62 @@ def conjugate_view_turned(png_dir: Path | None) -> None:
     )
 
 
+def _hex_panel(ax, machine, title: str) -> None:
+    """A hexagonal machine from above: each gear its circle and name, in its
+    colour class's colour; each notch a dot, filled where a bobbin is."""
+    from braidpy.horn_gear.hexagonal import colour_classes
+    from braidpy.utils import PALETTE
+
+    layout = machine.preferred_layout()
+    names = list(machine.gears)
+    radius = math.dist(layout[names[0]], layout[names[1]]) / 2
+    klass = {n: i for i, c in enumerate(colour_classes(machine.radius)) for n in c}
+    for name, (x, y) in layout.items():
+        color = PALETTE[klass[name]]
+        ax.add_patch(
+            plt.Circle(
+                (x, y), radius, facecolor=color, alpha=0.18, edgecolor=color, lw=1.5
+            )
+        )
+        ax.text(x, y, name, ha="center", va="center", fontsize=8, color=INK)
+    threaded = set(machine.default_carriers().values())
+    for contact in machine.connections:
+        a, b = layout[contact.gear_a], layout[contact.gear_b]
+        notch = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        full = (contact.gear_a, contact.slot_a0) in threaded
+        ax.plot(*notch, "o", ms=6, color=INK if full else "white", mec=INK, mew=1)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title(title, fontsize=10)
+
+
+def hexagonal_machines(png_dir: Path | None) -> None:
+    """The two hexagonal machines from above: 7 gears without switches, a
+    bobbin in every notch; 19 gears with switches, threaded in the notches
+    between two of the three classes."""
+    from braidpy.horn_gear.hexagonal import hexagonal_lace, hexagonal_switched
+
+    fig, axes = plt.subplots(
+        1, 2, figsize=(10, 5), gridspec_kw={"width_ratios": [3, 5]}
+    )
+    lace, switched = hexagonal_lace(1), hexagonal_switched(2)
+    assert len(lace.default_carriers()) == len(lace.connections) == 12
+    _hex_panel(axes[0], lace, "7 gears, no switches: a bobbin in every notch")
+    _hex_panel(axes[1], switched, "19 gears, switches: threaded between two classes")
+    _save(
+        fig,
+        "hexagonal_machines",
+        png_dir,
+        _wrapped(
+            "Hexagonal machines from above. Each gear has six slots, one facing each "
+            "neighbour; a dot is a notch, shared by the two gears that meet there, "
+            "filled where a bobbin is. The colours are the three classes no two "
+            "neighbours share: one class turns at a time without switches, two at "
+            "once with them."
+        ),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--png", type=Path, default=None, help="also write PNG copies")
@@ -2023,6 +2079,8 @@ def main() -> int:
     machine_size_survey(args.png)
     ashley_shapes(args.png)
     ashley_grids(args.png)
+    print("hexagonal machines:")
+    hexagonal_machines(args.png)
     print("braid representations:")
     representation_space(args.png)
     representation_views(args.png)
@@ -2036,7 +2094,7 @@ def main() -> int:
     algebra_conjugate_repeated(args.png)
     conjugate_view_turned(args.png)
     algebra_cabling(args.png)
-    print("\n26 figures written to docs/source/")
+    print("\n27 figures written to docs/source/")
     return 0
 
 

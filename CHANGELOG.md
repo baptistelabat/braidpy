@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- Hexagonal braiding machines (`horn_gear.hexagonal`): six-slot gears on a
+  hexagonal grid, driven by a programme a line a step, without switches, as
+  a lace machine on a grid, or with a switch at each notch saying which gear
+  takes its bobbin, as RWTH Aachen's and Herzog's, neighbours then turning
+  together. Two examples each (`machine_catalog.HEXAGONAL`), and Braid
+  Studio's *Hexagonal braiding machine*, your own programme too.
+  `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
+  ones alike.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written

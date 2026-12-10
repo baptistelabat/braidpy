@@ -272,6 +272,43 @@ const FIELDS = {
     CORE,
     { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24 },
   ],
+  hexagonal: [
+    { name: "name", label: "Hexagonal machine", kind: "entries" },
+    {
+      name: "radius",
+      label: "Gears from the middle",
+      kind: "number",
+      min: 1,
+      max: 4,
+      custom: true,
+      hint: "The gears from the middle one to an edge of the hexagon: 1 is 7 gears, 2 is 19, 3 is 37, 4 is 61. Each gear has six slots, one facing each neighbour; where two neighbours meet is a notch, shared by both.",
+    },
+    {
+      name: "switches",
+      label: "Switches",
+      kind: "choice",
+      custom: true,
+      choices: [
+        ["no", "None: a notch's bobbin goes with whichever gear turns"],
+        ["yes", "A switch at each notch, saying which gear takes its bobbin"],
+      ],
+      hint: "Without switches, as a lace machine, two neighbours may not turn in one step: they would both reach for the bobbin they share. With switches, as the 3D hexagonal braiding machine of RWTH Aachen and Herzog, they may, each notch's switch saying which takes it.",
+    },
+    {
+      name: "program",
+      label: "Programme",
+      kind: "textarea",
+      custom: true,
+      hint: "A line a step, or steps with / between: a character a gear, row by row from the top, + turning a slot anticlockwise, - clockwise, . not. With switches, then | and a character a notch, a its first gear taking the bobbin, b its second, . whichever turns. Change it to make your own: the one chosen stays as it is.",
+    },
+    {
+      name: "carriers",
+      label: "Bobbins",
+      kind: "text",
+      hint: "Each as gear:slot. A bobbin sits in a notch, where two gears meet: click one on the machine to put a bobbin in it or take it off. The programme turns the gears; bobbins that meet stop the braiding there.",
+    },
+    { name: "cycles", label: "Passes of the programme", kind: "number", min: 1, max: 24 },
+  ],
   weave: [
     { name: "name", label: "Shape", kind: "entries" },
     {
@@ -312,7 +349,7 @@ export function setCatalog(value) {
 // Sources left out of the "Made by" menu for now.
 export const UNLISTED = new Set(["kumihimo"]);
 // Sources whose catalogued braids always show what they are made of.
-const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace"]);
+const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace", "hexagonal"]);
 
 // A catalogued braid's own settings where not its source's (its cycles).
 export function entryDefaults(source, name) {
@@ -451,7 +488,7 @@ export function renderFields(source, values = {}) {
   if (source === "shape") attachShape(holder);
   if (source === "word") attachDiagram(holder);
   if (source === "machine") attachGears(holder);
-  if (source === "machine" || source === "lace") attachMachine(holder);
+  if (source === "machine" || source === "lace" || source === "hexagonal") attachMachine(holder);
   if (about.examples) attachExamples(source, about.examples, holder);
 }
 

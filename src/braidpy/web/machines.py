@@ -40,6 +40,7 @@ from braidpy.web._settings import (
     OLD_CORES,
     OWN,
     Carried,
+    Hexagonal,
     Lace,
     Machine,
     Word,
@@ -58,10 +59,11 @@ from braidpy.web._types import (
 
 def _machines():
     """Every catalogued machine the page can draw and turn by hand, by
-    name: the horn gear machines and the lace machines."""
-    from braidpy.machine_catalog import CATALOG, LACE
+    name: the horn gear machines, the lace machines and the hexagonal
+    machines."""
+    from braidpy.machine_catalog import CATALOG, HEXAGONAL, LACE
 
-    return {**CATALOG, **LACE}
+    return {**CATALOG, **LACE, **HEXAGONAL}
 
 
 # A lace machine with a card of your own goes by its gears and card, for
@@ -71,6 +73,12 @@ OWN_LACE = "lace:"
 # A horn gear machine of your own, likewise, by its slots and graph:
 # "gears:4:A-B B-C C-D D-A".
 OWN_GEARS = "gears:"
+# A hexagonal machine of your own, likewise, by its radius, whether it has
+# switches (1 or 0), and its programme, its lines joined by "/":
+# "hex:1:0:...+... / +...++.".
+OWN_HEX = "hex:"
+# What parts a programme's lines, written on one line.
+HEX_LINES = "/"
 
 # The most points a track is drawn with, seen from above: a long track, as
 # the flat braid of nine's round every gear, is thousands of arc points.
@@ -86,13 +94,22 @@ def _machine(name: str) -> Any:
     if name.startswith(OWN_GEARS):
         n_slots, _, graph = name[len(OWN_GEARS) :].partition(":")
         return _own_machine({"n_slots": n_slots, "graph": graph})
-    from braidpy.machine_catalog import LaceRing
+    if name.startswith(OWN_HEX):
+        radius, switches, program = name[len(OWN_HEX) :].split(":", 2)
+        return _own_hex(
+            {
+                "radius": radius,
+                "switches": "yes" if switches == "1" else "no",
+                "program": program,
+            }
+        )
+    from braidpy.machine_catalog import HexagonalPlan, LaceRing
 
     machines = _machines()
     if name not in machines:
         raise ValueError(f"No machine {name!r}: one of {sorted(machines)}.")
     made = machines[name].make()
-    return made.machine() if isinstance(made, LaceRing) else made
+    return made.machine() if isinstance(made, LaceRing | HexagonalPlan) else made
 
 
 def _own_lace(spec: Spec) -> Any:
@@ -102,6 +119,17 @@ def _own_lace(spec: Spec) -> Any:
 
     n_gears = _own_gears(spec)
     return jacquard_lace_ring(n_gears, read_card(Lace.card.read(spec), n_gears))
+
+
+def _own_hex(spec: Spec) -> Any:
+    """A hexagonal machine of your own: its radius, whether it has switches,
+    and its programme, a line a step, or its lines joined by ``/``
+    (:func:`~braidpy.horn_gear.hexagonal.read_program`)."""
+    from braidpy.horn_gear.hexagonal import HexagonalMachine
+
+    text = Hexagonal.program.read(spec).replace(HEX_LINES, "\n")
+    switches = Hexagonal.switches.read(spec) == "yes"
+    return HexagonalMachine(Hexagonal.radius.read(spec), text, switches)
 
 
 def _own_machine(spec: Spec) -> Any:
@@ -642,6 +670,77 @@ def _from_lace(spec: Spec) -> Result:
     return result
 
 
+def _from_hex(spec: Spec) -> Result:
+    """A hexagonal machine's braid: its programme run so many passes, read
+    off the machine looking along the deck's ``y`` axis
+    (:func:`~braidpy.horn_gear.word.flat_word`) over a pass of the
+    programme, or as many as bring its gears back square."""
+    from braidpy.horn_gear import gear_radii
+    from braidpy.horn_gear.word import flat_word
+    from braidpy.machine_catalog import HEXAGONAL
+
+    name = Hexagonal.name.read(spec)
+    if name == OWN:
+        machine = _own_hex(spec)
+        title = f"Your own programme, {len(machine.gears)} gears"
+    elif name in HEXAGONAL:
+        machine = HEXAGONAL[name].make().machine()
+        title = HEXAGONAL[name].title
+    else:
+        raise ValueError(f"No hexagonal machine {name!r}: one of {sorted(HEXAGONAL)}.")
+    cycles = Hexagonal.cycles.read(spec)
+    radii = gear_radii(machine)
+    default = Machine.of_gear_radius * sum(radii.values()) / len(radii)
+    diameter = Machine.yarn_diameter.read(spec, default=default)
+    loading = _loading(spec.get("carriers"), machine)
+    own = machine.default_carriers()
+    carriers_at = dict(enumerate(loading)) if loading else own
+    period = machine.contact_period()
+    paths, stopped, n_steps, _ = _braided(
+        machine, carriers_at, cycles, period, diameter
+    )
+    paths = _tighten(paths, spec, diameter)
+    info: Info = {}
+    program = (
+        "The programme, a line a step: + a gear turning anticlockwise, - "
+        "clockwise, . not"
+        + (
+            "; after |, each notch's switch, a its first gear taking the "
+            "bobbin, b its second, . whichever turns"
+            if machine.switches
+            else ""
+        )
+        + ":\n"
+        + "\n".join(machine.program_text())
+    )
+    notes = [
+        "Words are read over the steps that bring the gears back square. " + program
+    ]
+    if stopped is not None:
+        info["collision"] = _collision(
+            stopped, loading or [own[k] for k in sorted(own)]
+        )
+        notes = [_stopped_note(stopped, n_steps)]
+    else:
+        word = flat_word(machine, carriers=carriers_at, n_steps=period)
+        info.update(_braid_info([int(g) for g in word], len(paths.points)))
+        info["repeated"] = "cycle"
+        info["made"] = cycles
+        info["pure"] = cycles % (info.get("pure_after") or 1) == 0
+    keys = list(paths.points)
+    color = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(keys)}
+    return _result(
+        title + f", {cycles} passes",
+        paths,
+        diameter,
+        colors=[color[k] for k in keys],
+        names=[f"Bobbin {k}" for k in keys],
+        info=info,
+        notes=notes,
+        timeline=_timeline(paths.trajectories, keys, "machine"),
+    )
+
+
 def _loading(text: Any, machine: Any) -> list[tuple[str, int]] | None:
     """Carriers given as ``gear:slot``, each once
     (:func:`~braidpy.horn_gear.described.read_loading`); None if not given."""
@@ -882,7 +981,32 @@ def _lace_entry() -> Source:
     }
 
 
+def _hex_entry() -> Source:
+    from braidpy.machine_catalog import HEXAGONAL
+
+    entries: list[Any] = []
+    for name, entry in HEXAGONAL.items():
+        plan = entry.make()
+        entries.append(
+            {
+                "name": name,
+                "title": entry.title,
+                "pattern": {
+                    "radius": plan.radius,
+                    "switches": "yes" if plan.switches else "no",
+                    "program": "\n".join(plan.program),
+                },
+            }
+        )
+    return {
+        "title": "Hexagonal braiding machine",
+        "defaults": defaults(*Hexagonal.shown),
+        "entries": entries + [{"name": OWN, "title": "Your own programme…"}],
+    }
+
+
 SOURCES: dict[str, tuple[Callable[[], Source], Callable[[Spec], Result]]] = {
     "machine": (_machine_entry, _from_machine),
     "lace": (_lace_entry, _from_lace),
+    "hexagonal": (_hex_entry, _from_hex),
 }
