@@ -308,6 +308,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.tracks.simulation_period"><code class="docutils literal notranslate"><span class="pre">simulation_period()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.tracks.compute_tracks"><code class="docutils literal notranslate"><span class="pre">compute_tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.tracks.tracks_summary"><code class="docutils literal notranslate"><span class="pre">tracks_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.tracks.SharedTrack"><code class="docutils literal notranslate"><span class="pre">SharedTrack</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.tracks.shared_tracks"><code class="docutils literal notranslate"><span class="pre">shared_tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#horn-gear-loading-py">horn_gear/loading.py</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.loading.load_carriers"><code class="docutils literal notranslate"><span class="pre">load_carriers()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#horn-gear-simulation-py">horn_gear/simulation.py</a></li>
@@ -496,7 +498,9 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.one_track.is_uniform"><code class="docutils literal notranslate"><span class="pre">is_uniform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.one_track.one_track_braids"><code class="docutils literal notranslate"><span class="pre">one_track_braids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.one_track.uniform_braids"><code class="docutils literal notranslate"><span class="pre">uniform_braids()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.one_track.uniform_power"><code class="docutils literal notranslate"><span class="pre">uniform_power()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.one_track.uniform_root"><code class="docutils literal notranslate"><span class="pre">uniform_root()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.one_track.uniform_track"><code class="docutils literal notranslate"><span class="pre">uniform_track()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#take-off">take_off</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.take_off.Periodic"><code class="docutils literal notranslate"><span class="pre">Periodic</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.take_off.StrandTrajectories"><code class="docutils literal notranslate"><span class="pre">StrandTrajectories</span></code></a></li>
@@ -7504,6 +7508,91 @@ visited in order.</p>
 </dl>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.SharedTrack">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.tracks.</span></span><span class="sig-name descname"><span class="pre">SharedTrack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">carriers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.horn_gear.tracks.SharedTrack" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Carriers following one path, some of its even phases taken: a
+machine’s track as <a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><code class="xref py py-class docutils literal notranslate"><span class="pre">braidpy.one_track.Track</span></code></a> has it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>carriers</strong> – The carriers on it, in the order they follow each other
+round it, the first at phase 0.</p></li>
+<li><p><strong>n_steps</strong> – Steps a carrier takes to go round it, back at the point it
+set off from with the machine as it was.</p></li>
+<li><p><strong>n_phases</strong> – <code class="docutils literal notranslate"><span class="pre">N</span></code>: the even phases it is divided into, <code class="docutils literal notranslate"><span class="pre">n_steps</span></code>
+over the fewest steps between two of its carriers’ phases.</p></li>
+<li><p><strong>phases</strong> – Each carrier’s phase, in the order of <code class="docutils literal notranslate"><span class="pre">carriers</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.SharedTrack.carriers">
+<span class="sig-name descname"><span class="pre">carriers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.horn_gear.tracks.SharedTrack.carriers" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.SharedTrack.n_steps">
+<span class="sig-name descname"><span class="pre">n_steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.horn_gear.tracks.SharedTrack.n_steps" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.SharedTrack.n_phases">
+<span class="sig-name descname"><span class="pre">n_phases</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.horn_gear.tracks.SharedTrack.n_phases" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.SharedTrack.phases">
+<span class="sig-name descname"><span class="pre">phases</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.horn_gear.tracks.SharedTrack.phases" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.SharedTrack.uniform">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uniform</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#braidpy.horn_gear.tracks.SharedTrack.uniform" title="Link to this definition"></a></dt>
+<dd><p>the carriers evenly spaced.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether every phase is taken</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.horn_gear.tracks.shared_tracks">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.tracks.</span></span><span class="sig-name descname"><span class="pre">shared_tracks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">machine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.horn_gear.model.BraidingMachine" title="braidpy.horn_gear.model.BraidingMachine"><span class="pre">BraidingMachine</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">carriers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.tracks.SharedTrack" title="braidpy.horn_gear.tracks.SharedTrack"><span class="pre">SharedTrack</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.tracks.shared_tracks" title="Link to this definition"></a></dt>
+<dd><p>The machine’s loaded tracks: its carriers grouped by the path they
+follow, each at its phase along it.</p>
+<p>Two carriers are on one track when one goes, a few steps later, exactly
+where the other went: the same points, by angle and not by slot
+(<a class="reference internal" href="#braidpy.horn_gear.simulation.carrier_places" title="braidpy.horn_gear.simulation.carrier_places"><code class="xref py py-func docutils literal notranslate"><span class="pre">carrier_places()</span></code></a>).  Not
+<a class="reference internal" href="#braidpy.horn_gear.tracks.compute_tracks" title="braidpy.horn_gear.tracks.compute_tracks"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_tracks()</span></code></a>, which follows every slot from step 0 and counts
+a path entered at another time as another track; here a track is
+counted once, however many carriers it has and whichever slots they set
+off from, and an empty one not at all.  Nor
+<a class="reference internal" href="#braidpy.horn_gear.visualization.track_curves" title="braidpy.horn_gear.visualization.track_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">track_curves()</span></code></a>, which draws each
+loop of gears once, loaded or not, and says nothing of the carriers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>machine</strong> – The machine definition, geared together.</p></li>
+<li><p><strong>carriers</strong> – The loading; the machine’s own if None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Each track, by its first carrier.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#braidpy.horn_gear.tracks.NoFixedTracks" title="braidpy.horn_gear.tracks.NoFixedTracks"><strong>NoFixedTracks</strong></a> – If the machine is driven by a programme.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If the machine does not come back as it started.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
 <section id="horn-gear-loading-py">
 <span id="module-braidpy.horn_gear.loading"></span><h3>horn_gear/loading.py<a class="headerlink" href="#horn-gear-loading-py" title="Link to this heading"></a></h3>
 <p>Deciding where the carriers start.</p>
@@ -13344,7 +13433,7 @@ between samples is missed, so this wants to be generous.</p></li>
 </dl>
 </dd></dl>
 
-<p id="module-braidpy.one_track">Braids whose strands all follow one track, found as primes are.</p>
+<p id="module-braidpy.one_track">Braids whose strands follow tracks, found as primes are.</p>
 <p>Two families of <code class="docutils literal notranslate"><span class="pre">docs/source/why_no_closed_form.md</span></code> §3.0, as braid words:</p>
 <ul class="simple">
 <li><p>A braid is <strong>uniform</strong> when every strand does what its neighbour did a
@@ -13363,41 +13452,66 @@ necessarily evenly spaced along it.  Spaced on a grid of <code class="docutils l
 (<a class="reference internal" href="#braidpy.braid.Braid.without_strand" title="braidpy.braid.Braid.without_strand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">without_strand()</span></code></a>).  Uniform is one track with
 every phase taken.</p></li>
 </ul>
+<p>Both widen the same way, as a machine does (<a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><code class="xref py py-class docutils literal notranslate"><span class="pre">Track</span></code></a>):</p>
+<ul class="simple">
+<li><p><strong>Several tracks</strong>, each of as many phases: <code class="docutils literal notranslate"><span class="pre">α</span></code>’s strands go round
+<code class="docutils literal notranslate"><span class="pre">k</span></code> cycles of <code class="docutils literal notranslate"><span class="pre">m</span></code> slots, and over a period the braid is <code class="docutils literal notranslate"><span class="pre">αᵐ</span></code>.  A
+square braider is two tracks, its carriers going opposite ways; the
+catalogue’s rectangular braids are two tracks of seven and of ten.</p></li>
+<li><p><strong>Cores</strong>, strands that <code class="docutils literal notranslate"><span class="pre">α</span></code> brings back to their own slot: a machine’s
+core yarns, which the tracks go round.  As a word, a core is any strand
+the unit brings home, whether or not it stands still in between.</p></li>
+</ul>
 <p>Both bound the period from below, whatever the width (§3.0): two strands
 following one curve pass the same point of it, the second later by the
-phases between them, so the nearest two, <code class="docutils literal notranslate"><span class="pre">g</span></code> phases of <code class="docutils literal notranslate"><span class="pre">N</span></code> apart, need
-<code class="docutils literal notranslate"><span class="pre">g·P/N</span></code> of height there to keep a diameter <code class="docutils literal notranslate"><span class="pre">d</span></code> apart, and <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">≥</span> <span class="pre">N·d/g</span></code>
-(<a class="reference internal" href="#braidpy.one_track.Track.minimum_period" title="braidpy.one_track.Track.minimum_period"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Track.minimum_period()</span></code></a>).  Uniform, <code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">=</span> <span class="pre">n</span></code>: <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">≥</span>
-<span class="pre">n·d</span></code>, as <a class="reference internal" href="#braidpy.symmetric_braid.minimum_period" title="braidpy.symmetric_braid.minimum_period"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.symmetric_braid.minimum_period()</span></code></a> says for the plait.</p>
+phases between them, so the nearest two on one track of <code class="docutils literal notranslate"><span class="pre">m</span></code> phases, <code class="docutils literal notranslate"><span class="pre">g</span></code>
+apart, need <code class="docutils literal notranslate"><span class="pre">g·P/m</span></code> of height there to keep a diameter <code class="docutils literal notranslate"><span class="pre">d</span></code> apart, and
+<code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">≥</span> <span class="pre">m·d/g</span></code> (<a class="reference internal" href="#braidpy.one_track.Track.minimum_period" title="braidpy.one_track.Track.minimum_period"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Track.minimum_period()</span></code></a>).  Uniform, <code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span>
+<span class="pre">n</span></code>: <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">≥</span> <span class="pre">n·d</span></code>, as <a class="reference internal" href="#braidpy.symmetric_braid.minimum_period" title="braidpy.symmetric_braid.minimum_period"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.symmetric_braid.minimum_period()</span></code></a> says for
+the plait.  The bound is never reached; <a class="reference internal" href="#braidpy.one_track.Track.laid_period" title="braidpy.one_track.Track.laid_period"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Track.laid_period()</span></code></a> measures
+the period one way of laying the braid needs, which brackets the true one
+from above.</p>
 <p>A braid is uniform, as braidpy compares braids, exactly when its repeating
 unit takes the strands round one cycle (<a class="reference internal" href="#braidpy.one_track.uniform_root" title="braidpy.one_track.uniform_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_root()</span></code></a>): a pattern
 (<a class="reference internal" href="#braidpy.braid_pattern.BraidPattern" title="braidpy.braid_pattern.BraidPattern"><code class="xref py py-class docutils literal notranslate"><span class="pre">BraidPattern</span></code></a>) keeps the cycles of its unit,
 and a power of a permutation is one cycle only if the permutation is.  So
-uniform braids are told from their word, with no search.  One-track braids
-are not: taking strands out of <code class="docutils literal notranslate"><span class="pre">αᴺ</span></code> leaves a braid whose word shows
-neither <code class="docutils literal notranslate"><span class="pre">α</span></code> nor the phases.  So, as primes are, they are searched for, the
-shortest <code class="docutils literal notranslate"><span class="pre">α</span></code> first (<a class="reference internal" href="#braidpy.one_track.one_track_braids" title="braidpy.one_track.one_track_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">one_track_braids()</span></code></a>, from <a class="reference internal" href="#braidpy.one_track.uniform_braids" title="braidpy.one_track.uniform_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_braids()</span></code></a>),
-and a braid is recognized by finding it among them (<a class="reference internal" href="#braidpy.one_track.find_track" title="braidpy.one_track.find_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_track()</span></code></a>).
-The search is complete up to the crossings and phases it is given: a braid
-not found may still be one, with a longer <code class="docutils literal notranslate"><span class="pre">α</span></code> or more phases.</p>
+uniform braids are told from their word, with no search, and so are their
+tracks and cores (<a class="reference internal" href="#braidpy.one_track.uniform_track" title="braidpy.one_track.uniform_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_track()</span></code></a>).  The same cord written by another
+unit, <code class="docutils literal notranslate"><span class="pre">(σ₁²σ₂)²</span></code> for <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)³</span></code>, is a pattern of its own, not uniform;
+<a class="reference internal" href="#braidpy.one_track.find_track" title="braidpy.one_track.find_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_track()</span></code></a> finds it uniform all the same, as a braid made over and
+over, by looking for an <code class="docutils literal notranslate"><span class="pre">α</span></code> whose power it is (<a class="reference internal" href="#braidpy.one_track.uniform_power" title="braidpy.one_track.uniform_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_power()</span></code></a>).</p>
+<p>One-track braids are not told from their word: taking strands out of
+<code class="docutils literal notranslate"><span class="pre">αᴺ</span></code> leaves a braid whose word shows neither <code class="docutils literal notranslate"><span class="pre">α</span></code> nor the phases.  So,
+as primes are, they are searched for, the shortest <code class="docutils literal notranslate"><span class="pre">α</span></code> first
+(<a class="reference internal" href="#braidpy.one_track.one_track_braids" title="braidpy.one_track.one_track_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">one_track_braids()</span></code></a>, from <a class="reference internal" href="#braidpy.one_track.uniform_braids" title="braidpy.one_track.uniform_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_braids()</span></code></a>), and a braid is
+recognized by finding it among them (<a class="reference internal" href="#braidpy.one_track.find_track" title="braidpy.one_track.find_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_track()</span></code></a>).  The search is
+complete up to the crossings and phases it is given: a braid not found may
+still be one, with a longer <code class="docutils literal notranslate"><span class="pre">α</span></code> or more phases.  It keeps only the words
+that can still take the strands round the cycles asked for: each crossing
+joins two cycles or splits one, so a word <code class="docutils literal notranslate"><span class="pre">r</span></code> crossings short of its end
+whose cycles are more than <code class="docutils literal notranslate"><span class="pre">r</span></code> from those wanted is dropped at once.</p>
 <p>Words are compared once their crossings that cancel are taken out, round
 the word too (<code class="xref py py-func docutils literal notranslate"><span class="pre">_cancelled()</span></code>): a pattern’s unit is read off its word, so
 <code class="docutils literal notranslate"><span class="pre">σ₁⁻¹σ₁σ₁σ₁</span></code> and <code class="docutils literal notranslate"><span class="pre">σ₁σ₁</span></code> would otherwise be told apart.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="braidpy.one_track.Track">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">Track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.one_track.Track" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">Track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_tracks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.one_track.Track" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>A braid as strands following one track: some of the even phases of a
-uniform braid.</p>
+<p>A braid as strands following tracks: some of the even phases of a
+uniform braid, its cores kept.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>root</strong> – <code class="docutils literal notranslate"><span class="pre">α</span></code>, taking all <code class="docutils literal notranslate"><span class="pre">n_phases</span></code> strands round one cycle.</p></li>
-<li><p><strong>n_phases</strong> – <code class="docutils literal notranslate"><span class="pre">N</span></code>: how many even phases the track is divided into,
-the strands of the uniform braid <code class="docutils literal notranslate"><span class="pre">αᴺ</span></code>.</p></li>
+<li><p><strong>root</strong> – <code class="docutils literal notranslate"><span class="pre">α</span></code>: its strands that move go round <code class="docutils literal notranslate"><span class="pre">n_tracks</span></code> cycles of
+as many slots, <code class="docutils literal notranslate"><span class="pre">n_phases</span></code> slots in all; any it brings back to
+their own slot are cores.</p></li>
+<li><p><strong>n_phases</strong> – <code class="docutils literal notranslate"><span class="pre">N</span></code>: how many even phases the tracks are divided into
+in all, the moving strands of the uniform braid.</p></li>
 <li><p><strong>phases</strong> – The phases the braid’s strands are at, from 0, in the order
-the strands follow each other round the track: all of them for a
-uniform braid.</p></li>
+the strands follow each other round the tracks: track <code class="docutils literal notranslate"><span class="pre">j</span></code>’s
+phases are <code class="docutils literal notranslate"><span class="pre">j·m</span></code> to <code class="docutils literal notranslate"><span class="pre">(j</span> <span class="pre">+</span> <span class="pre">1)·m</span> <span class="pre">−</span> <span class="pre">1</span></code>, for <code class="docutils literal notranslate"><span class="pre">m</span></code> phases a
+track.  All of them for a uniform braid.</p></li>
+<li><p><strong>n_tracks</strong> – How many tracks.</p></li>
 </ul>
 </dd>
 </dl>
@@ -13416,6 +13530,28 @@ uniform braid.</p></li>
 <span class="sig-name descname"><span class="pre">phases</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.one_track.Track.phases" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.one_track.Track.n_tracks">
+<span class="sig-name descname"><span class="pre">n_tracks</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#braidpy.one_track.Track.n_tracks" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="braidpy.one_track.Track.per_track">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">per_track</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.one_track.Track.per_track" title="Link to this definition"></a></dt>
+<dd><p>the phases of each track.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">m</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="braidpy.one_track.Track.cores">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cores</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.one_track.Track.cores" title="Link to this definition"></a></dt>
+<dd><p>The slots of the strands <code class="docutils literal notranslate"><span class="pre">α</span></code> brings back to their own slot.</p>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="braidpy.one_track.Track.uniform">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uniform</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#braidpy.one_track.Track.uniform" title="Link to this definition"></a></dt>
@@ -13430,21 +13566,22 @@ uniform braid.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="braidpy.one_track.Track.gaps">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">gaps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.one_track.Track.gaps" title="Link to this definition"></a></dt>
-<dd><p>How many phases each strand is behind the one before it.</p>
+<dd><p>How many phases each strand is behind the one before it on its
+track; a strand alone on its track a whole track behind itself.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="braidpy.one_track.Track.braid">
 <span class="sig-name descname"><span class="pre">braid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.one_track.Track.braid" title="Link to this definition"></a></dt>
-<dd><p>The braid over one period: <code class="docutils literal notranslate"><span class="pre">αᴺ</span></code>, the strands at the phases not
+<dd><p>The braid over one period: <code class="docutils literal notranslate"><span class="pre">αᵐ</span></code>, the strands at the phases not
 taken taken out.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="braidpy.one_track.Track.minimum_period">
 <span class="sig-name descname"><span class="pre">minimum_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">diameter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="headerlink" href="#braidpy.one_track.Track.minimum_period" title="Link to this definition"></a></dt>
-<dd><p>The shortest period a braid of strands following one curve can
-have, <code class="docutils literal notranslate"><span class="pre">N·d/g</span></code> for the smallest gap <code class="docutils literal notranslate"><span class="pre">g</span></code> (see the module).  Not
+<dd><p>The shortest period a braid of strands following these tracks can
+have, <code class="docutils literal notranslate"><span class="pre">m·d/g</span></code> for the smallest gap <code class="docutils literal notranslate"><span class="pre">g</span></code> (see the module).  Not
 reached: at it the nearest two strands would have to be nowhere
 else near each other, which takes an infinite width.</p>
 <dl class="field-list simple">
@@ -13458,22 +13595,52 @@ period is in it too.</p>
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.one_track.Track.laid_period">
+<span class="sig-name descname"><span class="pre">laid_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">diameter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="headerlink" href="#braidpy.one_track.Track.laid_period" title="Link to this definition"></a></dt>
+<dd><p>The shortest period at which the braid, laid crossing by crossing
+(<a class="reference internal" href="#braidpy.parametric_strand.strand_paths" title="braidpy.parametric_strand.strand_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">strand_paths()</span></code></a>, its slots
+<code class="xref py py-data docutils literal notranslate"><span class="pre">LAID_SPACING</span></code> diameters apart, a crossing strand riding
+<code class="xref py py-data docutils literal notranslate"><span class="pre">LAID_AMPLITUDE</span></code> off the axis), keeps its strands a diameter
+apart (<a class="reference internal" href="#braidpy.parametric_braid.closest_approach" title="braidpy.parametric_braid.closest_approach"><code class="xref py py-func docutils literal notranslate"><span class="pre">closest_approach()</span></code></a>).</p>
+<p>A measured number where <a class="reference internal" href="#braidpy.one_track.Track.minimum_period" title="braidpy.one_track.Track.minimum_period"><code class="xref py py-meth docutils literal notranslate"><span class="pre">minimum_period()</span></code></a> is a bound: the true
+shortest period lies between the two, the laying here being one way
+and not the best.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>diameter</strong> – How thick the strands are, in whatever unit: the
+period is in it too.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The period, found to <code class="xref py py-data docutils literal notranslate"><span class="pre">LAID_TOLERANCE</span></code> of itself.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no stretch clears, the strands of a crossing
+    touching at one height.</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.one_track.find_track">
-<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">find_track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><span class="pre">Track</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.one_track.find_track" title="Link to this definition"></a></dt>
-<dd><p>The braid as strands following one track, if it is one of
+<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">find_track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_tracks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cores</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><span class="pre">Track</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.one_track.find_track" title="Link to this definition"></a></dt>
+<dd><p>The braid as strands following tracks, if it is one of
 <a class="reference internal" href="#braidpy.one_track.one_track_braids" title="braidpy.one_track.one_track_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">one_track_braids()</span></code></a>: the same pattern
 (<a class="reference internal" href="#braidpy.braid_pattern.BraidPattern" title="braidpy.braid_pattern.BraidPattern"><code class="xref py py-class docutils literal notranslate"><span class="pre">BraidPattern</span></code></a>), proven, or, where the
-proof would be too long, nothing measured telling them apart.</p>
+proof would be too long, nothing measured telling them apart.  Read off
+its word if it is uniform (<a class="reference internal" href="#braidpy.one_track.uniform_track" title="braidpy.one_track.uniform_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_track()</span></code></a>), and a uniform braid
+written by another unit is found too (<a class="reference internal" href="#braidpy.one_track.uniform_power" title="braidpy.one_track.uniform_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_power()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>braid</strong> – The braid.</p></li>
 <li><p><strong>max_crossings</strong> – The most crossings in <code class="docutils literal notranslate"><span class="pre">α</span></code> to look among.</p></li>
-<li><p><strong>max_phases</strong> – The most phases; by default as many as the strands,
-which finds only uniform braids, as <a class="reference internal" href="#braidpy.one_track.uniform_root" title="braidpy.one_track.uniform_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_root()</span></code></a> does.</p></li>
+<li><p><strong>max_phases</strong> – The most phases; by default as many as the moving
+strands, which finds only uniform braids.</p></li>
+<li><p><strong>n_tracks</strong> – How many tracks.</p></li>
+<li><p><strong>n_cores</strong> – How many cores.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -13499,7 +13666,7 @@ period before (<a class="reference internal" href="#braidpy.one_track.uniform_ro
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.one_track.one_track_braids">
-<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">one_track_braids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><span class="pre">Track</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.one_track.one_track_braids" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">one_track_braids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_tracks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cores</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><span class="pre">Track</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.one_track.one_track_braids" title="Link to this definition"></a></dt>
 <dd><p>Every braid of <code class="docutils literal notranslate"><span class="pre">n_strands</span></code> following one track of at most
 <code class="docutils literal notranslate"><span class="pre">max_phases</span></code> even phases, whose uniform braid’s <code class="docutils literal notranslate"><span class="pre">α</span></code> has at most
 <code class="docutils literal notranslate"><span class="pre">max_crossings</span></code> crossings, one per pattern, in the order found: by
@@ -13508,13 +13675,16 @@ phases, then by crossings, so the uniform braids of up to
 <p>Taking strands out can leave a braid of no crossings at all, left out,
 or one found already with fewer phases: each pattern is listed once, as
 first found, and one found uniform as uniform, by its own <code class="docutils literal notranslate"><span class="pre">α</span></code>
-(<a class="reference internal" href="#braidpy.one_track.uniform_root" title="braidpy.one_track.uniform_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_root()</span></code></a>), however many crossings that has.</p>
+(<a class="reference internal" href="#braidpy.one_track.uniform_track" title="braidpy.one_track.uniform_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_track()</span></code></a>), however many crossings that has.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>n_strands</strong> – How many strands.</p></li>
-<li><p><strong>max_phases</strong> – The most phases <code class="docutils literal notranslate"><span class="pre">N</span></code>, at least <code class="docutils literal notranslate"><span class="pre">n_strands</span></code>.</p></li>
+<li><p><strong>n_strands</strong> – How many strands, cores too.</p></li>
+<li><p><strong>max_phases</strong> – The most phases <code class="docutils literal notranslate"><span class="pre">N</span></code>, at least the moving strands.</p></li>
 <li><p><strong>max_crossings</strong> – The most crossings in <code class="docutils literal notranslate"><span class="pre">α</span></code>.</p></li>
+<li><p><strong>n_tracks</strong> – How many tracks, of as many phases each; a strand on
+each at least.</p></li>
+<li><p><strong>n_cores</strong> – How many cores.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -13525,23 +13695,55 @@ first found, and one found uniform as uniform, by its own <code class="docutils 
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.one_track.uniform_braids">
-<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">uniform_braids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.one_track.uniform_braids" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">uniform_braids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_tracks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cores</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.one_track.uniform_braids" title="Link to this definition"></a></dt>
 <dd><p>Every uniform braid on <code class="docutils literal notranslate"><span class="pre">n_strands</span></code> whose <code class="docutils literal notranslate"><span class="pre">α</span></code> has at most
 <code class="docutils literal notranslate"><span class="pre">max_crossings</span></code> crossings, one per pattern, as its <code class="docutils literal notranslate"><span class="pre">α</span></code>: the
 shortest found, the first in order.</p>
 <p><code class="docutils literal notranslate"><span class="pre">α</span></code> takes the strands round one cycle, so it has at least
-<code class="docutils literal notranslate"><span class="pre">n_strands</span> <span class="pre">−</span> <span class="pre">1</span></code> crossings.  The words grow as <code class="docutils literal notranslate"><span class="pre">(2n</span> <span class="pre">−</span> <span class="pre">3)</span></code> to the
-power of the crossings: four strands and seven crossings is under a
-minute, five strands and six crossings some minutes.</p>
+<code class="docutils literal notranslate"><span class="pre">n_strands</span> <span class="pre">−</span> <span class="pre">1</span></code> crossings.  Its tracks and cores are joined by
+crossings between them (<code class="xref py py-func docutils literal notranslate"><span class="pre">_joined()</span></code>): <code class="docutils literal notranslate"><span class="pre">σ₁σ₃</span></code> is two braids side by
+side, not one of two tracks, and a core nothing crosses is no core.  The
+words grow as <code class="docutils literal notranslate"><span class="pre">(2n</span> <span class="pre">−</span> <span class="pre">3)</span></code> to the
+power of the crossings, less those that cannot make one cycle: four
+strands and seven crossings take seconds, five strands and six some
+twenty seconds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>n_strands</strong> – How many strands.</p></li>
+<li><p><strong>n_strands</strong> – How many strands, cores too.</p></li>
 <li><p><strong>max_crossings</strong> – The most crossings in <code class="docutils literal notranslate"><span class="pre">α</span></code>.</p></li>
+<li><p><strong>n_tracks</strong> – How many tracks <code class="docutils literal notranslate"><span class="pre">α</span></code> takes its moving strands round, as
+many to each.</p></li>
+<li><p><strong>n_cores</strong> – How many strands <code class="docutils literal notranslate"><span class="pre">α</span></code> brings back to their own slot.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Each <code class="docutils literal notranslate"><span class="pre">α</span></code>, by crossings, then in order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.one_track.uniform_power">
+<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">uniform_power</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><span class="pre">Track</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.one_track.uniform_power" title="Link to this definition"></a></dt>
+<dd><p>The braid, made over and over, as a uniform one, if it is a power of
+an <code class="docutils literal notranslate"><span class="pre">αⁿ</span></code> from <a class="reference internal" href="#braidpy.one_track.uniform_braids" title="braidpy.one_track.uniform_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_braids()</span></code></a>: the same braid as <code class="docutils literal notranslate"><span class="pre">αⁿᵗ</span></code> read
+from another starting point (<a class="reference internal" href="#braidpy.conjugacy.are_conjugate" title="braidpy.conjugacy.are_conjugate"><code class="xref py py-func docutils literal notranslate"><span class="pre">are_conjugate()</span></code></a>),
+every strand home.</p>
+<p>For a braid whose unit tells it already (<a class="reference internal" href="#braidpy.one_track.uniform_root" title="braidpy.one_track.uniform_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">uniform_root()</span></code></a>), and for
+one written by another unit: <code class="docutils literal notranslate"><span class="pre">(σ₁²σ₂)²</span></code> is <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)³</span></code>.  Every strand
+home, both are pure, and a braid’s roots are unique up to conjugacy
+(González-Meneses), so its power <code class="docutils literal notranslate"><span class="pre">t</span></code> is read off what powers multiply
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">_power_counts()</span></code>); where neither tells it, <code class="docutils literal notranslate"><span class="pre">t</span></code> is 1.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>max_crossings</strong> – The most crossings in <code class="docutils literal notranslate"><span class="pre">α</span></code> to look among.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Its track, every phase taken; None if it is none of those searched.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -13558,6 +13760,24 @@ that takes the strands round one cycle.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">α</span></code>, or None if the braid is not uniform.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.one_track.uniform_track">
+<span class="sig-prename descclassname"><span class="pre">braidpy.one_track.</span></span><span class="sig-name descname"><span class="pre">uniform_track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.one_track.Track" title="braidpy.one_track.Track"><span class="pre">Track</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.one_track.uniform_track" title="Link to this definition"></a></dt>
+<dd><p>The braid as evenly spaced strands on tracks round its cores, read
+off its word: its repeating unit, its cancelling crossings taken out, if
+the strands that unit moves go round cycles all of one length.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>braid</strong> – The braid.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tracks, every phase taken; None if the unit moves no strand,
+moves them round cycles of different lengths, or makes braids side
+by side (<code class="xref py py-func docutils literal notranslate"><span class="pre">_joined()</span></code>).</p>
 </dd>
 </dl>
 </dd></dl>

@@ -55,7 +55,10 @@
 <li class="toctree-l3"><a class="reference internal" href="#uniform-braids-as-words">Uniform braids, as words</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#one-track">One track</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#searching-for-them">Searching for them</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#what-it-does-not-do">What it does not do</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#several-tracks-and-cores">Several tracks, and cores</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-same-braid-by-another-unit">The same braid by another unit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-machine-s-tracks">A machine’s tracks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-measured-period">A measured period</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a></li>
@@ -100,8 +103,9 @@
 a class of braids whose period has a lower bound whatever the width: the
 <strong>uniform</strong> braids, every strand one curve repeated at even phases. This page
 says what they are as braid words, widens them to the braids whose strands
-all follow <strong>one track</strong>, unevenly spaced along it, and lists both as primes
-are listed: by searching, the shortest first. <code class="docutils literal notranslate"><span class="pre">braidpy.one_track</span></code> does it.</p>
+all follow <strong>one track</strong>, unevenly spaced along it, then to several tracks
+and cores, as machines have, and lists them as primes are listed: by
+searching, the shortest first. <code class="docutils literal notranslate"><span class="pre">braidpy.one_track</span></code> does it.</p>
 <section id="uniform-braids-as-words">
 <h2>Uniform braids, as words<a class="headerlink" href="#uniform-braids-as-words" title="Link to this heading"></a></h2>
 <p>Over a period, a uniform braid of <em>n</em> strands is</p>
@@ -292,26 +296,83 @@ once, with the fewest phases that make it:</p>
 σ₁σ₂σ₃⁻¹, gaps 1, 1 and 2, the braid σ₁σ₂⁻¹σ₁σ₂σ₁σ₂⁻¹. That word is its own
 repeating unit and brings every strand home, three loops and not one
 cycle, so it is no uniform braid. The table was made by
-<code class="docutils literal notranslate"><span class="pre">uniform_braids</span></code> and <code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code> in some ten minutes.</p>
+<code class="docutils literal notranslate"><span class="pre">uniform_braids</span></code> and <code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code> in under a minute.</p>
 <p>A braid not found may still be of one track, with a longer α or more
-phases: the search is complete only up to what it is given. It grows fast,
-as (2<em>N</em> − 3) to the power of the crossings: five strands and six crossings
-take minutes.</p>
-</section>
-<section id="what-it-does-not-do">
-<h2>What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Link to this heading"></a></h2>
+phases: the search is complete only up to what it is given. It grows as
+(2<em>N</em> − 3) to the power of the crossings, and two things keep it in hand:</p>
 <ul class="simple">
-<li><p><strong>A machine’s tracks.</strong> Fifteen carriers on one track are fifteen strands
-of perhaps forty phases, far past the search. Whether a machine’s
-carriers share one track is better read off the machine than off its
-braid; <code class="docutils literal notranslate"><span class="pre">horn_gear.tracks</span></code> counts a path entered at another time as
-another track, so it is not yet that count.</p></li>
-<li><p><strong>Cores.</strong> A strand standing still, as a machine’s core, follows no
-track, so a braid with one is not of one track.</p></li>
-<li><p><strong>The same braid by another unit.</strong> A pattern keeps the cycles of its
-unit, so (σ₁²σ₂)², which is the very braid (σ₁σ₂)³, is a pattern of its
-own and not uniform, though made over and over the two are the same cord.</p></li>
+<li><p>a word is grown only while it can still take the strands round the
+cycles asked for. Each crossing joins two cycles or splits one, so a
+word <em>r</em> crossings from its end and more than <em>r</em> cycles from them is
+dropped;</p></li>
+<li><p>most of the time went into proving words the same pattern as one listed
+already, by the conjugacy search. A word whose rotation is the same braid
+(the same normal form) as one met already is a conjugate of it, and
+needs no search: four strands and seven crossings went from two minutes
+to five seconds, five strands and six from many minutes to about twenty.</p></li>
 </ul>
+<p>Neither changes what is listed.</p>
+</section>
+<section id="several-tracks-and-cores">
+<h2>Several tracks, and cores<a class="headerlink" href="#several-tracks-and-cores" title="Link to this heading"></a></h2>
+<p>A machine has more than one track as a rule: a tubular braider has two,
+its carriers going opposite ways round, and a square braider two. Its
+braid is then uniform on each: over a period it is αᵐ, for an α that takes
+the strands round <em>k</em> cycles of <em>m</em> slots, one a track. <code class="docutils literal notranslate"><span class="pre">uniform_track</span></code>
+reads them off the word, as <code class="docutils literal notranslate"><span class="pre">uniform_root</span></code> reads one: the catalogue’s
+square braid of four is two tracks of two, and its rectangular braids of
+14 and 20 two tracks of seven and of ten. The tracks have to cross each
+other: σ₁σ₃ is two twists side by side, two braids and not one of two
+tracks.</p>
+<p>A <strong>core</strong> is a strand α brings back to its own slot, which the tracks go
+round: σ₁²σ₂ is a track of two strands round a core, the first strand going
+round it as the two trade places. As a word, a core is any strand the unit
+brings home, whether or not it stands still in between; one nothing
+crosses is a strand left aside, and no core.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Track</span></code> holds both (<code class="docutils literal notranslate"><span class="pre">n_tracks</span></code>, and <code class="docutils literal notranslate"><span class="pre">cores</span></code>, read off α), and the search
+takes them (<code class="docutils literal notranslate"><span class="pre">uniform_braids(n,</span> <span class="pre">c,</span> <span class="pre">n_tracks,</span> <span class="pre">n_cores)</span></code>, the same for
+<code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code> and <code class="docutils literal notranslate"><span class="pre">find_track</span></code>). The bound holds track by track: <em>P</em> ≥
+<em>m·d / g</em> for the nearest two on one track of <em>m</em> phases, and a strand
+alone on its track is <em>m</em> phases behind itself, which gives <em>P</em> ≥ <em>d</em>.</p>
+</section>
+<section id="the-same-braid-by-another-unit">
+<h2>The same braid by another unit<a class="headerlink" href="#the-same-braid-by-another-unit" title="Link to this heading"></a></h2>
+<p>A pattern keeps the cycles of its unit, so (σ₁²σ₂)², which is the very
+braid (σ₁σ₂)³, is a pattern of its own, and <code class="docutils literal notranslate"><span class="pre">is_uniform</span></code> says it is not
+uniform. Made over and over, though, it is the same cord as a uniform one,
+and <code class="docutils literal notranslate"><span class="pre">find_track</span></code> finds it so (<code class="docutils literal notranslate"><span class="pre">uniform_power</span></code>): every strand brought home,
+both are pure, and it is a power of some αⁿ read from another starting
+point (conjugate). A braid’s roots are unique up to conjugacy
+(González-Meneses, 2003), so which power is read off what powers multiply:
+the signs of the crossings summed, and the sizes of the linking numbers.
+It is looked for among the α the search lists, so is complete as far as
+they go.</p>
+</section>
+<section id="a-machine-s-tracks">
+<h2>A machine’s tracks<a class="headerlink" href="#a-machine-s-tracks" title="Link to this heading"></a></h2>
+<p>Whether a machine’s carriers share a track is read off the machine
+(<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.shared_tracks</span></code>): two carriers are on one track when one
+goes, some steps later, exactly where the other went, by angle and not by
+slot. Each track comes with its carriers in order and their phases, as
+<code class="docutils literal notranslate"><span class="pre">Track</span></code> has them: the plait’s three carriers are one track of three even
+phases, and the flat braid of four’s four carriers are four of eight,
+unevenly spaced, so its braid is of one track and not uniform, as
+<code class="docutils literal notranslate"><span class="pre">uniform_track</span></code> says of the braid it makes. <code class="docutils literal notranslate"><span class="pre">compute_tracks</span></code> counts a path
+entered at another time as another track: three for the plait, twelve for
+the three-band machine, which <code class="docutils literal notranslate"><span class="pre">shared_tracks</span></code> counts one and three.</p>
+</section>
+<section id="a-measured-period">
+<h2>A measured period<a class="headerlink" href="#a-measured-period" title="Link to this heading"></a></h2>
+<p>The bound <em>P</em> ≥ <em>m·d / g</em> is never reached. <code class="docutils literal notranslate"><span class="pre">Track.laid_period(d)</span></code> measures
+the period one way of laying the braid needs: crossing by crossing, its
+crossings in layers, slots one and a half diameters apart, a crossing
+strand riding three quarters of a diameter off the axis, stretched along
+its axis until no two strands come nearer than a diameter
+(<code class="docutils literal notranslate"><span class="pre">closest_approach</span></code>). The true shortest period lies between the two. The
+plait, laid so, needs 6.6 diameters, where the bound says 3: a crossing
+laid this way takes 1.1 diameters of height, and the plait has six. The
+laying is crude, every crossing alike, so it says more of how many layers
+a braid has than of its shape.</p>
 </section>
 </section>
 

@@ -124,7 +124,20 @@ spaced round one track of a machine. Both are listed as primes are,
 shortest first (<code class="docutils literal notranslate"><span class="pre">uniform_braids</span></code>, <code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code>), a braid looked up
 among them (<code class="docutils literal notranslate"><span class="pre">find_track</span></code>), with the shortest period either allows
 (<code class="docutils literal notranslate"><span class="pre">Track.minimum_period</span></code>). Braid Studio says on every braid’s card whether
-it is uniform, and so needs a period of at least a yarn per strand.</p></li>
+it is uniform, and so needs a period of at least a yarn per strand.
+Several tracks and cores, as machines have: read off the word
+(<code class="docutils literal notranslate"><span class="pre">uniform_track</span></code>: the square braid two tracks of two, the rectangular
+braids two of seven and of ten) and searched for (<code class="docutils literal notranslate"><span class="pre">n_tracks</span></code>,
+<code class="docutils literal notranslate"><span class="pre">n_cores</span></code>); a uniform braid written by another unit, (σ₁²σ₂)² for
+(σ₁σ₂)³, found by its power (<code class="docutils literal notranslate"><span class="pre">uniform_power</span></code>); a period measured where
+the bound is not reached (<code class="docutils literal notranslate"><span class="pre">Track.laid_period</span></code>). The search keeps only
+words that can still make the cycles asked for, and proves no conjugate
+it can see by normal forms: the same lists, four strands and seven
+crossings in seconds instead of minutes.</p></li>
+<li><p>A machine’s carriers grouped by the track they share, each at its phase
+(<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.shared_tracks</span></code>): one track for the plait and three
+for the three-band machine, where <code class="docutils literal notranslate"><span class="pre">compute_tracks</span></code> counts a path entered
+at another time as another track.</p></li>
 <li><p>A braid’s crossings in layers, those of a layer made at once: its
 Cartier–Foata normal form (<code class="docutils literal notranslate"><span class="pre">Braid.layers()</span></code>), its number of steps
 (<code class="docutils literal notranslate"><span class="pre">depth()</span></code>), the braid with its layers as steps (<code class="docutils literal notranslate"><span class="pre">layered()</span></code>), written
