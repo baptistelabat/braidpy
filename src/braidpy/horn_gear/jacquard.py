@@ -140,8 +140,9 @@ class ProgrammedMachine(BraidingMachine):
     Raises:
         JacquardProgramError: If the programme is empty, names a gear or a
             notch the machine does not have, turns a gear by other than a
-            slot, gives a notch's bobbin to a gear that does not cut it, or,
-            without a switch, turns two gears that share a notch together.
+            slot, gives a notch's bobbin to a gear that does not cut it, or
+            turns two gears that share a notch together with no switch set
+            there to say which takes its bobbin.
     """
 
     #: The circles overlap, and a slot is the notch they cut between them.
@@ -190,14 +191,20 @@ class ProgrammedMachine(BraidingMachine):
                         f"step {index}: notch {k} is cut by {contact.gear_a!r} "
                         f"and {contact.gear_b!r}, not {taker!r}."
                     )
-            if given is None:
-                for a, b in self.graph.edges():
-                    if a in turning and b in turning:
-                        raise JacquardProgramError(
-                            f"step {index}: '{a}' and '{b}' turn together, but "
-                            "they share a notch and would fight over the bobbin "
-                            "in it."
+            for k, contact in enumerate(self.connections):
+                a, b = contact.gear_a, contact.gear_b
+                if a in turning and b in turning and k not in (given or {}):
+                    raise JacquardProgramError(
+                        f"step {index}: '{a}' and '{b}' turn together, but "
+                        "they share a notch and would fight over the bobbin "
+                        "in it"
+                        + (
+                            ""
+                            if given is None
+                            else ": its switch must say which takes it"
                         )
+                        + "."
+                    )
             self._phases.append(turning)
             self._switches.append(given)
 

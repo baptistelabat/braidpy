@@ -2,9 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The braids horn gear braiding machines make, and the Jacquard lace
-machines (:mod:`braidpy.horn_gear.jacquard`), as every catalogue lists its
-braids (:mod:`braidpy.catalog`).
+"""The braids horn gear braiding machines make, the Jacquard lace machines
+(:mod:`braidpy.horn_gear.jacquard`) and the hexagonal machines
+(:mod:`braidpy.horn_gear.hexagonal`), as every catalogue lists its braids
+(:mod:`braidpy.catalog`).
 
 A horn gear machine is one of :mod:`braidpy.horn_gear.examples`, written
 there as its graph, as a machine of your own is
@@ -28,7 +29,7 @@ from braidpy.catalog import Entry, Link, extended
 if TYPE_CHECKING:
     from braidpy.horn_gear.model import BraidingMachine
 
-__all__ = ["CATALOG", "LACE", "LaceRing"]
+__all__ = ["CATALOG", "HEXAGONAL", "LACE", "HexagonalPlan", "LaceRing"]
 
 
 def _multiband(name: str, **settings: Any) -> Callable[[], BraidingMachine]:
@@ -195,6 +196,80 @@ LACE: dict[str, Entry[LaceRing]] = {
 # Then the lace machines installed packages add (braidpy.catalog.extended),
 # by the entry point name "lace_machines": a dict of Entry of LaceRing.
 LACE = extended("lace_machines", LACE)
+
+
+@dataclass(frozen=True)
+class HexagonalPlan:
+    """A hexagonal machine as data (:mod:`braidpy.horn_gear.hexagonal`):
+    its radius in gears from the middle one, its programme a line a step,
+    whether its notches have switches, and the notches threaded, every one
+    if None.  Listed without making the machine, which needs networkx."""
+
+    radius: int
+    program: tuple[str, ...]
+    switches: bool = False
+    threaded: tuple[int, ...] | None = None
+
+    def machine(self) -> BraidingMachine:
+        """The machine, its gears driven by the programme."""
+        from braidpy.horn_gear.hexagonal import HexagonalMachine
+
+        return HexagonalMachine(
+            self.radius, list(self.program), self.switches, self.threaded
+        )
+
+
+def _hex_classes(radius: int) -> Callable[[], HexagonalPlan]:
+    """A hexagonal machine without switches, its three classes of gears
+    turning in turn (:func:`~braidpy.horn_gear.hexagonal.turn_classes`), a
+    bobbin in every notch."""
+
+    def make() -> HexagonalPlan:
+        from braidpy.horn_gear.hexagonal import turn_classes
+
+        return HexagonalPlan(radius, tuple(turn_classes(radius)))
+
+    return make
+
+
+def _hex_switched(radius: int) -> Callable[[], HexagonalPlan]:
+    """A hexagonal machine with switches, two classes turning at once
+    (:func:`~braidpy.horn_gear.hexagonal.switch_classes`)."""
+
+    def make() -> HexagonalPlan:
+        from braidpy.horn_gear.hexagonal import switch_classes
+
+        lines, threaded = switch_classes(radius)
+        return HexagonalPlan(radius, tuple(lines), True, tuple(threaded))
+
+    return make
+
+
+# Hexagonal machines, six-slot gears on a hexagonal grid driven from a
+# programme: without switches, as a lace machine on a grid, then with a
+# switch at each notch, as RWTH Aachen's and Herzog's.
+HEXAGONAL: dict[str, Entry[HexagonalPlan]] = {
+    "hex_lace_7": Entry(
+        "Hexagonal, 7 gears, no switches: a class of gears turning at a time",
+        _hex_classes(1),
+    ),
+    "hex_lace_19": Entry(
+        "Hexagonal, 19 gears, no switches: a class of gears turning at a time",
+        _hex_classes(2),
+    ),
+    "hex_switched_19": Entry(
+        "Hexagonal, 19 gears, switches: two classes of gears turning at once",
+        _hex_switched(2),
+    ),
+    "hex_switched_37": Entry(
+        "Hexagonal, 37 gears, switches: two classes of gears turning at once",
+        _hex_switched(3),
+    ),
+}
+# Then the hexagonal machines installed packages add (braidpy.catalog
+# .extended), by the entry point name "hexagonal_machines": a dict of Entry
+# of HexagonalPlan.
+HEXAGONAL = extended("hexagonal_machines", HEXAGONAL)
 
 
 # The catalogue's name as 0.3.0 shipped it, kept working.
