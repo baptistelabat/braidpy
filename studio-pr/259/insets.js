@@ -5,9 +5,9 @@
 // The insets over the 3D view: the braid's cross-section, and what made it
 // seen from above.
 
-import { tr } from "./i18n.js?v=d6750f4994";
-import { $ } from "./page.js?v=d6750f4994";
-import { braid } from "./scene.js?v=d6750f4994";
+import { tr } from "./i18n.js?v=2e73e85d5f";
+import { $ } from "./page.js?v=2e73e85d5f";
+import { braid } from "./scene.js?v=2e73e85d5f";
 
 // How a machine's tracks are drawn from above, under its carriers: thin
 // and see-through, so the slots and carriers on them stay clear.
