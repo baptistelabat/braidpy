@@ -133,7 +133,7 @@ Braid Studio takes it is read by `braidpy.making.lace.read_card`) and the
 notches threaded. A hexagonal machine likewise, under the name
 `hexagonal_machines`, making a `braidpy.machine_catalog.HexagonalPlan`: its
 radius, its programme a line a step
-({mod}`braidpy.horn_gear.hexagonal`), whether its notches have switches,
+({mod}`braidpy.horn_gear.hexagonal`), whether it has switches (two-slot rotors),
 and the notches threaded. Its machines are listed after
 braidpy's, as if braidpy had them: shown, made, premade, catalogued by
 topology. A name braidpy has already is refused. The package imports from

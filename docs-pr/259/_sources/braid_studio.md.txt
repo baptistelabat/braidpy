@@ -209,8 +209,9 @@ The studio has a form and a 3D view.
   ```
 
 - A **hexagonal braiding machine** (`braidpy.horn_gear.hexagonal`) is six-slot
-  gears on a hexagonal grid, driven by a programme, with or without a switch
-  at each notch ([hexagonal machines](making.md#hexagonal-braiding-machines)).
+  gears on a hexagonal grid, driven by a programme, with or without a
+  two-slot rotor at each switch, drawn among the gears
+  ([hexagonal machines](making.md#hexagonal-braiding-machines)).
   It is drawn, threaded by hand and turned by its handle as a lace machine
   is, its programme in the notes; **Your own programme…** takes its radius,
   its switches and its programme.

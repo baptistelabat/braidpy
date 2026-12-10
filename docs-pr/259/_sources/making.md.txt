@@ -206,45 +206,50 @@ gears, its pass a step a line.
 
 A **hexagonal machine** ({mod}`braidpy.horn_gear.hexagonal`) is a lace
 machine spread over a grid: horn gears of six slots on a hexagon of cells,
-each slot facing a neighbour, and a bobbin's place the **notch** two
-neighbours share, where their circles meet. A programme drives the gears one
-by one, a line a step: each gear turns a slot anticlockwise (`+`), clockwise
-(`-`) or not (`.`). The bobbins move across the whole grid, not round a
-ring, so the braid they make is solid, braided through its thickness; its
-word is read as any machine's is, looking along the deck
+each slot facing a neighbour, their circles cutting each other's as the lace
+machine's do, and a bobbin's place the **notch** two circles cut. A bobbin
+in a notch goes with whichever of its two gears turns, so two gears sharing
+a notch may not turn in one step. A programme drives the gears one by one, a
+line a step: each turns a slot anticlockwise (`+`), clockwise (`-`) or not
+(`.`). The bobbins move across the whole grid, not round a ring, so the
+braid they make is solid, braided through its thickness; its word is read as
+any machine's is, looking along the deck
 ({func}`~braidpy.horn_gear.word.flat_word`).
 
-![Hexagonal machines from above: 7 gears without switches, a bobbin in every notch; 19 gears with switches, threaded in the notches between two classes](hexagonal_machines.svg)
+![Hexagonal machines from above: 7 gears without switches, a bobbin in every notch; 7 gears with a two-slot rotor at each of their 30 switches](hexagonal_machines.svg)
 
-It comes in two kinds, the same gears and notches:
+It comes in two kinds, as RWTH Aachen's Institut für Textiltechnik built it:
 
-- **Without switches**, as the lace machine, a notch's bobbin goes with
-  whichever of its two gears turns, so two neighbours may not turn in one
-  step: they would both reach for it. The gears fall in three classes no two
-  neighbours share, and its example turns each class in turn, a bobbin in
-  every notch.
-- **With switches**, as the 3D hexagonal braiding machine of RWTH Aachen's
-  Institut für Textiltechnik and Herzog (Schreiber, Gries and others, 2012),
-  each notch has a switch, set each step, saying which of the two gears
-  takes its bobbin: the other leaves it, and it is held where it is if its
-  gear stands still. Neighbours may then turn together. A line of its
-  programme goes on after `|`, a letter a notch: `a` its first gear takes
-  the bobbin, `b` its second, `.` whichever turns. Its example turns two
-  classes at once. Bobbins crowd faster when neighbours turn together:
-  filled in more notches than those between two classes, every programme of
-  this kind tried brought two bobbins to one notch in the end. Set the other
-  way in any one step, its switches would too, on 19 gears and more: they
-  route the bobbins.
+- **Without switches**, as its first, with the University of British
+  Columbia, each notch is two neighbours': no two neighbours turn together.
+  The gears fall in three classes no two neighbours share, and the example
+  turns each class in turn, a bobbin in every notch.
+- **With switches**, as its second, with Herzog (seven gears and thirty
+  switches; Schreiber, Gries and others, 2012), a **rotor** stands at each
+  switch: a horn gear of two slots between each two neighbours, and one on
+  each slot of the edge. Each notch is then a gear's and a rotor's, so
+  neighbouring gears turn together, and a half turn of a rotor takes the
+  bobbin in its notch with one gear to its notch with the other, or the
+  bobbins in both across, as a lace machine's gears do. A line of the
+  programme goes on after `|`, a sign a rotor, those between neighbours
+  first ({func}`~braidpy.making.hexagonal.rotors`). The example turns every
+  gear, then the rotors of one direction of the grid, then every gear again
+  and the next direction's rotors
+  ({func}`~braidpy.making.hexagonal.rotor_program`). It was found by
+  simulating such programmes: threaded as it is, each bobbin crosses five
+  gears or more and none meet in thousands of steps, on 7, 19 and 37 gears;
+  a bobbin in any other notch of a rotor between neighbours goes round its
+  own gear for ever.
 
 Both are a {class}`~braidpy.horn_gear.jacquard.ProgrammedMachine`, as the
-lace machine now is: a step is the gears turning, each a slot either way,
-and the notches' switches, if the machine has them.
-`HexagonalMachine(radius, program, switches)` makes one, and
+lace machine now is: a step is the gears and rotors turning, each a slot
+either way. `HexagonalMachine(radius, program, switches)` makes one, and
 `machine_catalog.HEXAGONAL` lists the examples. Braid Studio makes them
-under *Hexagonal braiding machine*, drawn from above to thread by hand and
-turned by the handle as any machine; **Your own programme…** takes the
-gears from the middle to an edge (1 to 4: 7 to 61 gears), whether it has
-switches, and a programme, its lines on their own or with `/` between.
+under *Hexagonal braiding machine*, drawn from above, rotors and all, to
+thread by hand and turned by the handle as any machine; **Your own
+programme…** takes the gears from the middle to an edge (1 to 4: 7 to 61
+gears), whether it has switches, and a programme, its lines on their own or
+with `/` between.
 
 ## A kumihimo disk
 

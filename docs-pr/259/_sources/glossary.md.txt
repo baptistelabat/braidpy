@@ -30,8 +30,8 @@ however a braid is written. See {doc}`comparing_braids`.
 [Braid Studio](braid_studio.md).
 
 **hexagonal braiding machine** — horn gears of six slots on a hexagonal
-grid, driven one by one by a programme, with or without a **switch** at each
-notch. See [hexagonal machines](making.md#hexagonal-braiding-machines).
+grid, driven one by one by a programme, with or without a **switch** between
+each two neighbours. See [hexagonal machines](making.md#hexagonal-braiding-machines).
 
 **horn gear (maypole) machine** — a braiding machine whose carriers ride
 round a ring of turning gears, half one way, half the other.
@@ -79,7 +79,8 @@ of *The Ashley Book of Knots* worked on his stand, a disk with spaces.
 
 **strand**, **yarn** — strand in the mathematics, yarn in the braid made: a
 yarn has a thickness.
-**switch** — on a hexagonal machine, at a notch: which of the two gears
-there takes its bobbin, set each step. See
+**switch** — on a hexagonal machine, a **rotor**: a horn gear of two slots
+between two neighbouring gears, or on a slot of the edge, its circle
+cutting theirs. A half turn takes a bobbin from one gear to the other. See
 [hexagonal machines](making.md#hexagonal-braiding-machines).
 
