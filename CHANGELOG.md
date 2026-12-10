@@ -16,6 +16,19 @@ What changed in each release of braidpy.
   among them (`find_track`), with the shortest period either allows
   (`Track.minimum_period`). Braid Studio says on every braid's card whether
   it is uniform, and so needs a period of at least a yarn per strand.
+  Several tracks and cores, as machines have: read off the word
+  (`uniform_track`: the square braid two tracks of two, the rectangular
+  braids two of seven and of ten) and searched for (`n_tracks`,
+  `n_cores`); a uniform braid written by another unit, (σ₁²σ₂)² for
+  (σ₁σ₂)³, found by its power (`uniform_power`); a period measured where
+  the bound is not reached (`Track.laid_period`). The search keeps only
+  words that can still make the cycles asked for, and proves no conjugate
+  it can see by normal forms: the same lists, four strands and seven
+  crossings in seconds instead of minutes.
+- A machine's carriers grouped by the track they share, each at its phase
+  (`horn_gear.tracks.shared_tracks`): one track for the plait and three
+  for the three-band machine, where `compute_tracks` counts a path entered
+  at another time as another track.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written

@@ -4,8 +4,9 @@
 a class of braids whose period has a lower bound whatever the width: the
 **uniform** braids, every strand one curve repeated at even phases. This page
 says what they are as braid words, widens them to the braids whose strands
-all follow **one track**, unevenly spaced along it, and lists both as primes
-are listed: by searching, the shortest first. `braidpy.one_track` does it.
+all follow **one track**, unevenly spaced along it, then to several tracks
+and cores, as machines have, and lists them as primes are listed: by
+searching, the shortest first. `braidpy.one_track` does it.
 
 ## Uniform braids, as words
 
@@ -103,22 +104,83 @@ The first is three strands on a track of four phases, one left empty: α =
 σ₁σ₂σ₃⁻¹, gaps 1, 1 and 2, the braid σ₁σ₂⁻¹σ₁σ₂σ₁σ₂⁻¹. That word is its own
 repeating unit and brings every strand home, three loops and not one
 cycle, so it is no uniform braid. The table was made by
-`uniform_braids` and `one_track_braids` in some ten minutes.
+`uniform_braids` and `one_track_braids` in under a minute.
 
 A braid not found may still be of one track, with a longer α or more
-phases: the search is complete only up to what it is given. It grows fast,
-as (2*N* − 3) to the power of the crossings: five strands and six crossings
-take minutes.
+phases: the search is complete only up to what it is given. It grows as
+(2*N* − 3) to the power of the crossings, and two things keep it in hand:
 
-## What it does not do
+- a word is grown only while it can still take the strands round the
+  cycles asked for. Each crossing joins two cycles or splits one, so a
+  word *r* crossings from its end and more than *r* cycles from them is
+  dropped;
+- most of the time went into proving words the same pattern as one listed
+  already, by the conjugacy search. A word whose rotation is the same braid
+  (the same normal form) as one met already is a conjugate of it, and
+  needs no search: four strands and seven crossings went from two minutes
+  to five seconds, five strands and six from many minutes to about twenty.
 
-- **A machine's tracks.** Fifteen carriers on one track are fifteen strands
-  of perhaps forty phases, far past the search. Whether a machine's
-  carriers share one track is better read off the machine than off its
-  braid; `horn_gear.tracks` counts a path entered at another time as
-  another track, so it is not yet that count.
-- **Cores.** A strand standing still, as a machine's core, follows no
-  track, so a braid with one is not of one track.
-- **The same braid by another unit.** A pattern keeps the cycles of its
-  unit, so (σ₁²σ₂)², which is the very braid (σ₁σ₂)³, is a pattern of its
-  own and not uniform, though made over and over the two are the same cord.
+Neither changes what is listed.
+
+## Several tracks, and cores
+
+A machine has more than one track as a rule: a tubular braider has two,
+its carriers going opposite ways round, and a square braider two. Its
+braid is then uniform on each: over a period it is αᵐ, for an α that takes
+the strands round *k* cycles of *m* slots, one a track. `uniform_track`
+reads them off the word, as `uniform_root` reads one: the catalogue's
+square braid of four is two tracks of two, and its rectangular braids of
+14 and 20 two tracks of seven and of ten. The tracks have to cross each
+other: σ₁σ₃ is two twists side by side, two braids and not one of two
+tracks.
+
+A **core** is a strand α brings back to its own slot, which the tracks go
+round: σ₁²σ₂ is a track of two strands round a core, the first strand going
+round it as the two trade places. As a word, a core is any strand the unit
+brings home, whether or not it stands still in between; one nothing
+crosses is a strand left aside, and no core.
+
+`Track` holds both (`n_tracks`, and `cores`, read off α), and the search
+takes them (`uniform_braids(n, c, n_tracks, n_cores)`, the same for
+`one_track_braids` and `find_track`). The bound holds track by track: *P* ≥
+*m·d / g* for the nearest two on one track of *m* phases, and a strand
+alone on its track is *m* phases behind itself, which gives *P* ≥ *d*.
+
+## The same braid by another unit
+
+A pattern keeps the cycles of its unit, so (σ₁²σ₂)², which is the very
+braid (σ₁σ₂)³, is a pattern of its own, and `is_uniform` says it is not
+uniform. Made over and over, though, it is the same cord as a uniform one,
+and `find_track` finds it so (`uniform_power`): every strand brought home,
+both are pure, and it is a power of some αⁿ read from another starting
+point (conjugate). A braid's roots are unique up to conjugacy
+(González-Meneses, 2003), so which power is read off what powers multiply:
+the signs of the crossings summed, and the sizes of the linking numbers.
+It is looked for among the α the search lists, so is complete as far as
+they go.
+
+## A machine's tracks
+
+Whether a machine's carriers share a track is read off the machine
+(`horn_gear.tracks.shared_tracks`): two carriers are on one track when one
+goes, some steps later, exactly where the other went, by angle and not by
+slot. Each track comes with its carriers in order and their phases, as
+`Track` has them: the plait's three carriers are one track of three even
+phases, and the flat braid of four's four carriers are four of eight,
+unevenly spaced, so its braid is of one track and not uniform, as
+`uniform_track` says of the braid it makes. `compute_tracks` counts a path
+entered at another time as another track: three for the plait, twelve for
+the three-band machine, which `shared_tracks` counts one and three.
+
+## A measured period
+
+The bound *P* ≥ *m·d / g* is never reached. `Track.laid_period(d)` measures
+the period one way of laying the braid needs: crossing by crossing, its
+crossings in layers, slots one and a half diameters apart, a crossing
+strand riding three quarters of a diameter off the axis, stretched along
+its axis until no two strands come nearer than a diameter
+(`closest_approach`). The true shortest period lies between the two. The
+plait, laid so, needs 6.6 diameters, where the bound says 3: a crossing
+laid this way takes 1.1 diameters of height, and the plait has six. The
+laying is crude, every crossing alike, so it says more of how many layers
+a braid has than of its shape.
