@@ -84,6 +84,16 @@ CASES = [
     # A hexagonal machine, without switches and with; its handle too.
     ({"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}, 12),
     ({"source": "hexagonal", "name": "hex_switched_19", "cycles": 1}, 15),
+    # And made by its carriers going round.
+    (
+        {
+            "source": "hexagonal",
+            "name": "hex_lace_7",
+            "cycles": 1,
+            "settle": "carriers",
+        },
+        12,
+    ),
     # And one of your own programme.
     (
         {

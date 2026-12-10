@@ -11,7 +11,9 @@ What changed in each release of braidpy.
   a lace machine on a grid, or with a switch at each notch saying which gear
   takes its bobbin, as RWTH Aachen's and Herzog's, neighbours then turning
   together. Two examples each (`machine_catalog.HEXAGONAL`), and Braid
-  Studio's *Hexagonal braiding machine*, your own programme too.
+  Studio's *Hexagonal braiding machine*, your own programme too, its
+  yarns settled as a machine's are: sideways, by physics or by its
+  carriers (a marudai is not offered, its bobbins crossing a grid).
   `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
   ones alike.
 - A braid's crossings in layers, those of a layer made at once: its

@@ -144,3 +144,15 @@ def test_the_switches_route_the_bobbins_on_19_gears():
             simulate(
                 machine, LONG_RUN * machine.contact_period(), machine.default_carriers()
             )
+
+
+def test_braid_studio_makes_a_hexagonal_braid_by_its_carriers_when_asked():
+    """Asked to settle it by its carriers, the page is handed what it needs
+    to make the braid so, as for any machine's; otherwise not, and it is
+    tightened as laid."""
+    from braidpy.web import build
+
+    spec = {"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}
+    assert "carriers" not in build({**spec, "settle": "sideways"}, tighten=False)
+    made = build({**spec, "settle": "carriers"}, tighten=False)
+    assert len(made["carriers"]["start"]) == len(made["strands"]) == 12
