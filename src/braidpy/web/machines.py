@@ -704,12 +704,7 @@ def _from_hex(spec: Spec) -> Result:
     program = (
         "The programme, a line a step: + a gear turning anticlockwise, - "
         "clockwise, . not"
-        + (
-            "; after |, each notch's switch, a its first gear taking the "
-            "bobbin, b its second, . whichever turns"
-            if machine.switches
-            else ""
-        )
+        + ("; after |, each rotor, the same" if machine.switches else "")
         + ":\n"
         + "\n".join(machine.program_text())
     )

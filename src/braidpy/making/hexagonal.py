@@ -11,16 +11,17 @@ Nothing here loads the machine's code, so Braid Studio lists the machines,
 programmes and all, before any is asked for, as it does the lace machines
 (:mod:`braidpy.making.lace`).
 
+A machine with switches has a **rotor** at each switch: a horn gear of two
+slots between each two neighbouring gears, and one on each slot of the
+grid's edge (:func:`rotors`), its circle cutting theirs, as the lace
+machine's gears cut each other's. A half turn of a rotor takes the bobbin
+in its notch with one gear to its notch with the other.
+
 A programme is written a line a step, a character a gear, in the order
-:func:`hexagon_cells` gives them, row by row from the top:
-
-- ``+`` the gear turns a slot anticlockwise, ``-`` clockwise, ``.`` not;
-- on a machine with switches, then ``|`` and a character a notch, in the
-  order :func:`grid_contacts` gives them: ``a`` its first gear takes the
-  bobbin, ``b`` its second, ``.`` whichever turns; with no ``|``, every
-  notch's bobbin goes to whichever of its gears turns.
-
-So ``"+.+.+.+ | ab.ab.ab..b."``.
+:func:`hexagon_cells` gives them, row by row from the top: ``+`` the gear
+turns a slot anticlockwise, ``-`` clockwise, ``.`` not. On a machine with
+switches, then ``|`` and a character a rotor, in the order :func:`rotors`
+gives them, the same three: ``"+++++++ | ......"``.
 """
 
 from __future__ import annotations
@@ -36,11 +37,12 @@ HEX_SLOTS = 6
 #: ``(q + r/2, r·√3/2)`` gear spacings across the deck.
 DIRECTIONS = ((1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1))
 
-#: A programme's characters: a gear turning anticlockwise, clockwise, or not;
-#: a notch's bobbin taken by its first gear, its second, or whichever turns;
-#: and what parts a step's gears from its switches.
+#: A rotor's slots: one facing each of the two gears it sits between.
+ROTOR_SLOTS = 2
+
+#: A programme's characters: a gear or rotor turning anticlockwise,
+#: clockwise, or not; and what parts a step's gears from its rotors.
 TURNS = {"+": 1, "-": -1, ".": 0}
-TAKERS = ("a", "b", ".")
 SWITCH_MARK = "|"
 
 #: The largest grid built, its radius in gears from the middle one: 61 gears,
@@ -123,55 +125,94 @@ def turn_classes(
     return lines
 
 
-#: The switched programme :func:`switch_classes` writes: each step, two
-#: classes of :func:`color_classes` turning together, ``(class, turn)``
-#: twice, and the class whose gear takes the bobbin in a notch the two
-#: share; and the class pairs whose notches are threaded.
-SWITCH_STEPS = (
-    ((0, +1), (1, -1), 1),
-    ((1, -1), (2, -1), 2),
-    ((2, +1), (0, +1), 0),
-)
-SWITCH_THREADED = ((0, 1),)
+def rotors(radius: int) -> list[tuple[str, str, int, str | None]]:
+    """The rotors of a hexagon of radius ``radius`` with switches: one
+    between each two neighbours, in the order of :func:`grid_contacts`,
+    named for the two, ``A1_A2``; then one on each slot of the edge, cell by
+    cell in the order of :func:`hexagon_cells`, slot by slot, named for the
+    gear and the slot, ``A1_3``.
+
+    Returns:
+        Each rotor: its name, the gear its slot 0 faces and that gear's slot
+        facing it, and the gear its slot 1 faces (at that gear's slot
+        ``k + 3``), None on the edge.
+    """
+    names = cell_names(radius)
+    found: list[tuple[str, str, int, str | None]] = [
+        (f"{a}_{b}", a, k, b) for a, b, k in grid_contacts(radius)
+    ]
+    for q, r in hexagon_cells(radius):
+        for k, (dq, dr) in enumerate(DIRECTIONS):
+            if (q + dq, r + dr) not in names:
+                found.append((f"{names[(q, r)]}_{k}", names[(q, r)], k, None))
+    return found
 
 
-def switch_classes(radius: int) -> tuple[list[str], list[int]]:
-    """A programme for a machine with switches, and its threading: each step
-    turns two classes of :func:`color_classes` at once, neighbours among
-    them, a switch giving each notch they share to one class's gear
-    (:data:`SWITCH_STEPS`); a bobbin in each notch between the class pairs
-    of :data:`SWITCH_THREADED`. A machine without switches could not turn
-    neighbours together. It was chosen by simulating such programmes long
-    after their gears are back square: it never brings two bobbins to one
-    notch, on grids of 7, 19 and 37 gears; and from 19 gears, its switches
-    set the other way in any one step, two bobbins would come to one. A
-    switch shares a notch between two turning gears only if the gears turn
-    with few bobbins about: with neighbours turning together, no threading
-    of two class pairs' notches ran long without two bobbins meeting.
+#: The switched programme :func:`rotor_program` writes: every gear turning,
+#: each class of :func:`color_classes` its own way; then the rotors between
+#: neighbours in one direction of the grid (:data:`DIRECTIONS` 0 to 2) a
+#: half turn, ``(direction, turn)``, and the gears again, and so on.
+ROTOR_GEARS = (+1, +1, -1)
+ROTOR_STEPS = ((0, +1), (1, +1), (2, +1))
+
+#: Its threading: a bobbin in each notch between a gear of this class and
+#: a rotor between neighbours, and in both notches of each rotor of this
+#: direction.
+ROTOR_THREADED_CLASS = 2
+ROTOR_THREADED_DIRECTION = 2
+
+
+def rotor_program(radius: int) -> tuple[list[str], list[int]]:
+    """A programme for a machine with switches, and its threading: every
+    gear turning together, as only rotors let neighbours do, then the rotors
+    of one direction a half turn, each taking its bobbins across to the
+    other gear (:data:`ROTOR_GEARS`, :data:`ROTOR_STEPS`).  It was chosen by
+    simulating such programmes: on grids of 7, 19 and 37 gears it runs
+    thousands of steps without two bobbins meeting, and each bobbin
+    threaded (:data:`ROTOR_THREADED_CLASS`,
+    :data:`ROTOR_THREADED_DIRECTION`) crosses five gears or more; a bobbin
+    in any other notch of a rotor between neighbours goes round its own
+    gear for ever.
 
     Returns:
         The programme's lines, as
         :func:`~braidpy.horn_gear.hexagonal.read_program` reads them, and
-        the notches threaded, by their index in :func:`grid_contacts`.
+        the notches threaded, by their index in :func:`rotor_notches`.
     """
     names = list(cell_names(radius).values())
     klass = {n: i for i, c in enumerate(color_classes(radius)) for n in c}
-    contacts = grid_contacts(radius)
+    placed = rotors(radius)
     sign = {v: c for c, v in TURNS.items()}
+    gears = "".join(sign[ROTOR_GEARS[klass[n]]] for n in names)
+    idle = "." * len(names)
     lines = []
-    for (first, turn_first), (second, turn_second), taker in SWITCH_STEPS:
-        turns = {first: turn_first, second: turn_second}
-        line = "".join(sign[turns.get(klass[n], 0)] for n in names)
-        marks = []
-        for a, b, _ in contacts:
-            if {klass[a], klass[b]} != {first, second}:
-                marks.append(".")
-            else:
-                marks.append("a" if klass[a] == taker else "b")
-        lines.append(f"{line} {SWITCH_MARK} {''.join(marks)}")
+    for direction, turn in ROTOR_STEPS:
+        turning = "".join(
+            sign[turn] if other is not None and k == direction else "."
+            for _, _, k, other in placed
+        )
+        lines.append(f"{gears} {SWITCH_MARK} {'.' * len(placed)}")
+        lines.append(f"{idle} {SWITCH_MARK} {turning}")
+    where = {name: (k, other) for name, _, k, other in placed}
     threaded = [
-        k
-        for k, (a, b, _) in enumerate(contacts)
-        if tuple(sorted((klass[a], klass[b]))) in SWITCH_THREADED
+        index
+        for index, (gear, rotor, _, _) in enumerate(rotor_notches(radius))
+        if where[rotor][1] is not None
+        and (
+            klass[gear] == ROTOR_THREADED_CLASS
+            or where[rotor][0] == ROTOR_THREADED_DIRECTION
+        )
     ]
     return lines, threaded
+
+
+def rotor_notches(radius: int) -> list[tuple[str, str, int, int]]:
+    """The notches of a hexagon with switches: each where a gear's circle
+    and a rotor's cut, ``(gear, rotor, gear's slot, rotor's slot)``, rotor
+    by rotor in the order of :func:`rotors`, its slot 0's first."""
+    found = []
+    for name, gear, k, other in rotors(radius):
+        found.append((gear, name, k, 0))
+        if other is not None:
+            found.append((other, name, (k + HEX_SLOTS // 2) % HEX_SLOTS, 1))
+    return found

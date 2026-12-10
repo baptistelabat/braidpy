@@ -108,10 +108,8 @@ def notch_positions(machine: BraidingMachine) -> dict[int, tuple[str, int]]:
 
 
 #: One step of a programme, as :class:`ProgrammedMachine` runs it: the gears
-#: that turn, each by a slot, +1 anticlockwise or −1 clockwise; and, for a
-#: machine with switches, which gear takes the bobbin in each notch named
-#: (by its contact's index), None for a machine without.
-ProgramPhase = tuple[Mapping[str, int], Optional[Mapping[int, str]]]
+#: that turn, each by a slot, +1 anticlockwise or −1 clockwise.
+ProgramPhase = Mapping[str, int]
 
 
 class ProgrammedMachine(BraidingMachine):
@@ -122,12 +120,11 @@ class ProgrammedMachine(BraidingMachine):
     (:mod:`~braidpy.horn_gear.hexagonal`).
 
     A step turns some of the gears a slot each, either way. A bobbin in a
-    notch goes with one of its two gears: the one its notch's **switch**
-    gives it to, on a machine with switches; on one without, whichever of
-    the two turns. It ends the step on that gear's slot, carried round if
-    the gear turns, held where it is if not. Without a switch two gears
-    sharing a notch may not turn in one step: they would both reach for its
-    bobbin. A bobbin in a slot of one gear only goes with that gear.
+    notch goes with whichever of its two gears turns, and ends the step on
+    that gear's slot, carried round; with neither, it stays where it is.
+    Two gears sharing a notch may not turn in one step: they would both
+    reach for its bobbin. A bobbin in a slot of one gear only goes with
+    that gear.
 
     Args:
         gears: The horn gears.
@@ -140,9 +137,7 @@ class ProgrammedMachine(BraidingMachine):
     Raises:
         JacquardProgramError: If the programme is empty, names a gear or a
             notch the machine does not have, turns a gear by other than a
-            slot, gives a notch's bobbin to a gear that does not cut it, or
-            turns two gears that share a notch together with no switch set
-            there to say which takes its bobbin.
+            slot, or turns two gears that share a notch together.
     """
 
     #: The circles overlap, and a slot is the notch they cut between them.
@@ -165,13 +160,8 @@ class ProgrammedMachine(BraidingMachine):
         self.threaded = None if threaded is None else tuple(threaded)
         if not phases:
             raise JacquardProgramError("A programmed machine needs a programme.")
-        #: Each notch's contact by the two gears that cut it.
-        self._notch = {
-            frozenset((c.gear_a, c.gear_b)): k for k, c in enumerate(self.connections)
-        }
         self._phases: list[dict[str, int]] = []
-        self._switches: list[dict[int, str] | None] = []
-        for index, (turns, switches) in enumerate(phases):
+        for index, turns in enumerate(phases):
             turning = {name: int(turn) for name, turn in turns.items() if turn}
             for name, turn in turning.items():
                 if name not in self.gears:
@@ -181,32 +171,15 @@ class ProgrammedMachine(BraidingMachine):
                         f"step {index}: gear {name!r} turns {turn} slots; a step "
                         "turns a gear one slot, either way."
                     )
-            given = None if switches is None else dict(switches)
-            for k, taker in (given or {}).items():
-                if not 0 <= k < len(self.connections):
-                    raise JacquardProgramError(f"step {index}: no notch {k}.")
-                contact = self.connections[k]
-                if taker not in (contact.gear_a, contact.gear_b):
-                    raise JacquardProgramError(
-                        f"step {index}: notch {k} is cut by {contact.gear_a!r} "
-                        f"and {contact.gear_b!r}, not {taker!r}."
-                    )
-            for k, contact in enumerate(self.connections):
+            for contact in self.connections:
                 a, b = contact.gear_a, contact.gear_b
-                if a in turning and b in turning and k not in (given or {}):
+                if a in turning and b in turning:
                     raise JacquardProgramError(
                         f"step {index}: '{a}' and '{b}' turn together, but "
                         "they share a notch and would fight over the bobbin "
-                        "in it"
-                        + (
-                            ""
-                            if given is None
-                            else ": its switch must say which takes it"
-                        )
-                        + "."
+                        "in it."
                     )
             self._phases.append(turning)
-            self._switches.append(given)
 
         # Turns per gear over one pass, and after each step within it, so
         # rotation() is O(1) rather than a walk from t=0.
@@ -248,9 +221,8 @@ class ProgrammedMachine(BraidingMachine):
         """Where a bobbin goes during the step from ``time`` to ``time + 1``.
 
         In a notch, the notch's contact read as it stands now, before any
-        gear moves, the bobbin goes with its switch's gear or else the gear
-        that turns, and ends on that gear's slot; in a slot of one gear, it
-        stays on it.
+        gear moves, the bobbin goes with the gear that turns, and ends on
+        that gear's slot; in a slot of one gear, it stays on it.
 
         Args:
             pos: Current (gear_name, slot_index).
@@ -264,13 +236,7 @@ class ProgrammedMachine(BraidingMachine):
         if neighbor is None:
             return pos
         turning = self._phases[time % len(self._phases)]
-        switches = self._switches[time % len(self._phases)]
-        taker = None
-        if switches is not None:
-            taker = switches.get(self._notch[frozenset((gear_name, neighbor[0]))])
-        if taker is None:
-            taker = neighbor[0] if neighbor[0] in turning else gear_name
-        return pos if taker == gear_name else neighbor
+        return neighbor if neighbor[0] in turning else pos
 
     def rotation(self, gear_name: str, time: int) -> int:
         """Signed slots turned through after ``time`` simulation steps."""
@@ -368,7 +334,7 @@ class JacquardLaceMachine(ProgrammedMachine):
                             f"fight over the bobbin in it."
                         )
                 turns = {n: self.gears[n].direction for n in enabled}
-                phases.append((turns, None))
+                phases.append(turns)
 
         super().__init__(gears, connections, phases, axials, threaded)
 

@@ -7,10 +7,12 @@ What changed in each release of braidpy.
 ### New
 
 - Hexagonal braiding machines (`horn_gear.hexagonal`): six-slot gears on a
-  hexagonal grid, driven by a programme a line a step, without switches, as
-  a lace machine on a grid, or with a switch at each notch saying which gear
-  takes its bobbin, as RWTH Aachen's and Herzog's, neighbours then turning
-  together. Two examples each (`machine_catalog.HEXAGONAL`), and Braid
+  hexagonal grid, their circles cutting each other's, driven by a programme
+  a line a step: without switches, as a lace machine on a grid, or with a
+  two-slot rotor at each switch, between each two neighbours and on each
+  edge slot, as RWTH Aachen's and Herzog's (7 gears, 30 switches),
+  neighbours then turning together and a rotor's half turn taking a bobbin
+  across. Examples of each (`machine_catalog.HEXAGONAL`), and Braid
   Studio's *Hexagonal braiding machine*, your own programme too, its
   yarns settled as a machine's are: sideways, by physics or by its
   carriers (a marudai is not offered, its bobbins crossing a grid).

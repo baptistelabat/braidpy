@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Hexagonal braiding machines: six-slot gears on a grid, a programme
-driving them, with or without switches."""
+driving them, with or without a two-slot rotor at each switch."""
 
 import math
 
@@ -17,7 +17,8 @@ from braidpy.horn_gear.hexagonal import (
     hexagonal_switched,
 )
 from braidpy.horn_gear.jacquard import JacquardProgramError
-from braidpy.horn_gear.simulation import CollisionError, simulate
+from braidpy.horn_gear.layout import gear_radii
+from braidpy.horn_gear.simulation import simulate
 from braidpy.horn_gear.word import flat_word
 from braidpy.machine_catalog import HEXAGONAL
 from braidpy.making.hexagonal import (
@@ -26,7 +27,9 @@ from braidpy.making.hexagonal import (
     cell_names,
     color_classes,
     hexagon_cells,
-    switch_classes,
+    rotor_notches,
+    rotor_program,
+    rotors,
 )
 
 # Passes of the programme a machine is run for to be sure no two bobbins
@@ -47,7 +50,8 @@ def test_a_hexagon_has_its_gears_and_a_notch_between_each_two_neighbors(
 
 def test_slot_k_faces_the_neighbor_in_direction_k_across_the_notch():
     """A notch is slot k of one gear and slot k + 3 of its neighbour, and the
-    layout puts the two gears' circles touching there, on both slots."""
+    layout puts the two gears' circles cutting each other there, on both
+    slots."""
     machine = hexagonal_lace(2)
     layout = machine.preferred_layout()
     radius = math.dist(layout["A1"], layout["A2"]) / 2
@@ -82,11 +86,13 @@ def test_a_programme_is_written_and_read_back(make):
     [
         (["+.."], False, "7 gears"),
         (["+..x..."], False, "7 gears"),
-        (["+...... | " + "a" * 12], False, "no switches"),
-        (["+......|ab"], True, "12 notches"),
-        # A1 and A2 are neighbours: without a switch they fight.
+        (["+...... | " + "+" * 30], False, "no switches"),
+        (["+......|++"], True, "30 rotors"),
+        (["+......|" + "a" * 30], True, "30 rotors"),
+        # A1 and A2 are neighbours: without switches they fight.
         (["++....."], False, "fight"),
-        (["++....."], True, "switch must say"),
+        # A1 and the rotor between it and A2 meet.
+        (["+...... | +" + "." * 29], True, "fight"),
     ],
 )
 def test_a_programme_the_machine_cannot_run_is_refused_saying_why(
@@ -96,31 +102,71 @@ def test_a_programme_the_machine_cannot_run_is_refused_saying_why(
         HexagonalMachine(1, program, switches)
 
 
-def test_a_bobbin_goes_with_the_gear_that_turns_or_its_switch_s():
-    """Without a switch, the notch's bobbin goes with whichever gear turns;
-    with one, with the switch's gear, carried if it turns, held if not."""
+def test_a_bobbin_goes_with_the_gear_that_turns():
+    """Without switches, a notch's bobbin goes with whichever of its two
+    gears turns, and stays put if neither does."""
     names = list(cell_names(1).values())  # A1 A2 B1 B2 B3 C1 C2
     _, connections = hexagonal_grid(1)
-    k = next(
-        i for i, c in enumerate(connections) if {c.gear_a, c.gear_b} == {"A1", "A2"}
+    contact = next(c for c in connections if {c.gear_a, c.gear_b} == {"A1", "A2"})
+    at_a1 = next(
+        (g, s)
+        for g, s in (
+            (contact.gear_a, contact.slot_a0),
+            (contact.gear_b, contact.slot_b0),
+        )
+        if g == "A1"
     )
-    contact = connections[k]
-    at_a, at_b = (contact.gear_a, contact.slot_a0), (contact.gear_b, contact.slot_b0)
     turn_a1 = "".join("+" if n == "A1" else "." for n in names)
-    plain = HexagonalMachine(1, [turn_a1])
-    assert plain.next_position(at_b, 0) == (
-        "A1",
-        at_a[1] if at_a[0] == "A1" else at_b[1],
+    turn_b3 = "".join("+" if n == "B3" else "." for n in names)
+    assert HexagonalMachine(1, [turn_a1]).next_position(at_a1, 0)[0] == "A1"
+    assert HexagonalMachine(1, [turn_b3]).next_position(at_a1, 0) == at_a1
+
+
+@pytest.mark.parametrize(
+    "radius, n_rotors, notches", [(1, 30, 42), (2, 72, 114), (3, 132, 222)]
+)
+def test_a_rotor_stands_at_each_switch(radius, n_rotors, notches):
+    """A rotor between each two neighbours and on each slot of the edge:
+    seven gears have thirty, as RWTH Aachen's and Herzog's machine; each
+    notch is a gear's and a rotor's, two to a rotor between neighbours."""
+    made, connections = hexagonal_grid(radius, switches=True)
+    assert len(rotors(radius)) == n_rotors == len(made) - len(hexagon_cells(radius))
+    assert len(connections) == len(rotor_notches(radius)) == notches
+    between = sum(1 for _, _, _, other in rotors(radius) if other is not None)
+    assert notches == 2 * between + (n_rotors - between)
+
+
+def test_a_rotor_stands_between_its_gears_cutting_their_circles():
+    """Drawn halfway between the two gears it meets, its circle and theirs
+    overlap, as a lace machine's gears do."""
+    machine = hexagonal_switched(1)
+    layout = machine.preferred_layout()
+    radii = gear_radii(machine)
+    for name, first, _, other in rotors(1):
+        if other is None:
+            continue
+        a, b, here = layout[first], layout[other], layout[name]
+        assert here == pytest.approx(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+        assert math.dist(a, here) < radii[first] + radii[name]
+
+
+def test_a_rotor_s_half_turn_takes_a_bobbin_across():
+    """With switches neighbours turn together; a rotor's half turn takes the
+    bobbin in its notch with one gear to its notch with the other."""
+    names = list(cell_names(1).values())
+    machine = HexagonalMachine(1, ["+" * len(names)], switches=True)
+    rotor = machine.rotors[0]
+    _, first, _, other = rotors(1)[0]
+    at_first = next(
+        (c.gear_a, c.slot_a0)
+        for c in machine.connections
+        if c.gear_b == rotor and c.gear_a == first
     )
-    # A switch giving the bobbin to the idle A2 holds it there.
-    marks = "".join(
-        ("b" if contact.gear_b == "A2" else "a") if i == k else "." for i in range(12)
-    )
-    held = HexagonalMachine(1, [f"{turn_a1} | {marks}"], switches=True)
-    a2 = at_b if at_b[0] == "A2" else at_a
-    a1 = at_a if at_a[0] == "A1" else at_b
-    assert held.next_position(a1, 0) == a2
-    assert held.next_position(a2, 0) == a2
+    half_turn = "." * len(names) + " | +" + "." * (len(machine.rotors) - 1)
+    turning = HexagonalMachine(1, [half_turn], switches=True)
+    there = turning.next_position(at_first, 0)
+    assert there[0] == rotor
+    assert turning.neighbor_at_slot(*there, 1)[0] == other
 
 
 @pytest.mark.parametrize("name", list(HEXAGONAL))
@@ -132,18 +178,28 @@ def test_every_cataloged_machine_runs_long_and_makes_a_braid(name):
     assert not Braid(word, len(carriers)).is_trivial()
 
 
-def test_the_switches_route_the_bobbins_on_19_gears():
-    """Set the other way in any one step, two bobbins come to one notch."""
-    lines, threaded = switch_classes(2)
-    for step in range(len(lines)):
-        flipped = list(lines)
-        turns, _, marks = flipped[step].partition("|")
-        flipped[step] = turns + "|" + marks.translate(str.maketrans("ab", "ba"))
-        machine = HexagonalMachine(2, flipped, True, threaded)
-        with pytest.raises(CollisionError):
-            simulate(
-                machine, LONG_RUN * machine.contact_period(), machine.default_carriers()
-            )
+def test_the_rotor_programme_s_bobbins_travel_and_the_others_would_not():
+    """Each bobbin the example programme threads crosses five gears or more;
+    one in any other notch of a rotor between neighbours stays on its gear."""
+    lines, threaded = rotor_program(2)
+    between = [
+        k
+        for k, (_, rotor, _, _) in enumerate(rotor_notches(2))
+        if dict((r, o) for r, _, _, o in rotors(2))[rotor] is not None
+    ]
+    machine = HexagonalMachine(2, lines, True, between)
+    carriers = machine.default_carriers()
+    history = simulate(machine, LONG_RUN * machine.contact_period(), carriers)
+    gears = set(machine.grid_gears)
+    crossed: dict[int, set[str]] = {k: set() for k in carriers}
+    for state in history:
+        for carrier in state.carriers:
+            gear = carrier.gear
+            if gear not in gears:
+                gear = machine.neighbor_at_slot(gear, carrier.slot, state.time)[0]
+            crossed[carrier.carrier_id].add(gear)
+    for k, notch in enumerate(between):
+        assert (len(crossed[k]) >= 5) == (notch in threaded), notch
 
 
 def test_braid_studio_makes_a_hexagonal_braid_by_its_carriers_when_asked():
@@ -156,3 +212,15 @@ def test_braid_studio_makes_a_hexagonal_braid_by_its_carriers_when_asked():
     assert "carriers" not in build({**spec, "settle": "sideways"}, tighten=False)
     made = build({**spec, "settle": "carriers"}, tighten=False)
     assert len(made["carriers"]["start"]) == len(made["strands"]) == 12
+
+
+def test_braid_studio_draws_the_rotors_among_the_gears():
+    """With switches, the machine Braid Studio draws has its thirty rotors,
+    two-slot and smaller, beside its seven gears; without, none."""
+    from braidpy.web.machines import machine_geometry
+
+    drawn = machine_geometry("hex_switched_7")["gears"]
+    assert sorted(g["slots"] for g in drawn) == [2] * 30 + [6] * 7
+    small = max(g["radius"] for g in drawn if g["slots"] == 2)
+    assert small < min(g["radius"] for g in drawn if g["slots"] == 6)
+    assert {g["slots"] for g in machine_geometry("hex_lace_7")["gears"]} == {6}

@@ -202,8 +202,8 @@ LACE = extended("lace_machines", LACE)
 class HexagonalPlan:
     """A hexagonal machine as data (:mod:`braidpy.horn_gear.hexagonal`):
     its radius in gears from the middle one, its programme a line a step,
-    whether its notches have switches, and the notches threaded, every one
-    if None.  Listed without making the machine, which needs networkx."""
+    whether it has a rotor at each switch, and the notches threaded, every
+    one if None.  Listed without making the machine, which needs networkx."""
 
     radius: int
     program: tuple[str, ...]
@@ -233,13 +233,13 @@ def _hex_classes(radius: int) -> Callable[[], HexagonalPlan]:
 
 
 def _hex_switched(radius: int) -> Callable[[], HexagonalPlan]:
-    """A hexagonal machine with switches, two classes turning at once
-    (:func:`~braidpy.horn_gear.hexagonal.switch_classes`)."""
+    """A hexagonal machine with switches, every gear turning, then a
+    direction's rotors (:func:`~braidpy.making.hexagonal.rotor_program`)."""
 
     def make() -> HexagonalPlan:
-        from braidpy.making.hexagonal import switch_classes
+        from braidpy.making.hexagonal import rotor_program
 
-        lines, threaded = switch_classes(radius)
+        lines, threaded = rotor_program(radius)
         return HexagonalPlan(radius, tuple(lines), True, tuple(threaded))
 
     return make
@@ -247,7 +247,8 @@ def _hex_switched(radius: int) -> Callable[[], HexagonalPlan]:
 
 # Hexagonal machines, six-slot gears on a hexagonal grid driven from a
 # programme: without switches, as a lace machine on a grid, then with a
-# switch at each notch, as RWTH Aachen's and Herzog's.
+# rotor at each switch, as RWTH Aachen's and Herzog's, whose seven gears
+# have thirty.
 HEXAGONAL: dict[str, Entry[HexagonalPlan]] = {
     "hex_lace_7": Entry(
         "Hexagonal, 7 gears, no switches: a class of gears turning at a time",
@@ -257,12 +258,16 @@ HEXAGONAL: dict[str, Entry[HexagonalPlan]] = {
         "Hexagonal, 19 gears, no switches: a class of gears turning at a time",
         _hex_classes(2),
     ),
+    "hex_switched_7": Entry(
+        "Hexagonal, 7 gears and 30 switches: every gear turning, then a row of switches",
+        _hex_switched(1),
+    ),
     "hex_switched_19": Entry(
-        "Hexagonal, 19 gears, switches: two classes of gears turning at once",
+        "Hexagonal, 19 gears and 72 switches: every gear turning, then a row of switches",
         _hex_switched(2),
     ),
     "hex_switched_37": Entry(
-        "Hexagonal, 37 gears, switches: two classes of gears turning at once",
+        "Hexagonal, 37 gears and 132 switches: every gear turning, then a row of switches",
         _hex_switched(3),
     ),
 }
