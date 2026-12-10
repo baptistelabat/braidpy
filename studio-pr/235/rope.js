@@ -346,6 +346,8 @@
     let rise = 0;
     let turn = 0;
     const plate = job.yarns.map((yarn) => yarn.slice(yarn.length - 3));
+    // The plate's height before it rises: the lowest of the yarns' tops.
+    const plateZ = Math.min(...plate.map((p) => p[2]));
     let rest = job.yarns.map(
       (yarn) => job.spacing ?? Math.hypot(yarn[3] - yarn[0], yarn[4] - yarn[1], yarn[5] - yarn[2]),
     );
@@ -474,6 +476,17 @@
           const g = tops[a];
           up += f[3 * g + 2];
           torque += x[3 * g] * f[3 * g + 1] - x[3 * g + 1] * f[3 * g];
+        }
+        // The plate, a wall the yarns go through: a bead above it is pushed
+        // back down as the cores push each other apart, and pushes it up.
+        // Risen past it, a yarn could loop round another's end and take a
+        // turn of the braid with it.
+        const ceiling = plateZ + rise;
+        for (let g = 0; g < free.length; g++) {
+          const over = x[3 * g + 2] - ceiling;
+          if (!free[g] || over <= 0) continue;
+          f[3 * g + 2] -= kc * over;
+          up += kc * over;
         }
         if (!turns) torque = 0;
         sums[0] = up * vRise + torque * vTurn;

@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=ac54b7cadd";
-import { englishText, tr } from "./i18n.js?v=ac54b7cadd";
-import { $, round } from "./page.js?v=ac54b7cadd";
-import { lastResult } from "./scene.js?v=ac54b7cadd";
-import { widestAcross } from "./section.js?v=ac54b7cadd";
-import { writeSpec } from "./spec.js?v=ac54b7cadd";
-import { pending, submit, worker } from "./workers.js?v=ac54b7cadd";
+import { catalog } from "./fields.js?v=4e9c7c30fd";
+import { englishText, tr } from "./i18n.js?v=4e9c7c30fd";
+import { $, round } from "./page.js?v=4e9c7c30fd";
+import { lastResult } from "./scene.js?v=4e9c7c30fd";
+import { widestAcross } from "./section.js?v=4e9c7c30fd";
+import { writeSpec } from "./spec.js?v=4e9c7c30fd";
+import { pending, submit, worker } from "./workers.js?v=4e9c7c30fd";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -80,6 +80,17 @@ export function describe(result, seconds) {
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
     ["Full twists", info.garside && info.garside.full_twists],
+    // Each strand of another braid made a bundle (braidpy.cabling): the
+    // braid of the bundles, to make on its own, and what runs inside each.
+    ["Cabled", info.cabled && cabledText(info.cabled)],
+    ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
+    // Its bundles together only read from another point of the braid: the
+    // crossings to start after (braidpy.cabling.Cabling.start).
+    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    [
+      "Inner braids",
+      info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
+    ],
     ["Word", info.word, { layout: "row" }],
     ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
@@ -108,7 +119,7 @@ export function describe(result, seconds) {
       element.textContent = text;
       element.title = text;
       detail.append(element);
-      if (code.layout) detail.append(wordActions(text, code.layout, info.n_strands));
+      if (code.layout) detail.append(wordActions(text, code.layout, code.strands ?? info.n_strands));
     } else {
       detail.textContent = value;
     }
@@ -235,6 +246,24 @@ export function showMaking(making) {
     );
   }
 
+  // A cable of bundles laid side by side: its outer braid, each bobbin
+  // wound with its bundle's yarns together (braidpy.making._bundled).
+  if (making.bundled) {
+    const bundled = making.bundled;
+    const moves = bundled.moves.split(", ").length;
+    const yarns = bundled.yarns;
+    const alike = yarns.every((k) => k === yarns[0]);
+    item(
+      link("Kumihimo disk, yarns wound together", bundled.spec),
+      muted(
+        alike
+          ? ` ${yarns.length} bobbins, each wound with ${yarns[0]} yarns, ${moves} moves a repeat `
+          : ` ${yarns.length} bobbins, wound with ${yarns.join(" ")} yarns, ${moves} moves a repeat `,
+      ),
+      small("Copy moves", (button) => copyText(bundled.moves, button)),
+    );
+  }
+
   const sinnet = item(
     document.createTextNode("Ashley's stand "),
     small("Find a sinnet", (button) => {
@@ -295,6 +324,16 @@ export function showMaking(making) {
 
 // A braid's own word, to make again as a braid word — the same braid — or
 // to copy.
+// A cable in words: its outer braid's strands, each made of how many,
+// side by side or braided inside.
+function cabledText({ n, sizes, laid, inside }) {
+  const alike = sizes.every((k) => k === sizes[0]);
+  const how = { laid: "side by side", twisted: "twisted", braided: "braided" }[inside ?? (laid ? "laid" : "braided")];
+  return alike
+    ? `${n} strands, each made of ${sizes[0]} ${how}`
+    : `${n} strands, made of ${sizes.join(" ")} ${how}`;
+}
+
 function wordActions(word, layout, strands) {
   const actions = document.createElement("span");
   actions.className = "actions";

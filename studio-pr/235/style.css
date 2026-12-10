@@ -197,6 +197,22 @@ button:focus-visible {
   aspect-ratio: auto;
 }
 
+/* Your own machine's gears, drawn to place and mesh by hand. */
+.editor.gears svg {
+  max-height: 420px;
+  touch-action: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.editor.gears label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
 .editor small {
   color: var(--muted);
   font-size: 12px;
