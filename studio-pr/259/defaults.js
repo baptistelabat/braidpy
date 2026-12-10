@@ -5,8 +5,8 @@
 // Settings left empty, and choices not made, take the braid's own: shown
 // greyed with "default" once it is made.
 
-import { englishText } from "./i18n.js?v=c25dc60e2c";
-import { $, round } from "./page.js?v=c25dc60e2c";
+import { englishText } from "./i18n.js?v=d6750f4994";
+import { $, round } from "./page.js?v=d6750f4994";
 
 // A setting left empty takes the braid's own default, shown greyed with
 // "default" once the braid is made.  Going into the field puts the default
@@ -46,7 +46,7 @@ export function showDefaults(used) {
 // otherwise, it stays chosen.
 export const CHOICES = {
   settle: {
-    guess: (source) => (source === "machine" ? "sideways" : "marudai"),
+    guess: (source) => (source === "machine" || source === "hexagonal" ? "sideways" : "marudai"),
     used: (u) => u.settle,
   },
   twist: {
@@ -60,13 +60,16 @@ export const CHOICES = {
 // braid word any — a word to settle by physics is laid round a ring, as
 // from a disk; a machine's braid, laid on its fell ring, sideways or by
 // physics, but not on a marudai, which makes only disk moves — but for a
-// lace machine, whose bobbins move round a ring of notches as on a disk.  Those it
-// cannot have are not offered.
+// lace machine, whose bobbins move round a ring of notches as on a disk.  A
+// hexagonal machine's, as a machine's.  Those it cannot have are not offered.
 const SETTLES = {
   machine: ["sideways", "endless", "physics", "crossing", "carriers"],
   // A lace machine is a ring of notches: its card runs on a marudai as
   // well, each gear's turn its two notches swapping bobbins.
   lace: ["marudai", "sideways", "endless", "physics", "crossing", "carriers"],
+  // A hexagonal machine's bobbins cross a whole grid, not a ring: no
+  // marudai makes that.
+  hexagonal: ["sideways", "endless", "physics", "crossing", "carriers"],
   // Woven over a surface, the braid has the shape the surface gives it:
   // nothing to tighten or settle, only its yarn's diameter to choose.
   weave: [],
