@@ -225,7 +225,7 @@ def _hex_classes(radius: int) -> Callable[[], HexagonalPlan]:
     bobbin in every notch."""
 
     def make() -> HexagonalPlan:
-        from braidpy.horn_gear.hexagonal import turn_classes
+        from braidpy.making.hexagonal import turn_classes
 
         return HexagonalPlan(radius, tuple(turn_classes(radius)))
 
@@ -237,7 +237,7 @@ def _hex_switched(radius: int) -> Callable[[], HexagonalPlan]:
     (:func:`~braidpy.horn_gear.hexagonal.switch_classes`)."""
 
     def make() -> HexagonalPlan:
-        from braidpy.horn_gear.hexagonal import switch_classes
+        from braidpy.making.hexagonal import switch_classes
 
         lines, threaded = switch_classes(radius)
         return HexagonalPlan(radius, tuple(lines), True, tuple(threaded))

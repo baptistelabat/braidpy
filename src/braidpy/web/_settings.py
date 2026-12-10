@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from braidpy.horn_gear.hexagonal import MOST_RADIUS
+from braidpy.making.hexagonal import MOST_RADIUS
 from braidpy.utils import SHADE_STEP
 from braidpy.weave.geometry import LIFT
 from braidpy.web._spec import Colors, Count, Number, Text

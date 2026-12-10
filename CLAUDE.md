@@ -19,6 +19,8 @@ mistake before:
 | Braids by topology, and every way of making each | `topology_catalog` |
 | A braid as neighbours swapping places round a ring: the step to other ways of making it | `ring_program` |
 | A braid as a punchcard for the Jacquard lace machine | `making.lace` |
+| A hexagonal machine: six-slot gears on a grid, a programme, with or without switches | `horn_gear.hexagonal`; its grid and programmes, light, `making.hexagonal` |
+| A machine driven gear by gear from a programme, bobbins in shared notches | `horn_gear.jacquard.ProgrammedMachine` |
 | A braid as moves on a kumihimo disk | `making.disk` |
 | A braid as a sinnet on Ashley's stand, found by searching | `making.ashley` |
 | A sinnet from the shape it takes, as Ashley draws it | `making.ashley.sinnet_from_shape` |

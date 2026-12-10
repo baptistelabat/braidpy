@@ -2000,13 +2000,13 @@ def conjugate_view_turned(png_dir: Path | None) -> None:
 def _hex_panel(ax, machine, title: str) -> None:
     """A hexagonal machine from above: each gear its circle and name, in its
     colour class's colour; each notch a dot, filled where a bobbin is."""
-    from braidpy.horn_gear.hexagonal import colour_classes
+    from braidpy.making.hexagonal import color_classes
     from braidpy.utils import PALETTE
 
     layout = machine.preferred_layout()
     names = list(machine.gears)
     radius = math.dist(layout[names[0]], layout[names[1]]) / 2
-    klass = {n: i for i, c in enumerate(colour_classes(machine.radius)) for n in c}
+    klass = {n: i for i, c in enumerate(color_classes(machine.radius)) for n in c}
     for name, (x, y) in layout.items():
         color = PALETTE[klass[name]]
         ax.add_patch(

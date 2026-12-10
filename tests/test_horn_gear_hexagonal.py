@@ -11,21 +11,23 @@ import pytest
 
 from braidpy import Braid
 from braidpy.horn_gear.hexagonal import (
-    DIRECTIONS,
-    HEX_SLOTS,
     HexagonalMachine,
-    cell_names,
-    colour_classes,
-    hexagon_cells,
     hexagonal_grid,
     hexagonal_lace,
     hexagonal_switched,
-    switch_classes,
 )
 from braidpy.horn_gear.jacquard import JacquardProgramError
 from braidpy.horn_gear.simulation import CollisionError, simulate
 from braidpy.horn_gear.word import flat_word
 from braidpy.machine_catalog import HEXAGONAL
+from braidpy.making.hexagonal import (
+    DIRECTIONS,
+    HEX_SLOTS,
+    cell_names,
+    color_classes,
+    hexagon_cells,
+    switch_classes,
+)
 
 # Passes of the programme a machine is run for to be sure no two bobbins
 # meet: its gears come back square in a few steps, its bobbins much later.
@@ -33,7 +35,7 @@ LONG_RUN = 60
 
 
 @pytest.mark.parametrize("radius, gears, notches", [(0, 1, 0), (1, 7, 12), (2, 19, 42)])
-def test_a_hexagon_has_its_gears_and_a_notch_between_each_two_neighbours(
+def test_a_hexagon_has_its_gears_and_a_notch_between_each_two_neighbors(
     radius, gears, notches
 ):
     made, connections = hexagonal_grid(radius)
@@ -43,7 +45,7 @@ def test_a_hexagon_has_its_gears_and_a_notch_between_each_two_neighbours(
     assert list(cell_names(1).values()) == ["A1", "A2", "B1", "B2", "B3", "C1", "C2"]
 
 
-def test_slot_k_faces_the_neighbour_in_direction_k_across_the_notch():
+def test_slot_k_faces_the_neighbor_in_direction_k_across_the_notch():
     """A notch is slot k of one gear and slot k + 3 of its neighbour, and the
     layout puts the two gears' circles touching there, on both slots."""
     machine = hexagonal_lace(2)
@@ -59,9 +61,9 @@ def test_slot_k_faces_the_neighbour_in_direction_k_across_the_notch():
     assert len(DIRECTIONS) == HEX_SLOTS
 
 
-def test_no_two_neighbours_share_a_colour_class():
+def test_no_two_neighbors_share_a_color_class():
     machine = hexagonal_lace(2)
-    klass = {n: i for i, c in enumerate(colour_classes(2)) for n in c}
+    klass = {n: i for i, c in enumerate(color_classes(2)) for n in c}
     assert all(klass[c.gear_a] != klass[c.gear_b] for c in machine.connections)
 
 
@@ -122,7 +124,7 @@ def test_a_bobbin_goes_with_the_gear_that_turns_or_its_switch_s():
 
 
 @pytest.mark.parametrize("name", list(HEXAGONAL))
-def test_every_catalogued_machine_runs_long_and_makes_a_braid(name):
+def test_every_cataloged_machine_runs_long_and_makes_a_braid(name):
     machine = HEXAGONAL[name].make().machine()
     carriers = machine.default_carriers()
     simulate(machine, LONG_RUN * machine.contact_period(), carriers)
