@@ -182,10 +182,11 @@ def test_the_rotor_programme_s_bobbins_travel_and_the_others_would_not():
     """Each bobbin the example programme threads crosses five gears or more;
     one in any other notch of a rotor between neighbours stays on its gear."""
     lines, threaded = rotor_program(2)
+    other = {name: o for name, _, _, o in rotors(2)}
     between = [
         k
         for k, (_, rotor, _, _) in enumerate(rotor_notches(2))
-        if dict((r, o) for r, _, _, o in rotors(2))[rotor] is not None
+        if other[rotor] is not None
     ]
     machine = HexagonalMachine(2, lines, True, between)
     carriers = machine.default_carriers()

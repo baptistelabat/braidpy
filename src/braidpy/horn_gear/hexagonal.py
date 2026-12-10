@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Sequence
-from typing import Optional
+from typing import Optional, cast
 
 from braidpy.making.hexagonal import (
     DIRECTIONS,
@@ -187,7 +187,7 @@ class HexagonalMachine(ProgrammedMachine):
             lines = [line for line in given if isinstance(line, str)]
             steps = read_program(lines, self.grid_gears, self.rotors)
         else:
-            steps = [step for step in given if not isinstance(step, str)]
+            steps = [cast(ProgramPhase, step) for step in given]
         super().__init__(gears, connections, steps, threaded=threaded)
 
     def preferred_layout(
