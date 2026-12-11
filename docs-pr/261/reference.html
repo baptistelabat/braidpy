@@ -92,7 +92,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.is_pure"><code class="docutils literal notranslate"><span class="pre">is_pure()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.cycles"><code class="docutils literal notranslate"><span class="pre">cycles()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.components"><code class="docutils literal notranslate"><span class="pre">components()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.strand_groups"><code class="docutils literal notranslate"><span class="pre">strand_groups()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.closing_repeats"><code class="docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.pure_braid.repeating_unit"><code class="docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.cabling.Cabling"><code class="docutils literal notranslate"><span class="pre">Cabling</span></code></a></li>
@@ -1577,6 +1576,43 @@ trivial braid is Brunnian.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.strand_groups">
+<span class="sig-name descname"><span class="pre">strand_groups</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.braid.Braid.strand_groups" title="Link to this definition"></a></dt>
+<dd><p>The strands in groups that never cross each other: two strands are
+in one group if they cross, or each crosses a third of it, and so on.
+A strand that crosses none is a group of its own.  More than one
+group, the braid is split (<a class="reference internal" href="#braidpy.braid.Braid.is_split" title="braidpy.braid.Braid.is_split"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_split()</span></code></a>).</p>
+<p>Read off the word, its crossings followed at once by their inverse
+taken out first, <code class="docutils literal notranslate"><span class="pre">σ₁σ₁⁻¹σ₃</span></code> being <code class="docutils literal notranslate"><span class="pre">σ₃</span></code>; a word whose groups meet
+only through crossings some longer rewriting would take out is not
+seen split.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Each group, its strands by the place they start in, from 0, in
+order; the groups by their first strand.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.is_split">
+<span class="sig-name descname"><span class="pre">is_split</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.is_split" title="Link to this definition"></a></dt>
+<dd><p>Whether the braid is <strong>split</strong>: braids side by side, on strands
+that never cross each other (<a class="reference internal" href="#braidpy.braid.Braid.strand_groups" title="braidpy.braid.Braid.strand_groups"><code class="xref py py-meth docutils literal notranslate"><span class="pre">strand_groups()</span></code></a>), as <code class="docutils literal notranslate"><span class="pre">σ₁σ₃</span></code>.
+Its closure is then a split link, its pieces pulled apart without
+cutting.  A split braid is reducible (<a class="reference internal" href="#braidpy.braid.Braid.is_reducible" title="braidpy.braid.Braid.is_reducible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_reducible()</span></code></a>), not
+every reducible braid split.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if its strands fall in more than one group.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="braidpy.braid.Braid.is_reducible">
 <span class="sig-name descname"><span class="pre">is_reducible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.is_reducible" title="Link to this definition"></a></dt>
 <dd><p>Check if the braid is reducible.</p>
@@ -2166,29 +2202,6 @@ braid’s closure makes one separate piece per cycle.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>1 if every strand passes through every slot before coming home.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="braidpy.pure_braid.strand_groups">
-<span class="sig-prename descclassname"><span class="pre">braidpy.pure_braid.</span></span><span class="sig-name descname"><span class="pre">strand_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.pure_braid.strand_groups" title="Link to this definition"></a></dt>
-<dd><p>The strands in groups that never cross each other: two strands are
-in one group if they cross, or each crosses a third of it, and so on.
-More than one group, the braid is <strong>split</strong>: braids side by side, on
-strands apart, its closure a split link.  A strand that crosses none is
-a group of its own.</p>
-<p>Read off the word, its crossings followed at once by their inverse taken
-out first, <code class="docutils literal notranslate"><span class="pre">σ₁σ₁⁻¹σ₃</span></code> being <code class="docutils literal notranslate"><span class="pre">σ₃</span></code>; a word whose groups meet only
-through crossings some longer rewriting would take out is not seen
-split.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>braid</strong> – The braid.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Each group, its strands by the place they start in, from 0, in
-order; the groups by their first strand.</p>
 </dd>
 </dl>
 </dd></dl>
