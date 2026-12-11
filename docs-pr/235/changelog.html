@@ -123,10 +123,26 @@ of one track, unevenly filled, is some of a uniform braid’s strands
 (<code class="docutils literal notranslate"><span class="pre">Track</span></code>). Either needs a period of at least <code class="docutils literal notranslate"><span class="pre">Track.minimum_period</span></code>, a
 yarn diameter per strand for a uniform braid, however wide: Braid Studio
 says so on every braid’s card.</p></li>
+<li><p>Braids of one track, searched for (experimental): the uniform braids
+listed as primes are, shortest first (<code class="docutils literal notranslate"><span class="pre">uniform_braids</span></code>), and those of one
+track unevenly filled (<code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code>), a braid looked up among them
+(<code class="docutils literal notranslate"><span class="pre">find_track</span></code>); several tracks and cores, read off the word
+(<code class="docutils literal notranslate"><span class="pre">uniform_track</span></code>: the square braid two tracks of two, the rectangular
+braids two of seven and of ten) and searched for (<code class="docutils literal notranslate"><span class="pre">n_tracks</span></code>,
+<code class="docutils literal notranslate"><span class="pre">n_cores</span></code>); a uniform braid written by another unit, (σ₁²σ₂)² for
+(σ₁σ₂)³, found by its power (<code class="docutils literal notranslate"><span class="pre">uniform_power</span></code>); a period measured where
+the bound is not reached (<code class="docutils literal notranslate"><span class="pre">Track.laid_period</span></code>).</p></li>
 <li><p>A machine’s carriers grouped by the track they share, each at its phase
 (<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.tracks</span></code>): one track for the plait and three
 for the three-band machine, where <code class="docutils literal notranslate"><span class="pre">slot_cycles</span></code> counts a path entered
 at another time as another track.</p></li>
+<li><p>The theory manual opens on braids in space (docs: <em>Braids in space:
+geometric and parametric</em>): a geometric braid, strands that never turn
+back nor meet, the same braid however moved without cutting, and points
+moving in a disk; braidpy’s parametric braid, each strand a curve of its
+height, laid from a word or read off a yarn, and the word read back; a
+strand against a yarn. Two figures; the glossary’s <em>geometric braid</em> and
+<em>parametric braid</em>.</p></li>
 <li><p>Braid Studio’s card says when a braid is <strong>split</strong>, braids side by side on
 strands that never cross, and which strands each part has
 (<code class="docutils literal notranslate"><span class="pre">Braid.strand_groups</span></code>, <code class="docutils literal notranslate"><span class="pre">Braid.is_split</span></code>). Its <em>Closed up</em> line goes: what a braid
