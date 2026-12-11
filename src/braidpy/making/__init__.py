@@ -55,9 +55,14 @@ def _passes(source: str, repeats: int) -> int:
     Returns:
         The passes to ask for.
     """
-    from braidpy.web._settings import Lace, Mobidai, Sinnet
+    from braidpy.web._settings import Hexagonal, Lace, Mobidai, Sinnet
 
-    allowed = {"mobidai": Mobidai.cycles, "lace": Lace.cycles, "sinnet": Sinnet.cycles}
+    allowed = {
+        "mobidai": Mobidai.cycles,
+        "lace": Lace.cycles,
+        "sinnet": Sinnet.cycles,
+        "hexagonal": Hexagonal.cycles,
+    }
     cycles = allowed[source]
     return max(cycles.low, min(repeats, cycles.high))
 
@@ -117,6 +122,8 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
         shortest stretch that, repeated, makes it (:func:`_tube_card`).
         ``bundled``, for a cable whose bundles are laid: its outer braid on
         a disk, each bobbin wound with its bundle's yarns (:func:`_bundled`).
+        ``hexagonal``: the programme for a hexagonal machine with switches,
+        its bobbins routed across the grid (:func:`_hexagonal`).
         Empty for a braid with no braid word, or too long.
     """
     from braidpy.making.disk import disk_moves
@@ -165,7 +172,52 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
         "spec": spec,
         "tube": tube is not None,
     }
+    hexagonal = _hexagonal(unit, repeats)
+    if hexagonal is not None:
+        shown["hexagonal"] = hexagonal
     return shown
+
+
+def _hexagonal(unit, repeats: int) -> dict[str, Any] | None:
+    """The braid's repeating unit as a programme for a hexagonal machine with
+    switches, its bobbins routed across the grid, one to a gear
+    (:func:`~braidpy.making.hexagonal.routed_program`).  None for more
+    strands than the largest grid has gears.
+
+    Returns:
+        The gears, the steps, the programme a line a step, the bobbins as
+        ``gear:slot``, and Braid Studio's description of the machine: your
+        own programme, run as many times as the braid shown repeats its unit.
+    """
+    from braidpy.making.hexagonal import (
+        LINES_MARK,
+        cell_names,
+        rotor_notches,
+        routed_program,
+    )
+    from braidpy.web._settings import OWN
+
+    try:
+        routed = routed_program(unit)
+    except ValueError:
+        return None
+    notches = rotor_notches(routed.radius)
+    threading = " ".join(f"{notches[k][0]}:{notches[k][2]}" for k in routed.threaded)
+    return {
+        "gears": len(cell_names(routed.radius)),
+        "steps": len(routed.lines),
+        "program": "\n".join(routed.lines),
+        "threading": threading,
+        "spec": {
+            "source": "hexagonal",
+            "name": OWN,
+            "radius": routed.radius,
+            "switches": "yes",
+            "program": f" {LINES_MARK} ".join(routed.lines),
+            "carriers": threading,
+            "cycles": _passes("hexagonal", repeats),
+        },
+    }
 
 
 def _tube_card(info: Mapping[str, Any]):

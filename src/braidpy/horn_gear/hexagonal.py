@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Sequence
-from typing import Optional, cast
+from typing import TYPE_CHECKING, Optional, cast
 
 from braidpy.making.hexagonal import (
     DIRECTIONS,
@@ -54,11 +54,15 @@ from braidpy.making.hexagonal import (
     rotor_notches,
     rotor_program,
     rotors,
+    routed_program,
     turn_classes,
 )
 
 from .jacquard import JacquardProgramError, ProgrammedMachine, ProgramPhase
 from .model import Connection, HornGear
+
+if TYPE_CHECKING:
+    from braidpy.braid import Braid
 
 #: How far apart two circles that cut each other stand, as a fraction of
 #: their radii added: a notch is cut where they overlap, inside both rims,
@@ -255,3 +259,12 @@ def hexagonal_switched(radius: int = 2) -> HexagonalMachine:
     rotors of one direction (:func:`~braidpy.making.hexagonal.rotor_program`)."""
     lines, threaded = rotor_program(radius)
     return HexagonalMachine(radius, lines, switches=True, threaded=threaded)
+
+
+def hexagonal_routed(braid: Braid, radius: Optional[int] = None) -> HexagonalMachine:
+    """A hexagonal machine with switches making ``braid``, its bobbins routed
+    across the grid (:func:`~braidpy.making.hexagonal.routed_program`)."""
+    routed = routed_program(braid, radius)
+    return HexagonalMachine(
+        routed.radius, routed.lines, switches=True, threaded=routed.threaded
+    )

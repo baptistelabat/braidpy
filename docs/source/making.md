@@ -248,8 +248,30 @@ lace machine now is: a step is the gears and rotors turning, each a slot
 either way. `HexagonalMachine(radius, program, switches)` makes one, and
 `machine_catalog.HEXAGONAL` lists the examples, seven gears each:
 `examples/demo_hexagonal.py` runs the same programmes on 19 and 37 gears. They
-show the machines working, not braids worth their size: finding the
-programme that makes a given braid on them is not done yet. Braid Studio makes them
+show the machines working, not braids worth their size.
+
+The other way, from a braid to a programme, the bobbins are **routed**
+across the grid, on a machine with switches
+({func}`~braidpy.making.hexagonal.routed_program`, and
+`horn_gear.hexagonal_routed(braid)` the machine). The strands go along a line
+of gears, each the next one's neighbour, row by row
+({func}`~braidpy.making.hexagonal.snake_cells`), a bobbin on each, as a braid
+word has them in a row. A gear holding one bobbin turns it round its own
+circle past no other, crossing nothing; a rotor's half turn takes the
+bobbins in its two notches across each other, a crossing, its sign the way
+the rotor turns. So a crossing `σᵢ^±1` is the gears of places `i` and
+`i + 1` turned until their bobbins face each other across the rotor between
+them, then that rotor turned; crossings of no place in common are made at
+once, as {func}`~braidpy.ring_program.from_braid` packs them. Any braid goes
+on a grid with a gear a strand: the rectangular braids, two tracks of seven
+and of ten, on 19 and 37 gears, in 31 and 39 steps. Read back off the
+machine, the braid is the word's, its strands in another row
+(`tests/test_horn_gear_hexagonal.py`). Braid Studio routes every braid it
+makes so, under **Make it as…**, to make on the machine, copy or download.
+A bobbin to a gear is not how such machines are filled; packing more
+bobbins on is for later.
+
+Braid Studio makes them
 under *Hexagonal braiding machine*, drawn from above, rotors and all, to
 thread by hand and turned by the handle as any machine; **Your own
 programme…** takes the gears from the middle to an edge (1 to 4: 7 to 61

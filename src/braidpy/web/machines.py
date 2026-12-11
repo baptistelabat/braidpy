@@ -77,8 +77,6 @@ OWN_GEARS = "gears:"
 # switches (1 or 0), and its programme, its lines joined by "/":
 # "hex:1:0:...+... / +...++.".
 OWN_HEX = "hex:"
-# What parts a programme's lines, written on one line.
-HEX_LINES = "/"
 
 # The most points a track is drawn with, seen from above: a long track, as
 # the flat braid of nine's round every gear, is thousands of arc points.
@@ -126,8 +124,9 @@ def _own_hex(spec: Spec) -> Any:
     and its programme, a line a step, or its lines joined by ``/``
     (:func:`~braidpy.horn_gear.hexagonal.read_program`)."""
     from braidpy.horn_gear.hexagonal import HexagonalMachine
+    from braidpy.making.hexagonal import LINES_MARK
 
-    text = Hexagonal.program.read(spec).replace(HEX_LINES, "\n")
+    text = Hexagonal.program.read(spec).replace(LINES_MARK, "\n")
     switches = Hexagonal.switches.read(spec) == "yes"
     return HexagonalMachine(Hexagonal.radius.read(spec), text, switches)
 
@@ -682,7 +681,7 @@ def _from_hex(spec: Spec) -> Result:
     name = Hexagonal.name.read(spec)
     if name == OWN:
         machine = _own_hex(spec)
-        title = f"Your own programme, {len(machine.gears)} gears"
+        title = f"Your own programme, {len(machine.grid_gears)} gears"
     elif name in HEXAGONAL:
         machine = HEXAGONAL[name].make().machine()
         title = HEXAGONAL[name].title
