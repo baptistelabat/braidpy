@@ -65,6 +65,10 @@ class Spec(TypedDict, total=False):
     # Your own lace machine.
     n_gears: Value
     card: str
+    # Your own hexagonal machine: its radius, switches, programme.
+    radius: Value
+    switches: str
+    program: str
     # Your own horn gear machine: the gears that mesh (and n_slots).
     graph: str
 

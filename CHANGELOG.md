@@ -27,6 +27,18 @@ What changed in each release of braidpy.
   (`horn_gear.tracks.shared_tracks`): one track for the plait and three
   for the three-band machine, where `compute_tracks` counts a path entered
   at another time as another track.
+- Hexagonal braiding machines (`horn_gear.hexagonal`): six-slot gears on a
+  hexagonal grid, their circles cutting each other's, driven by a programme
+  a line a step: without switches, as a lace machine on a grid, or with a
+  two-slot rotor at each switch, between each two neighbours and on each
+  edge slot, as RWTH Aachen's and Herzog's (7 gears, 30 switches),
+  neighbours then turning together and a rotor's half turn taking a bobbin
+  across. Examples of each (`machine_catalog.HEXAGONAL`), and Braid
+  Studio's *Hexagonal braiding machine*, your own programme too, its
+  yarns settled sideways or by physics (not on a marudai, nor by their
+  carriers through a forming ring, the bobbins crossing a whole grid).
+  `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
+  ones alike.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written
