@@ -27,6 +27,10 @@ What changed in each release of braidpy.
   (`horn_gear.tracks.tracks`): one track for the plait and three
   for the three-band machine, where `slot_cycles` counts a path entered
   at another time as another track.
+- Braid Studio's card says when a braid is **split**, braids side by side on
+  strands that never cross, and which strands each part has
+  (`Braid.strand_groups`, `Braid.is_split`). Its *Closed up* line goes: what a braid
+  closes into depends on how many times it is made.
 - Hexagonal braiding machines (`horn_gear.hexagonal`): six-slot gears on a
   hexagonal grid, their circles cutting each other's, driven by a programme
   a line a step: without switches, as a lace machine on a grid, or with a

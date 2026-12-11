@@ -211,3 +211,12 @@ def test_a_long_word_is_cut_short_in_the_title():
     assert title.startswith("Braid word 1 -2 1 -2")
     assert title.endswith("…")
     assert len(title) < 50
+
+
+def test_the_card_says_a_braid_splits_and_into_which_strands():
+    """σ₁σ₃ is two braids side by side: the card says so, by strand, from 1;
+    a braid of one piece says nothing."""
+    from braidpy.web import _info
+
+    assert _info._braid_info(parse_word("1 3"), 4)["split"] == [[1, 2], [3, 4]]
+    assert "split" not in _info._braid_info(parse_word("1 2 3"), 4)
