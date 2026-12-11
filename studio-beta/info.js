@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=89d016a519";
-import { englishText, tr } from "./i18n.js?v=89d016a519";
-import { $, round } from "./page.js?v=89d016a519";
-import { lastResult } from "./scene.js?v=89d016a519";
-import { widestAcross } from "./section.js?v=89d016a519";
-import { writeSpec } from "./spec.js?v=89d016a519";
-import { pending, submit, worker } from "./workers.js?v=89d016a519";
+import { catalog } from "./fields.js?v=1751501ca5";
+import { englishText, tr } from "./i18n.js?v=1751501ca5";
+import { $, round } from "./page.js?v=1751501ca5";
+import { lastResult } from "./scene.js?v=1751501ca5";
+import { widestAcross } from "./section.js?v=1751501ca5";
+import { writeSpec } from "./spec.js?v=1751501ca5";
+import { pending, submit, worker } from "./workers.js?v=1751501ca5";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -55,13 +55,13 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
+    // Braids side by side, on strands that never cross: a split braid.
     [
-      "Closed up",
-      info.components === undefined
-        ? undefined
-        : info.components === 1
-          ? "a knot"
-          : `a link of ${info.components} pieces`,
+      "Splits",
+      info.split &&
+        `into ${info.split.length} parts that never cross: strands ${info.split
+          .map((group) => group.join(" "))
+          .join(" | ")}`,
     ],
     [
       "Normal form",
