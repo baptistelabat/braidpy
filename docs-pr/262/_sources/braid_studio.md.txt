@@ -436,7 +436,7 @@ The studio has a form and a 3D view.
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
   braid, its band word where that is shorter, and a shorter word for the same braid when one is found:
-  {doc}`braid_algebra`, *Shortening a word*), the permutation it makes, what it closes up into (a knot, or a link of so many pieces), its Garside
+  {doc}`braid_algebra`, *Shortening a word*), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
   normal form and full twists, how close the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
   its own word, ring word or band word, as a braid word — the same braid, made on the

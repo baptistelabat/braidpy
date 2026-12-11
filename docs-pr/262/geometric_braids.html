@@ -47,6 +47,7 @@
 <li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Braids in space: geometric and parametric</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#a-geometric-braid">A geometric braid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ends-in-a-row-the-braid-group">Ends in a row: the braid group</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#from-a-geometric-braid-to-a-word">From a geometric braid to a word</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-parametric-braid">A parametric braid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-strand-and-a-yarn">A strand, and a yarn</a></li>
@@ -108,10 +109,9 @@ braid’s shape and its physics give its strands a thickness.</p>
 <p>A <strong>geometric braid</strong> on <em>n</em> strands is <em>n</em> curves in a slab of space, between
 a top plane and a bottom one, such that:</p>
 <ul class="simple">
-<li><p>each strand runs from a point on the top to a point on the bottom, the
-<em>n</em> points the same on both: its <strong>ends</strong>. The usual definition puts them
-in a row, at 1, 2, …, <em>n</em> along a line, on both planes, so that two braids
-can be stacked, the bottom ends of one on the top ends of the next;</p></li>
+<li><p>each strand runs from a point on the top to a point on the bottom: its
+<strong>ends</strong>, the <em>n</em> on the top any <em>n</em> points of it, and the <em>n</em> on the
+bottom any <em>n</em> points of it;</p></li>
 <li><p>it never turns back: every plane across the slab meets each strand once;</p></li>
 <li><p>no two strands meet.</p></li>
 </ul>
@@ -125,32 +125,50 @@ yarns are drawn off above.</p>
 other without cutting a strand, every moment of the move a geometric braid,
 the ends held. Strands bent, stretched, slid round each other in the slab:
 the braid is what stays. It is not the curves’ shape, which the move
-changes, but how they wind round each other.</p>
-<p>Every strand ends where some strand started, so a braid takes each place to
-a place: its <strong>permutation</strong>. (With ends not in a row, a place is an end’s
-rank in the order its shadow comes, below.) A braid that brings every strand back to its
-own place is <strong>pure</strong>. Joining each bottom end to the top end above it, round
-the outside, makes closed loops: the braid’s <strong>closure</strong>, a knot or a link.</p>
+changes, but how they wind round each other. The ends must be held: were
+the bottom ends free to move round each other, they could unwind any braid.</p>
+</section>
+<section id="ends-in-a-row-the-braid-group">
+<h2>Ends in a row: the braid group<a class="headerlink" href="#ends-in-a-row-the-braid-group" title="Link to this heading"></a></h2>
+<p>Most books (Artin; Kassel and Turaev) ask more of the ends: the same <em>n</em>
+points on the top and on the bottom, in a row, at 1, 2, …, <em>n</em> along a line.
+Then any two braids can be stacked, the bottom ends of one on the top ends
+of the next, and stacking makes the braids a group, the <strong>braid group</strong>
+<em>B<sub>n</sub></em> (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p>
+<p>Ends anywhere lose nothing. A braid then goes from one set of points to
+another, and two can be stacked only where the bottom ends of the first are
+the top ends of the second: the braids make a groupoid (the fundamental
+groupoid of the configuration space of <em>n</em> points in the plane), of which
+<em>B<sub>n</sub></em> is the part from the row to itself. Choose a side to look
+from, and slide the ends, top and bottom, into a row across the view, in the
+order their shadows come and never letting two shadows pass: the braid is
+now one of <em>B<sub>n</sub></em>, and that is the braid its word is
+(below).</p>
+<p>With its ends in a row, a braid takes each place to a place: its
+<strong>permutation</strong>; with ends anywhere, a place is an end’s rank in the order
+its shadow comes across the view. A braid that brings every strand back to
+its own place is <strong>pure</strong>. Joining each bottom end to the top end of the same
+place, round the outside, makes closed loops: the braid’s <strong>closure</strong>, a knot
+or a link.</p>
 </section>
 <section id="from-a-geometric-braid-to-a-word">
 <h2>From a geometric braid to a word<a class="headerlink" href="#from-a-geometric-braid-to-a-word" title="Link to this heading"></a></h2>
 <p>Looked at from one side, a geometric braid casts a shadow, its <strong>diagram</strong>,
 and where two shadows cross, one strand passes in front. Moved slightly if
 need be, so that no two crossings happen at one height, it gives a list of
-crossings, its <strong>word</strong> (<a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>). Artin proved that this
-is enough (1925, 1947), for braids whose ends lie in a row across the view:
-two are the same braid exactly when their words can be turned into each
-other by the braid relations, which are the moves of the strands seen in
-the diagram (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>). From there on, braids are computed with
-as words.</p>
-<p>A braid whose ends are not in a row, as the plait’s three ends round its
-axis, is read by the order of its ends’ shadows across the view, all the
-word needs: its word is that of the braid with its ends slid into a row in
-that order. A real braid, or a parametric one, is read this way: its ends
-need not be the same points, top and bottom, only come in the same order.</p>
-<p>Which side the braid is looked from is a choice; the braid is the same from
-every side, and its word changes by a conjugate (<em>Conjugates</em> in
-<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p>
+crossings, its <strong>word</strong> (<a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>). The ends’ shadows
+come in an order across the view, top and bottom, and that order is all the
+word needs: wherever the ends are, the word is that of the braid with its
+ends slid into a row. Artin proved that the word is enough (1925, 1947): two
+braids with their ends in a row are the same braid exactly when their words
+can be turned into each other by the braid relations, which are the moves of
+the strands seen in the diagram (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>). From there on,
+braids are computed with as words.</p>
+<p>Which side the braid is looked from is a choice, and the word changes with
+it: the ends’ shadows pass each other as the view turns, a braid more at the
+top and another at the bottom. Where the ends are the same points top and
+bottom, the one at the bottom is the inverse of the one at the top, and the
+word changes by a conjugate (<em>Conjugates</em> in <a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p>
 </section>
 <section id="a-parametric-braid">
 <h2>A parametric braid<a class="headerlink" href="#a-parametric-braid" title="Link to this heading"></a></h2>
@@ -179,8 +197,11 @@ helix (<a class="reference internal" href="laid_rope.html"><span class="doc">The
 points).</p></li>
 </ul>
 <p><img alt="The word σ₁σ₂⁻¹ laid as a parametric braid: from the front its diagram, from the side each crossing strand riding off the axis, and the profile it moves across along" src="_images/parametric_laying.svg" /></p>
-<p>And back: <a class="reference internal" href="reference.html#braidpy.symmetric_braid.braid_word" title="braidpy.symmetric_braid.braid_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_word()</span></code></a> reads the word off any
-parametric braid, looking at it from the front. So a shape is checked against
+<p>A braid laid from a word has its ends in a row; one of a shape of its own, or
+a yarn’s points, need not, and its ends may be other points at the top than at
+the bottom. And back: <a class="reference internal" href="reference.html#braidpy.symmetric_braid.braid_word" title="braidpy.symmetric_braid.braid_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_word()</span></code></a> reads the
+word off any parametric braid, looking at it from the front, the ends ordered
+by their shadows. So a shape is checked against
 the braid it claims to be, rather than taken on trust.</p>
 </section>
 <section id="a-strand-and-a-yarn">

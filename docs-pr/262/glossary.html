@@ -102,9 +102,11 @@ to its start.</p>
 braid below it made.</p>
 <p><strong>fingerprint</strong> — the few numbers braidpy compares braids by, the same
 however a braid is written. See <a class="reference internal" href="comparing_braids.html"><span class="doc">Comparing braids</span></a>.</p>
-<p><strong>geometric braid</strong> — a braid as strands in space: curves from one end to
-the other that never turn back nor meet, the same braid however they are
-moved without cutting. See <a class="reference internal" href="geometric_braids.html"><span class="std std-doc">braids in space</span></a>.</p>
+<p><strong>geometric braid</strong> — a braid as strands in space: curves from <em>n</em> points
+on a top plane to <em>n</em> points on a bottom one, never turning back nor
+meeting, the same braid however they are moved without cutting, the ends
+held. With the ends in a row, the same on top and bottom, the braids make
+the braid group. See <a class="reference internal" href="geometric_braids.html"><span class="std std-doc">braids in space</span></a>.</p>
 <p><strong>Grow</strong> — Braid Studio’s replay of a braid being made. See
 <a class="reference internal" href="braid_studio.html"><span class="std std-doc">Braid Studio</span></a>.</p>
 <p><strong>hexagonal braiding machine</strong> — horn gears of six slots on a hexagonal
@@ -143,6 +145,10 @@ common step between the ways of making it. See <a class="reference internal" hre
 on a marudai, or by physics. See <a class="reference internal" href="rope_physics.html"><span class="doc">Settling a braid by physics</span></a>.</p>
 <p><strong>sinnet</strong> — a braid of several strands; <strong>Ashley’s solid sinnets</strong> are those
 of <em>The Ashley Book of Knots</em> worked on his stand, a disk with spaces.</p>
+<p><strong>split</strong> — a braid that is braids side by side: its strands fall in groups
+that never cross each other, σ₁σ₃ being strands 1–2 beside strands 3–4. Its
+closure is then a split link, its pieces pulled apart without cutting.
+(<code class="docutils literal notranslate"><span class="pre">Braid.strand_groups</span></code>, <code class="docutils literal notranslate"><span class="pre">Braid.is_split</span></code>.)</p>
 <p><strong>strand</strong>, <strong>yarn</strong> — strand in the mathematics, yarn in the braid made: a
 yarn has a thickness.
 <strong>switch</strong> — on a hexagonal machine, a <strong>rotor</strong>: a horn gear of two slots
