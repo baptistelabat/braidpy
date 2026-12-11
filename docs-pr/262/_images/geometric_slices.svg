@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="645.822997pt" height="561.974562pt" viewBox="0 0 645.822997 561.974562" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="677.060966pt" height="561.974562pt" viewBox="0 0 677.060966 561.974562" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -21,8 +21,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 561.974562 
-L 645.822997 561.974562 
-L 645.822997 0 
+L 677.060966 561.974562 
+L 677.060966 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
@@ -31864,7 +31864,7 @@ z
     </g>
    </g>
    <g id="text_2">
-    <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="93.553426" transform="rotate(-0 544.909091 93.553426)">0 of a period down</text>
+    <text style="font-size: 12px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="94.644734" transform="rotate(-0 544.909091 94.644734)">0 of a period down</text>
    </g>
   </g>
   <g id="axes_3">
@@ -31898,7 +31898,7 @@ z
     </g>
    </g>
    <g id="text_3">
-    <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="215.377426" transform="rotate(-0 544.909091 215.377426)">0.25 of a period down</text>
+    <text style="font-size: 12px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="216.468734" transform="rotate(-0 544.909091 216.468734)">0.25 of a period down</text>
    </g>
   </g>
   <g id="axes_4">
@@ -31932,7 +31932,7 @@ z
     </g>
    </g>
    <g id="text_4">
-    <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="337.201426" transform="rotate(-0 544.909091 337.201426)">0.5 of a period down</text>
+    <text style="font-size: 12px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="338.292734" transform="rotate(-0 544.909091 338.292734)">0.5 of a period down</text>
    </g>
   </g>
   <g id="axes_5">
@@ -31966,7 +31966,7 @@ z
     </g>
    </g>
    <g id="text_5">
-    <text style="font-size: 9px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="459.025426" transform="rotate(-0 544.909091 459.025426)">0.75 of a period down</text>
+    <text style="font-size: 12px; font-family: 'Inter', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f2933" x="544.909091" y="460.116734" transform="rotate(-0 544.909091 460.116734)">0.75 of a period down</text>
    </g>
   </g>
   <g id="text_6">

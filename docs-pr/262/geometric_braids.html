@@ -109,7 +109,9 @@ braid’s shape and its physics give its strands a thickness.</p>
 a top plane and a bottom one, such that:</p>
 <ul class="simple">
 <li><p>each strand runs from a point on the top to a point on the bottom, the
-<em>n</em> points the same on both: its <strong>ends</strong>;</p></li>
+<em>n</em> points the same on both: its <strong>ends</strong>. The usual definition puts them
+in a row, at 1, 2, …, <em>n</em> along a line, on both planes, so that two braids
+can be stacked, the bottom ends of one on the top ends of the next;</p></li>
 <li><p>it never turns back: every plane across the slab meets each strand once;</p></li>
 <li><p>no two strands meet.</p></li>
 </ul>
@@ -125,7 +127,8 @@ the ends held. Strands bent, stretched, slid round each other in the slab:
 the braid is what stays. It is not the curves’ shape, which the move
 changes, but how they wind round each other.</p>
 <p>Every strand ends where some strand started, so a braid takes each place to
-a place: its <strong>permutation</strong>. A braid that brings every strand back to its
+a place: its <strong>permutation</strong>. (With ends not in a row, a place is an end’s
+rank in the order its shadow comes, below.) A braid that brings every strand back to its
 own place is <strong>pure</strong>. Joining each bottom end to the top end above it, round
 the outside, makes closed loops: the braid’s <strong>closure</strong>, a knot or a link.</p>
 </section>
@@ -135,10 +138,16 @@ the outside, makes closed loops: the braid’s <strong>closure</strong>, a knot 
 and where two shadows cross, one strand passes in front. Moved slightly if
 need be, so that no two crossings happen at one height, it gives a list of
 crossings, its <strong>word</strong> (<a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>). Artin proved that this
-is enough (1925, 1947): two geometric braids are the same braid exactly when
-their words can be turned into each other by the braid relations, which are
-the moves of the strands seen in the diagram (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>). From
-there on, braids are computed with as words.</p>
+is enough (1925, 1947), for braids whose ends lie in a row across the view:
+two are the same braid exactly when their words can be turned into each
+other by the braid relations, which are the moves of the strands seen in
+the diagram (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>). From there on, braids are computed with
+as words.</p>
+<p>A braid whose ends are not in a row, as the plait’s three ends round its
+axis, is read by the order of its ends’ shadows across the view, all the
+word needs: its word is that of the braid with its ends slid into a row in
+that order. A real braid, or a parametric one, is read this way: its ends
+need not be the same points, top and bottom, only come in the same order.</p>
 <p>Which side the braid is looked from is a choice; the braid is the same from
 every side, and its word changes by a conjugate (<em>Conjugates</em> in
 <a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p>
