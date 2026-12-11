@@ -46,10 +46,11 @@
 <li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Braids in space: geometric and parametric</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a-parametric-braid">A parametric braid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-geometric-braid">A geometric braid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ends-in-a-row-the-braid-group">Ends in a row: the braid group</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#from-a-geometric-braid-to-a-word">From a geometric braid to a word</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#a-parametric-braid">A parametric braid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#parametric-braids-in-braidpy">Parametric braids in braidpy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-strand-and-a-yarn">A strand, and a yarn</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#references">References</a></li>
 </ul>
@@ -99,27 +100,40 @@
   <section class="tex2jax_ignore mathjax_ignore" id="braids-in-space-geometric-and-parametric">
 <h1>Braids in space: geometric and parametric<a class="headerlink" href="#braids-in-space-geometric-and-parametric" title="Link to this heading"></a></h1>
 <p>Before a braid is a word, it is a thing in space: strands. This page says
-what that thing is in mathematics, the <strong>geometric braid</strong>, and how braidpy
-holds one as numbers, the <strong>parametric braid</strong>. The pages after it start
-from here: <a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a> writes a geometric braid down,
+what that thing is, first as numbers, the <strong>parametric braid</strong>, each strand
+where it is at each height, as braidpy holds it; then as curves in space,
+the <strong>geometric braid</strong> of the mathematics books, which is the same thing
+drawn. The pages after it start from here: <a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a> writes a geometric braid down,
 <a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a> computes with what is written, and the pages on a
 braid’s shape and its physics give its strands a thickness.</p>
-<section id="a-geometric-braid">
-<h2>A geometric braid<a class="headerlink" href="#a-geometric-braid" title="Link to this heading"></a></h2>
-<p>A <strong>geometric braid</strong> on <em>n</em> strands is <em>n</em> curves in a slab of space, between
-a top plane and a bottom one, such that:</p>
-<ul class="simple">
-<li><p>each strand runs from a point on the top to a point on the bottom: its
-<strong>ends</strong>, the <em>n</em> on the top any <em>n</em> points of it, and the <em>n</em> on the
-bottom any <em>n</em> points of it;</p></li>
-<li><p>it never turns back: every plane across the slab meets each strand once;</p></li>
-<li><p>no two strands meet.</p></li>
-</ul>
-<p>Cut across at any height, a geometric braid is <em>n</em> points in a disk. Going
+<section id="a-parametric-braid">
+<h2>A parametric braid<a class="headerlink" href="#a-parametric-braid" title="Link to this heading"></a></h2>
+<p>A <strong>parametric braid</strong> on <em>n</em> strands gives, for each strand, where it is
+across, <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>, at each height <code class="docutils literal notranslate"><span class="pre">z</span></code> from the top, 0, to the bottom, a
+length <em>L</em>: <em>n</em> curves of the height, continuous, such that no two strands
+are at one place at one height. Where they are at the top and at the bottom
+are its <strong>ends</strong>: any <em>n</em> points at the top, and any <em>n</em> at the bottom.</p>
+<p>Cut across at any height, a parametric braid is <em>n</em> points in a disk. Going
 down it, the points move round each other and never meet: a braid is the
 motion of <em>n</em> points in a disk, the height the time. That is the braid of a
 braiding machine’s carriers, moving round each other on its deck while the
 yarns are drawn off above.</p>
+</section>
+<section id="a-geometric-braid">
+<h2>A geometric braid<a class="headerlink" href="#a-geometric-braid" title="Link to this heading"></a></h2>
+<p>Drawn in space, the same braid is a <strong>geometric braid</strong>: <em>n</em> curves in a slab
+of space, between a top plane and a bottom one, such that:</p>
+<ul class="simple">
+<li><p>each strand runs from a point on the top to a point on the bottom, its
+ends;</p></li>
+<li><p>it never turns back: every plane across the slab meets each strand once;</p></li>
+<li><p>no two strands meet.</p></li>
+</ul>
+<p>The two are one. A parametric braid’s strands, drawn, meet every plane across
+once, so they never turn back; a geometric braid’s strands, each meeting every
+plane across once, are each where it is at each height: a parametric braid.
+The books define a braid the second way (Artin; Kassel and Turaev); braidpy
+holds it the first.</p>
 <p><img alt="The plait in space, cut across at four heights, and each cut a disk with its three points" src="_images/geometric_slices.svg" /></p>
 <p>Two geometric braids are <strong>the same braid</strong> when one can be moved into the
 other without cutting a strand, every moment of the move a geometric braid,
@@ -170,13 +184,10 @@ top and another at the bottom. Where the ends are the same points top and
 bottom, the one at the bottom is the inverse of the one at the top, and the
 word changes by a conjugate (<em>Conjugates</em> in <a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p>
 </section>
-<section id="a-parametric-braid">
-<h2>A parametric braid<a class="headerlink" href="#a-parametric-braid" title="Link to this heading"></a></h2>
-<p>braidpy holds a geometric braid as numbers: each strand a curve, given by
-where it is across, <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>, at each height <code class="docutils literal notranslate"><span class="pre">z</span></code>. That is a <strong>parametric
-braid</strong>: a curve of its height for each strand, so it never turns back, by
-construction. Any curves that answer <code class="docutils literal notranslate"><span class="pre">position(z)</span></code> over a common length will
-do, whoever made them:</p>
+<section id="parametric-braids-in-braidpy">
+<h2>Parametric braids in braidpy<a class="headerlink" href="#parametric-braids-in-braidpy" title="Link to this heading"></a></h2>
+<p>braidpy takes as a parametric braid any curves that answer <code class="docutils literal notranslate"><span class="pre">position(z)</span></code> over
+a common length, whoever made them:</p>
 <ul class="simple">
 <li><p><strong>Laid from a word</strong> (<a class="reference internal" href="reference.html#braidpy.parametric_strand.strand_paths" title="braidpy.parametric_strand.strand_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">strand_paths()</span></code></a>): a
 unit of height a crossing, the strands in places a <code class="docutils literal notranslate"><span class="pre">spacing</span></code> apart. In a
@@ -210,7 +221,9 @@ the braid it claims to be, rather than taken on trust.</p>
 yarns of diameter <em>d</em> must keep its strands <em>d</em> apart, at every height and
 between heights:
 <a class="reference internal" href="reference.html#braidpy.parametric_braid.closest_approach" title="braidpy.parametric_braid.closest_approach"><code class="xref py py-func docutils literal notranslate"><span class="pre">closest_approach()</span></code></a> measures how near two
-strands come, comparing every pair of heights, not only equal ones. Laid from
+strands come, comparing every pair of heights, not only equal ones. braidpy
+does not check, as it takes curves, that they never meet: a closest approach
+above zero is that check. Laid from
 a word, a braid is a geometric braid but not yet a yarn’s shape: its
 crossings are wherever the laying put them. Which shape the yarns take, and
 why it has no formula, is the subject of the pages on the shape a braid
