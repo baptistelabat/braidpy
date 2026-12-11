@@ -2106,12 +2106,12 @@ def one_track_bound(png_dir: Path | None) -> None:
 
 def one_track_machines(png_dir: Path | None) -> None:
     """Machines from above, each track drawn in its colour and its carriers
-    on it (horn_gear.tracks.shared_tracks), the phases of a track no
+    on it (horn_gear.tracks.tracks), the phases of a track no
     carrier takes drawn empty."""
     from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4, tubular_braid_8
     from braidpy.horn_gear.multiband import multiband_10_15_10
     from braidpy.horn_gear.take_off import carrier_trajectories
-    from braidpy.horn_gear.tracks import shared_tracks
+    from braidpy.horn_gear.tracks import tracks as machine_tracks
     from braidpy.utils import PALETTE
 
     # The empty phases are drawn where they make the point: on the flat braid
@@ -2127,7 +2127,7 @@ def one_track_machines(png_dir: Path | None) -> None:
     fig, axes = plt.subplots(1, 4, figsize=(15, 4.4))
     for ax, (machine, title, empty) in zip(axes, machines):
         carriers = machine.default_carriers()
-        tracks = shared_tracks(machine, carriers)
+        tracks = machine_tracks(machine, carriers)
         longest = max(t.n_steps for t in tracks)
         traj = carrier_trajectories(machine, longest, carriers, n_substeps=substeps)
         for name, (x, y) in traj.layout.items():
@@ -2160,7 +2160,7 @@ def one_track_machines(png_dir: Path | None) -> None:
         png_dir,
         _wrapped(
             "Machines from above, each track drawn in its colour with its carriers "
-            "on it, read off the machine (shared_tracks): two carriers share a track "
+            "on it, read off the machine (tracks): two carriers share a track "
             "when one goes, some steps later, exactly where the other went. The flat "
             "braid of 4 has one track of eight phases and four carriers: the empty "
             "phases are hollow. The tubular braid's carriers go round two tracks, one "

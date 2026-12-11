@@ -15,8 +15,8 @@ What changed in each release of braidpy.
   yarn diameter per strand for a uniform braid, however wide: Braid Studio
   says so on every braid's card.
 - A machine's carriers grouped by the track they share, each at its phase
-  (`horn_gear.tracks.shared_tracks`): one track for the plait and three
-  for the three-band machine, where `compute_tracks` counts a path entered
+  (`horn_gear.tracks.tracks`): one track for the plait and three
+  for the three-band machine, where `slot_cycles` counts a path entered
   at another time as another track.
 - Hexagonal braiding machines (`horn_gear.hexagonal`): six-slot gears on a
   hexagonal grid, their circles cutting each other's, driven by a programme
@@ -159,6 +159,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- A horn gear machine's slots, as a carrier set off from each at step 0
+  goes round them, are its **slot cycles**, not its tracks:
+  `horn_gear.tracks.compute_tracks`, `compute_track` and `tracks_summary`
+  are `slot_cycles`, `slot_cycle` and `slot_cycles_summary`, the old names
+  still answering, with a `DeprecationWarning`, for this release and the
+  next. Its tracks are `horn_gear.tracks.tracks`.
 - A multiband machine's carriers are drawn as a cable's bundles are: each
   band in shades of its colour, lighter and darker in turn, so the bands
   are told apart and, within one, each carrier from its neighbours

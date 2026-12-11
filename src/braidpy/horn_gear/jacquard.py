@@ -34,7 +34,7 @@ is rejected when the machine is built.
 
 Because the programme decides where every bobbin goes, a bobbin's path need
 not come back on itself: there are no closed tracks here and no period, and
-:func:`~braidpy.horn_gear.tracks.compute_tracks` and its relatives say so
+:func:`~braidpy.horn_gear.tracks.slot_cycles` and its relatives say so
 rather than inventing one.  Thread the machine with :func:`notch_positions`
 and simulate the programme instead.
 

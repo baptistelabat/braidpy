@@ -24,9 +24,9 @@ from braidpy.disk_animation import (
 from braidpy.horn_gear import (
     BraidingMachine,
     animate,
-    compute_tracks,
     gear_radii,
     jacquard_lace_ring,
+    slot_cycles,
     tighten_yarns,
     tube_axials,
     visualize_machine,
@@ -202,9 +202,7 @@ def other_sources() -> int:
 def main() -> None:
     reference = tubular_braid_8()
     visualize_machine(reference, output_html="demo_machine.html")
-    visualize_tracks(
-        reference, compute_tracks(reference), output_html="demo_tracks.html"
-    )
+    visualize_tracks(reference, slot_cycles(reference), output_html="demo_tracks.html")
     print("demo_machine.html, demo_tracks.html")
 
     for name, factory, n_steps, title in MACHINES:

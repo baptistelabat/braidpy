@@ -13,7 +13,7 @@ bands apart.
 """
 
 from braidpy.horn_gear.multiband import multiband_10_15_10
-from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+from braidpy.horn_gear.tracks import simulation_period, slot_cycles
 from braidpy.horn_gear.visualization import animate, visualize_machine
 
 #: Steps to animate, and frames drawn per step.
@@ -29,7 +29,7 @@ def main() -> None:
         per_band[machine.band_of(gear)] += 1
     print(
         f"{len(machine.gears)} gears and halves, {machine.total_slots()} slots, "
-        f"{len(compute_tracks(machine))} tracks, period {simulation_period(machine)}"
+        f"{len(slot_cycles(machine))} tracks, period {simulation_period(machine)}"
     )
     print(f"{len(carriers)} carriers: {' / '.join(map(str, per_band))}")
     visualize_machine(

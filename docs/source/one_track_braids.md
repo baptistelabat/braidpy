@@ -107,16 +107,16 @@ would need, and its braid is not uniform.
 ## A machine's tracks
 
 Which carriers share a track is read off the machine
-(`horn_gear.tracks.shared_tracks`): two carriers are on one track when one
+(`horn_gear.tracks.tracks`): two carriers are on one track when one
 goes, some steps later, exactly where the other went. Each track comes with
 its carriers in order round it and their phases.
 
 ![Machines from above, each carrier coloured by its track: flat braids of 3 and 4 (one track, the empty phases of the second hollow), a tubular braid of 8 (two tracks), the three-band machine (three tracks)](one_track_machines.svg)
 
-`horn_gear.tracks.compute_tracks` answers another question: it follows every
+`horn_gear.tracks.slot_cycles` answers another question: it follows every
 slot from the first step, so it counts the same path entered at another time
-as another track, three for the flat braid of three and twelve for the
-three-band machine, where `shared_tracks` counts one and three.
+as another cycle: three for the flat braid of three and twelve for the
+three-band machine, which have one track and three.
 
 ## What is known, and what is braidpy's
 
