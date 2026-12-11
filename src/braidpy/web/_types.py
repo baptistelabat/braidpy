@@ -145,7 +145,9 @@ class Info(TypedDict, total=False):
     crossings: int
     exponent_sum: int
     permutation: list[int]
-    components: int
+    # Split: the strands, from 1 by where they start, in groups that never
+    # cross each other; only if there are two groups or more.
+    split: list[list[int]]
     garside: Garside
     # How many of its unit — its word, or its moves' cycle — make it pure,
     # None if there is no saying; what the unit is; how many were made, and

@@ -55,13 +55,13 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
+    // Braids side by side, on strands that never cross: a split braid.
     [
-      "Closed up",
-      info.components === undefined
-        ? undefined
-        : info.components === 1
-          ? "a knot"
-          : `a link of ${info.components} pieces`,
+      "Splits",
+      info.split &&
+        `into ${info.split.length} parts that never cross: strands ${info.split
+          .map((group) => group.join(" "))
+          .join(" | ")}`,
     ],
     [
       "Normal form",

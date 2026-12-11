@@ -32,7 +32,7 @@ _KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 def _braid_info(word: Sequence[int], n_strands: int) -> Info:
     """What is known of a flat braid word: its crossings and permutation."""
     from braidpy.braid import Braid
-    from braidpy.pure_braid import closing_repeats, components
+    from braidpy.pure_braid import closing_repeats
 
     word = [int(g) for g in word]
     info: Info = {
@@ -45,7 +45,10 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
         info["permutation"] = [int(p) for p in braid.perm()]
         info["pure"] = bool(braid.is_pure())
         info["pure_after"] = closing_repeats(braid, limit=None)
-        info["components"] = components(braid)
+        # Strands that never cross the others: braids side by side.
+        groups = braid.strand_groups()
+        if len(groups) > 1:
+            info["split"] = [[strand + 1 for strand in group] for group in groups]
         if len(word) <= MOST_CROSSINGS_SHORTENED:
             shorter = [int(g) for g in braid.shortened().generators]
             if len(shorter) < len(word):
