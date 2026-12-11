@@ -26,7 +26,12 @@ draws the result in 3D standing on the machine.
 """
 
 from .._renamed import renamed_globals
-from .hexagonal import HexagonalMachine, hexagonal_lace, hexagonal_switched
+from .hexagonal import (
+    HexagonalMachine,
+    hexagonal_lace,
+    hexagonal_routed,
+    hexagonal_switched,
+)
 from .jacquard import (
     JacquardLaceMachine,
     JacquardProgramError,
@@ -140,6 +145,7 @@ __all__ = [
     "default_take_off",
     "gear_radii",
     "hexagonal_lace",
+    "hexagonal_routed",
     "hexagonal_switched",
     "initial_state",
     "jacquard_lace_ring",

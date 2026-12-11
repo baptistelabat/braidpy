@@ -178,6 +178,14 @@ class BraidingMachine:
     #: gears share, rather than merely touching at a point.
     gears_interpenetrate: bool = False
 
+    #: The direction its braid is seen from (:func:`~braidpy.horn_gear.word
+    #: .flat_word`), in radians anticlockwise from the deck's ``x`` axis,
+    #: carriers ordered across it: one in which no two of its notches lie
+    #: level, one behind the other, as they would on a grid seen along its
+    #: rows, and carriers passing level would be read as crossing or not by
+    #: a hair.
+    view_angle: float = 0.0
+
     #: Whether carriers follow closed tracks fixed by the machine's wiring.
     #: False on a machine driven by a programme, where the path a carrier
     #: takes is whatever the programme dictates and need never come back.

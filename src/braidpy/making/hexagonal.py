@@ -27,6 +27,11 @@ gives them, the same three: ``"+++++++ | ......"``.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    from braidpy.braid import Braid
 
 #: A gear's slots, one facing each of its six neighbours on the grid.
 HEX_SLOTS = 6
@@ -216,3 +221,161 @@ def rotor_notches(radius: int) -> list[tuple[str, str, int, int]]:
         if other is not None:
             found.append((other, name, (k + HEX_SLOTS // 2) % HEX_SLOTS, 1))
     return found
+
+
+#: A rotor's half turn anticlockwise (``+``) makes a negative crossing of
+#: the two bobbins it takes across, as braidpy reads the machine
+#: (:func:`~braidpy.horn_gear.word.flat_word`); clockwise, a positive one.
+ROTOR_CROSSING = -1
+
+
+def snake_cells(radius: int) -> list[tuple[int, int]]:
+    """The cells of a hexagon in a line, each the next one's neighbour: row
+    by row from the top, every other row right to left.
+
+    Args:
+        radius: Gears from the middle to an edge.
+
+    Returns:
+        The cells, as :func:`hexagon_cells` has them, in another order.
+    """
+    rows: dict[int, list[tuple[int, int]]] = {}
+    for q, r in hexagon_cells(radius):
+        rows.setdefault(r, []).append((q, r))
+    line: list[tuple[int, int]] = []
+    for k, r in enumerate(sorted(rows, reverse=True)):
+        line += rows[r] if k % 2 == 0 else rows[r][::-1]
+    return line
+
+
+def _facing(a: tuple[int, int], b: tuple[int, int]) -> int:
+    """The slot of cell ``a``'s gear facing its neighbour ``b``."""
+    return DIRECTIONS.index((b[0] - a[0], b[1] - a[1]))
+
+
+@dataclass(frozen=True)
+class RoutedProgram:
+    """A braid as a programme for a hexagonal machine with switches
+    (:func:`routed_program`).
+
+    Args:
+        radius: The grid's, in gears from the middle one to an edge.
+        lines: The programme, a line a step, as
+            :func:`~braidpy.horn_gear.hexagonal.read_program` reads it.
+        threaded: The notches a bobbin is put in, by their index in
+            :func:`rotor_notches`: strand after strand.
+    """
+
+    radius: int
+    lines: tuple[str, ...]
+    threaded: tuple[int, ...]
+
+
+def routed_program(braid: Braid, radius: Optional[int] = None) -> RoutedProgram:
+    """A braid as a programme for a hexagonal machine with switches: its
+    bobbins routed across the grid, one to a gear, crossing by crossing.
+
+    The strands are laid along a line of gears, each the next one's
+    neighbour (:func:`snake_cells`), a bobbin on each, as a braid word has
+    them in a row. A gear holding one bobbin turns it round its own circle,
+    past no other bobbin, so a turn of it crosses nothing; a rotor's half
+    turn takes the bobbins in its two notches across, a crossing, its sign
+    the way the rotor turns (:data:`ROTOR_CROSSING`). So each crossing
+    ``σᵢ^±1`` is the gears of places ``i`` and ``i + 1`` turned, both at
+    once, until their bobbins face each other across the rotor between them,
+    and that rotor turned. Crossings of no place in common are made at once,
+    a row of them as :func:`braidpy.ring_program.from_braid` packs them; at
+    the end each bobbin is turned back to where it started, so the programme
+    runs round and round.
+
+    Read back off the machine, the braid is the word's, up to conjugacy: the
+    strands are in a row along the line of gears, and in another across the
+    machine as it is seen from the front.
+
+    Args:
+        braid: The braid.
+        radius: The grid's; the smallest with a gear for each strand if None.
+
+    Returns:
+        The programme and its threading.
+
+    Raises:
+        ValueError: If the grid has fewer gears than the braid has strands.
+    """
+    from braidpy.ring_program import from_braid
+
+    n = braid.n_strands
+    if radius is None:
+        radius = next(
+            (r for r in range(MOST_RADIUS + 1) if len(hexagon_cells(r)) >= n),
+            MOST_RADIUS,
+        )
+    line = snake_cells(radius)
+    if n > len(line):
+        raise ValueError(
+            f"A grid of radius {radius} has {len(line)} gears, one a strand: "
+            f"too few for {n} strands."
+        )
+    names = cell_names(radius)
+    gears = list(names.values())
+    placed = rotors(radius)
+    between = {}
+    for index, (_, a, _, b) in enumerate(placed):
+        if b is not None:
+            between[a, b] = between[b, a] = index
+    cell = line[:n]
+    gear = [names[c] for c in cell]
+    # Each bobbin starts facing its neighbour along the line, and where it
+    # faces is followed as its gear turns and rotors take it across.
+    start = [
+        _facing(cell[p], cell[p + 1] if p + 1 < n else cell[p - 1]) for p in range(n)
+    ]
+    facing = list(start)
+    sign = {v: c for c, v in TURNS.items()}
+    lines: list[str] = []
+
+    def step(gear_turns: dict[str, int], rotor_turns: dict[int, int]) -> None:
+        turned = "".join(sign[gear_turns.get(g, 0)] for g in gears)
+        crossed = "".join(sign[rotor_turns.get(k, 0)] for k in range(len(placed)))
+        lines.append(f"{turned} {SWITCH_MARK} {crossed}")
+
+    def turn_to(wanted: dict[int, int]) -> None:
+        """The places' gears turned, the shorter way, until each bobbin
+        faces where it is wanted; all at once, a slot a step."""
+        left = {}
+        for p, d in wanted.items():
+            slots = (d - facing[p]) % HEX_SLOTS
+            left[p] = slots if slots <= HEX_SLOTS // 2 else slots - HEX_SLOTS
+        while any(left.values()):
+            turns = {}
+            for p, slots in left.items():
+                if slots:
+                    way = 1 if slots > 0 else -1
+                    turns[gear[p]] = way
+                    facing[p] = (facing[p] + way) % HEX_SLOTS
+                    left[p] -= way
+            step(turns, {})
+
+    for row in from_braid(braid).rows:
+        wanted = {}
+        rotor_turns = {}
+        for swap in row:
+            p, q = swap.place, swap.place + 1
+            wanted[p], wanted[q] = _facing(cell[p], cell[q]), _facing(cell[q], cell[p])
+            rotor_turns[between[gear[p], gear[q]]] = swap.sign * ROTOR_CROSSING
+        turn_to(wanted)
+        # Across, each bobbin waits in the other gear's notch, facing back
+        # the way it came: where the other's was.
+        step({}, rotor_turns)
+    turn_to(dict(enumerate(start)))
+    notch = {
+        (g, rotor): index
+        for index, (g, rotor, _, _) in enumerate(rotor_notches(radius))
+    }
+    facing_rotor = {}
+    for name, a, k, b in placed:
+        facing_rotor[a, k] = name
+        if b is not None:
+            facing_rotor[b, (k + HEX_SLOTS // 2) % HEX_SLOTS] = name
+    threaded = tuple(notch[g, facing_rotor[g, d]] for g, d in zip(gear, start))
+    return RoutedProgram(radius, tuple(lines), threaded)

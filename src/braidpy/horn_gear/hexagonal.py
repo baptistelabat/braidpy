@@ -26,8 +26,10 @@ notch may not turn in one step.
 
 The bobbins move across a whole grid, not round a ring, so the braid they
 make is a braid in three dimensions, read as any machine's is
-(:func:`~braidpy.horn_gear.word.flat_word`, looking along the deck's ``y``
-axis).
+(:func:`~braidpy.horn_gear.word.flat_word`), but from a direction off the
+grid's rows (:data:`VIEW_ANGLE`): seen along them, notches lie level, one
+behind the other, and bobbins passing level would be read as crossing or
+not by a hair.
 
 A programme is written a line a step, a sign a gear and, with switches, a
 sign a rotor (:mod:`braidpy.making.hexagonal`, which writes the grid and the
@@ -38,7 +40,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Sequence
-from typing import Optional, cast
+from typing import TYPE_CHECKING, Optional, cast
 
 from braidpy.making.hexagonal import (
     DIRECTIONS,
@@ -52,16 +54,25 @@ from braidpy.making.hexagonal import (
     rotor_notches,
     rotor_program,
     rotors,
+    routed_program,
     turn_classes,
 )
 
 from .jacquard import JacquardProgramError, ProgrammedMachine, ProgramPhase
 from .model import Connection, HornGear
 
+if TYPE_CHECKING:
+    from braidpy.braid import Braid
+
 #: How far apart two circles that cut each other stand, as a fraction of
 #: their radii added: a notch is cut where they overlap, inside both rims,
 #: as on the lace machine.
 OVERLAP = 0.9
+
+#: The direction its braid is seen from: half way between two of the
+#: grid's slot directions, 30° apart, so that no two notches lie level, one
+#: behind the other, as along the grid's rows they do.
+VIEW_ANGLE = math.pi / 12
 
 
 def hexagonal_grid(
@@ -165,6 +176,8 @@ class HexagonalMachine(ProgrammedMachine):
         JacquardProgramError: If the programme cannot run on the machine.
     """
 
+    view_angle = VIEW_ANGLE
+
     def __init__(
         self,
         radius: int,
@@ -246,3 +259,12 @@ def hexagonal_switched(radius: int = 2) -> HexagonalMachine:
     rotors of one direction (:func:`~braidpy.making.hexagonal.rotor_program`)."""
     lines, threaded = rotor_program(radius)
     return HexagonalMachine(radius, lines, switches=True, threaded=threaded)
+
+
+def hexagonal_routed(braid: Braid, radius: Optional[int] = None) -> HexagonalMachine:
+    """A hexagonal machine with switches making ``braid``, its bobbins routed
+    across the grid (:func:`~braidpy.making.hexagonal.routed_program`)."""
+    routed = routed_program(braid, radius)
+    return HexagonalMachine(
+        routed.radius, routed.lines, switches=True, threaded=routed.threaded
+    )
