@@ -1831,6 +1831,131 @@ def _ring(ax, angle_deg: float, tilt_deg: float, z: float) -> None:
     ax.plot(*zip(*rim), color=MUTED, lw=1, ls=":", zorder=0)
 
 
+#: Heights the plait is cut at to show it as points moving in a disk, as a
+#: fraction of its period.
+SLICES = (0.0, 0.25, 0.5, 0.75)
+# Text sizes, in points, for a figure of three panels side by side: shrunk
+# to the page's width, smaller text cannot be read.
+PANEL_TEXT_PT = 12  # titles, axis labels, legends
+PANEL_TICK_PT = 11  # tick labels
+PANEL_MARK_PT = 14  # a generator written on the diagram
+
+
+def geometric_slices(png_dir: Path | None) -> None:
+    """A geometric braid: the plait in space, cut across at a few heights,
+    and each cut a disk with the strands' points in it, moving as one goes
+    down."""
+    from braidpy.braid_diagram import strand_color
+
+    angle, tilt = SPACE_ANGLE_DEG, SPACE_TILT_DEG
+    fig = plt.figure(figsize=(9.5, 7.2))
+    ax = fig.add_axes((0.0, 0.0, 0.5, 0.95))
+    _draw_seen(ax, angle, tilt, shade=True, width=SPACE_STRAND_WIDTH)
+    for fraction in (*SLICES, 1.0):
+        _ring(ax, angle, tilt, fraction * PLAIT_PERIOD)
+    ax.relim()
+    ax.autoscale_view()
+    ax.set_title("The plait in space, cut across", fontsize=10)
+    strands = _plait_seen(0.0)
+    for row, fraction in enumerate(SLICES):
+        disk = fig.add_axes((0.6, 0.72 - row * 0.235, 0.2, 0.2))
+        disk.add_patch(plt.Circle((0, 0), TUBE, fill=False, ls=":", color=MUTED))
+        for index, strand in enumerate(strands):
+            x, y, _ = strand.position(fraction * PLAIT_PERIOD)
+            disk.plot([x], [y], "o", ms=9, color=strand_color(index))
+        disk.set_xlim(-1.1 * TUBE, 1.1 * TUBE)
+        disk.set_ylim(-1.1 * TUBE, 1.1 * TUBE)
+        disk.set_aspect("equal")
+        disk.axis("off")
+        disk.text(
+            1.25 * TUBE,
+            0,
+            f"{fraction:g} of a period down",
+            va="center",
+            fontsize=PANEL_TEXT_PT,
+        )
+    _save(
+        fig,
+        "geometric_slices",
+        png_dir,
+        _wrapped(
+            "A geometric braid. Left, the plait in space, its strands running down a "
+            "tube, cut across at four heights (dotted rims). Right, each cut: a disk "
+            "with three points in it, one a strand. Going down the braid, the points "
+            "move round each other and never meet: a braid is n points moving in a "
+            "disk, the height the time."
+        ),
+    )
+
+
+def parametric_laying(png_dir: Path | None) -> None:
+    """A parametric braid laid from a word: σ₁σ₂⁻¹ seen from the front (the
+    diagram) and from the side (each crossing strand lifted towards the
+    viewer or away), and the profile a strand moves sideways along."""
+    from braidpy import Braid
+    from braidpy.braid_diagram import strand_color
+    from braidpy.parametric_strand import (
+        LINEAR,
+        SMOOTHSTEP,
+        evaluate_profile,
+        sample_strands,
+        strand_paths,
+    )
+
+    word = Braid((1, -2), 3)
+    fig, axes = plt.subplots(
+        1, 3, figsize=(12, 5), gridspec_kw={"width_ratios": [3, 3, 2]}
+    )
+    points = sample_strands(strand_paths(word, profile=SMOOTHSTEP), per_unit=60)
+    for index, strand in enumerate(points):
+        color = strand_color(index)
+        axes[0].plot(strand[:, 0], strand[:, 2], color=color, lw=2.5)
+        axes[1].plot(strand[:, 1], strand[:, 2], color=color, lw=2.5)
+    for ax in axes[:2]:
+        ax.invert_yaxis()
+        for k in range(1, len(word.generators)):
+            ax.axhline(k, color=MUTED, lw=0.6, ls=":")
+    axes[0].set_title("Front: x across, the diagram", fontsize=PANEL_TEXT_PT)
+    axes[0].set_xticks([0, 1, 2], ["place 1", "place 2", "place 3"])
+    axes[0].set_ylabel("z, down the braid: a crossing a unit", fontsize=PANEL_TEXT_PT)
+    axes[0].text(1.15, 0.5, "σ₁", va="center", fontsize=PANEL_MARK_PT)
+    axes[0].text(0.6, 1.5, "σ₂⁻¹", va="center", fontsize=PANEL_MARK_PT)
+    axes[1].set_title("Side: y towards the viewer", fontsize=PANEL_TEXT_PT)
+    axes[1].axvline(0, color=MUTED, lw=0.6)
+    axes[1].set_xlabel("y: + passes in front, − behind", fontsize=PANEL_TEXT_PT)
+    tau = np.linspace(0, 1, 100)
+    for profile, label, style in (
+        (LINEAR, "linear", "--"),
+        (SMOOTHSTEP, "smoothstep", "-"),
+    ):
+        axes[2].plot(
+            tau,
+            [evaluate_profile(profile, t) for t in tau],
+            style,
+            color=INK,
+            label=label,
+        )
+    axes[2].set_title("The profile across a crossing", fontsize=PANEL_TEXT_PT)
+    axes[2].set_xlabel("τ, through the crossing", fontsize=PANEL_TEXT_PT)
+    axes[2].set_ylabel("share of the way to the next place", fontsize=PANEL_TEXT_PT)
+    axes[2].legend(frameon=False, fontsize=PANEL_TEXT_PT, loc="lower right")
+    for ax in axes:
+        ax.tick_params(labelsize=PANEL_TICK_PT)
+    _save(
+        fig,
+        "parametric_laying",
+        png_dir,
+        _wrapped(
+            "A parametric braid laid from the word σ₁σ₂⁻¹ (strand_paths): each strand "
+            "a curve of its height z, a unit of z a crossing. Seen from the front it "
+            "is the diagram; from the side, a crossing strand rides off the axis, "
+            "towards the viewer if it passes in front, away if behind. Right, how it "
+            "moves across to its next place: in a straight line, or along the "
+            "smoothstep, which leaves and arrives parallel to the axis."
+        ),
+    )
+
+
 def representation_space(png_dir: Path | None) -> None:
     """The plait in space, from a little above and to one side: its strands
     in depth, the tube they run in, and the sides the next figure looks
@@ -2261,6 +2386,8 @@ def main() -> int:
     print("hexagonal machines:")
     hexagonal_machines(args.png)
     print("braid representations:")
+    geometric_slices(args.png)
+    parametric_laying(args.png)
     representation_space(args.png)
     representation_views(args.png)
     print("braid algebra:")
@@ -2277,7 +2404,7 @@ def main() -> int:
     one_track_plait(args.png)
     one_track_bound(args.png)
     one_track_machines(args.png)
-    print("\n30 figures written to docs/source/")
+    print("\n32 figures written to docs/source/")
     return 0
 
 
