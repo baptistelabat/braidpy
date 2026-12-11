@@ -2217,8 +2217,7 @@ def main() -> int:
     algebra_conjugate_repeated(args.png)
     conjugate_view_turned(args.png)
     algebra_cabling(args.png)
-    print("
-29 figures written to docs/source/")
+    print("\n29 figures written to docs/source/")
     return 0
 
 
