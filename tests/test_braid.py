@@ -712,3 +712,20 @@ def test_is_trivial_agrees_with_the_normal_form(n):
         for _ in range(3):
             both.insert(rng.randrange(len(both) + 1), 0)
         assert Braid(both, n).is_trivial() == expected
+
+
+@pytest.mark.parametrize(
+    "word, n_strands, groups",
+    [
+        ((1, 3), 4, [[0, 1], [2, 3]]),  # two twists side by side
+        ((1,), 3, [[0, 1], [2]]),  # a strand crossing none
+        ((1, 2, 3), 4, [[0, 1, 2, 3]]),  # one braid
+        ((1, -1, 3), 4, [[0], [1], [2, 3]]),  # σ₁σ₁⁻¹ taken out
+        ((2, 1, 2), 3, [[0, 1, 2]]),
+        ((1, 1, 3, 3), 4, [[0, 1], [2, 3]]),  # each pair linked, apart
+    ],
+)
+def test_strand_groups_never_cross_each_other(word, n_strands, groups):
+    braid = Braid(word, n_strands)
+    assert braid.strand_groups() == groups
+    assert braid.is_split() == (len(groups) > 1)
