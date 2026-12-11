@@ -1,28 +1,42 @@
 # Braids in space: geometric and parametric
 
 Before a braid is a word, it is a thing in space: strands. This page says
-what that thing is in mathematics, the **geometric braid**, and how braidpy
-holds one as numbers, the **parametric braid**. The pages after it start
-from here: {doc}`braid_representations` writes a geometric braid down,
+what that thing is, first as numbers, the **parametric braid**, each strand
+where it is at each height, as braidpy holds it; then as curves in space,
+the **geometric braid** of the mathematics books, which is the same thing
+drawn. The pages after it start from here: {doc}`braid_representations` writes a geometric braid down,
 {doc}`braid_algebra` computes with what is written, and the pages on a
 braid's shape and its physics give its strands a thickness.
 
-## A geometric braid
+## A parametric braid
 
-A **geometric braid** on *n* strands is *n* curves in a slab of space, between
-a top plane and a bottom one, such that:
+A **parametric braid** on *n* strands gives, for each strand, where it is
+across, `(x, y)`, at each height `z` from the top, 0, to the bottom, a
+length *L*: *n* curves of the height, continuous, such that no two strands
+are at one place at one height. Where they are at the top and at the bottom
+are its **ends**: any *n* points at the top, and any *n* at the bottom.
 
-- each strand runs from a point on the top to a point on the bottom: its
-  **ends**, the *n* on the top any *n* points of it, and the *n* on the
-  bottom any *n* points of it;
-- it never turns back: every plane across the slab meets each strand once;
-- no two strands meet.
-
-Cut across at any height, a geometric braid is *n* points in a disk. Going
+Cut across at any height, a parametric braid is *n* points in a disk. Going
 down it, the points move round each other and never meet: a braid is the
 motion of *n* points in a disk, the height the time. That is the braid of a
 braiding machine's carriers, moving round each other on its deck while the
 yarns are drawn off above.
+
+## A geometric braid
+
+Drawn in space, the same braid is a **geometric braid**: *n* curves in a slab
+of space, between a top plane and a bottom one, such that:
+
+- each strand runs from a point on the top to a point on the bottom, its
+  ends;
+- it never turns back: every plane across the slab meets each strand once;
+- no two strands meet.
+
+The two are one. A parametric braid's strands, drawn, meet every plane across
+once, so they never turn back; a geometric braid's strands, each meeting every
+plane across once, are each where it is at each height: a parametric braid.
+The books define a braid the second way (Artin; Kassel and Turaev); braidpy
+holds it the first.
 
 ![The plait in space, cut across at four heights, and each cut a disk with its three points](geometric_slices.svg)
 
@@ -78,13 +92,10 @@ top and another at the bottom. Where the ends are the same points top and
 bottom, the one at the bottom is the inverse of the one at the top, and the
 word changes by a conjugate (*Conjugates* in {doc}`braid_algebra`).
 
-## A parametric braid
+## Parametric braids in braidpy
 
-braidpy holds a geometric braid as numbers: each strand a curve, given by
-where it is across, `(x, y)`, at each height `z`. That is a **parametric
-braid**: a curve of its height for each strand, so it never turns back, by
-construction. Any curves that answer `position(z)` over a common length will
-do, whoever made them:
+braidpy takes as a parametric braid any curves that answer `position(z)` over
+a common length, whoever made them:
 
 - **Laid from a word** ({func}`~braidpy.parametric_strand.strand_paths`): a
   unit of height a crossing, the strands in places a `spacing` apart. In a
@@ -119,7 +130,9 @@ A strand in mathematics has no thickness; a yarn has. A parametric braid of
 yarns of diameter *d* must keep its strands *d* apart, at every height and
 between heights:
 {func}`~braidpy.parametric_braid.closest_approach` measures how near two
-strands come, comparing every pair of heights, not only equal ones. Laid from
+strands come, comparing every pair of heights, not only equal ones. braidpy
+does not check, as it takes curves, that they never meet: a closest approach
+above zero is that check. Laid from
 a word, a braid is a geometric braid but not yet a yarn's shape: its
 crossings are wherever the laying put them. Which shape the yarns take, and
 why it has no formula, is the subject of the pages on the shape a braid
