@@ -26,9 +26,11 @@ braid below it made.
 **fingerprint** — the few numbers braidpy compares braids by, the same
 however a braid is written. See {doc}`comparing_braids`.
 
-**geometric braid** — a braid as strands in space: curves from one end to
-the other that never turn back nor meet, the same braid however they are
-moved without cutting. See [braids in space](geometric_braids.md).
+**geometric braid** — a braid as strands in space: curves from *n* points
+on a top plane to *n* points on a bottom one, never turning back nor
+meeting, the same braid however they are moved without cutting, the ends
+held. With the ends in a row, the same on top and bottom, the braids make
+the braid group. See [braids in space](geometric_braids.md).
 
 **Grow** — Braid Studio's replay of a braid being made. See
 [Braid Studio](braid_studio.md).
