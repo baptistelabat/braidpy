@@ -50,6 +50,10 @@ ROTOR_SLOTS = 2
 TURNS = {"+": 1, "-": -1, ".": 0}
 SWITCH_MARK = "|"
 
+#: What parts a programme's lines written on one line, as Braid Studio's
+#: field for your own programme takes them.
+LINES_MARK = "/"
+
 #: The largest grid built, its radius in gears from the middle one: 61 gears,
 #: 156 notches, as large as such machines are built.
 MOST_RADIUS = 4

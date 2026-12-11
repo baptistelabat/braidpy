@@ -194,3 +194,30 @@ def test_a_braid_whose_bundles_twist_is_not_made_on_doubled_bobbins():
     shown = for_page(_info({"source": "cabled", "repeat": 6, "inside": "twisted"}))
     assert "bundled" not in shown
     assert "bundled" not in for_page(_info(PLAIT))
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        PLAIT,
+        {"source": "word", "word": "1 -2 4 -5", "n_strands": 6, "repeat": 3},
+    ],
+)
+def test_braid_studio_makes_the_hexagonal_programme_it_shows(spec):
+    """The hexagonal machine shown, its bobbins routed across the grid, is
+    one the page makes, from its own address: the braid comes off it, its
+    strands in another row, its unit repeated (braidpy.conjugacy)."""
+    from braidpy.conjugacy import same_pattern as proven
+
+    shown = for_page(_info(spec))["hexagonal"]
+    assert shown["gears"] == 7 and len(shown["threading"].split()) == spec["n_strands"]
+    assert len(shown["program"].splitlines()) == shown["steps"]
+    hexagonal = shown["spec"]
+    assert hexagonal["name"] == "custom" and hexagonal["switches"] == "yes"
+    made = build({**hexagonal, "iterations": 0}, tighten=False)
+    assert made["title"].startswith("Your own programme, 7 gears")
+    word = tuple(int(g) for g in made["info"]["word"].split())
+    unit = tuple(int(g) for g in spec["word"].split())
+    n = spec["n_strands"]
+    # Read over the steps that bring every rotor back square: two passes.
+    assert proven(Braid(word, n), Braid(unit * 2, n))
