@@ -198,14 +198,14 @@ would need, and its braid is not uniform.</p>
 <section id="a-machine-s-tracks">
 <h2>A machine’s tracks<a class="headerlink" href="#a-machine-s-tracks" title="Link to this heading"></a></h2>
 <p>Which carriers share a track is read off the machine
-(<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.shared_tracks</span></code>): two carriers are on one track when one
+(<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.tracks</span></code>): two carriers are on one track when one
 goes, some steps later, exactly where the other went. Each track comes with
 its carriers in order round it and their phases.</p>
 <p><img alt="Machines from above, each carrier coloured by its track: flat braids of 3 and 4 (one track, the empty phases of the second hollow), a tubular braid of 8 (two tracks), the three-band machine (three tracks)" src="_images/one_track_machines.svg" /></p>
-<p><code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.compute_tracks</span></code> answers another question: it follows every
+<p><code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.slot_cycles</span></code> answers another question: it follows every
 slot from the first step, so it counts the same path entered at another time
-as another track, three for the flat braid of three and twelve for the
-three-band machine, where <code class="docutils literal notranslate"><span class="pre">shared_tracks</span></code> counts one and three.</p>
+as another cycle: three for the flat braid of three and twelve for the
+three-band machine, which have one track and three.</p>
 </section>
 <section id="what-is-known-and-what-is-braidpy-s">
 <h2>What is known, and what is braidpy’s<a class="headerlink" href="#what-is-known-and-what-is-braidpy-s" title="Link to this heading"></a></h2>
