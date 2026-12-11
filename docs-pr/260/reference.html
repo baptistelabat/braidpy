@@ -333,8 +333,16 @@
 <li class="toctree-l4"><a class="reference internal" href="#horn-gear-jacquard-py">horn_gear/jacquard.py</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardProgramError"><code class="docutils literal notranslate"><span class="pre">JacquardProgramError</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.jacquard.notch_positions"><code class="docutils literal notranslate"><span class="pre">notch_positions()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgramPhase"><code class="docutils literal notranslate"><span class="pre">ProgramPhase</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine"><code class="docutils literal notranslate"><span class="pre">JacquardLaceMachine</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.jacquard.jacquard_lace_ring"><code class="docutils literal notranslate"><span class="pre">jacquard_lace_ring()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.OVERLAP"><code class="docutils literal notranslate"><span class="pre">OVERLAP</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.hexagonal_grid"><code class="docutils literal notranslate"><span class="pre">hexagonal_grid()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.read_program"><code class="docutils literal notranslate"><span class="pre">read_program()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.HexagonalMachine"><code class="docutils literal notranslate"><span class="pre">HexagonalMachine</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.hexagonal_lace"><code class="docutils literal notranslate"><span class="pre">hexagonal_lace()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.hexagonal_switched"><code class="docutils literal notranslate"><span class="pre">hexagonal_switched()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.handle.Handle"><code class="docutils literal notranslate"><span class="pre">Handle</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.handle.Turned"><code class="docutils literal notranslate"><span class="pre">Turned</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.handle.drawing"><code class="docutils literal notranslate"><span class="pre">drawing()</span></code></a></li>
@@ -382,6 +390,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.examples.triaxial_braid_16"><code class="docutils literal notranslate"><span class="pre">triaxial_braid_16()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.examples.diamond_braid"><code class="docutils literal notranslate"><span class="pre">diamond_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.horn_gear.examples.mixed_gear_machine"><code class="docutils literal notranslate"><span class="pre">mixed_gear_machine()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.machine_catalog.HexagonalPlan"><code class="docutils literal notranslate"><span class="pre">HexagonalPlan</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.machine_catalog.LaceRing"><code class="docutils literal notranslate"><span class="pre">LaceRing</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.ring_program.RingProgram"><code class="docutils literal notranslate"><span class="pre">RingProgram</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.ring_program.Swap"><code class="docutils literal notranslate"><span class="pre">Swap</span></code></a></li>
@@ -407,6 +416,21 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.ring_braid"><code class="docutils literal notranslate"><span class="pre">ring_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.ring_card"><code class="docutils literal notranslate"><span class="pre">ring_card()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.step_floor"><code class="docutils literal notranslate"><span class="pre">step_floor()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.HEX_SLOTS"><code class="docutils literal notranslate"><span class="pre">HEX_SLOTS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.DIRECTIONS"><code class="docutils literal notranslate"><span class="pre">DIRECTIONS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.ROTOR_SLOTS"><code class="docutils literal notranslate"><span class="pre">ROTOR_SLOTS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.TURNS"><code class="docutils literal notranslate"><span class="pre">TURNS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.MOST_RADIUS"><code class="docutils literal notranslate"><span class="pre">MOST_RADIUS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.hexagon_cells"><code class="docutils literal notranslate"><span class="pre">hexagon_cells()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.cell_names"><code class="docutils literal notranslate"><span class="pre">cell_names()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.grid_contacts"><code class="docutils literal notranslate"><span class="pre">grid_contacts()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.color_classes"><code class="docutils literal notranslate"><span class="pre">color_classes()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.turn_classes"><code class="docutils literal notranslate"><span class="pre">turn_classes()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.rotors"><code class="docutils literal notranslate"><span class="pre">rotors()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.ROTOR_GEARS"><code class="docutils literal notranslate"><span class="pre">ROTOR_GEARS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.ROTOR_THREADED_CLASS"><code class="docutils literal notranslate"><span class="pre">ROTOR_THREADED_CLASS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.rotor_program"><code class="docutils literal notranslate"><span class="pre">rotor_program()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.rotor_notches"><code class="docutils literal notranslate"><span class="pre">rotor_notches()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.AshleySearch"><code class="docutils literal notranslate"><span class="pre">AshleySearch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.FoundShape"><code class="docutils literal notranslate"><span class="pre">FoundShape</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.MoveGroups"><code class="docutils literal notranslate"><span class="pre">MoveGroups</span></code></a></li>
@@ -4030,15 +4054,17 @@ known only by where it was.</p></li>
 <span class="sig-prename descclassname"><span class="pre">braidpy.catalog.</span></span><span class="sig-name descname"><span class="pre">extended</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">own</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.catalog.Entry" title="braidpy.catalog.Entry"><span class="pre">Entry</span></a><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.catalog.Entry" title="braidpy.catalog.Entry"><span class="pre">Entry</span></a><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.catalog.extended" title="Link to this definition"></a></dt>
 <dd><p>A catalogue of braidpy’s, with the braids installed packages add to
 it: each entry point of <code class="xref py py-data docutils literal notranslate"><span class="pre">GROUP</span></code> named <code class="docutils literal notranslate"><span class="pre">name</span></code> (the catalogue’s
-module, as <code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code>, or <code class="docutils literal notranslate"><span class="pre">lace_machines</span></code> for its lace
-machines) loads a dict of <a class="reference internal" href="#braidpy.catalog.Entry" title="braidpy.catalog.Entry"><code class="xref py py-class docutils literal notranslate"><span class="pre">Entry</span></code></a> by name,
+module, as <code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code>, or <code class="docutils literal notranslate"><span class="pre">lace_machines</span></code> and
+<code class="docutils literal notranslate"><span class="pre">hexagonal_machines</span></code> for its lace and hexagonal machines) loads a dict
+of <a class="reference internal" href="#braidpy.catalog.Entry" title="braidpy.catalog.Entry"><code class="xref py py-class docutils literal notranslate"><span class="pre">Entry</span></code></a> by name,
 listed after braidpy’s own.  A package’s catalogue imports from braidpy
 what its braids need, but not the catalogue it adds to.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>name</strong> – The catalogue’s module name, without <code class="docutils literal notranslate"><span class="pre">braidpy.</span></code>; or
-<code class="docutils literal notranslate"><span class="pre">lace_machines</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">braidpy.machine_catalog.LACE</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">lace_machines</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">braidpy.machine_catalog.LACE</span></code>; or
+<code class="docutils literal notranslate"><span class="pre">hexagonal_machines</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">braidpy.machine_catalog.HEXAGONAL</span></code>.</p></li>
 <li><p><strong>own</strong> – braidpy’s own entries.</p></li>
 </ul>
 </dd>
@@ -6092,7 +6118,9 @@ turn.</p>
 <p><code class="xref py py-class docutils literal notranslate"><span class="pre">BraidingMachine</span></code> covers machines whose gears are geared together, where
 the carriers follow closed tracks fixed by the wiring.
 <code class="xref py py-class docutils literal notranslate"><span class="pre">JacquardLaceMachine</span></code> covers machines whose gears are driven one by one
-from a punched programme, where they do not.  Both are laid out, simulated and
+from a punched programme, where they do not, and <code class="xref py py-class docutils literal notranslate"><span class="pre">HexagonalMachine</span></code>
+the same on a hexagonal grid of six-slot gears, with or without switches;
+both are a <code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code>.  All are laid out, simulated and
 drawn by the same code.</p>
 <p><code class="xref py py-func docutils literal notranslate"><span class="pre">yarn_paths()</span></code> follows the carriers through a run and lays their yarns
 off along the machine’s axis, with no tension yet, and <code class="xref py py-func docutils literal notranslate"><span class="pre">visualize_yarns()</span></code>
@@ -6471,7 +6499,7 @@ the step, so it rides its own gear throughout — which is what this
 returns.</p>
 <p>A machine whose gears share their slots overrides this, because there
 the <em>receiving</em> gear does the sweeping: see
-<a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.riding_position" title="braidpy.horn_gear.jacquard.JacquardLaceMachine.riding_position"><code class="xref py py-meth docutils literal notranslate"><span class="pre">riding_position()</span></code></a>.</p>
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">riding_position()</span></code>.</p>
 <p>A contact handing over during the step (<a class="reference internal" href="#braidpy.horn_gear.model.Connection" title="braidpy.horn_gear.model.Connection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Connection</span></code></a>’s
 <code class="docutils literal notranslate"><span class="pre">phase</span></code>) has the carrier drawn on the neighbour from then on.</p>
 <dl class="field-list simple">
@@ -6542,7 +6570,7 @@ to one gear alone, so a carrier rides its own slot round until that
 slot arrives at a contact, and then crosses into the neighbour’s slot
 waiting there.</p>
 <p>A machine built differently overrides this — see
-<a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.next_position" title="braidpy.horn_gear.jacquard.JacquardLaceMachine.next_position"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_position()</span></code></a>,
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">next_position()</span></code>,
 whose gears interpenetrate and share their slots.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -7648,7 +7676,7 @@ neighbour’s slot only when its own slot reaches a contact.  So the slot
 index of a carrier riding its gear does not change from step to step — it
 changes when the carrier transfers.</p>
 <p>“Turning” matters: an ordinary machine turns every gear every step, but
-<a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.turning_gears" title="braidpy.horn_gear.jacquard.JacquardLaceMachine.turning_gears"><code class="xref py py-meth docutils literal notranslate"><span class="pre">turning_gears()</span></code></a> enables
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">turning_gears()</span></code> enables
 only the gears of the current phase, and a gear that is not turning holds its
 carriers where they are.</p>
 <p>This module is intentionally pure / functional: MachineState is a frozen
@@ -8243,7 +8271,7 @@ class already asks itself through
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.notch_positions">
-<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.jacquard.</span></span><span class="sig-name descname"><span class="pre">notch_positions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">machine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine" title="braidpy.horn_gear.jacquard.JacquardLaceMachine"><span class="pre">JacquardLaceMachine</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.notch_positions" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.jacquard.</span></span><span class="sig-name descname"><span class="pre">notch_positions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">machine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.horn_gear.model.BraidingMachine" title="braidpy.horn_gear.model.BraidingMachine"><span class="pre">BraidingMachine</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.notch_positions" title="Link to this definition"></a></dt>
 <dd><p>One bobbin in every notch — the usual way a lace machine is threaded.</p>
 <p>A notch is shared by the two gears whose circles cut it, so there is one
 bobbin position per contact, not per slot.  Filling them all is safe by
@@ -8258,10 +8286,139 @@ construction: no two bobbins can land in the same notch.</p>
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgramPhase">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.jacquard.</span></span><span class="sig-name descname"><span class="pre">ProgramPhase</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgramPhase" title="Link to this definition"></a></dt>
+<dd><p>the gears
+that turn, each by a slot, +1 anticlockwise or −1 clockwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>One step of a programme, as <a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a> runs it</p>
+</dd>
+</dl>
+<p>alias of <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.jacquard.</span></span><span class="sig-name descname"><span class="pre">ProgrammedMachine</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.HornGear" title="braidpy.horn_gear.model.HornGear"><span class="pre">HornGear</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.Connection" title="braidpy.horn_gear.model.Connection"><span class="pre">Connection</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axials</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.Axial" title="braidpy.horn_gear.model.Axial"><span class="pre">Axial</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threaded</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#braidpy.horn_gear.model.BraidingMachine" title="braidpy.horn_gear.model.BraidingMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">BraidingMachine</span></code></a></p>
+<p>A braiding machine whose gears are driven one by one, step by step,
+and whose bobbins sit in <strong>notches</strong>, each cut where two gears’ circles
+meet, so that it belongs to both: the Jacquard lace machine
+(<a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine" title="braidpy.horn_gear.jacquard.JacquardLaceMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">JacquardLaceMachine</span></code></a>) and the hexagonal machines
+(<a class="reference internal" href="#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">hexagonal</span></code></a>).</p>
+<p>A step turns some of the gears a slot each, either way. A bobbin in a
+notch goes with whichever of its two gears turns, and ends the step on
+that gear’s slot, carried round; with neither, it stays where it is.
+Two gears sharing a notch may not turn in one step: they would both
+reach for its bobbin. A bobbin in a slot of one gear only goes with
+that gear.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gears</strong> – The horn gears.</p></li>
+<li><p><strong>connections</strong> – The notches, one per contact of two gears.</p></li>
+<li><p><strong>phases</strong> – The programme, one <a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgramPhase" title="braidpy.horn_gear.jacquard.ProgramPhase"><code class="xref py py-data docutils literal notranslate"><span class="pre">ProgramPhase</span></code></a> a step.</p></li>
+<li><p><strong>axials</strong> – Optional cords the braid forms around.</p></li>
+<li><p><strong>threaded</strong> – The notches a bobbin is put in, by contact; every one if
+None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardProgramError" title="braidpy.horn_gear.jacquard.JacquardProgramError"><strong>JacquardProgramError</strong></a> – If the programme is empty, names a gear or a
+    notch the machine does not have, turns a gear by other than a
+    slot, or turns two gears that share a notch together.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.gears_interpenetrate">
+<span class="sig-name descname"><span class="pre">gears_interpenetrate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.gears_interpenetrate" title="Link to this definition"></a></dt>
+<dd><p>The circles overlap, and a slot is the notch they cut between them.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.has_fixed_tracks">
+<span class="sig-name descname"><span class="pre">has_fixed_tracks</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.has_fixed_tracks" title="Link to this definition"></a></dt>
+<dd><p>Bobbins go where the programme sends them, so their paths need not
+close and the machine has no tracks or period to compute.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.threaded">
+<span class="sig-name descname"><span class="pre">threaded</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.threaded" title="Link to this definition"></a></dt>
+<dd><p>The notches threaded, by contact; every one if None.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.turning_gears">
+<span class="sig-name descname"><span class="pre">turning_gears</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><span class="pre">frozenset</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.turning_gears" title="Link to this definition"></a></dt>
+<dd><p>Gears turning in the step running from <code class="docutils literal notranslate"><span class="pre">step</span></code> to <code class="docutils literal notranslate"><span class="pre">step</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.riding_position">
+<span class="sig-name descname"><span class="pre">riding_position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pos</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.riding_position" title="Link to this definition"></a></dt>
+<dd><p>Which gear carries a bobbin through this step — which may not be its own.</p>
+<p>A bobbin in a notch is carried by the gear it goes with, which is
+the one it <em>ends</em> the step on.  Drawing it on its own idle gear
+instead would leave it still for the whole step and then jump it
+across to the neighbour.  So it is <a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.next_position" title="braidpy.horn_gear.jacquard.ProgrammedMachine.next_position"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_position()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.default_carriers">
+<span class="sig-name descname"><span class="pre">default_carriers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.default_carriers" title="Link to this definition"></a></dt>
+<dd><p>Thread one bobbin into every notch, or into those threaded.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.next_position">
+<span class="sig-name descname"><span class="pre">next_position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pos</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.next_position" title="Link to this definition"></a></dt>
+<dd><p>Where a bobbin goes during the step from <code class="docutils literal notranslate"><span class="pre">time</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
+<p>In a notch, the notch’s contact read as it stands now, before any
+gear moves, the bobbin goes with the gear that turns, and ends on
+that gear’s slot; in a slot of one gear, it stays on it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pos</strong> – Current (gear_name, slot_index).</p></li>
+<li><p><strong>time</strong> – Step being taken.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The (gear_name, slot_index) the bobbin occupies afterwards.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.rotation">
+<span class="sig-name descname"><span class="pre">rotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gear_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.rotation" title="Link to this definition"></a></dt>
+<dd><p>Signed slots turned through after <code class="docutils literal notranslate"><span class="pre">time</span></code> simulation steps.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.contact_period">
+<span class="sig-name descname"><span class="pre">contact_period</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.contact_period" title="Link to this definition"></a></dt>
+<dd><p>Steps until the programme restarts <em>and</em> every gear is back square.</p>
+<p>The programme repeats every <code class="docutils literal notranslate"><span class="pre">steps_per_pass</span></code> steps, but a gear only
+looks the same again once its accumulated turns are a whole number of
+revolutions, so the true period is a multiple of the programme length.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.ProgrammedMachine.steps_per_pass">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">steps_per_pass</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.ProgrammedMachine.steps_per_pass" title="Link to this definition"></a></dt>
+<dd><p>Simulation steps in one pass of the programme.</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.jacquard.</span></span><span class="sig-name descname"><span class="pre">JacquardLaceMachine</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.HornGear" title="braidpy.horn_gear.model.HornGear"><span class="pre">HornGear</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.Connection" title="braidpy.horn_gear.model.Connection"><span class="pre">Connection</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axials</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.Axial" title="braidpy.horn_gear.model.Axial"><span class="pre">Axial</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threaded</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine" title="Link to this definition"></a></dt>
-<dd><p>Bases: <a class="reference internal" href="#braidpy.horn_gear.model.BraidingMachine" title="braidpy.horn_gear.model.BraidingMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">BraidingMachine</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a></p>
 <p>A braiding machine whose gears are driven individually by a programme.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -8283,29 +8440,9 @@ or a tuple of bools.</p></li>
 </dd>
 </dl>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.gears_interpenetrate">
-<span class="sig-name descname"><span class="pre">gears_interpenetrate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.gears_interpenetrate" title="Link to this definition"></a></dt>
-<dd><p>The circles overlap, and a slot is the notch they cut between them.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.has_fixed_tracks">
-<span class="sig-name descname"><span class="pre">has_fixed_tracks</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.has_fixed_tracks" title="Link to this definition"></a></dt>
-<dd><p>Carriers go where the programme sends them, so their paths need not
-close and the machine has no tracks or period to compute.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.threaded">
-<span class="sig-name descname"><span class="pre">threaded</span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.threaded" title="Link to this definition"></a></dt>
-<dd><p>The notches threaded, by contact; every one if None.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.turning_gears">
-<span class="sig-name descname"><span class="pre">turning_gears</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><span class="pre">frozenset</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.turning_gears" title="Link to this definition"></a></dt>
-<dd><p>Gears enabled for the phase running from <code class="docutils literal notranslate"><span class="pre">step</span></code> to <code class="docutils literal notranslate"><span class="pre">step</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
-</dd></dl>
+<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.program">
+<span class="sig-name descname"><span class="pre">program</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.program" title="Link to this definition"></a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.program_rows">
@@ -8342,79 +8479,6 @@ not a ring of equal 2-slot gears.</p>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.riding_position">
-<span class="sig-name descname"><span class="pre">riding_position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pos</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.riding_position" title="Link to this definition"></a></dt>
-<dd><p>Which gear sweeps a bobbin through this step — which may not be its own.</p>
-<p>A bobbin in a notch is swept by whichever of the two gears turns, so
-the gear that moves it is the one it <em>ends</em> the step on.  Drawing it on
-its own idle gear instead would leave it still for the whole step and
-then jump it across to the neighbour.</p>
-<p>All three cases fall out of <a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.next_position" title="braidpy.horn_gear.jacquard.JacquardLaceMachine.next_position"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_position()</span></code></a>: the bobbin’s own
-gear when that turns, the receiving gear when the neighbour takes it,
-and where it already is when nothing moves.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.default_carriers">
-<span class="sig-name descname"><span class="pre">default_carriers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.default_carriers" title="Link to this definition"></a></dt>
-<dd><p>Thread one bobbin into every notch, or into those threaded.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.next_position">
-<span class="sig-name descname"><span class="pre">next_position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pos</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.next_position" title="Link to this definition"></a></dt>
-<dd><p>Where a carrier goes during the step from <code class="docutils literal notranslate"><span class="pre">time</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
-<p>The gear circles interpenetrate, so a slot is the notch cut where two
-of them overlap and <strong>belongs to both gears at once</strong>.  A bobbin
-sitting in that notch is swept out by whichever of the two turns:</p>
-<ul class="simple">
-<li><p>its own gear turns → it stays on that gear, carried round to the
-gear’s other notch;</p></li>
-<li><p>its own gear is idle and the gear across the notch turns → that gear
-takes it, and it rides on round to <em>that</em> gear’s other notch;</p></li>
-<li><p>neither turns → it stays where it is.</p></li>
-</ul>
-<p>Both turning at once would have the two gears fighting over the same
-bobbin, which is why the mask is split into two lines and applied one
-after the other; the constructor rejects a line that enables
-neighbouring gears together.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>pos</strong> – Current (gear_name, slot_index).</p></li>
-<li><p><strong>time</strong> – Step being taken.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The (gear_name, slot_index) the carrier occupies afterwards.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.rotation">
-<span class="sig-name descname"><span class="pre">rotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gear_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.rotation" title="Link to this definition"></a></dt>
-<dd><p>Signed slots turned through after <code class="docutils literal notranslate"><span class="pre">time</span></code> simulation steps.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.contact_period">
-<span class="sig-name descname"><span class="pre">contact_period</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.contact_period" title="Link to this definition"></a></dt>
-<dd><p>Steps until the programme restarts <em>and</em> every gear is back square.</p>
-<p>The programme repeats every <code class="docutils literal notranslate"><span class="pre">steps_per_pass</span></code> steps, but a gear only
-looks the same again once its accumulated turns are a whole number of
-revolutions, so the true period is a multiple of the programme length.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="braidpy.horn_gear.jacquard.JacquardLaceMachine.steps_per_pass">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">steps_per_pass</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.horn_gear.jacquard.JacquardLaceMachine.steps_per_pass" title="Link to this definition"></a></dt>
-<dd><p>Simulation steps in one pass of the programme — two per punched step.</p>
-<p>The two mask lines are driven one after the other, so a punched step
-takes two simulation steps.</p>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py function">
@@ -8449,6 +8513,145 @@ baseline to compare a real programme against.</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_gears</span></code> is odd or smaller than 4.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<p id="module-braidpy.horn_gear.hexagonal">Hexagonal braiding machines: horn gears of six slots on a hexagonal grid,
+driven one by one from a programme, as the Jacquard lace machine is
+(<a class="reference internal" href="#module-braidpy.horn_gear.jacquard" title="braidpy.horn_gear.jacquard"><code class="xref py py-mod docutils literal notranslate"><span class="pre">jacquard</span></code></a>).</p>
+<p>The lace machine sets its gears in a loop, two notches to a gear; these set
+them on a hexagonal grid, a gear’s six slots facing its six neighbours. Their
+circles cut each other’s, as the lace machine’s do, and a bobbin sits in a
+<strong>notch</strong> two circles cut, going with whichever of the two gears turns
+(<a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a>); two gears sharing a
+notch may not turn in one step.</p>
+<ul class="simple">
+<li><p><strong>Without switches</strong>, as the first hexagonal machine of RWTH Aachen’s
+Institut für Textiltechnik and the University of British Columbia, each
+notch is two neighbours’: no two neighbours turn together.</p></li>
+<li><p><strong>With switches</strong>, as the second, built with Herzog (seven gears and thirty
+switches), a <strong>rotor</strong> stands at each switch: a horn gear of two slots
+between each two neighbours, and one on each slot of the grid’s edge
+(<a class="reference internal" href="#braidpy.making.hexagonal.rotors" title="braidpy.making.hexagonal.rotors"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotors()</span></code></a>). Each notch is then a gear’s
+and a rotor’s, so neighbouring gears may turn together, and a half turn of
+a rotor takes the bobbin in its notch with one gear to its notch with the
+other, or the bobbins in both across, as a lace machine’s gears do.</p></li>
+</ul>
+<p>The bobbins move across a whole grid, not round a ring, so the braid they
+make is a braid in three dimensions, read as any machine’s is
+(<a class="reference internal" href="#braidpy.horn_gear.word.flat_word" title="braidpy.horn_gear.word.flat_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">flat_word()</span></code></a>, looking along the deck’s <code class="docutils literal notranslate"><span class="pre">y</span></code>
+axis).</p>
+<p>A programme is written a line a step, a sign a gear and, with switches, a
+sign a rotor (<a class="reference internal" href="#module-braidpy.making.hexagonal" title="braidpy.making.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.hexagonal</span></code></a>, which writes the grid and the
+example programmes without loading this machine’s code).</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.OVERLAP">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.hexagonal.</span></span><span class="sig-name descname"><span class="pre">OVERLAP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.9</span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.OVERLAP" title="Link to this definition"></a></dt>
+<dd><p>How far apart two circles that cut each other stand, as a fraction of
+their radii added: a notch is cut where they overlap, inside both rims,
+as on the lace machine.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.hexagonal_grid">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.hexagonal.</span></span><span class="sig-name descname"><span class="pre">hexagonal_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">switches</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.HornGear" title="braidpy.horn_gear.model.HornGear"><span class="pre">HornGear</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.horn_gear.model.Connection" title="braidpy.horn_gear.model.Connection"><span class="pre">Connection</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.hexagonal_grid" title="Link to this definition"></a></dt>
+<dd><p>The gears of a hexagon of radius <code class="docutils literal notranslate"><span class="pre">radius</span></code>, six slots each, and the
+notches their circles cut: without switches, one between each two
+neighbours (<a class="reference internal" href="#braidpy.making.hexagonal.grid_contacts" title="braidpy.making.hexagonal.grid_contacts"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_contacts()</span></code></a>); with,
+a rotor of two slots at each switch and a notch between it and each
+gear it meets (<a class="reference internal" href="#braidpy.making.hexagonal.rotor_notches" title="braidpy.making.hexagonal.rotor_notches"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotor_notches()</span></code></a>).</p>
+<p>Every gear is built to turn anticlockwise; the programme says which
+way each step turns it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The gears, in the order of
+<a class="reference internal" href="#braidpy.making.hexagonal.hexagon_cells" title="braidpy.making.hexagonal.hexagon_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">hexagon_cells()</span></code></a>, then the rotors, in
+the order of <a class="reference internal" href="#braidpy.making.hexagonal.rotors" title="braidpy.making.hexagonal.rotors"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotors()</span></code></a>; and the
+notches.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.read_program">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.hexagonal.</span></span><span class="sig-name descname"><span class="pre">read_program</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotor_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.read_program" title="Link to this definition"></a></dt>
+<dd><p>A hexagonal machine’s programme from its text, a line a step
+(see the module): the gears’ turns, then, with switches, the rotors’.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>text</strong> – The programme, as one text or a line a step; blank lines and
+spaces are ignored.</p></li>
+<li><p><strong>gears</strong> – The gears’ names, in their order on a line.</p></li>
+<li><p><strong>rotor_names</strong> – The rotors’ names, in their order on a line after
+<code class="docutils literal notranslate"><span class="pre">|</span></code>; none for a machine without switches.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The steps, as <a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a>
+takes them.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardProgramError" title="braidpy.horn_gear.jacquard.JacquardProgramError"><strong>JacquardProgramError</strong></a> – If a line is not of the machine.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.HexagonalMachine">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.hexagonal.</span></span><span class="sig-name descname"><span class="pre">HexagonalMachine</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switches</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threaded</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.HexagonalMachine" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a></p>
+<p>Six-slot gears on a hexagonal grid, driven from a programme, with or
+without a rotor at each switch (see the module).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>radius</strong> – Gears from the middle one to an edge.</p></li>
+<li><p><strong>program</strong> – The programme’s text, a line a step, or its steps.</p></li>
+<li><p><strong>switches</strong> – Whether the machine has a rotor at each switch.</p></li>
+<li><p><strong>threaded</strong> – The notches a bobbin is put in, by their index in
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">connections</span></code>; every one if None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#braidpy.horn_gear.jacquard.JacquardProgramError" title="braidpy.horn_gear.jacquard.JacquardProgramError"><strong>JacquardProgramError</strong></a> – If the programme cannot run on the machine.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.HexagonalMachine.grid_gears">
+<span class="sig-name descname"><span class="pre">grid_gears</span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.HexagonalMachine.grid_gears" title="Link to this definition"></a></dt>
+<dd><p>The gears on the grid, then the rotors, by name.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.HexagonalMachine.preferred_layout">
+<span class="sig-name descname"><span class="pre">preferred_layout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.HexagonalMachine.preferred_layout" title="Link to this definition"></a></dt>
+<dd><p>The gears on their grid, their circles cutting each other’s
+(<a class="reference internal" href="#braidpy.horn_gear.hexagonal.OVERLAP" title="braidpy.horn_gear.hexagonal.OVERLAP"><code class="xref py py-data docutils literal notranslate"><span class="pre">OVERLAP</span></code></a>); with switches, each rotor between the two gears
+it meets, or out from the gear on the edge.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.HexagonalMachine.program_text">
+<span class="sig-name descname"><span class="pre">program_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.HexagonalMachine.program_text" title="Link to this definition"></a></dt>
+<dd><p>The programme as text, a line a step, as <a class="reference internal" href="#braidpy.horn_gear.hexagonal.read_program" title="braidpy.horn_gear.hexagonal.read_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_program()</span></code></a>
+reads it.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.hexagonal_lace">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.hexagonal.</span></span><span class="sig-name descname"><span class="pre">hexagonal_lace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.HexagonalMachine" title="braidpy.horn_gear.hexagonal.HexagonalMachine"><span class="pre">HexagonalMachine</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.hexagonal_lace" title="Link to this definition"></a></dt>
+<dd><p>The hexagonal machine without switches, each class of
+<a class="reference internal" href="#braidpy.making.hexagonal.color_classes" title="braidpy.making.hexagonal.color_classes"><code class="xref py py-func docutils literal notranslate"><span class="pre">color_classes()</span></code></a> turning anticlockwise in
+turn, a bobbin in every notch.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.horn_gear.hexagonal.hexagonal_switched">
+<span class="sig-prename descclassname"><span class="pre">braidpy.horn_gear.hexagonal.</span></span><span class="sig-name descname"><span class="pre">hexagonal_switched</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.horn_gear.hexagonal.HexagonalMachine" title="braidpy.horn_gear.hexagonal.HexagonalMachine"><span class="pre">HexagonalMachine</span></a></span></span><a class="headerlink" href="#braidpy.horn_gear.hexagonal.hexagonal_switched" title="Link to this definition"></a></dt>
+<dd><p>The hexagonal machine with switches: every gear turning, then the
+rotors of one direction (<a class="reference internal" href="#braidpy.making.hexagonal.rotor_program" title="braidpy.making.hexagonal.rotor_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotor_program()</span></code></a>).</p>
 </dd></dl>
 
 <p id="module-braidpy.horn_gear.handle">A braiding machine worked by hand: carriers placed, the handle turned a
@@ -9755,9 +9958,10 @@ the simulator does not compute yet — see the axial/interlacing note in
 </dl>
 </dd></dl>
 
-<p id="module-braidpy.machine_catalog">The braids horn gear braiding machines make, and the Jacquard lace
-machines (<a class="reference internal" href="#module-braidpy.horn_gear.jacquard" title="braidpy.horn_gear.jacquard"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.jacquard</span></code></a>), as every catalogue lists its
-braids (<a class="reference internal" href="#module-braidpy.catalog" title="braidpy.catalog"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.catalog</span></code></a>).</p>
+<p id="module-braidpy.machine_catalog">The braids horn gear braiding machines make, the Jacquard lace machines
+(<a class="reference internal" href="#module-braidpy.horn_gear.jacquard" title="braidpy.horn_gear.jacquard"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.jacquard</span></code></a>) and the hexagonal machines
+(<a class="reference internal" href="#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>), as every catalogue lists its braids
+(<a class="reference internal" href="#module-braidpy.catalog" title="braidpy.catalog"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.catalog</span></code></a>).</p>
 <p>A horn gear machine is one of <a class="reference internal" href="#module-braidpy.horn_gear.examples" title="braidpy.horn_gear.examples"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.examples</span></code></a>, written
 there as its graph, as a machine of your own is
 (<a class="reference internal" href="#braidpy.horn_gear.described.machine_from_graph" title="braidpy.horn_gear.described.machine_from_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">machine_from_graph()</span></code></a>).  The machines
@@ -9766,6 +9970,42 @@ that braid several bands at once are built by
 bands’ colours are more than a graph says yet.</p>
 <p>Listing them loads nothing: a machine is only made, and the simulator and
 networkx with it, when it is asked for.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="braidpy.machine_catalog.HexagonalPlan">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.machine_catalog.</span></span><span class="sig-name descname"><span class="pre">HexagonalPlan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switches</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threaded</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.machine_catalog.HexagonalPlan" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A hexagonal machine as data (<a class="reference internal" href="#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>):
+its radius in gears from the middle one, its programme a line a step,
+whether it has a rotor at each switch, and the notches threaded, every
+one if None.  Listed without making the machine, which needs networkx.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.machine_catalog.HexagonalPlan.radius">
+<span class="sig-name descname"><span class="pre">radius</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.machine_catalog.HexagonalPlan.radius" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.machine_catalog.HexagonalPlan.program">
+<span class="sig-name descname"><span class="pre">program</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.machine_catalog.HexagonalPlan.program" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.machine_catalog.HexagonalPlan.switches">
+<span class="sig-name descname"><span class="pre">switches</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#braidpy.machine_catalog.HexagonalPlan.switches" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.machine_catalog.HexagonalPlan.threaded">
+<span class="sig-name descname"><span class="pre">threaded</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#braidpy.machine_catalog.HexagonalPlan.threaded" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.machine_catalog.HexagonalPlan.machine">
+<span class="sig-name descname"><span class="pre">machine</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.horn_gear.model.BraidingMachine" title="braidpy.horn_gear.model.BraidingMachine"><span class="pre">BraidingMachine</span></a></span></span><a class="headerlink" href="#braidpy.machine_catalog.HexagonalPlan.machine" title="Link to this definition"></a></dt>
+<dd><p>The machine, its gears driven by the programme.</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="braidpy.machine_catalog.LaceRing">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.machine_catalog.</span></span><span class="sig-name descname"><span class="pre">LaceRing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threaded</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.machine_catalog.LaceRing" title="Link to this definition"></a></dt>
@@ -10010,6 +10250,7 @@ crossings in another order only where they commute.</p>
 braid back off what it made.  See <code class="docutils literal notranslate"><span class="pre">docs/source/making.md</span></code>.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#module-braidpy.making.lace" title="braidpy.making.lace"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.lace</span></code></a>: the Jacquard lace machine’s punchcard;</p></li>
+<li><p><a class="reference internal" href="#module-braidpy.making.hexagonal" title="braidpy.making.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.hexagonal</span></code></a>: the hexagonal machines’ grid and programmes;</p></li>
 <li><p><a class="reference internal" href="#module-braidpy.making.disk" title="braidpy.making.disk"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.disk</span></code></a>: moves on a kumihimo disk;</p></li>
 <li><p><a class="reference internal" href="#module-braidpy.making.ashley" title="braidpy.making.ashley"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ashley</span></code></a>: a sinnet on Ashley’s stand, by searching.</p></li>
 </ul>
@@ -10741,6 +10982,198 @@ few more.</p>
 <dd class="field-even"><p>The floor, in steps.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<p id="module-braidpy.making.hexagonal">Programmes for the hexagonal braiding machines
+(<a class="reference internal" href="#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>): their grid of cells, their gears’
+names, the three classes no two neighbours share, and the example
+programmes, written as text, a line a step.</p>
+<p>Nothing here loads the machine’s code, so Braid Studio lists the machines,
+programmes and all, before any is asked for, as it does the lace machines
+(<a class="reference internal" href="#module-braidpy.making.lace" title="braidpy.making.lace"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.lace</span></code></a>).</p>
+<p>A machine with switches has a <strong>rotor</strong> at each switch: a horn gear of two
+slots between each two neighbouring gears, and one on each slot of the
+grid’s edge (<a class="reference internal" href="#braidpy.making.hexagonal.rotors" title="braidpy.making.hexagonal.rotors"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotors()</span></code></a>), its circle cutting theirs, as the lace
+machine’s gears cut each other’s. A half turn of a rotor takes the bobbin
+in its notch with one gear to its notch with the other.</p>
+<p>A programme is written a line a step, a character a gear, in the order
+<a class="reference internal" href="#braidpy.making.hexagonal.hexagon_cells" title="braidpy.making.hexagonal.hexagon_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">hexagon_cells()</span></code></a> gives them, row by row from the top: <code class="docutils literal notranslate"><span class="pre">+</span></code> the gear
+turns a slot anticlockwise, <code class="docutils literal notranslate"><span class="pre">-</span></code> clockwise, <code class="docutils literal notranslate"><span class="pre">.</span></code> not. On a machine with
+switches, then <code class="docutils literal notranslate"><span class="pre">|</span></code> and a character a rotor, in the order <a class="reference internal" href="#braidpy.making.hexagonal.rotors" title="braidpy.making.hexagonal.rotors"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotors()</span></code></a>
+gives them, the same three: <code class="docutils literal notranslate"><span class="pre">&quot;+++++++</span> <span class="pre">|</span> <span class="pre">......&quot;</span></code>.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.HEX_SLOTS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">HEX_SLOTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></span><a class="headerlink" href="#braidpy.making.hexagonal.HEX_SLOTS" title="Link to this definition"></a></dt>
+<dd><p>A gear’s slots, one facing each of its six neighbours on the grid.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.DIRECTIONS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">DIRECTIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">((1,</span> <span class="pre">0),</span> <span class="pre">(0,</span> <span class="pre">1),</span> <span class="pre">(-1,</span> <span class="pre">1),</span> <span class="pre">(-1,</span> <span class="pre">0),</span> <span class="pre">(0,</span> <span class="pre">-1),</span> <span class="pre">(1,</span> <span class="pre">-1))</span></span><a class="headerlink" href="#braidpy.making.hexagonal.DIRECTIONS" title="Link to this definition"></a></dt>
+<dd><p>The six neighbours of a cell in axial coordinates <code class="docutils literal notranslate"><span class="pre">(q,</span> <span class="pre">r)</span></code>, in the order
+of the slots facing them: slot <code class="docutils literal notranslate"><span class="pre">k</span></code> faces direction <code class="docutils literal notranslate"><span class="pre">k</span></code>, at <code class="docutils literal notranslate"><span class="pre">60°·k</span></code>
+(<a class="reference internal" href="#braidpy.horn_gear.model.HornGear.angle_at_rotation" title="braidpy.horn_gear.model.HornGear.angle_at_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">angle_at_rotation()</span></code></a>), a cell at
+<code class="docutils literal notranslate"><span class="pre">(q</span> <span class="pre">+</span> <span class="pre">r/2,</span> <span class="pre">r·√3/2)</span></code> gear spacings across the deck.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.ROTOR_SLOTS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">ROTOR_SLOTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#braidpy.making.hexagonal.ROTOR_SLOTS" title="Link to this definition"></a></dt>
+<dd><p>one facing each of the two gears it sits between.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A rotor’s slots</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.TURNS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">TURNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'+':</span> <span class="pre">1,</span> <span class="pre">'-':</span> <span class="pre">-1,</span> <span class="pre">'.':</span> <span class="pre">0}</span></span><a class="headerlink" href="#braidpy.making.hexagonal.TURNS" title="Link to this definition"></a></dt>
+<dd><p>a gear or rotor turning anticlockwise,
+clockwise, or not; and what parts a step’s gears from its rotors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A programme’s characters</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.MOST_RADIUS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">MOST_RADIUS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#braidpy.making.hexagonal.MOST_RADIUS" title="Link to this definition"></a></dt>
+<dd><p>61 gears,
+156 notches, as large as such machines are built.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The largest grid built, its radius in gears from the middle one</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.hexagon_cells">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">hexagon_cells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.hexagon_cells" title="Link to this definition"></a></dt>
+<dd><p>The cells of a hexagon of gears, <code class="docutils literal notranslate"><span class="pre">radius</span></code> from the middle one, in
+axial coordinates <code class="docutils literal notranslate"><span class="pre">(q,</span> <span class="pre">r)</span></code>: row by row from the top (<code class="docutils literal notranslate"><span class="pre">r</span></code> from
+<code class="docutils literal notranslate"><span class="pre">radius</span></code> down), each row left to right.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>radius</strong> – Gears from the middle to an edge; 0 for one gear.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The cells, <code class="docutils literal notranslate"><span class="pre">3·radius·(radius</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">+</span> <span class="pre">1</span></code> of them.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.cell_names">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">cell_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.cell_names" title="Link to this definition"></a></dt>
+<dd><p>Each cell’s gear’s name: its row’s letter from the top, <code class="docutils literal notranslate"><span class="pre">A</span></code>, and
+its place in the row from the left, from 1: <code class="docutils literal notranslate"><span class="pre">A1</span></code>, <code class="docutils literal notranslate"><span class="pre">A2</span></code>, … <code class="docutils literal notranslate"><span class="pre">B1</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.grid_contacts">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">grid_contacts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.grid_contacts" title="Link to this definition"></a></dt>
+<dd><p>The notches of a hexagon of radius <code class="docutils literal notranslate"><span class="pre">radius</span></code>: each two neighbours,
+<code class="docutils literal notranslate"><span class="pre">(first</span> <span class="pre">gear,</span> <span class="pre">second</span> <span class="pre">gear,</span> <span class="pre">k)</span></code>, slot <code class="docutils literal notranslate"><span class="pre">k</span></code> of the first facing slot
+<code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">3</span></code> of the second, its neighbour in direction <code class="docutils literal notranslate"><span class="pre">k</span></code>
+(<a class="reference internal" href="#braidpy.making.hexagonal.DIRECTIONS" title="braidpy.making.hexagonal.DIRECTIONS"><code class="xref py py-data docutils literal notranslate"><span class="pre">DIRECTIONS</span></code></a>). Cell by cell in the order of <a class="reference internal" href="#braidpy.making.hexagonal.hexagon_cells" title="braidpy.making.hexagonal.hexagon_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">hexagon_cells()</span></code></a>,
+each with its neighbours to the right, upper right and upper left.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.color_classes">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">color_classes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.color_classes" title="Link to this definition"></a></dt>
+<dd><p>The gears in three classes, no two neighbours in one: a cell’s class
+<code class="docutils literal notranslate"><span class="pre">(q</span> <span class="pre">−</span> <span class="pre">r)</span> <span class="pre">mod</span> <span class="pre">3</span></code>. Each class may turn on its own, on a machine without
+switches, as the lace machine’s two lines do.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.turn_classes">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">turn_classes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">turns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">((0,</span> <span class="pre">1),</span> <span class="pre">(1,</span> <span class="pre">1),</span> <span class="pre">(2,</span> <span class="pre">1))</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.turn_classes" title="Link to this definition"></a></dt>
+<dd><p>A programme for a machine without switches: each step turns one
+class of <a class="reference internal" href="#braidpy.making.hexagonal.color_classes" title="braidpy.making.hexagonal.color_classes"><code class="xref py py-func docutils literal notranslate"><span class="pre">color_classes()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">(class,</span> <span class="pre">+1</span> <span class="pre">or</span> <span class="pre">−1)</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.rotors">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">rotors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.rotors" title="Link to this definition"></a></dt>
+<dd><p>The rotors of a hexagon of radius <code class="docutils literal notranslate"><span class="pre">radius</span></code> with switches: one
+between each two neighbours, in the order of <a class="reference internal" href="#braidpy.making.hexagonal.grid_contacts" title="braidpy.making.hexagonal.grid_contacts"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_contacts()</span></code></a>,
+named for the two, <code class="docutils literal notranslate"><span class="pre">A1_A2</span></code>; then one on each slot of the edge, cell by
+cell in the order of <a class="reference internal" href="#braidpy.making.hexagonal.hexagon_cells" title="braidpy.making.hexagonal.hexagon_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">hexagon_cells()</span></code></a>, slot by slot, named for the
+gear and the slot, <code class="docutils literal notranslate"><span class="pre">A1_3</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>its name, the gear its slot 0 faces and that gear’s slot
+facing it, and the gear its slot 1 faces (at that gear’s slot
+<code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">+</span> <span class="pre">3</span></code>), None on the edge.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Each rotor</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.ROTOR_GEARS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">ROTOR_GEARS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(1,</span> <span class="pre">1,</span> <span class="pre">-1)</span></span><a class="headerlink" href="#braidpy.making.hexagonal.ROTOR_GEARS" title="Link to this definition"></a></dt>
+<dd><p>every gear turning,
+each class of <a class="reference internal" href="#braidpy.making.hexagonal.color_classes" title="braidpy.making.hexagonal.color_classes"><code class="xref py py-func docutils literal notranslate"><span class="pre">color_classes()</span></code></a> its own way; then the rotors between
+neighbours in one direction of the grid (<a class="reference internal" href="#braidpy.making.hexagonal.DIRECTIONS" title="braidpy.making.hexagonal.DIRECTIONS"><code class="xref py py-data docutils literal notranslate"><span class="pre">DIRECTIONS</span></code></a> 0 to 2) a
+half turn, <code class="docutils literal notranslate"><span class="pre">(direction,</span> <span class="pre">turn)</span></code>, and the gears again, and so on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The switched programme <a class="reference internal" href="#braidpy.making.hexagonal.rotor_program" title="braidpy.making.hexagonal.rotor_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotor_program()</span></code></a> writes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.ROTOR_THREADED_CLASS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">ROTOR_THREADED_CLASS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#braidpy.making.hexagonal.ROTOR_THREADED_CLASS" title="Link to this definition"></a></dt>
+<dd><p>a bobbin in each notch between a gear of this class and
+a rotor between neighbours, and in both notches of each rotor of this
+direction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Its threading</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.rotor_program">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">rotor_program</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.rotor_program" title="Link to this definition"></a></dt>
+<dd><p>A programme for a machine with switches, and its threading: every
+gear turning together, as only rotors let neighbours do, then the rotors
+of one direction a half turn, each taking its bobbins across to the
+other gear (<a class="reference internal" href="#braidpy.making.hexagonal.ROTOR_GEARS" title="braidpy.making.hexagonal.ROTOR_GEARS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ROTOR_GEARS</span></code></a>, <code class="xref py py-data docutils literal notranslate"><span class="pre">ROTOR_STEPS</span></code>).  It was chosen by
+simulating such programmes: on grids of 7, 19 and 37 gears it runs
+thousands of steps without two bobbins meeting, and each bobbin
+threaded (<a class="reference internal" href="#braidpy.making.hexagonal.ROTOR_THREADED_CLASS" title="braidpy.making.hexagonal.ROTOR_THREADED_CLASS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ROTOR_THREADED_CLASS</span></code></a>,
+<code class="xref py py-data docutils literal notranslate"><span class="pre">ROTOR_THREADED_DIRECTION</span></code>) crosses five gears or more; a bobbin
+in any other notch of a rotor between neighbours goes round its own
+gear for ever.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The programme’s lines, as
+<a class="reference internal" href="#braidpy.horn_gear.hexagonal.read_program" title="braidpy.horn_gear.hexagonal.read_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_program()</span></code></a> reads them, and
+the notches threaded, by their index in <a class="reference internal" href="#braidpy.making.hexagonal.rotor_notches" title="braidpy.making.hexagonal.rotor_notches"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotor_notches()</span></code></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.rotor_notches">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">rotor_notches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.hexagonal.rotor_notches" title="Link to this definition"></a></dt>
+<dd><p>The notches of a hexagon with switches: each where a gear’s circle
+and a rotor’s cut, <code class="docutils literal notranslate"><span class="pre">(gear,</span> <span class="pre">rotor,</span> <span class="pre">gear's</span> <span class="pre">slot,</span> <span class="pre">rotor's</span> <span class="pre">slot)</span></code>, rotor
+by rotor in the order of <a class="reference internal" href="#braidpy.making.hexagonal.rotors" title="braidpy.making.hexagonal.rotors"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotors()</span></code></a>, its slot 0’s first.</p>
 </dd></dl>
 
 <p id="module-braidpy.making.ashley">A braid as a sinnet on Ashley’s stand, found by searching.</p>
@@ -16365,6 +16798,21 @@ tightening steps; 0 lays the yarns without tightening them.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="braidpy.web.Spec.card">
 <span class="sig-name descname"><span class="pre">card</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#braidpy.web.Spec.card" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.web.Spec.radius">
+<span class="sig-name descname"><span class="pre">radius</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#braidpy.web.Spec.radius" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.web.Spec.switches">
+<span class="sig-name descname"><span class="pre">switches</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#braidpy.web.Spec.switches" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.web.Spec.program">
+<span class="sig-name descname"><span class="pre">program</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#braidpy.web.Spec.program" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
