@@ -1,6 +1,7 @@
 # Theory manual
 
-The ideas behind braidpy: braids as words and as a group, how braids are
+The ideas behind braidpy: braids as strands in space, as words and as a
+group, how braids are
 compared, the shape a braid takes and why it has no formula, how its yarns
 are settled by physics, and how a braid may cover a shape of any kind. Each
 page says what braidpy computes and why, with the code that does it.
@@ -9,6 +10,7 @@ page says what braidpy computes and why, with the code that does it.
 :maxdepth: 2
 :caption: Braids
 
+geometric_braids.md
 braid_representations.md
 braid_algebra.md
 comparing_braids.md
@@ -21,6 +23,7 @@ comparing_braids.md
 laid_rope.md
 braided_tube.md
 why_no_closed_form.md
+one_track_braids.md
 solving_numerically.md
 ```
 

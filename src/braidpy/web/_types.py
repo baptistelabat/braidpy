@@ -65,6 +65,10 @@ class Spec(TypedDict, total=False):
     # Your own lace machine.
     n_gears: Value
     card: str
+    # Your own hexagonal machine: its radius, switches, programme.
+    radius: Value
+    switches: str
+    program: str
     # Your own horn gear machine: the gears that mesh (and n_slots).
     graph: str
 
@@ -102,6 +106,24 @@ class Collision(TypedDict):
     at: list[list[str | int]]
 
 
+class Cabled(TypedDict):
+    """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
+    braid's word and strands, how many strands each of its bundles has, and
+    the word inside each, by the strand it starts as; laid when none has
+    any crossing; and what is inside, laid, twisted or braided
+    (:attr:`braidpy.cabling.Cabling.inside`)."""
+
+    outer: str
+    n: int
+    sizes: list[int]
+    inner: list[str]
+    laid: bool
+    inside: str
+    # The braid it is found in, read from where this word ends: "" for the
+    # word's own start (Cabling.start).
+    start: str
+
+
 class Info(TypedDict, total=False):
     """What is known of the braid, for the page's info card."""
 
@@ -123,7 +145,9 @@ class Info(TypedDict, total=False):
     crossings: int
     exponent_sum: int
     permutation: list[int]
-    components: int
+    # Split: the strands, from 1 by where they start, in groups that never
+    # cross each other; only if there are two groups or more.
+    split: list[list[int]]
     garside: Garside
     # How many of its unit — its word, or its moves' cycle — make it pure,
     # None if there is no saying; what the unit is; how many were made, and
@@ -135,10 +159,15 @@ class Info(TypedDict, total=False):
     # Pure, and trivial with any one strand out (Braid.is_brunnian): said
     # only of a pure braid small enough to ask.
     brunnian: bool
+    # Every strand doing what its neighbour did a fraction of a period
+    # before (braidpy.one_track.is_uniform).
+    uniform: bool
     # Which of periodic, reducible or pseudo-Anosov the braid is
     # (Nielsen–Thurston): None when the super summit set was too big to
     # look through.
     nielsen_thurston: str | None
+    # Each strand of another braid made a bundle (braidpy.cabling).
+    cabled: Cabled
     # Its kind left for later (braidpy.web.classify), by a page drawing the
     # braid first: the strands to classify it on.
     kind_later: int

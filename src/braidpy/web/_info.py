@@ -21,7 +21,7 @@ from braidpy.web._settings import (
     MOST_CROSSINGS_SHORTENED,
     MOST_STRANDS_CLASSIFIED,
 )
-from braidpy.web._types import Info
+from braidpy.web._types import Cabled, Info
 
 #: Whether the braid's kind is left for later (:func:`braidpy.web.classify`),
 #: by a page that draws the braid first: some braids of a few dozen crossings
@@ -32,7 +32,8 @@ _KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 def _braid_info(word: Sequence[int], n_strands: int) -> Info:
     """What is known of a flat braid word: its crossings and permutation."""
     from braidpy.braid import Braid
-    from braidpy.pure_braid import closing_repeats, components
+    from braidpy.one_track import is_uniform
+    from braidpy.pure_braid import closing_repeats
 
     word = [int(g) for g in word]
     info: Info = {
@@ -45,7 +46,14 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
         info["permutation"] = [int(p) for p in braid.perm()]
         info["pure"] = bool(braid.is_pure())
         info["pure_after"] = closing_repeats(braid, limit=None)
-        info["components"] = components(braid)
+        # Strands that never cross the others: braids side by side.
+        groups = braid.strand_groups()
+        if len(groups) > 1:
+            info["split"] = [[strand + 1 for strand in group] for group in groups]
+        # Every strand doing what its neighbour did a fraction of a period
+        # before: one curve at even phases, so a period of at least as many
+        # yarns as there are strands (braidpy.one_track).
+        info["uniform"] = is_uniform(braid)
         if len(word) <= MOST_CROSSINGS_SHORTENED:
             shorter = [int(g) for g in braid.shortened().generators]
             if len(shorter) < len(word):
@@ -72,6 +80,11 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
                 # As Braid.full_twists has it, without computing it twice.
                 "full_twists": math.floor((least + most) / 4 + 0.5),
             }
+            # Each strand of another braid made a bundle of strands: the
+            # braid of the bundles, and what runs inside each.
+            cabled = _cabled(braid)
+            if cabled is not None:
+                info["cabled"] = cabled
         # Which of periodic, reducible or pseudo-Anosov the braid is
         # (Nielsen–Thurston), now or, for a page, later.
         if (
@@ -83,6 +96,33 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
             else:
                 info.update(_kind(braid))
     return info
+
+
+def _cabled(braid) -> Cabled | None:
+    """The braid as a cable of another, as written or from another point of
+    its repeat (:func:`braidpy.cabling.find_cabling`), or None."""
+    from braidpy.cabling import find_cabling
+
+    found = find_cabling(braid)
+    return None if found is None else _cabled_info(found)
+
+
+def _cabled_info(found) -> Cabled:
+    """A cabling as the card shows it: the start it is read from, if it is
+    not the word's own, as a word."""
+    return {
+        "outer": " ".join(str(int(g)) for g in found.outer.generators),
+        "n": found.outer.n_strands,
+        "sizes": list(found.sizes),
+        "inner": [" ".join(str(int(g)) for g in b.generators) for b in found.inner],
+        "laid": found.laid,
+        "inside": found.inside,
+        "start": (
+            ""
+            if found.start is None
+            else " ".join(str(int(g)) for g in found.start.generators)
+        ),
+    }
 
 
 def _kind(braid) -> Info:
@@ -98,7 +138,20 @@ def _kind(braid) -> Info:
         reducible = braid.is_reducible(limit=MOST_BRAIDS_CLASSIFIED)
     except SuperSummitSetTooLarge:
         return {"nielsen_thurston": None}
-    return {"nielsen_thurston": "reducible" if reducible else "pseudo-Anosov"}
+    if not reducible:
+        return {"nielsen_thurston": "pseudo-Anosov"}
+    # Reducible: its bundles, wherever in the braid they come together
+    # (find_cabling's conjugates), the super summit set looked through again.
+    from braidpy.cabling import find_cabling
+
+    kind: Info = {"nielsen_thurston": "reducible"}
+    try:
+        found = find_cabling(braid, conjugates=True, limit=MOST_BRAIDS_CLASSIFIED)
+    except SuperSummitSetTooLarge:
+        found = None
+    if found is not None:
+        kind["cabled"] = _cabled_info(found)
+    return kind
 
 
 def _unit(info: Info, word: Sequence[int], n_strands: int, repeated: str) -> Info:

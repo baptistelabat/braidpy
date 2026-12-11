@@ -25,6 +25,12 @@ import { worker } from "./workers.js";
 export const machineShapes = new Map();
 export let machineWanted = null;
 
+// Your own horn gear machine, by name: its slots and the gears that mesh
+// (braidpy.web.machines.OWN_GEARS).
+export function ownGearsName(graph, nSlots) {
+  return `gears:${nSlots}:${graph.trim().split(/\s+/).join(" ")}`;
+}
+
 function askMachine(name) {
   machineWanted = name;
   if (machineShapes.has(name)) document.dispatchEvent(new CustomEvent("machine-shape"));
@@ -120,11 +126,23 @@ export function attachMachine(holder) {
   const card = holder.querySelector("[name=card]");
   const graph = holder.querySelector("[name=graph]");
   const slots = holder.querySelector("[name=n_slots]");
+  // A hexagonal machine of your own by its radius, switches and programme
+  // (OWN_HEX), its lines joined by "/".
+  const radius = holder.querySelector("[name=radius]");
+  const switches = holder.querySelector("[name=switches]");
+  const program = holder.querySelector("[name=program]");
   const words = (input) => input.value.trim().split(/\s+/).join(" ");
+  const lines = (input) =>
+    input.value
+      .split(/[\n/]/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join("/");
   const machineName = () => {
     if (names.value !== "custom") return names.value;
     if (gears && card) return `lace:${gears.value}:${words(card)}`;
-    if (graph && slots) return `gears:${slots.value}:${words(graph)}`;
+    if (radius && program) return `hex:${radius.value}:${switches?.value === "yes" ? 1 : 0}:${lines(program)}`;
+    if (graph && slots) return ownGearsName(graph.value, slots.value);
     return names.value;
   };
   const shape = () => machineShapes.get(machineName());
@@ -227,7 +245,9 @@ export function attachMachine(holder) {
   });
   // Your own card or gears: another machine with every change to them —
   // once the list has turned to "Your own…", as it does on the same change.
-  for (const input of [gears, card, graph, slots]) input?.addEventListener("input", () => queueMicrotask(another));
+  for (const input of [gears, card, graph, slots, radius, switches, program]) {
+    input?.addEventListener("input", () => queueMicrotask(another));
+  }
   document.addEventListener("machine-shape", () => {
     if (canvas.isConnected) fill();
   });

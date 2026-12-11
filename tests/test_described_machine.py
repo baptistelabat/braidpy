@@ -476,7 +476,7 @@ def test_two_split_gears_may_mesh_once_for_each_pairing_of_their_parts():
     """
     from braidpy.horn_gear.loading import load_carriers
     from braidpy.horn_gear.simulation import simulate
-    from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+    from braidpy.horn_gear.tracks import simulation_period, slot_cycles
 
     machine = machine_from_graph("A1-B1 A2-B2 A1+A2 B1+B2", n_slots=4)
     assert sorted(machine.gears) == ["A1", "A2", "B1", "B2"]
@@ -488,7 +488,7 @@ def test_two_split_gears_may_mesh_once_for_each_pairing_of_their_parts():
 
     # Every track stays within one band: two gears meeting at one contact
     # shuttle a carrier between one pair of slots, so there are eight of them.
-    tracks = compute_tracks(machine)
+    tracks = slot_cycles(machine)
     assert sorted(len(t) for t in tracks) == [2] * 8
     for track in tracks:
         gears = {gear for gear, _ in track}
@@ -751,3 +751,94 @@ def test_the_timing_damps_harder_where_its_equations_are_singular(monkeypatch):
     machine = machine_from_graph(LADDERS[0], 4)
     assert len(calls) > 1
     assert max(offset_residuals(machine, compute_layout(machine)).values()) < 1e-3
+
+
+def test_separate_machines_sharing_a_split_gears_name_are_told_to_join_it():
+    # Parts named alike, A3a and A3b, each in its own machine: the axle
+    # joining them forgotten.
+    text = "A2-A3a A3a-B3a A2-B2 B2-B3a A3b-A4 A3b-B3b A4-B4 B3b-B4"
+    with pytest.raises(ValueError, match=r"join each on its axle: A3a\+A3b B3a\+B3b\."):
+        machine_from_graph(text, n_slots=4)
+    machine_from_graph(text + " A3a+A3b B3a+B3b", n_slots=4)
+    # Unlike names, no such advice.
+    with pytest.raises(ValueError, match=r"separate machines: A B; C D\.$"):
+        machine_from_graph("A-B C-D", n_slots=4)
+
+
+def test_a_placed_machine_keeps_its_places_and_writes_them_back():
+    """Every gear placed, as A@x,y: not laid out, and written back as
+    placed, the same machine read again."""
+    from braidpy.horn_gear.described import DescribedMachine
+    from braidpy.horn_gear.layout import compute_layout
+
+    text = "A-B B-C C-D D-A A@0,4 B@4,4 C@4,0 D@0,0"
+    machine = machine_from_graph(text, n_slots=4)
+    assert isinstance(machine, DescribedMachine)
+    assert compute_layout(machine) == {
+        "A": (0.0, 4.0),
+        "B": (4.0, 4.0),
+        "C": (4.0, 0.0),
+        "D": (0.0, 0.0),
+    }
+    written, slots = graph_of(machine)
+    assert written == text and slots == 4
+    again = machine_from_graph(written, n_slots=slots)
+    assert compute_layout(again) == compute_layout(machine)
+
+
+def test_a_placed_ring_is_the_ring_laid_out_where_it_is_the_same_shape():
+    """Four gears placed as a square, clockwise as the layout lays a ring:
+    the same contacts and loading as the ring laid out, and the same braid
+    read round it, at any turn of the square."""
+    import math
+
+    from braidpy.annulus_braid import solid_word
+    from braidpy.braid import Braid
+    from braidpy.horn_gear.word import annular_word
+
+    def braid(machine):
+        return Braid(solid_word(list(annular_word(machine).generators), 8), 8)
+
+    laid = machine_from_graph("A-B B-C C-D D-A", n_slots=4)
+    # Square to the axes, carriers come in line with the centre by symmetry.
+    for turned in (0.0, math.pi / 8, math.pi / 5):
+        places = " ".join(
+            f"{gear}@{2 * math.sqrt(2) * math.cos(turned + math.pi / 4 - i * math.pi / 2):.12f},"
+            f"{2 * math.sqrt(2) * math.sin(turned + math.pi / 4 - i * math.pi / 2):.12f}"
+            for i, gear in enumerate("ABCD")
+        )
+        placed = machine_from_graph("A-B B-C C-D D-A " + places, n_slots=4)
+        assert [(c.slot_a0, c.slot_b0) for c in placed.connections] == [
+            (c.slot_a0, c.slot_b0) for c in laid.connections
+        ]
+        assert placed.default_carriers() == laid.default_carriers()
+        assert braid(placed) == braid(laid)
+
+
+def test_a_split_gear_is_placed_at_any_of_its_parts():
+    from braidpy.horn_gear.layout import compute_layout
+
+    machine = machine_from_graph("A-B1 B2-C B1+B2 A@0,0 B2@4,0 C@8,0", n_slots=4)
+    layout = compute_layout(machine)
+    assert layout["B1"] == layout["B2"] == (4.0, 0.0)
+    assert graph_of(machine)[0].endswith("B1@4,0 C@8,0")
+
+
+@pytest.mark.parametrize(
+    "text, said",
+    [
+        ("A-B A@0,0", "Gear B is given no place"),
+        ("A-B B-C A@0,0", "Gears B C are given no place"),
+        ("A-B A@0,0 B@4,0 C@8,0", "meshes with no gear"),
+        ("A-B1 B2-C B1+B2 A@0,0 B1@4,0 B2@5,0 C@8,0", "different places"),
+        ("A-B A@0,0 A@1,1 B@4,0", "two places"),
+    ],
+)
+def test_places_given_wrongly_are_refused_saying_why(text, said):
+    with pytest.raises(ValueError, match=said):
+        machine_from_graph(text, n_slots=4)
+
+
+def test_a_place_too_small_to_write_is_written_as_zero():
+    machine = machine_from_graph("A-B A@0.00000001,-0.00000001 B@4,0", n_slots=4)
+    assert graph_of(machine)[0] == "A-B A@0,0 B@4,0"

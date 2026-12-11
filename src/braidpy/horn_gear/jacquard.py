@@ -34,7 +34,7 @@ is rejected when the machine is built.
 
 Because the programme decides where every bobbin goes, a bobbin's path need
 not come back on itself: there are no closed tracks here and no period, and
-:func:`~braidpy.horn_gear.tracks.compute_tracks` and its relatives say so
+:func:`~braidpy.horn_gear.tracks.slot_cycles` and its relatives say so
 rather than inventing one.  Thread the machine with :func:`notch_positions`
 and simulate the programme instead.
 
@@ -49,7 +49,7 @@ class already asks itself through
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from math import gcd, lcm
 from typing import Optional
 
@@ -88,7 +88,7 @@ def _parse_line(line: MaskLine, n_gears: int, where: str) -> tuple[bool, ...]:
     return bits
 
 
-def notch_positions(machine: JacquardLaceMachine) -> dict[int, tuple[str, int]]:
+def notch_positions(machine: BraidingMachine) -> dict[int, tuple[str, int]]:
     """One bobbin in every notch — the usual way a lace machine is threaded.
 
     A notch is shared by the two gears whose circles cut it, so there is one
@@ -107,7 +107,163 @@ def notch_positions(machine: JacquardLaceMachine) -> dict[int, tuple[str, int]]:
     }
 
 
-class JacquardLaceMachine(BraidingMachine):
+#: One step of a programme, as :class:`ProgrammedMachine` runs it: the gears
+#: that turn, each by a slot, +1 anticlockwise or −1 clockwise.
+ProgramPhase = Mapping[str, int]
+
+
+class ProgrammedMachine(BraidingMachine):
+    """A braiding machine whose gears are driven one by one, step by step,
+    and whose bobbins sit in **notches**, each cut where two gears' circles
+    meet, so that it belongs to both: the Jacquard lace machine
+    (:class:`JacquardLaceMachine`) and the hexagonal machines
+    (:mod:`~braidpy.horn_gear.hexagonal`).
+
+    A step turns some of the gears a slot each, either way. A bobbin in a
+    notch goes with whichever of its two gears turns, and ends the step on
+    that gear's slot, carried round; with neither, it stays where it is.
+    Two gears sharing a notch may not turn in one step: they would both
+    reach for its bobbin. A bobbin in a slot of one gear only goes with
+    that gear.
+
+    Args:
+        gears: The horn gears.
+        connections: The notches, one per contact of two gears.
+        phases: The programme, one :data:`ProgramPhase` a step.
+        axials: Optional cords the braid forms around.
+        threaded: The notches a bobbin is put in, by contact; every one if
+            None.
+
+    Raises:
+        JacquardProgramError: If the programme is empty, names a gear or a
+            notch the machine does not have, turns a gear by other than a
+            slot, or turns two gears that share a notch together.
+    """
+
+    #: The circles overlap, and a slot is the notch they cut between them.
+    gears_interpenetrate: bool = True
+
+    #: Bobbins go where the programme sends them, so their paths need not
+    #: close and the machine has no tracks or period to compute.
+    has_fixed_tracks: bool = False
+
+    def __init__(
+        self,
+        gears: list[HornGear],
+        connections: list[Connection],
+        phases: Sequence[ProgramPhase],
+        axials: Iterable[Axial] = (),
+        threaded: Optional[Sequence[int]] = None,
+    ) -> None:
+        super().__init__(gears, connections, axials)
+        #: The notches threaded, by contact; every one if None.
+        self.threaded = None if threaded is None else tuple(threaded)
+        if not phases:
+            raise JacquardProgramError("A programmed machine needs a programme.")
+        self._phases: list[dict[str, int]] = []
+        for index, turns in enumerate(phases):
+            turning = {name: int(turn) for name, turn in turns.items() if turn}
+            for name, turn in turning.items():
+                if name not in self.gears:
+                    raise JacquardProgramError(f"step {index}: no gear {name!r}.")
+                if turn not in (1, -1):
+                    raise JacquardProgramError(
+                        f"step {index}: gear {name!r} turns {turn} slots; a step "
+                        "turns a gear one slot, either way."
+                    )
+            for contact in self.connections:
+                a, b = contact.gear_a, contact.gear_b
+                if a in turning and b in turning:
+                    raise JacquardProgramError(
+                        f"step {index}: '{a}' and '{b}' turn together, but "
+                        "they share a notch and would fight over the bobbin "
+                        "in it."
+                    )
+            self._phases.append(turning)
+
+        # Turns per gear over one pass, and after each step within it, so
+        # rotation() is O(1) rather than a walk from t=0.
+        names = list(self.gears)
+        running = dict.fromkeys(names, 0)
+        self._prefix: list[dict[str, int]] = [dict(running)]
+        for turning in self._phases:
+            for name, turn in turning.items():
+                running[name] += turn
+            self._prefix.append(dict(running))
+        self._per_cycle = running
+
+    # ── How the gears are driven ──────────────────────────────────────────
+
+    def turning_gears(self, step: int) -> frozenset[str]:
+        """Gears turning in the step running from ``step`` to ``step + 1``."""
+        return frozenset(self._phases[step % len(self._phases)])
+
+    def riding_position(
+        self, pos: tuple[str, int], time: int, frac: float = 0.0
+    ) -> tuple[str, int]:
+        """Which gear carries a bobbin through this step — which may not be its own.
+
+        A bobbin in a notch is carried by the gear it goes with, which is
+        the one it *ends* the step on.  Drawing it on its own idle gear
+        instead would leave it still for the whole step and then jump it
+        across to the neighbour.  So it is :meth:`next_position`.
+        """
+        return self.next_position(pos, time)
+
+    def default_carriers(self) -> dict[int, tuple[str, int]]:
+        """Thread one bobbin into every notch, or into those threaded."""
+        notches = notch_positions(self)
+        if self.threaded is None:
+            return notches
+        return {k: notches[place] for k, place in enumerate(self.threaded)}
+
+    def next_position(self, pos: tuple[str, int], time: int) -> tuple[str, int]:
+        """Where a bobbin goes during the step from ``time`` to ``time + 1``.
+
+        In a notch, the notch's contact read as it stands now, before any
+        gear moves, the bobbin goes with the gear that turns, and ends on
+        that gear's slot; in a slot of one gear, it stays on it.
+
+        Args:
+            pos: Current (gear_name, slot_index).
+            time: Step being taken.
+
+        Returns:
+            The (gear_name, slot_index) the bobbin occupies afterwards.
+        """
+        gear_name, slot = pos
+        neighbor = self.neighbor_at_slot(gear_name, slot, time)
+        if neighbor is None:
+            return pos
+        turning = self._phases[time % len(self._phases)]
+        return neighbor if neighbor[0] in turning else pos
+
+    def rotation(self, gear_name: str, time: int) -> int:
+        """Signed slots turned through after ``time`` simulation steps."""
+        cycles, rest = divmod(time, len(self._phases))
+        return cycles * self._per_cycle[gear_name] + self._prefix[rest][gear_name]
+
+    def contact_period(self) -> int:
+        """Steps until the programme restarts *and* every gear is back square.
+
+        The programme repeats every ``steps_per_pass`` steps, but a gear only
+        looks the same again once its accumulated turns are a whole number of
+        revolutions, so the true period is a multiple of the programme length.
+        """
+        multiple = 1
+        for name, gear in self.gears.items():
+            net = self.rotation(name, self.steps_per_pass) % gear.n_slots
+            if net:
+                multiple = lcm(multiple, gear.n_slots // gcd(net, gear.n_slots))
+        return multiple * self.steps_per_pass
+
+    @property
+    def steps_per_pass(self) -> int:
+        """Simulation steps in one pass of the programme."""
+        return len(self._phases)
+
+
+class JacquardLaceMachine(ProgrammedMachine):
     """A braiding machine whose gears are driven individually by a programme.
 
     Args:
@@ -126,13 +282,6 @@ class JacquardLaceMachine(BraidingMachine):
             turns two neighbouring gears at once.
     """
 
-    #: The circles overlap, and a slot is the notch they cut between them.
-    gears_interpenetrate: bool = True
-
-    #: Carriers go where the programme sends them, so their paths need not
-    #: close and the machine has no tracks or period to compute.
-    has_fixed_tracks: bool = False
-
     def __init__(
         self,
         gears: list[HornGear],
@@ -141,16 +290,13 @@ class JacquardLaceMachine(BraidingMachine):
         axials: Iterable[Axial] = (),
         threaded: Optional[Sequence[int]] = None,
     ) -> None:
-        super().__init__(gears, connections, axials)
-        #: The notches threaded, by contact; every one if None.
-        self.threaded = None if threaded is None else tuple(threaded)
-
         if not program:
             raise JacquardProgramError("A Jacquard machine needs a programme.")
-
+        # The gears and their contacts first, for the checks below.
+        BraidingMachine.__init__(self, gears, connections, axials)
         names = list(self.gears)
         self.program: list[tuple[tuple[bool, ...], tuple[bool, ...]]] = []
-        phases: list[frozenset[str]] = []
+        phases: list[ProgramPhase] = []
 
         for index, entry in enumerate(program):
             if len(entry) != 2:
@@ -187,26 +333,12 @@ class JacquardLaceMachine(BraidingMachine):
                             f"'{b}' together, but they share a notch and would "
                             f"fight over the bobbin in it."
                         )
-                phases.append(enabled)
+                turns = {n: self.gears[n].direction for n in enabled}
+                phases.append(turns)
 
-        self._phases: list[frozenset[str]] = phases
-
-        # Turns per gear over one pass of the programme, and after each phase
-        # within it, so rotation() is O(1) rather than a walk from t=0.
-        self._per_cycle: dict[str, int] = {n: 0 for n in names}
-        self._prefix: list[dict[str, int]] = [dict(self._per_cycle)]
-        running = dict(self._per_cycle)
-        for turning in phases:
-            for name in turning:
-                running[name] += 1
-            self._prefix.append(dict(running))
-        self._per_cycle = running
+        super().__init__(gears, connections, phases, axials, threaded)
 
     # ── How the gears are driven ──────────────────────────────────────────
-
-    def turning_gears(self, step: int) -> frozenset[str]:
-        """Gears enabled for the phase running from ``step`` to ``step + 1``."""
-        return self._phases[step % len(self._phases)]
 
     def program_rows(self) -> list[tuple[str, tuple[bool, ...]]]:
         """The programme as punchcard rows, two per punched step."""
@@ -266,99 +398,6 @@ class JacquardLaceMachine(BraidingMachine):
             )
             for i, name in enumerate(cycles[0])
         }
-
-    def riding_position(
-        self, pos: tuple[str, int], time: int, frac: float = 0.0
-    ) -> tuple[str, int]:
-        """Which gear sweeps a bobbin through this step — which may not be its own.
-
-        A bobbin in a notch is swept by whichever of the two gears turns, so
-        the gear that moves it is the one it *ends* the step on.  Drawing it on
-        its own idle gear instead would leave it still for the whole step and
-        then jump it across to the neighbour.
-
-        All three cases fall out of :meth:`next_position`: the bobbin's own
-        gear when that turns, the receiving gear when the neighbour takes it,
-        and where it already is when nothing moves.
-        """
-        return self.next_position(pos, time)
-
-    def default_carriers(self) -> dict[int, tuple[str, int]]:
-        """Thread one bobbin into every notch, or into those threaded."""
-        notches = notch_positions(self)
-        if self.threaded is None:
-            return notches
-        return {k: notches[place] for k, place in enumerate(self.threaded)}
-
-    def next_position(self, pos: tuple[str, int], time: int) -> tuple[str, int]:
-        """Where a carrier goes during the step from ``time`` to ``time + 1``.
-
-        The gear circles interpenetrate, so a slot is the notch cut where two
-        of them overlap and **belongs to both gears at once**.  A bobbin
-        sitting in that notch is swept out by whichever of the two turns:
-
-        - its own gear turns → it stays on that gear, carried round to the
-          gear's other notch;
-        - its own gear is idle and the gear across the notch turns → that gear
-          takes it, and it rides on round to *that* gear's other notch;
-        - neither turns → it stays where it is.
-
-        Both turning at once would have the two gears fighting over the same
-        bobbin, which is why the mask is split into two lines and applied one
-        after the other; the constructor rejects a line that enables
-        neighbouring gears together.
-
-        Args:
-            pos: Current (gear_name, slot_index).
-            time: Step being taken.
-
-        Returns:
-            The (gear_name, slot_index) the carrier occupies afterwards.
-        """
-        gear_name, slot = pos
-        turning = self.turning_gears(time)
-
-        if gear_name in turning:
-            return pos  # swept round to this gear's other notch
-
-        # Idle gear: the neighbour sharing this notch may take the bobbin.
-        # Read the contact as it stands now, before either gear moves.
-        neighbor = self.neighbor_at_slot(gear_name, slot, time)
-        if neighbor is not None and neighbor[0] in turning:
-            return neighbor
-
-        return pos
-
-    def rotation(self, gear_name: str, time: int) -> int:
-        """Signed slots turned through after ``time`` simulation steps."""
-        cycles, rest = divmod(time, len(self._phases))
-        turns = cycles * self._per_cycle[gear_name] + self._prefix[rest][gear_name]
-        return self.gears[gear_name].direction * turns
-
-    def contact_period(self) -> int:
-        """Steps until the programme restarts *and* every gear is back square.
-
-        The programme repeats every ``steps_per_pass`` steps, but a gear only
-        looks the same again once its accumulated turns are a whole number of
-        revolutions, so the true period is a multiple of the programme length.
-        """
-        multiple = 1
-        for name, gear in self.gears.items():
-            net = self.rotation(name, self.steps_per_pass) % gear.n_slots
-            if net:
-                multiple = lcm(multiple, gear.n_slots // gcd(net, gear.n_slots))
-        return multiple * self.steps_per_pass
-
-    # ── Reading the programme ─────────────────────────────────────────────
-
-    @property
-    def steps_per_pass(self) -> int:
-        """Simulation steps in one pass of the programme — two per punched step.
-
-        The two mask lines are driven one after the other, so a punched step
-        takes two simulation steps.
-        """
-        return len(self._phases)
 
 
 def jacquard_lace_ring(

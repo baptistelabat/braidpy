@@ -59,6 +59,14 @@ The rest follows from the graph:
   say so, and otherwise as evenly spread as its slots allow, in the order
   the layout puts them, its first contact named at slot 0.
 
+A machine may also be **placed**: every gear's centre given, as
+``A@1.5,-2``, in the layout's units, where a gear of n slots is √n across
+its radius (:func:`~braidpy.horn_gear.layout.gear_radii`). Placed, it is not
+laid out: each contact is at the slot nearest the way its neighbour lies,
+as evenly spread as its slots allow, and a ring is not timed. Where gears
+that mesh do not touch, they mesh as written all the same. Every gear is
+placed, or none; a split gear's parts at one place, given at any of them.
+
 Where it feeds axial yarns is written as the places, ``B`` up a gear's
 spindle or ``A-B-C-D`` down the hole of a ring of gears
 (:func:`read_axials`); the carriers it starts with, if it is not to load
@@ -101,17 +109,26 @@ _GEAR = r"([A-Za-z0-9_]+)(?::(\d+))?"
 _PAIR = re.compile(rf"{_GEAR}-{_GEAR}")
 # The parts of a split gear, on one axle: B1+B2, or more.
 _AXLE = re.compile(rf"{_GEAR}(?:\+{_GEAR})+")
+# Where a gear's centre is, in the layout's units: A@1.5,-2.
+_NUMBER = r"-?\d+(?:\.\d*)?|-?\.\d+"
+_PLACE = re.compile(rf"([A-Za-z0-9_]+)@({_NUMBER}),({_NUMBER})")
 
 
 def _read(
     text: str,
-) -> tuple[list[tuple[str, str]], list[tuple[str, ...]], dict[str, int]]:
+) -> tuple[
+    list[tuple[str, str]],
+    list[tuple[str, ...]],
+    dict[str, int],
+    dict[str, tuple[float, float]],
+]:
     """The pairs of gears that mesh, in order; the gears split into parts on
-    one axle, each as its parts; and the gears given their own number of
-    slots."""
+    one axle, each as its parts; the gears given their own number of slots;
+    and the gears given their place."""
     pairs: list[tuple[str, str]] = []
     axles: list[tuple[str, ...]] = []
     slots: dict[str, int] = {}
+    places: dict[str, tuple[float, float]] = {}
 
     def given(gear: str, count: str | None) -> None:
         if count is None:
@@ -122,8 +139,17 @@ def _read(
             )
         slots[gear] = int(count)
 
+    # A place's comma is no separator: kept as a bar while the text is cut.
+    text = re.sub(rf"@({_NUMBER}),({_NUMBER})", r"@\1|\2", text)
     for token in re.split(r"[\s,;]+", text.strip()):
         if not token:
+            continue
+        place = _PLACE.fullmatch(token.replace("|", ","))
+        if place is not None:
+            name, x, y = place.groups()
+            if name in places:
+                raise ValueError(f"Gear {name} is given two places: give one.")
+            places[name] = (float(x), float(y))
             continue
         pair = _PAIR.fullmatch(token)
         axle = _AXLE.fullmatch(token)
@@ -147,11 +173,36 @@ def _read(
             raise ValueError(
                 f"Cannot read {token!r}: give two gears that mesh as A-B, a gear "
                 "with its own number of slots as A:6, the parts of a split gear "
-                "as B1+B2."
+                "as B1+B2, where a gear is as A@1.5,-2."
             )
     if not pairs:
         raise ValueError("Give the gears that mesh, as A-B B-C C-D D-A.")
-    return pairs, axles, slots
+    return pairs, axles, slots, places
+
+
+def _split_hint(components: list[set[str]]) -> str:
+    """For separate machines, the split gears they may have been meant to
+    share: gears of different machines whose names differ only by a last
+    letter, ``A3a`` and ``A3b``, written joined on their axle -- or
+    nothing, if no names are so."""
+    by_stem: dict[str, list[str]] = {}
+    for gears in components:
+        for gear in sorted(gears):
+            if "+" not in gear and re.fullmatch(r".*\d[A-Za-z]", gear):
+                by_stem.setdefault(gear[:-1], []).append(gear)
+    machine_of = {gear: k for k, gears in enumerate(components) for gear in gears}
+    axles = [
+        "+".join(parts)
+        for parts in by_stem.values()
+        if len({machine_of[part] for part in parts}) > 1
+    ]
+    if not axles:
+        return ""
+    return (
+        " If they are parts of split gears, join each on its axle: "
+        + " ".join(axles)
+        + "."
+    )
 
 
 def machine_from_graph(
@@ -163,7 +214,8 @@ def machine_from_graph(
         text: The pairs of gears that mesh, as ``A-B B-C``, separated by
             spaces, commas or semicolons; a gear's own number of slots as
             ``A:6``; a gear split into parts on one axle as ``B1+B2`` (or
-            more parts), each part a gear of its own in the pairs.
+            more parts), each part a gear of its own in the pairs; and,
+            for every gear or none, where its centre is, as ``A@1.5,-2``.
         n_slots: How many slots a gear, or a part, has when the text does
             not say.
         axials: Where it feeds axial yarns (:func:`read_axials`): none if
@@ -206,7 +258,7 @@ def _meshed(text: str, n_slots: int) -> BraidingMachine:
         ring_geometry,
     )
 
-    pairs, axles, own = _read(text)
+    pairs, axles, own, places = _read(text)
     named = list(dict.fromkeys(gear for pair in pairs for gear in pair))
     # Each gear's axle: its own, or the split gear it is a part of.
     axle_of = {gear: gear for gear in named}
@@ -238,9 +290,13 @@ def _meshed(text: str, n_slots: int) -> BraidingMachine:
             met.add((part, other))
         graph.add_edge(u, v)
     if not nx.is_connected(graph):
-        groups = [" ".join(sorted(part)) for part in nx.connected_components(graph)]
+        components = list(nx.connected_components(graph))
+        groups = [" ".join(sorted(part)) for part in components]
         raise ValueError(
-            "These gears make separate machines: " + "; ".join(groups) + "."
+            "These gears make separate machines: "
+            + "; ".join(groups)
+            + "."
+            + _split_hint(components)
         )
     colors = nx.bipartite.color(graph) if nx.is_bipartite(graph) else None
     if colors is None:
@@ -323,7 +379,12 @@ def _meshed(text: str, n_slots: int) -> BraidingMachine:
                 )
             phase[(a, b)] = phase[(b, a)] = tick / k
     solved_radii = False
-    if axles and nx.is_forest(graph):
+    placed = _placed(places, axle_of, named)
+    if placed is not None:
+        # Where the text puts them, each contact at the slot nearest its
+        # neighbour, whole slots or not: no layout, and no timing of a ring.
+        centers = placed
+    elif axles and nx.is_forest(graph):
         centers = _layout_bfs(
             sketch, directions=_interleaved(axles, meets, slots, axle_of)
         )
@@ -349,6 +410,8 @@ def _meshed(text: str, n_slots: int) -> BraidingMachine:
         )
         for a, b in pairs
     ]
+    if placed is not None:
+        return DescribedMachine(gears, connections, at, placed=True)
     if solved_radii:
         drawn = DescribedMachine(
             gears, connections, at, radii={g: radius[axle_of[g]] for g in named}
@@ -373,6 +436,40 @@ def _meshed(text: str, n_slots: int) -> BraidingMachine:
             {gear: radius[axle_of[gear]] for gear in named} if solved_radii else None
         ),
     )
+
+
+def _placed(
+    places: dict[str, tuple[float, float]],
+    axle_of: dict[str, str],
+    named: list[str],
+) -> dict[str, tuple[float, float]] | None:
+    """Each axle's centre as the text places it, a split gear's at any of
+    its parts; None if the text places no gear."""
+    if not places:
+        return None
+    for gear in places:
+        if gear not in axle_of:
+            raise ValueError(f"Gear {gear} is given a place but meshes with no gear.")
+    at: dict[str, tuple[float, float]] = {}
+    for gear, where in places.items():
+        axle = axle_of[gear]
+        if at.setdefault(axle, where) != where:
+            raise ValueError(
+                f"The parts of {axle} are given different places: they are on "
+                "one axle, so give it one."
+            )
+    unplaced = sorted({axle_of[g] for g in named} - set(at))
+    if unplaced:
+        which = (
+            f"Gears {' '.join(unplaced)} are"
+            if len(unplaced) > 1
+            else f"Gear {unplaced[0]} is"
+        )
+        raise ValueError(
+            f"{which} given no place: place every gear, or none for the layout "
+            "to place them."
+        )
+    return at
 
 
 def _banded(
@@ -663,10 +760,10 @@ def _interleaved(axles, meets, slots, axle_of):
 
 
 class DescribedMachine(BraidingMachine):
-    """A machine read from its graph with split gears: its gears placed as
-    the graph lays them out, each part of a split gear on its axle, at the
-    split gear's centre, where the layout of the parts alone would not put
-    them.
+    """A machine read from its graph with split gears, or placed: its gears
+    where the graph lays them out, or where it places them, each part of a
+    split gear on its axle, at the split gear's centre, where the layout of
+    the parts alone would not put them.
 
     In a ring of gears it carries their radii too, as the layout drew them
     to touch (:func:`~braidpy.horn_gear.layout.ring_geometry`).
@@ -677,6 +774,9 @@ class DescribedMachine(BraidingMachine):
         centers: Each gear's centre, at scale 1.
         radii: Each gear's radius at scale 1, where the convention's is not
             the one the geometry asks for; None to leave every gear to it.
+        placed: Whether the centres are the graph's own, given as
+            ``A@1.5,-2``, rather than laid out from it: written back so
+            (:func:`graph_of`).
     """
 
     # Its name before braidpy's code took American spelling.
@@ -689,9 +789,11 @@ class DescribedMachine(BraidingMachine):
         connections: list[Connection],
         centers: dict[str, tuple[float, float]],
         radii: dict[str, float] | None = None,
+        placed: bool = False,
     ) -> None:
         self.centers = dict(centers)
         self.radii = dict(radii) if radii else None
+        self.placed = placed
         super().__init__(gears, connections)
 
     def preferred_layout(
@@ -945,4 +1047,23 @@ def graph_of(machine: BraidingMachine) -> tuple[str, int]:
             x, y = centers[g.name]
             axles.setdefault((round(x, 6), round(y, 6)), []).append(g.name)
     together = ["+".join(parts) for parts in axles.values() if len(parts) > 1]
-    return " ".join(pairs + together), common
+    # Placed by its graph, its places too: an axle's at its first part.
+    places = []
+    if isinstance(machine, DescribedMachine) and machine.placed:
+        written: set[tuple[float, float]] = set()
+        for name, (x, y) in machine.centers.items():
+            if (x, y) not in written:
+                written.add((x, y))
+                places.append(f"{name}@{_number(x)},{_number(y)}")
+    return " ".join(pairs + together + places), common
+
+
+def _number(value: float) -> str:
+    """A place's coordinate, in decimals, as short as it is exact to
+    PLACE_DIGITS: 4, 1.5, -0.25."""
+    text = f"{value:.{PLACE_DIGITS}f}".rstrip("0").rstrip(".")
+    return "0" if text in ("", "-0") else text
+
+
+#: The decimals a gear's place is written to (:func:`graph_of`).
+PLACE_DIGITS = 4

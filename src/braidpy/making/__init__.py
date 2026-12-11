@@ -7,6 +7,7 @@
 braid back off what it made.  See ``docs/source/making.md``.
 
 - :mod:`braidpy.making.lace`: the Jacquard lace machine's punchcard;
+- :mod:`braidpy.making.hexagonal`: the hexagonal machines' grid and programmes;
 - :mod:`braidpy.making.disk`: moves on a kumihimo disk;
 - :mod:`braidpy.making.ashley`: a sinnet on Ashley's stand, by searching.
 """
@@ -61,6 +62,43 @@ def _passes(source: str, repeats: int) -> int:
     return max(cycles.low, min(repeats, cycles.high))
 
 
+def _bundled(info: Mapping[str, Any]) -> dict[str, Any] | None:
+    """A cable whose bundles are laid side by side (the card's ``cabled``,
+    :func:`braidpy.cabling.find_cabling`), made as its outer braid on a
+    kumihimo disk, each bobbin wound with its bundle's yarns together: far
+    fewer bobbins and moves than a strand a bobbin.  None for a braid that
+    is no such cable, or too large for the disks.
+
+    Returns:
+        Braid Studio's description of the outer braid's disk braid, its
+        moves, and how many yarns each bobbin is wound with, by the strand
+        of the outer braid it starts as.
+    """
+    from braidpy.braid import Braid
+    from braidpy.braidword import parse_word
+    from braidpy.making.disk import disk_moves
+    from braidpy.pure_braid import repeating_unit
+    from braidpy.web._settings import DISK_SLOTS
+
+    cabled = info.get("cabled")
+    if not cabled or not cabled.get("laid"):
+        return None
+    word = parse_word(cabled["outer"])
+    if not word:
+        return None
+    n = int(cabled["n"])
+    unit = repeating_unit(word)
+    slots = next((s for s in DISK_SLOTS if 2 * n + 2 <= s), None)
+    if slots is None:
+        return None
+    moves = disk_moves(Braid(unit, n).shortened(), slots)
+    return {
+        "spec": {**moves.spec(), "cycles": _passes("mobidai", len(word) // len(unit))},
+        "moves": moves.text(),
+        "yarns": [int(k) for k in cabled["sizes"]],
+    }
+
+
 def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
     """What Braid Studio shows of the other ways of making the braid it
     made: its repeating unit as moves on a kumihimo disk, and as a lace
@@ -77,6 +115,8 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
         makes the braid as a tube — for a braid made round a core, its
         strands going round across the ring's seam, its card's unit the
         shortest stretch that, repeated, makes it (:func:`_tube_card`).
+        ``bundled``, for a cable whose bundles are laid: its outer braid on
+        a disk, each bobbin wound with its bundle's yarns (:func:`_bundled`).
         Empty for a braid with no braid word, or too long.
     """
     from braidpy.making.disk import disk_moves
@@ -100,6 +140,9 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
             "spec": {**moves.spec(), "cycles": _passes("mobidai", repeats)},
             "moves": moves.text(),
         }
+    bundled = _bundled(info)
+    if bundled is not None:
+        shown["bundled"] = bundled
     tube = _tube_card(info)
     if tube is not None:
         card, repeats = tube

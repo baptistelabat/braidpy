@@ -47,7 +47,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional, cast
 
-from braidpy.web import disks, machines, weaves, words
+from braidpy.web import cables, disks, machines, weaves, words
 from braidpy.web._info import _KIND_LATER, _kind
 from braidpy.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.web._settings import COLORS, OWN
@@ -84,7 +84,13 @@ __all__ = [
 
 # What can be made, in the order the page offers it: each source's
 # catalogue entry, and what builds it.
-_SOURCES = {**words.SOURCES, **disks.SOURCES, **machines.SOURCES, **weaves.SOURCES}
+_SOURCES = {
+    **words.SOURCES,
+    **cables.SOURCES,
+    **disks.SOURCES,
+    **machines.SOURCES,
+    **weaves.SOURCES,
+}
 
 
 def catalog() -> dict[str, Source]:

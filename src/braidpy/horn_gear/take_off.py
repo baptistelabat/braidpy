@@ -92,6 +92,7 @@ def carrier_trajectories(
     carrier_positions: Optional[dict[CarrierId, Position]] = None,
     n_substeps: int = 12,
     scale: float = 1.0,
+    late: float = 0.0,
 ) -> CarrierTrajectories:
     """Follow every carrier through ``n_steps`` steps of the machine.
 
@@ -105,6 +106,9 @@ def carrier_trajectories(
         carrier_positions: The loading; the machine's own if None.
         n_substeps: Samples per step.
         scale: Layout scale.
+        late: How late each sample is taken, as a share of a sample: 0 at
+            each step's start and so on; a half, between, at no moment the
+            machine's symmetry puts carriers in line.
 
     Returns:
         The sampled trajectories, ``n_steps * n_substeps + 1`` samples long.
@@ -132,7 +136,7 @@ def carrier_trajectories(
     for state in history:
         last = state.time == n_steps
         for k in range(1 if last else n_substeps):
-            frac = k / n_substeps
+            frac = (k + late) / n_substeps
             times.append(state.time + frac)
             for c in state.carriers:
                 xy[c.carrier_id].append(

@@ -8,6 +8,7 @@
 import { attachDiagram } from "./diagram.js";
 import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
+import { attachGears } from "./gears.js";
 import { $ } from "./page.js";
 import { submit } from "./workers.js";
 
@@ -60,6 +61,59 @@ const FIELDS = {
     },
     { name: "n_strands", label: "How many", kind: "number", min: 2, max: 32 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+  ],
+  // A braid of braids (braidpy.web.cables): every strand of a braid word a
+  // bundle, laid, twisted or braided inside.
+  cabled: [
+    {
+      name: "word",
+      label: "Braid word of the bundles",
+      kind: "textarea",
+      hint: "The braid the bundles make, as a braid word: 1 -2 is a plait of three bundles.",
+    },
+    { name: "n_strands", label: "How many", kind: "number", min: 2, max: 16 },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    {
+      name: "sizes",
+      label: "Strands in each bundle",
+      kind: "text",
+      hint: "2 for every bundle, or one number each, as 1 3 1: a strand alone, or a bundle of up to 6.",
+    },
+    {
+      name: "inside",
+      label: "Inside each bundle",
+      kind: "choice",
+      choices: [
+        ["laid", "Side by side"],
+        ["twisted", "Twisted"],
+        ["braided", "Braided"],
+      ],
+    },
+    {
+      name: "half_turns",
+      label: "Half turns each repeat",
+      kind: "number",
+      min: -12,
+      max: 12,
+      hint: "How far a twisted bundle turns each repeat, the other way below 0: a pair's single crossing is a half turn.",
+    },
+    {
+      name: "inner",
+      label: "Braid word inside",
+      kind: "text",
+      hint: "A braided bundle's own braid word each repeat, on its own strands; a bundle too small for it is laid.",
+    },
+    {
+      name: "where",
+      label: "Made",
+      kind: "choice",
+      choices: [
+        ["each", "Through every repeat"],
+        ["start", "All at the start"],
+        ["end", "All at the end"],
+      ],
+      hint: "The same braid wherever the inside is made, slid along its bundles; the yarns show where.",
+    },
   ],
   kumihimo: [
     {
@@ -181,7 +235,7 @@ const FIELDS = {
       label: "Gears that mesh",
       kind: "textarea",
       custom: true,
-      hint: "Each pair of gears that mesh, as A-B: A-B B-C C-D D-A is four gears in a ring. A gear with its own number of slots is written A:6 wherever it is named. A split gear is written as its parts, each meshing with its own neighbours, joined on their axle: A-B1 B2-C B1+B2 is two plaits side by side, B split in two; a gear may be split in more parts, as H1+H2+H3. Neighbours turn opposite ways, so a ring of an odd number of gears cannot turn. Starts from the machine chosen before.",
+      hint: "Each pair of gears that mesh, as A-B: A-B B-C C-D D-A is four gears in a ring. A gear with its own number of slots is written A:6 wherever it is named. A split gear is written as its parts, each meshing with its own neighbours, joined on their axle: A-B1 B2-C B1+B2 is two plaits side by side, B split in two; a gear may be split in more parts, as H1+H2+H3. Neighbours turn opposite ways, so a ring of an odd number of gears cannot turn. Every gear may be placed, as A@1.5,-2, a gear of n slots √n across its radius: the machine is then kept as placed, each contact where its neighbour lies. Starts from the machine chosen before.",
     },
     { name: "n_slots", label: "Slots per gear", kind: "number", min: 2, max: 24, custom: true },
     {
@@ -217,6 +271,43 @@ const FIELDS = {
     },
     CORE,
     { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24 },
+  ],
+  hexagonal: [
+    { name: "name", label: "Hexagonal machine", kind: "entries" },
+    {
+      name: "radius",
+      label: "Gears from the middle",
+      kind: "number",
+      min: 1,
+      max: 4,
+      custom: true,
+      hint: "The gears from the middle one to an edge of the hexagon: 1 is 7 gears, 2 is 19, 3 is 37, 4 is 61. Each gear has six slots, one facing each neighbour, and its circle cuts theirs: where two circles overlap is a notch, shared by both.",
+    },
+    {
+      name: "switches",
+      label: "Switches",
+      kind: "choice",
+      custom: true,
+      choices: [
+        ["no", "None: a notch's bobbin goes with whichever gear turns"],
+        ["yes", "A switch between each two neighbours and on each edge slot: a rotor of two slots"],
+      ],
+      hint: "Without switches, as a lace machine, two neighbours may not turn in one step: they would both reach for the bobbin they share. With switches, as the 3D hexagonal braiding machine of RWTH Aachen and Herzog (7 gears, 30 switches), a rotor of two slots stands between each two neighbours: each notch is then a gear's and a rotor's, neighbours may turn together, and a rotor's half turn takes a bobbin across to the other gear.",
+    },
+    {
+      name: "program",
+      label: "Programme",
+      kind: "textarea",
+      custom: true,
+      hint: "A line a step, or steps with / between: a character a gear, row by row from the top, + turning a slot anticlockwise, - clockwise, . not. With switches, then | and a character a rotor, the same: those between neighbours first, then those on the edge. A gear and a rotor that meet may not turn in one step. Change it to make your own: the one chosen stays as it is.",
+    },
+    {
+      name: "carriers",
+      label: "Bobbins",
+      kind: "text",
+      hint: "Each as gear:slot. A bobbin sits in a notch, where two circles overlap: click one on the machine to put a bobbin in it or take it off. The programme turns the gears; bobbins that meet stop the braiding there.",
+    },
+    { name: "cycles", label: "Passes of the programme", kind: "number", min: 1, max: 24 },
   ],
   weave: [
     { name: "name", label: "Shape", kind: "entries" },
@@ -258,7 +349,7 @@ export function setCatalog(value) {
 // Sources left out of the "Made by" menu for now.
 export const UNLISTED = new Set(["kumihimo"]);
 // Sources whose catalogued braids always show what they are made of.
-const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace"]);
+const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace", "hexagonal"]);
 
 // A catalogued braid's own settings where not its source's (its cycles).
 export function entryDefaults(source, name) {
@@ -396,7 +487,8 @@ export function renderFields(source, values = {}) {
   if (source === "mobidai" || source === "sinnet") attachEditor(source, holder);
   if (source === "shape") attachShape(holder);
   if (source === "word") attachDiagram(holder);
-  if (source === "machine" || source === "lace") attachMachine(holder);
+  if (source === "machine") attachGears(holder);
+  if (source === "machine" || source === "lace" || source === "hexagonal") attachMachine(holder);
   if (about.examples) attachExamples(source, about.examples, holder);
 }
 

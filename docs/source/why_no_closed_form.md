@@ -172,6 +172,10 @@ wrong for exactly the reason above: the close approach is between points at
 equal-height figure says the clearance is 0.40 of a diameter when it is really
 0.27. `closest_approach` compares every pair of heights.
 
+Which braids are uniform, as braid words, and the wider family whose
+strands follow one track unevenly spaced, with the same bound, are in
+[Braids of one track](one_track_braids.md).
+
 ### 3.1 A laid rope
 
 *n* strands winding together, no crossings. Each strand is a helix, so the
@@ -179,6 +183,8 @@ family has one parameter — the radius — and symmetry says which strands touc
 without anyone having to search for it. Because the strands are one curve
 repeated, their separation reduces to a single variable and the clearance is
 exact.
+
+{studio}`Open a laid rope in Braid Studio <laid_rope>`.
 
 What it does not reduce to is a formula. Locating the minimum of that
 clearance means solving a transcendental equation, so `lay_radius` bisects on
@@ -192,6 +198,8 @@ equation that has no closed-form root, and the figures.
 ### 3.2 The classic three-strand flat braid
 
 Given as equations rather than derived here:
+
+{studio}`Open the flat braid in Braid Studio <plait>`.
 
 > x_k(z) = A sin(2πz/P − 2πk/3)  
 > y_k(z) = H sin(4πz/P − 4πk/3)

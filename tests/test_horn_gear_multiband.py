@@ -30,7 +30,7 @@ from braidpy.horn_gear.multiband import (
     twin_plait,
 )
 from braidpy.horn_gear.simulation import simulate
-from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+from braidpy.horn_gear.tracks import simulation_period, slot_cycles
 from braidpy.utils import PALETTE
 
 
@@ -53,7 +53,7 @@ def test_no_track_leaves_its_band():
     """A half meets only its own band's neighbour, so the three bands never
     exchange a carrier."""
     machine = multiband_10_15_10()
-    tracks = compute_tracks(machine)
+    tracks = slot_cycles(machine)
     for track in tracks:
         assert len({machine.band_of(gear) for gear, _ in track}) == 1
     assert {machine.band_of(gear) for track in tracks for gear, _ in track} == {0, 1, 2}
@@ -225,7 +225,7 @@ def test_the_smallest_multiband_braids_two_plaits():
     assert first_band.count(True) == first_band.count(False) == 3
     assert simulation_period(machine) == 6
     simulate(machine, 6, loading)
-    for track in compute_tracks(machine):
+    for track in slot_cycles(machine):
         assert {gear in ("G0", "G1a") for gear, _ in track} in ({True}, {False})
 
 
@@ -236,34 +236,52 @@ def test_the_whole_machine_and_the_smallest_are_in_braid_studio():
         assert CATALOG[name].make().total_slots() in (12, 86)
 
 
-def test_each_band_is_drawn_in_one_color():
-    """The bands braid together to one fell; a colour for each tells them
-    apart in the braid: 10, 15 and 10 carriers in three colours, and a band
-    shown alone in the colour it has in the whole machine."""
-    from collections import Counter
+def _shades(machine, colors):
+    """Each band's colours, carriers in order, and the shades
+    bundle_colors gives a band of that many."""
+    from braidpy.utils import bundle_colors
 
+    bands: dict[int, list[str]] = {}
+    for k, (gear, _) in sorted(machine.default_carriers().items()):
+        bands.setdefault(machine.band_of(gear) or 0, []).append(colors[k])
+    sizes = [len(bands.get(b, [])) for b in range(max(bands) + 1)]
+    shades = bundle_colors(sizes)
+    first = [sum(sizes[:b]) for b in range(len(sizes))]
+    return {
+        b: (got, shades[first[b] : first[b] + len(got)]) for b, got in bands.items()
+    }
+
+
+def test_each_band_is_drawn_in_shades_of_one_color():
+    """The bands braid together to one fell; each in shades of its own
+    colour, as a cable's bundles, tells them apart in the braid, and its
+    carriers from each other: 10, 15 and 10 carriers, every one its own
+    shade; a band shown alone in the shades it has in the whole machine."""
     whole = multiband_10_15_10()
     colors = whole.carrier_colors()
-    assert sorted(Counter(colors.values()).values()) == [10, 10, 15]
-    for k, (gear, _) in whole.default_carriers().items():
-        assert colors[k] == PALETTE[whole.band_of(gear)]
+    bands = _shades(whole, colors)
+    assert sorted(len(got) for got, _ in bands.values()) == [10, 10, 15]
+    for b, (got, expected) in bands.items():
+        assert got == expected
+        assert got[0] == PALETTE[b]
+        assert len(set(got)) == len(got)
     alone = multiband_band(1)
-    assert set(alone.carrier_colors().values()) == {PALETTE[1]}
-    assert sorted(Counter(twin_plait().carrier_colors().values()).values()) == [3, 3]
+    assert set(alone.carrier_colors().values()) <= set(bands[1][1])
+    twin = twin_plait()
+    assert all(
+        got == expected
+        for got, expected in _shades(twin, twin.carrier_colors()).values()
+    )
 
 
 def test_braid_studio_draws_the_bands_in_their_colors():
-    from collections import Counter
-
+    from braidpy.utils import bundle_colors
     from braidpy.web import build
 
     made = build(
         {"source": "machine", "name": "twin_plait", "cycles": 1}, tighten=False
     )
-    assert Counter(s["colour"] for s in made["strands"]) == {
-        PALETTE[0]: 3,
-        PALETTE[1]: 3,
-    }
+    assert sorted(s["colour"] for s in made["strands"]) == sorted(bundle_colors([3, 3]))
 
 
 def test_an_ordinary_machine_leaves_its_colors_to_the_palette():

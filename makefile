@@ -1,4 +1,4 @@
-.PHONY: help install-uv docs doc-deploy release studio studio-serve studio-test duplicates test test-all test-changed
+.PHONY: help install-uv docs docs-screenshots doc-deploy release studio studio-serve studio-test duplicates test test-all test-changed
 .DEFAULT_GOAL := help
 
 # Define the version of uv you want to install
@@ -91,7 +91,11 @@ coverage: ## Launch coverage test
 	coverage html --omit="*/test*"
 
 docs: ## Build the documentation in docs/build/html (Sphinx, from the dev group)
+	@python3 web/docs_screenshots.py --check | tail -n 1
 	cd docs && uv run make html
+
+docs-screenshots: studio ## Take the documentation's pictures of Braid Studio again (docs/screenshots.toml)
+	uv run --with playwright python web/docs_screenshots.py
 
 doc-deploy: docs ## Publish a release's docs by hand, from main, under its tag (CI does it when tagged)
 	@branch=$$(git rev-parse --abbrev-ref HEAD); \

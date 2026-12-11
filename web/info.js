@@ -40,6 +40,17 @@ export function describe(result, seconds) {
     // Pure, and trivial with any one strand out, as the Borromean rings.
     ["Brunnian", info.brunnian === undefined ? undefined : info.brunnian ? "yes" : "no"],
     [
+      // Every strand doing what its neighbour did a fraction of a period
+      // before: one curve at even phases, which no period shorter than a
+      // yarn per strand can hold (braidpy.one_track).
+      "Uniform",
+      info.uniform === undefined
+        ? undefined
+        : info.uniform
+          ? `yes: period at least ${info.n_strands} yarns`
+          : "no",
+    ],
+    [
       // Which of periodic, reducible or pseudo-Anosov it is
       // (Nielsen–Thurston); null when the search was too long.
       "Kind",
@@ -55,13 +66,13 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
+    // Braids side by side, on strands that never cross: a split braid.
     [
-      "Closed up",
-      info.components === undefined
-        ? undefined
-        : info.components === 1
-          ? "a knot"
-          : `a link of ${info.components} pieces`,
+      "Splits",
+      info.split &&
+        `into ${info.split.length} parts that never cross: strands ${info.split
+          .map((group) => group.join(" "))
+          .join(" | ")}`,
     ],
     [
       "Normal form",
@@ -69,6 +80,17 @@ export function describe(result, seconds) {
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
     ["Full twists", info.garside && info.garside.full_twists],
+    // Each strand of another braid made a bundle (braidpy.cabling): the
+    // braid of the bundles, to make on its own, and what runs inside each.
+    ["Cabled", info.cabled && cabledText(info.cabled)],
+    ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
+    // Its bundles together only read from another point of the braid: the
+    // crossings to start after (braidpy.cabling.Cabling.start).
+    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    [
+      "Inner braids",
+      info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
+    ],
     ["Word", info.word, { layout: "row" }],
     ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
@@ -97,7 +119,7 @@ export function describe(result, seconds) {
       element.textContent = text;
       element.title = text;
       detail.append(element);
-      if (code.layout) detail.append(wordActions(text, code.layout, info.n_strands));
+      if (code.layout) detail.append(wordActions(text, code.layout, code.strands ?? info.n_strands));
     } else {
       detail.textContent = value;
     }
@@ -224,6 +246,24 @@ export function showMaking(making) {
     );
   }
 
+  // A cable of bundles laid side by side: its outer braid, each bobbin
+  // wound with its bundle's yarns together (braidpy.making._bundled).
+  if (making.bundled) {
+    const bundled = making.bundled;
+    const moves = bundled.moves.split(", ").length;
+    const yarns = bundled.yarns;
+    const alike = yarns.every((k) => k === yarns[0]);
+    item(
+      link("Kumihimo disk, yarns wound together", bundled.spec),
+      muted(
+        alike
+          ? ` ${yarns.length} bobbins, each wound with ${yarns[0]} yarns, ${moves} moves a repeat `
+          : ` ${yarns.length} bobbins, wound with ${yarns.join(" ")} yarns, ${moves} moves a repeat `,
+      ),
+      small("Copy moves", (button) => copyText(bundled.moves, button)),
+    );
+  }
+
   const sinnet = item(
     document.createTextNode("Ashley's stand "),
     small("Find a sinnet", (button) => {
@@ -284,6 +324,16 @@ export function showMaking(making) {
 
 // A braid's own word, to make again as a braid word — the same braid — or
 // to copy.
+// A cable in words: its outer braid's strands, each made of how many,
+// side by side or braided inside.
+function cabledText({ n, sizes, laid, inside }) {
+  const alike = sizes.every((k) => k === sizes[0]);
+  const how = { laid: "side by side", twisted: "twisted", braided: "braided" }[inside ?? (laid ? "laid" : "braided")];
+  return alike
+    ? `${n} strands, each made of ${sizes[0]} ${how}`
+    : `${n} strands, made of ${sizes.join(" ")} ${how}`;
+}
+
 function wordActions(word, layout, strands) {
   const actions = document.createElement("span");
   actions.className = "actions";
