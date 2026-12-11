@@ -244,7 +244,10 @@ It comes in two kinds, as RWTH Aachen's Institut für Textiltechnik built it:
 Both are a {class}`~braidpy.horn_gear.jacquard.ProgrammedMachine`, as the
 lace machine now is: a step is the gears and rotors turning, each a slot
 either way. `HexagonalMachine(radius, program, switches)` makes one, and
-`machine_catalog.HEXAGONAL` lists the examples. Braid Studio makes them
+`machine_catalog.HEXAGONAL` lists the examples, seven gears each:
+`examples/demo_hexagonal.py` runs the same programmes on 19 and 37 gears. They
+show the machines working, not braids worth their size: finding the
+programme that makes a given braid on them is not done yet. Braid Studio makes them
 under *Hexagonal braiding machine*, drawn from above, rotors and all, to
 thread by hand and turned by the handle as any machine; **Your own
 programme…** takes the gears from the middle to an edge (1 to 4: 7 to 61
