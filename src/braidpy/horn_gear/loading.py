@@ -327,14 +327,14 @@ def load_carriers(machine: BraidingMachine) -> dict[CarrierId, Position]:
     Raises:
         RuntimeError: If not even one carrier can be placed.
     """
-    from .tracks import compute_tracks, simulation_period
+    from .tracks import simulation_period, slot_cycles
 
     period = simulation_period(machine)
 
     # A gear with no carrier does no braiding, so a loading that leaves one
     # bare is rejected here even though it collides with nothing — the exact
     # search below spreads the same number of carriers over every gear.
-    for positions in _alternating_loadings(machine, compute_tracks(machine), period):
+    for positions in _alternating_loadings(machine, slot_cycles(machine), period):
         occupied = {gear for gear, _ in positions.values()}
         if len(occupied) == len(machine.gears) and _is_collision_free(
             machine, positions, period

@@ -476,7 +476,7 @@ def test_two_split_gears_may_mesh_once_for_each_pairing_of_their_parts():
     """
     from braidpy.horn_gear.loading import load_carriers
     from braidpy.horn_gear.simulation import simulate
-    from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+    from braidpy.horn_gear.tracks import simulation_period, slot_cycles
 
     machine = machine_from_graph("A1-B1 A2-B2 A1+A2 B1+B2", n_slots=4)
     assert sorted(machine.gears) == ["A1", "A2", "B1", "B2"]
@@ -488,7 +488,7 @@ def test_two_split_gears_may_mesh_once_for_each_pairing_of_their_parts():
 
     # Every track stays within one band: two gears meeting at one contact
     # shuttle a carrier between one pair of slots, so there are eight of them.
-    tracks = compute_tracks(machine)
+    tracks = slot_cycles(machine)
     assert sorted(len(t) for t in tracks) == [2] * 8
     for track in tracks:
         gears = {gear for gear, _ in track}

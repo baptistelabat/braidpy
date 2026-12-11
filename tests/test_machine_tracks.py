@@ -69,27 +69,27 @@ def test_a_machine_driven_by_a_programme_has_no_tracks():
     assert "tracks" not in made["timeline"]
 
 
-def test_shared_tracks_count_a_path_once_with_its_carriers_phases():
-    """compute_tracks follows every slot from step 0 and counts a path
-    entered at another time as another track: three for the plait's one
+def test_tracks_count_a_path_once_with_its_carriers_phases():
+    """slot_cycles follows every slot from step 0 and counts a path
+    entered at another time as another cycle: three for the plait's one
     figure of eight, twelve for the three-band machine.  Grouping the
     carriers by the points they pass gives one and three, and says where
     along it each carrier is."""
     from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4
     from braidpy.horn_gear.multiband import multiband_10_15_10
-    from braidpy.horn_gear.tracks import compute_tracks, shared_tracks
+    from braidpy.horn_gear.tracks import slot_cycles, tracks
 
     plait = flat_braid_3()
-    assert len(compute_tracks(plait)) == 3
-    (track,) = shared_tracks(plait)
+    assert len(slot_cycles(plait)) == 3
+    (track,) = tracks(plait)
     assert track.uniform and track.phases == (0, 1, 2) and track.n_steps == 6
-    (uneven,) = shared_tracks(flat_braid_4())
+    (uneven,) = tracks(flat_braid_4())
     assert not uneven.uniform and (uneven.n_phases, uneven.phases) == (8, (0, 2, 5, 7))
     bands = multiband_10_15_10()
-    assert len(compute_tracks(bands)) == 12
-    assert [len(t.carriers) for t in shared_tracks(bands)] == [10, 15, 10]
+    assert len(slot_cycles(bands)) == 12
+    assert [len(t.carriers) for t in tracks(bands)] == [10, 15, 10]
     tubular = CATALOG["tubular_8"].make()
-    assert [len(t.carriers) for t in shared_tracks(tubular)] == [4, 4]
+    assert [len(t.carriers) for t in tracks(tubular)] == [4, 4]
 
 
 def test_a_flat_machine_s_track_is_its_braid_s():
@@ -99,14 +99,31 @@ def test_a_flat_machine_s_track_is_its_braid_s():
     from braidpy.braid import Braid
     from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4, flat_braid_9
     from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.tracks import shared_tracks
+    from braidpy.horn_gear.tracks import tracks
     from braidpy.horn_gear.word import flat_word
     from braidpy.one_track import uniform_root
 
     for make in (flat_braid_3, flat_braid_4, flat_braid_9):
         machine = make()
         carriers = machine.default_carriers()
-        (track,) = shared_tracks(machine, carriers)
+        (track,) = tracks(machine, carriers)
         word = flat_word(machine, carriers, n_steps=state_period(machine, carriers))
         root = uniform_root(Braid(tuple(word), len(carriers)))
         assert (root is not None) == track.uniform, make.__name__
+
+
+def test_slot_cycles_answer_to_their_old_names_warning():
+    import pytest
+
+    from braidpy import horn_gear
+    from braidpy.horn_gear import tracks
+
+    for module, old, new in (
+        (tracks, "compute_tracks", "slot_cycles"),
+        (tracks, "compute_track", "slot_cycle"),
+        (tracks, "tracks_summary", "slot_cycles_summary"),
+        (horn_gear, "compute_tracks", "slot_cycles"),
+        (horn_gear, "compute_track", "slot_cycle"),
+    ):
+        with pytest.warns(DeprecationWarning, match=new):
+            assert getattr(module, old) is getattr(tracks, new)

@@ -52,10 +52,10 @@ from braidpy.horn_gear.simulation import (
 from braidpy.horn_gear.tracks import (
     NoFixedTracks,
     circulation,
-    compute_tracks,
     ring_order,
     simulation_period,
-    tracks_summary,
+    slot_cycles,
+    slot_cycles_summary,
     walk,
 )
 from braidpy.horn_gear.visualization import animate, visualize_machine
@@ -116,15 +116,15 @@ def test_layout_two_gears():
 
 def test_tracks_cover_all_slots():
     m = tubular_braid_8()
-    tracks = compute_tracks(m)
-    summary = tracks_summary(tracks)
+    tracks = slot_cycles(m)
+    summary = slot_cycles_summary(tracks)
     assert summary["total_positions"] == m.total_slots()
 
 
 def test_tracks_flat_braid_4():
     m = flat_braid_4(n_slots=4)
-    tracks = compute_tracks(m)
-    # Each track must be non-empty and closed (we check closure via compute_track)
+    tracks = slot_cycles(m)
+    # Each track must be non-empty and closed (we check closure via slot_cycle)
     for t in tracks:
         assert len(t) > 0
     assert sum(len(t) for t in tracks) == m.total_slots()
@@ -132,20 +132,20 @@ def test_tracks_flat_braid_4():
 
 def test_tracks_tubular_16():
     m = tubular_braid_16()
-    tracks = compute_tracks(m)
-    summary = tracks_summary(tracks)
+    tracks = slot_cycles(m)
+    summary = slot_cycles_summary(tracks)
     assert summary["total_positions"] == m.total_slots()
 
 
 def test_tracks_diamond():
     m = diamond_braid()
-    tracks = compute_tracks(m)
+    tracks = slot_cycles(m)
     assert sum(len(t) for t in tracks) == m.total_slots()
 
 
 def test_tracks_mixed_gear():
     m = mixed_gear_machine()
-    tracks = compute_tracks(m)
+    tracks = slot_cycles(m)
     assert sum(len(t) for t in tracks) == m.total_slots()
 
 
@@ -184,7 +184,7 @@ def test_simplest_machine():
     assert len(m.gears) == 2
     assert len(m.connections) == 1
 
-    tracks = compute_tracks(m)
+    tracks = slot_cycles(m)
     assert len(tracks) == 3
     assert all(len(t) == 2 for t in tracks)
 
@@ -223,7 +223,7 @@ def test_carriers_follow_tracks():
     """
     for factory in [flat_braid_4, flat_braid_9, tubular_braid_8, tubular_braid_12]:
         m = factory()
-        tracks = compute_tracks(m)
+        tracks = slot_cycles(m)
         track_positions = {pos for track in tracks for pos in track}
 
         cp = load_carriers(m)
@@ -386,7 +386,7 @@ def test_odd_end_gears_fuse_the_flat_braid_into_one_track(n_end, expected_slots)
     m = flat_braid_9(n_end=n_end)
     assert m.total_slots() == expected_slots
 
-    tracks = compute_tracks(m)
+    tracks = slot_cycles(m)
     assert len(tracks) == 1
     assert len(tracks[0]) == expected_slots
 
@@ -395,7 +395,7 @@ def test_odd_end_gears_fuse_the_flat_braid_into_one_track(n_end, expected_slots)
 def test_even_end_gears_leave_the_flat_braid_split(n_end, expected_tracks):
     """Even end gears return the carrier to its own strand, so tracks stay separate."""
     m = flat_braid_9(n_end=n_end)
-    assert len(compute_tracks(m)) == expected_tracks
+    assert len(slot_cycles(m)) == expected_tracks
 
 
 def test_tracks_may_overlap_when_carriers_pass_at_different_times():
@@ -407,7 +407,7 @@ def test_tracks_may_overlap_when_carriers_pass_at_different_times():
     in one slot.
     """
     m = flat_braid_9(n_end=8)
-    tracks = compute_tracks(m)
+    tracks = slot_cycles(m)
     assert sum(len(t) for t in tracks) > m.total_slots()
 
     cp = load_carriers(m)
@@ -496,7 +496,7 @@ def test_axials_do_not_disturb_the_simulation(factory):
         axials=[Axial("probe", ("A",))],
     )
     assert load_carriers(cored) == load_carriers(m)
-    assert compute_tracks(cored) == compute_tracks(m)
+    assert slot_cycles(cored) == slot_cycles(m)
     assert simulation_period(cored) == simulation_period(m)
 
 
@@ -534,7 +534,7 @@ def test_princess_carries_eight_carriers_around_a_cord():
 
     cp = load_carriers(m)
     assert len(cp) == 8, "princess 5/6/5 carries eight"
-    assert len(compute_tracks(m)) == 1, "princess should be one interlinked track"
+    assert len(slot_cycles(m)) == 1, "princess should be one interlinked track"
     simulate(m, simulation_period(m), cp)  # raises on any collision
 
     cord = m.axials[0]
@@ -737,7 +737,7 @@ def test_axials_are_drawn_once_and_stay_put():
 def test_example_machines_valid(factory):
     m = factory()
     assert m.total_slots() > 0
-    tracks = compute_tracks(m)
+    tracks = slot_cycles(m)
     assert sum(len(t) for t in tracks) == m.total_slots()
 
 
@@ -990,8 +990,8 @@ def test_diamond_braid_is_tubular_braid_8_relabeled():
     assert d.total_slots() == t.total_slots()
     assert len(load_carriers(d)) == len(load_carriers(t))
     assert simulation_period(d) == simulation_period(t)
-    assert sorted(len(x) for x in compute_tracks(d)) == sorted(
-        len(x) for x in compute_tracks(t)
+    assert sorted(len(x) for x in slot_cycles(d)) == sorted(
+        len(x) for x in slot_cycles(t)
     )
 
 
@@ -1008,13 +1008,13 @@ def test_jacquard_has_no_tracks_to_compute():
     m = jacquard_lace_ring(6)
     assert m.has_fixed_tracks is False
 
-    for call in (compute_tracks, simulation_period):
+    for call in (slot_cycles, simulation_period):
         with pytest.raises(NoFixedTracks, match="driven by a"):
             call(m)
 
     # An ordinary machine is unaffected.
     assert tubular_braid_8().has_fixed_tracks is True
-    assert compute_tracks(tubular_braid_8())
+    assert slot_cycles(tubular_braid_8())
 
 
 def test_jacquard_is_threaded_one_bobbin_per_notch():
@@ -1423,7 +1423,7 @@ def test_a_track_is_drawn_once_however_many_cycles_share_it(factory, expected_pa
     assert len(shapes) == expected_paths, "two traces drew the same curve"
 
     # Every slot of the machine is accounted for by some drawn path.
-    assert sum(len(t) for t in compute_tracks(m)) >= m.total_slots()
+    assert sum(len(t) for t in slot_cycles(m)) >= m.total_slots()
 
 
 def test_ring_braids_run_two_ways_round():
@@ -1433,7 +1433,7 @@ def test_ring_braids_run_two_ways_round():
     for factory in (tubular_braid_8, tubular_braid_12, tubular_braid_16):
         m = factory()
         paths = set()
-        for track in compute_tracks(m):
+        for track in slot_cycles(m):
             runs = tuple(g for g, _, _ in _track_runs(track))
             paths.add(min(runs[i:] + runs[:i] for i in range(len(runs))))
         assert len(paths) == 2, f"{factory.__name__} should run two ways round"
@@ -1670,7 +1670,7 @@ def test_a_drawn_track_only_steps_between_connected_gears(factory):
     m = factory()
     period = simulation_period(m)
 
-    for track in compute_tracks(m):
+    for track in slot_cycles(m):
         runs = _track_runs(walk(m, track[0], period))
         gears = [gear for gear, _, _ in runs]
         for here, nxt in zip(gears, gears[1:] + gears[:1]):
@@ -1688,7 +1688,7 @@ def test_the_stored_track_is_not_a_path():
     path must walk it rather than read the track.
     """
     m = flat_braid_9()
-    track = compute_tracks(m)[0]
+    track = slot_cycles(m)[0]
 
     jumps = [
         (track[i], track[(i + 1) % len(track)])

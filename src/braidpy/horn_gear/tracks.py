@@ -35,6 +35,7 @@ from functools import reduce
 from math import lcm
 from typing import Optional
 
+from .._renamed import renamed_globals
 from .model import BraidingMachine
 
 
@@ -221,12 +222,13 @@ def _follow(
     )
 
 
-def compute_track(
+def slot_cycle(
     machine: BraidingMachine,
     start: Position,
     max_steps: int = 100_000,
 ) -> Track:
-    """Follow a single carrier from ``start`` until it returns.
+    """The slots a carrier set off from ``start`` at step 0 goes round,
+    until it is back there with the machine as it started.
 
     Time advances for real: the contact pattern shifts every step, exactly as
     in :func:`~braidpy.horn_gear.simulation.simulate`.  A carrier holds its
@@ -274,8 +276,12 @@ def simulation_period(machine: BraidingMachine, max_steps: int = 100_000) -> int
     return reduce(lcm, (_follow(machine, p, max_steps)[1] for p in positions), 1)
 
 
-def compute_tracks(machine: BraidingMachine) -> list[Track]:
-    """Compute all distinct closed tracks for the machine.
+def slot_cycles(machine: BraidingMachine) -> list[Track]:
+    """The machine's slots, partitioned into the cycles a carrier set off
+    from each at step 0 goes round.
+
+    Not its tracks (:func:`tracks`): a path entered at another time, from
+    another slot, is counted here as another cycle.
 
     A slot belongs to one gear and one track, so the tracks partition the
     slots.  Following a track out of *every* slot instead would not improve on
@@ -312,18 +318,18 @@ def compute_tracks(machine: BraidingMachine) -> list[Track]:
     for pos in all_positions:
         if pos in seen:
             continue
-        track = compute_track(machine, pos)
+        track = slot_cycle(machine, pos)
         tracks.append(track)
         seen.update(track)
 
     return tracks
 
 
-def tracks_summary(tracks: list[Track]) -> dict[str, int]:
+def slot_cycles_summary(tracks: list[Track]) -> dict[str, int]:
     """Return summary statistics for a list of tracks.
 
     Args:
-        tracks: Output of compute_tracks.
+        tracks: Output of :func:`slot_cycles`.
 
     Returns:
         Dict with keys 'n_tracks', 'min_length', 'max_length', 'total_positions'.
@@ -365,7 +371,7 @@ class SharedTrack:
         return len(self.phases) == self.n_phases
 
 
-def shared_tracks(
+def tracks(
     machine: BraidingMachine,
     carriers: Optional[dict[CarrierId, Position]] = None,
 ) -> list[SharedTrack]:
@@ -375,7 +381,7 @@ def shared_tracks(
     Two carriers are on one track when one goes, a few steps later, exactly
     where the other went: the same points, by angle and not by slot
     (:func:`~braidpy.horn_gear.simulation.carrier_places`).  Not
-    :func:`compute_tracks`, which follows every slot from step 0 and counts
+    :func:`slot_cycles`, which follows every slot from step 0 and counts
     a path entered at another time as another track; here a track is
     counted once, however many carriers it has and whichever slots they set
     off from, and an empty one not at all.  Nor
@@ -417,7 +423,7 @@ def shared_tracks(
                 return steps
         return len(path)
 
-    tracks: list[SharedTrack] = []
+    found: list[SharedTrack] = []
     left = list(carriers)
     while left:
         first = left.pop(0)
@@ -434,7 +440,7 @@ def shared_tracks(
                     break
         unit = reduce(math.gcd, shifts.values(), steps)
         ordered = sorted(shifts, key=shifts.__getitem__)
-        tracks.append(
+        found.append(
             SharedTrack(
                 tuple(ordered),
                 steps,
@@ -442,4 +448,15 @@ def shared_tracks(
                 tuple(shifts[c] // unit for c in ordered),
             )
         )
-    return tracks
+    return found
+
+
+# Renamed: they follow slots, not tracks (see :func:`tracks`).
+__getattr__ = renamed_globals(
+    __name__,
+    {
+        "compute_tracks": "slot_cycles",
+        "compute_track": "slot_cycle",
+        "tracks_summary": "slot_cycles_summary",
+    },
+)
