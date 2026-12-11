@@ -1,0 +1,441 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Braiding over a mesh &mdash; braidpy 0.4.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Further reading" href="references.html" />
+    <link rel="prev" title="Making a braid on a marudai" href="marudai.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            braidpy
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="braid_representations.html">Braid representations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braid_algebra.html">Braid algebra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing_braids.html">Comparing braids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="laid_rope.html">The shape of a laid rope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braided_tube.html">The shape of a braided tube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html">Why a braid’s shape has no closed form</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html">Braids of one track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horn_gear_layout.html">Laying out a horn gear machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rope_physics.html">Settling a braid by physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="marudai.html">Making a braid on a marudai</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Braiding over a mesh</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-kind-of-braid-this-is">What kind of braid this is</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-implemented">What is implemented</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#notes-on-the-specification">Notes on the specification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#provenance">Provenance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-mesh">The mesh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stage-1-how-many-strips-cross-each-edge">Stage 1: how many strips cross each edge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stage-2-how-long-each-crossing-is">Stage 2: how long each crossing is</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stage-3-the-strands-walks">Stage 3: the strands’ walks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stage-4-the-tile-a-face-weaves">Stage 4: the tile a face weaves</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stage-5-from-tiles-to-strands-in-space">Stage 5: from tiles to strands in space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-to-know-it-worked">How to know it worked</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#out-of-scope-on-purpose">Out of scope, on purpose</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="references.html">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="developer_guide.html">Developer guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">braidpy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="theory_manual.html">Theory manual</a></li>
+      <li class="breadcrumb-item active">Braiding over a mesh</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/mesh_braids.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="braiding-over-a-mesh">
+<h1>Braiding over a mesh<a class="headerlink" href="#braiding-over-a-mesh" title="Link to this heading"></a></h1>
+<p>Braiding so far starts from motion: a machine’s carriers, a word’s slots, a
+parametric curve. A different kind of braid starts from a <em>shape</em>: strands
+laid over the faces of a mesh, following its edges, passing over and under
+one another where the pattern says so. Any closed mesh then carries a braid —
+a torus, a handle, a last, a lamp shade — and the braid covers it evenly
+whatever the shape.</p>
+<figure class="align-default" id="id1">
+<a class="reference external image-reference" href="../../studio-beta/make.html#source=weave&amp;name=jack"><img alt="Strands woven over a jack, six cubes on a seventh: each strand lying snug on the faces, over and under the strands it crosses." src="_images/woven_jack.webp" style="width: 651px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Strands woven over a jack of cubes, snug on its faces. <a class="studio-link reference external" href="../../studio-beta/make.html#source=weave&amp;name=jack">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>This page states that problem as braidpy would pose it: the inputs, the
+methods, what each takes and returns and refuses, how the pieces compose, and
+how to tell whether it worked. Its first case — one strip across every
+edge — is implemented (<a class="reference internal" href="reference.html#module-braidpy.weave" title="braidpy.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.weave</span></code></a>, <a class="reference internal" href="#what-is-implemented">below</a>);
+the rest is a specification, not a description — like <a class="reference internal" href="solving_numerically.html"><span class="std std-doc">Solving a braid’s
+shape numerically</span></a>, which it complements: that page settles
+strands held by tension in space; this one lays strands held by the surface
+they lie on, where there is nothing to tighten and the crossings are decided
+by counting, not by force.</p>
+<hr class="docutils" />
+<section id="what-kind-of-braid-this-is">
+<h2>What kind of braid this is<a class="headerlink" href="#what-kind-of-braid-this-is" title="Link to this heading"></a></h2>
+<p>A strand of a mesh braid walks from face to face across the mesh’s edges. At
+each edge it crosses a fixed number of other strands — the edge’s <em>strip
+count</em> — and at each face it turns or goes straight, passing over or under
+the strands it meets. Nothing is pulled taut: the surface carries the shape,
+and the weave carries the crossings. What braidpy gains is a braid over
+<em>any</em> shape, and — because the result is ordinary strand curves in space —
+the whole downstream of what exists already: drawing, comparing, describing,
+and the MCP tools, unchanged.</p>
+<p>It is worth being clear about what this is not. It is not <code class="docutils literal notranslate"><span class="pre">take_off</span></code>: no
+fell, no take-off, no carrier motion, and no contact physics — a strip that
+would overlap its neighbour is a miscount, not a force to push apart. The
+specification’s job is to make the counting right by construction.</p>
+</section>
+<section id="what-is-implemented">
+<h2>What is implemented<a class="headerlink" href="#what-is-implemented" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="reference.html#module-braidpy.weave" title="braidpy.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.weave</span></code></a> weaves one strip across every edge, plain woven, over
+any oriented mesh — the case every larger strip count builds on, and the one
+that needs no search and no table of tiles:</p>
+<ul class="simple">
+<li><p><strong>The strands</strong> (<a class="reference internal" href="reference.html#braidpy.weave.strands.trace" title="braidpy.weave.strands.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">trace()</span></code></a>). Each face holds a segment at
+each corner, from the middle of the edge before it to the middle of the edge
+after. At an edge between two faces two strands cross, each going straight
+on: from the segment at one end of the edge in one face to the segment at
+the other end in the other. A strand so turns one way in a face and the
+other way in the next — the mesh’s Petrie zigzags, three for a tetrahedron,
+four for a cube. At an edge with one face, two strands end.</p></li>
+<li><p><strong>Over and under</strong> is decided at each edge, with no search: the two faces
+run along it in opposite directions, and the strand through the corners at
+which each face’s run starts goes over. Along every strand that alternates —
+over, under, over — on any oriented mesh: a plain weave, over the side the
+faces’ normals point to.</p></li>
+<li><p><strong>In space</strong> (<a class="reference internal" href="reference.html#braidpy.weave.geometry.weave" title="braidpy.weave.geometry.weave"><code class="xref py py-func docutils literal notranslate"><span class="pre">weave()</span></code></a>): a
+<a class="reference internal" href="reference.html#braidpy.parametric_braid.ParametricBraid" title="braidpy.parametric_braid.ParametricBraid"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametricBraid</span></code></a>, each strand through the
+middle of the edges it crosses, lifted off the surface along the normal, out
+where it goes over and in where it goes under, and through each segment’s
+middle on the surface, joined by a Catmull–Rom spline through those points
+(<a class="reference internal" href="reference.html#braidpy.weave.geometry.smoothed" title="braidpy.weave.geometry.smoothed"><code class="xref py py-func docutils literal notranslate"><span class="pre">smoothed()</span></code></a>), as stage 5 asks: where it crosses
+another it is as far off the surface as before.</p></li>
+<li><p><strong>Snug</strong> (<a class="reference internal" href="reference.html#braidpy.weave.snug.snug_weave" title="braidpy.weave.snug.snug_weave"><code class="xref py py-func docutils literal notranslate"><span class="pre">snug_weave()</span></code></a>): drawn as yarns drawn taut over
+the shape lie, rather than loose. A taut yarn on a rigid surface follows a
+geodesic — across a flat face, a straight line — and the weave’s trace
+already names every contact, so the snug shape needs no search and no
+iteration: across each face a straight run half a thickness off it; round
+each convex edge an arc about the edge, where smoothing would cut the
+corner; in a valley, the one point half a thickness from both faces; and at
+each crossing the strand under on the surface and the strand over riding on
+it, their centres a diameter apart — touching — coming down round it onto
+the face beyond, as far along as the angle they cross at asks. Checked so:
+every centre at least half a thickness off the surface, where the loose draw
+goes inside it; a diameter apart at each crossing, where the loose draw holds
+them a diameter over 0.9; never closer than a diameter anywhere; each run
+straight across its face. A snug strand is longer than the loose one, not
+shorter: the loose strand under passes inside the shape, the snug one goes
+round its outside. Where a fork is pinched, the faces shrink to nothing and
+no yarn of any thickness fits; there the strands still meet.</p></li>
+<li><p><strong>Over cubes</strong> (<a class="reference internal" href="reference.html#braidpy.weave.examples.cubes" title="braidpy.weave.examples.cubes"><code class="xref py py-func docutils literal notranslate"><span class="pre">cubes()</span></code></a>): the surface of cubes
+stacked side by side, any shape, each face seen from outside — Braid
+Studio’s <strong>Woven over a shape</strong>. Two cubes touching along an edge only leave an
+edge of four faces, not a surface, and are refused, named.</p></li>
+<li><p><strong>Over other surfaces</strong> (<a class="reference internal" href="reference.html#braidpy.weave.examples.SURFACES" title="braidpy.weave.examples.SURFACES"><code class="xref py py-data docutils literal notranslate"><span class="pre">SURFACES</span></code></a>): the
+regular solids, a cube and an icosahedron blown out onto a sphere (on
+triangles, the strands run three ways, a triaxial weave), a torus, and open
+surfaces whose strands end at the rim: a mat, a tube, a square basket. The
+rule is the same on all; only the faces differ.</p></li>
+<li><p><strong>A woven fork is a braid</strong> (<a class="reference internal" href="reference.html#braidpy.weave.reading.woven_word" title="braidpy.weave.reading.woven_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">woven_word()</span></code></a>,
+<a class="reference internal" href="reference.html#braidpy.weave.examples.forked_tube" title="braidpy.weave.examples.forked_tube"><code class="xref py py-func docutils literal notranslate"><span class="pre">forked_tube()</span></code></a>): over a tube that forks into
+two or three legs — its trunk pinched into lobes that meet at the axis, a
+corner of the mesh and no edge, so the weave goes on round it — every
+strand runs from the trunk’s rim into one leg, as many into each. Read up
+the shape, seen from the side, its word says which strands go into which
+leg and how the legs’ strands are interlaced above the fork: the recipe
+for a braid that branches, as a cable’s breakout or a forked braided
+sleeve. Its ends lie on one ring at the top and on two or three below, so
+the word depends on the side it is seen from: the legs are laid apart
+along x and it is read along y, a little turned (<a class="reference internal" href="reference.html#braidpy.weave.reading.VIEW_TURN" title="braidpy.weave.reading.VIEW_TURN"><code class="xref py py-data docutils literal notranslate"><span class="pre">VIEW_TURN</span></code></a>)
+so that no two strands cross at once; each crossing is found exactly, not
+sampled. A tube that splits round a hole and closes again is read the
+same way.</p></li>
+<li><p><strong>A woven tube is a braid</strong>: over a
+tube of quads, strands run rim to rim, and read round its axis as a
+machine’s braid is, it is the diamond braid — each strand over one, under
+one — exactly as one writes it by hand. This is the specification’s fifth
+check, made on a tube rather than a torus: a torus’s strands close, and a
+braid needs ends. The tube is read so only in the test
+(<code class="docutils literal notranslate"><span class="pre">tests/weave_ring_word.py</span></code>): braidpy does not offer it, as a tube round
+an axis always weaves the diamond braid, which braidpy makes many other
+ways.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">braidpy.weave.examples</span></code> has the meshes: the tetrahedron, the cube and the
+quad tube. <code class="docutils literal notranslate"><span class="pre">tests/test_weave.py</span></code> makes the checks below, one to five.</p>
+</section>
+<section id="notes-on-the-specification">
+<h2>Notes on the specification<a class="headerlink" href="#notes-on-the-specification" title="Link to this heading"></a></h2>
+<p>Implementing it brought these out; the stages below are as first written.</p>
+<ul class="simple">
+<li><p><strong>Strands cross edges; they do not run along them.</strong> The opening says a
+strand walks from face to face across the edges, but stage 3 speaks of walks
+along edges, visiting vertices and leaving “by a different edge than it
+arrived by”. The first is the weave, and what is implemented: a strand’s
+places are the middles of edges, and it turns in faces, at corners.</p></li>
+<li><p><strong>One strip across each edge needs neither count nor tile.</strong> With one strip,
+stages 1, 2 and 4 are settled by the mesh alone: the strands are the zigzags,
+and over and under alternate by a rule local to each edge. Strip counts and
+tiles are for more strips across an edge, which this does not yet weave.</p></li>
+<li><p><strong>Stages 1 and 2 are not yet exact enough to implement.</strong> The pairing
+condition at a vertex, and the face count’s longest path, need stating as
+equations on the counts, with what is solved for and what is given — before
+code, and with a mesh whose answer is known by hand.</p></li>
+<li><p><strong>At a boundary, a strand ends</strong> — as stage 3 says — rather than turning back
+into the face. The tube braid depends on it: its strands enter at one rim and
+leave at the other.</p></li>
+</ul>
+</section>
+<section id="provenance">
+<h2>Provenance<a class="headerlink" href="#provenance" title="Link to this heading"></a></h2>
+<p>The pipeline below follows the stages of florarobotica’s PolyMeshLib.Braid
+(a Visual Basic Grasshopper library, unlicensed and dormant since 2019,
+read as ideas only — no code, no names and no data of it come across): solve
+a strip count for every edge, equalise the paths’ lengths, trace the strands,
+look up a tile plan at each face, and build the geometry. Everything here is
+re-derived from that reading against braidpy’s own conventions; where the
+two differ, this page is what braidpy would do.</p>
+</section>
+<section id="the-mesh">
+<h2>The mesh<a class="headerlink" href="#the-mesh" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.Mesh(vertices, faces)
+</pre></div>
+</div>
+<p>A new value type, in a new subpackage <code class="docutils literal notranslate"><span class="pre">braidpy.weave</span></code> (the same layout
+<code class="docutils literal notranslate"><span class="pre">take_off</span></code> uses: small modules, one stage each).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">vertices</span></code>: shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code>, the corners in space.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">faces</span></code>: one loop of vertex indices per face; triangles and quads to
+start, any valence in principle.</p></li>
+</ul>
+<p>Derived once, in <code class="docutils literal notranslate"><span class="pre">__post_init__</span></code>: the edges (unordered vertex pairs), the
+faces each edge borders, and the adjacency both ways. The mesh must be
+manifold enough to weave over: every edge borders one or two faces — one is
+a boundary edge — and no face visits a vertex twice. Anything else raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, naming the offending edge or face. Vertices may be shared by
+any number of faces; vertex normals come from the average of its faces’,
+normalised.</p>
+<p>Ordering is part of the value: faces and their loops are kept as given, and
+every later stage breaks ties by index, so two runs over the same mesh give
+the same braid.</p>
+</section>
+<section id="stage-1-how-many-strips-cross-each-edge">
+<h2>Stage 1: how many strips cross each edge<a class="headerlink" href="#stage-1-how-many-strips-cross-each-edge" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.strip_counts(mesh, sources, smallest=1) -&gt; dict[edge, int]
+</pre></div>
+</div>
+<p>From the edges named in <code class="docutils literal notranslate"><span class="pre">sources</span></code>, breadth-first over the vertices: each
+edge is given the count it must carry for the weave to pass through it, and
+the wavefront carries the counts outward. The count is what makes the weave
+close: round any vertex, the strips arriving must leave in pairs, so the
+counts of the edges about a vertex must admit a pairing of their half-edges.
+A vertex where they do not is reported by name and index in a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>,
+with the counts found — the user’s way in is to move <code class="docutils literal notranslate"><span class="pre">sources</span></code> or add
+edges, and the error should say which vertex defeats them and why.</p>
+<p>Args:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sources</span></code>: edges of the mesh the strands start from; a boundary’s edges,
+for an open braid, or a spanning set for a closed one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smallest</span></code>: no edge carries fewer strips than this. PolyMeshLib default 3;
+braidpy defaults to 1 and lets the caller ask for more.</p></li>
+</ul>
+<p>Returns the count per edge. Every edge is covered or the mesh is not
+connected from <code class="docutils literal notranslate"><span class="pre">sources</span></code>; an unreachable region is a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> too.</p>
+</section>
+<section id="stage-2-how-long-each-crossing-is">
+<h2>Stage 2: how long each crossing is<a class="headerlink" href="#stage-2-how-long-each-crossing-is" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.face_counts(mesh, strip_counts) -&gt; dict[edge, int]
+</pre></div>
+</div>
+<p>Traced strands must meet the same number of faces between two visits to the
+same place, or the tiles do not line up and the weave will not close. This
+assigns a face count per edge — how many faces a strand crosses along it —
+so that every walk the next stage traces has the same total. It is a longest
+path problem over the vertices, solved as PolyMeshLib solves it: walk from
+every source, take each vertex’s depth as the longest walk reaching it, then
+raise every sink to the longest walk of all. Edges left with an impossible
+difference are a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, naming the edge.</p>
+</section>
+<section id="stage-3-the-strands-walks">
+<h2>Stage 3: the strands’ walks<a class="headerlink" href="#stage-3-the-strands-walks" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.trace(mesh, strip_counts, face_counts) -&gt; list[Walk]
+</pre></div>
+</div>
+<p>Turns the counted mesh into strands: directed, edge-disjoint walks, each
+edge crossed exactly its strip count times, each visit to a vertex leaving
+by a different edge than it arrived by. A walk that returns to its start
+closes; one that reaches a boundary edge ends there. Output is one <code class="docutils literal notranslate"><span class="pre">Walk</span></code>
+per strand: the sequence of <code class="docutils literal notranslate"><span class="pre">(edge,</span> <span class="pre">face,</span> <span class="pre">direction)</span></code> it takes, in order.</p>
+<p>The invariants that make this testable:</p>
+<ul class="simple">
+<li><p>every edge is used exactly <code class="docutils literal notranslate"><span class="pre">strip_counts[edge]</span></code> times, counted over all
+walks;</p></li>
+<li><p>no walk visits a vertex twice without closing in between;</p></li>
+<li><p>every walk is either closed or ends at a boundary.</p></li>
+</ul>
+<p>A vertex where the pairing cannot be continued — every exit edge used up —
+is a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> naming the vertex and the walk that is stuck. Tracing is
+deterministic: exits are tried in the mesh’s own index order.</p>
+</section>
+<section id="stage-4-the-tile-a-face-weaves">
+<h2>Stage 4: the tile a face weaves<a class="headerlink" href="#stage-4-the-tile-a-face-weaves" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.tile_plan(face, strip_counts) -&gt; list[Plan]
+</pre></div>
+</div>
+<p>At each face, the strip counts of its edges, read in order, pick a <em>tile
+plan</em>: where each strand enters and leaves, whether it turns, and whether it
+passes over or under each strand it meets. The plans live in a dictionary
+keyed by that configuration, default ones written for the shapes worth
+having first — a triangle with one strip per edge, the quad cases, the
+2-strip triangle — and a caller may put their own in. A configuration with
+no plan raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> saying what the face’s counts were: the
+dictionary is meant to grow, case by case, and the error is the queue.</p>
+<p>The over/under decision is where this differs from everything else in
+braidpy: it is <em>chosen</em>, by the tile, not settled by physics. Which strand
+goes over is what makes two weaves different braids, so the tile plan is
+part of the specification of a weave, the way a word is for a braid.</p>
+</section>
+<section id="stage-5-from-tiles-to-strands-in-space">
+<h2>Stage 5: from tiles to strands in space<a class="headerlink" href="#stage-5-from-tiles-to-strands-in-space" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.weave(mesh, sources, smallest=1, tiles=None) -&gt; ParametricBraid
+</pre></div>
+</div>
+<p>Composes the stages: strip counts, face counts, walks, tile plans, and then
+geometry. Each tile plan places its strands’ points inside its face — a
+small grid per tile, as PolyMeshLib’s tiles do — lifted off the surface
+along the normal by a fraction of the strand’s thickness, so strands do not
+sit in the surface they cover. Each strand’s points, face by face along its
+walk, are joined and smoothed (a Catmull–Rom spline through the tile points;
+the polyline stays available, as <code class="docutils literal notranslate"><span class="pre">take_off</span></code> keeps its samples). One strand
+per walk, in the order traced, as a <code class="docutils literal notranslate"><span class="pre">ParametricBraid</span></code> — so drawing,
+comparison and the MCP tools work on a mesh braid with nothing new.</p>
+<p>Args:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">smallest</span></code>: passed to <code class="docutils literal notranslate"><span class="pre">strip_counts</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tiles</span></code>: extra tile plans, keyed as <code class="docutils literal notranslate"><span class="pre">tile_plan</span></code> keys them, over the
+defaults.</p></li>
+<li><p>Thickness comes with the mesh: a <code class="docutils literal notranslate"><span class="pre">strand_width</span></code> on <code class="docutils literal notranslate"><span class="pre">Mesh</span></code>, defaulting to
+a tenth of a typical edge, used only to lift the strands — there is no
+yarn to overlap here, and <code class="docutils literal notranslate"><span class="pre">tighten_yarns</span></code> is not called.</p></li>
+</ul>
+</section>
+<section id="how-to-know-it-worked">
+<h2>How to know it worked<a class="headerlink" href="#how-to-know-it-worked" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>The counts are respected.</strong> After <code class="docutils literal notranslate"><span class="pre">trace</span></code>, every edge’s crossings
+number exactly its strip count — a cheap, complete check over the walks.</p></li>
+<li><p><strong>Walks close or end at a boundary</strong>, and never revisit a vertex in
+between.</p></li>
+<li><p><strong>Two runs are identical.</strong> Every stage is deterministic by index order;
+a test weaves twice and compares strand for strand.</p></li>
+<li><p><strong>Golden meshes.</strong> A tetrahedron, a cube and a quadrilateral torus, each
+with known counts, give known walks and tiles; their rendered braids are
+the fixtures.</p></li>
+<li><p><strong>The torus reads as a braid word.</strong> A weave over a quad torus, cut
+along two loops, is an ordinary braid: its crossings, read tile by tile,
+give a word that <code class="docutils literal notranslate"><span class="pre">Braid</span></code> accepts and that matches the word of the same
+pattern laid by hand. This is the one check that ties the new kind of
+braid to everything braidpy already knows.</p></li>
+</ol>
+</section>
+<section id="out-of-scope-on-purpose">
+<h2>Out of scope, on purpose<a class="headerlink" href="#out-of-scope-on-purpose" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>No tension, no contact, no settling: the surface carries the shape. If a
+mesh braid is ever to sag or stretch, that is a solver of its own, on the
+pattern of <a class="reference internal" href="solving_numerically.html"><span class="std std-doc">solving a braid’s shape numerically</span></a>.</p></li>
+<li><p>No strip material, width per strand or colour ways beyond the drawing’s.</p></li>
+<li><p>No re-meshing: the user’s mesh is the truth, and its edges are the
+strands’ paths. A bad mesh weaves badly, and says so.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="marudai.html" class="btn btn-neutral float-left" title="Making a braid on a marudai" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="references.html" class="btn btn-neutral float-right" title="Further reading" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
