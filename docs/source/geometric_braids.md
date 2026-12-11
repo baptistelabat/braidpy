@@ -13,7 +13,9 @@ A **geometric braid** on *n* strands is *n* curves in a slab of space, between
 a top plane and a bottom one, such that:
 
 - each strand runs from a point on the top to a point on the bottom, the
-  *n* points the same on both: its **ends**;
+  *n* points the same on both: its **ends**. The usual definition puts them
+  in a row, at 1, 2, …, *n* along a line, on both planes, so that two braids
+  can be stacked, the bottom ends of one on the top ends of the next;
 - it never turns back: every plane across the slab meets each strand once;
 - no two strands meet.
 
@@ -32,7 +34,8 @@ the braid is what stays. It is not the curves' shape, which the move
 changes, but how they wind round each other.
 
 Every strand ends where some strand started, so a braid takes each place to
-a place: its **permutation**. A braid that brings every strand back to its
+a place: its **permutation**. (With ends not in a row, a place is an end's
+rank in the order its shadow comes, below.) A braid that brings every strand back to its
 own place is **pure**. Joining each bottom end to the top end above it, round
 the outside, makes closed loops: the braid's **closure**, a knot or a link.
 
@@ -42,10 +45,17 @@ Looked at from one side, a geometric braid casts a shadow, its **diagram**,
 and where two shadows cross, one strand passes in front. Moved slightly if
 need be, so that no two crossings happen at one height, it gives a list of
 crossings, its **word** ({doc}`braid_representations`). Artin proved that this
-is enough (1925, 1947): two geometric braids are the same braid exactly when
-their words can be turned into each other by the braid relations, which are
-the moves of the strands seen in the diagram ({doc}`braid_algebra`). From
-there on, braids are computed with as words.
+is enough (1925, 1947), for braids whose ends lie in a row across the view:
+two are the same braid exactly when their words can be turned into each
+other by the braid relations, which are the moves of the strands seen in
+the diagram ({doc}`braid_algebra`). From there on, braids are computed with
+as words.
+
+A braid whose ends are not in a row, as the plait's three ends round its
+axis, is read by the order of its ends' shadows across the view, all the
+word needs: its word is that of the braid with its ends slid into a row in
+that order. A real braid, or a parametric one, is read this way: its ends
+need not be the same points, top and bottom, only come in the same order.
 
 Which side the braid is looked from is a choice; the braid is the same from
 every side, and its word changes by a conjugate (*Conjugates* in

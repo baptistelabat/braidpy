@@ -1834,6 +1834,11 @@ def _ring(ax, angle_deg: float, tilt_deg: float, z: float) -> None:
 #: Heights the plait is cut at to show it as points moving in a disk, as a
 #: fraction of its period.
 SLICES = (0.0, 0.25, 0.5, 0.75)
+# Text sizes, in points, for a figure of three panels side by side: shrunk
+# to the page's width, smaller text cannot be read.
+PANEL_TEXT_PT = 12  # titles, axis labels, legends
+PANEL_TICK_PT = 11  # tick labels
+PANEL_MARK_PT = 14  # a generator written on the diagram
 
 
 def geometric_slices(png_dir: Path | None) -> None:
@@ -1863,7 +1868,11 @@ def geometric_slices(png_dir: Path | None) -> None:
         disk.set_aspect("equal")
         disk.axis("off")
         disk.text(
-            1.25 * TUBE, 0, f"{fraction:g} of a period down", va="center", fontsize=9
+            1.25 * TUBE,
+            0,
+            f"{fraction:g} of a period down",
+            va="center",
+            fontsize=PANEL_TEXT_PT,
         )
     _save(
         fig,
@@ -1895,7 +1904,7 @@ def parametric_laying(png_dir: Path | None) -> None:
 
     word = Braid((1, -2), 3)
     fig, axes = plt.subplots(
-        1, 3, figsize=(11, 4.6), gridspec_kw={"width_ratios": [3, 3, 2]}
+        1, 3, figsize=(12, 5), gridspec_kw={"width_ratios": [3, 3, 2]}
     )
     points = sample_strands(strand_paths(word, profile=SMOOTHSTEP), per_unit=60)
     for index, strand in enumerate(points):
@@ -1906,14 +1915,14 @@ def parametric_laying(png_dir: Path | None) -> None:
         ax.invert_yaxis()
         for k in range(1, len(word.generators)):
             ax.axhline(k, color=MUTED, lw=0.6, ls=":")
-    axes[0].set_title("Front: x across, the diagram", fontsize=10)
+    axes[0].set_title("Front: x across, the diagram", fontsize=PANEL_TEXT_PT)
     axes[0].set_xticks([0, 1, 2], ["place 1", "place 2", "place 3"])
-    axes[0].set_ylabel("z, down the braid: a crossing a unit")
-    axes[0].text(1.15, 0.5, "σ₁", va="center", fontsize=11)
-    axes[0].text(0.6, 1.5, "σ₂⁻¹", va="center", fontsize=11)
-    axes[1].set_title("Side: y towards the viewer", fontsize=10)
+    axes[0].set_ylabel("z, down the braid: a crossing a unit", fontsize=PANEL_TEXT_PT)
+    axes[0].text(1.15, 0.5, "σ₁", va="center", fontsize=PANEL_MARK_PT)
+    axes[0].text(0.6, 1.5, "σ₂⁻¹", va="center", fontsize=PANEL_MARK_PT)
+    axes[1].set_title("Side: y towards the viewer", fontsize=PANEL_TEXT_PT)
     axes[1].axvline(0, color=MUTED, lw=0.6)
-    axes[1].set_xlabel("y: + passes in front, − behind")
+    axes[1].set_xlabel("y: + passes in front, − behind", fontsize=PANEL_TEXT_PT)
     tau = np.linspace(0, 1, 100)
     for profile, label, style in (
         (LINEAR, "linear", "--"),
@@ -1926,10 +1935,12 @@ def parametric_laying(png_dir: Path | None) -> None:
             color=INK,
             label=label,
         )
-    axes[2].set_title("Across a crossing: the profile", fontsize=10)
-    axes[2].set_xlabel("τ, through the crossing")
-    axes[2].set_ylabel("share of the way to the next place")
-    axes[2].legend(frameon=False, fontsize=9)
+    axes[2].set_title("The profile across a crossing", fontsize=PANEL_TEXT_PT)
+    axes[2].set_xlabel("τ, through the crossing", fontsize=PANEL_TEXT_PT)
+    axes[2].set_ylabel("share of the way to the next place", fontsize=PANEL_TEXT_PT)
+    axes[2].legend(frameon=False, fontsize=PANEL_TEXT_PT, loc="lower right")
+    for ax in axes:
+        ax.tick_params(labelsize=PANEL_TICK_PT)
     _save(
         fig,
         "parametric_laying",
