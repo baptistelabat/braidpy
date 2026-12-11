@@ -49,17 +49,16 @@ What changed in each release of braidpy.
   yarns settled sideways or by physics (not on a marudai, nor by their
   carriers through a forming ring, the bobbins crossing a whole grid).
   `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
-  ones alike.
+  ones alike. A hexagonal machine's braid is read from 15° off its grid's
+  rows (`BraidingMachine.view_angle`, `flat_word(angle=)`): seen along them,
+  notches lie level, one behind the other, and its words were misread.
 - A braid as a programme for a hexagonal machine with switches, its
   bobbins routed across the grid, one to a gear
   (`making.hexagonal.routed_program`, `horn_gear.hexagonal_routed`): the
   strands along a line of gears, each crossing the two gears turned to face
   each other across a rotor and the rotor turned, its sign the rotor's way.
   Any braid with a gear a strand: the rectangular braids of 14 and 20 on 19
-  and 37 gears. A hexagonal machine's braid is now read from 15° off its
-  grid's rows (`BraidingMachine.view_angle`, `flat_word(angle=)`): seen
-  along them, notches lie level, one behind the other, and its words were
-  misread; Braid Studio's hexagonal braids read differently.
+  and 37 gears.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written

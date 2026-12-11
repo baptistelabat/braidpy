@@ -225,7 +225,7 @@ def test_a_hexagonal_braid_is_not_made_by_its_carriers():
     assert "carriers" not in build({**spec, "settle": "carriers"}, tighten=False)
 
 
-def test_a_hexagonal_machine_is_seen_off_its_grids_rows():
+def test_routed_programmes_read_one_after_the_other():
     """Seen along the grid's rows, notches lie level, one behind the other,
     and bobbins passing level were read as crossing or not by a hair: two
     programmes run one after the other read as anything but the braids of
@@ -300,3 +300,25 @@ def test_a_grid_too_small_for_the_strands_says_so():
         (b[0] - a[0], b[1] - a[1]) in {(1, 0), (-1, 0), (0, -1), (1, -1)}
         for a, b in pairwise(line)
     )
+# A turn of the view too small to bring two notches level, in radians.
+NUDGE = 0.01
+
+
+@pytest.mark.parametrize("name", sorted(HEXAGONAL))
+def test_a_hexagonal_machine_is_seen_off_its_grids_rows(name):
+    """Seen along the grid's rows, notches lie level, one behind the other,
+    and bobbins passing level are read as crossing or not by a hair: the
+    view turned a hair either way reads another braid.  Seen from its own
+    direction, off the rows, the braid is the same however it is nudged."""
+    from braidpy.horn_gear.hexagonal import VIEW_ANGLE
+
+    machine = HEXAGONAL[name].make().machine()
+    n = len(machine.default_carriers())
+    steps = machine.contact_period()
+
+    def seen(angle):
+        return Braid(tuple(flat_word(machine, n_steps=steps, angle=angle)), n)
+
+    assert machine.view_angle == VIEW_ANGLE
+    assert seen(None) == seen(VIEW_ANGLE - NUDGE) == seen(VIEW_ANGLE + NUDGE)
+    assert not seen(-NUDGE) == seen(0.0) == seen(NUDGE)
