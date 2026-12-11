@@ -208,6 +208,13 @@ The studio has a form and a 3D view.
   The same card as punched, in the notes.
   ```
 
+- A **hexagonal braiding machine** (`braidpy.horn_gear.hexagonal`) is six-slot
+  gears on a hexagonal grid, driven by a programme, with or without a
+  two-slot rotor at each switch, drawn among the gears
+  ([hexagonal machines](making.md#hexagonal-braiding-machines)).
+  It is drawn, threaded by hand and turned by its handle as a lace machine
+  is, its programme in the notes; **Your own programme…** takes its radius,
+  its switches and its programme.
 - A machine can braid round a **core**: its own, as soutache braids round
   its cords, or, for a ring of gears — a tubular machine, a lace machine of
   six gears or more — one down the hole the ring encloses
