@@ -203,18 +203,6 @@ def test_the_rotor_programme_s_bobbins_travel_and_the_others_would_not():
         assert (len(crossed[k]) >= 5) == (notch in threaded), notch
 
 
-def test_braid_studio_makes_a_hexagonal_braid_by_its_carriers_when_asked():
-    """Asked to settle it by its carriers, the page is handed what it needs
-    to make the braid so, as for any machine's; otherwise not, and it is
-    tightened as laid."""
-    from braidpy.web import build
-
-    spec = {"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}
-    assert "carriers" not in build({**spec, "settle": "sideways"}, tighten=False)
-    made = build({**spec, "settle": "carriers"}, tighten=False)
-    assert len(made["carriers"]["start"]) == len(made["strands"]) == 12
-
-
 def test_braid_studio_draws_the_rotors_among_the_gears():
     """With switches, the machine Braid Studio draws has its thirty rotors,
     two-slot and smaller, beside its seven gears; without, none."""
@@ -225,3 +213,13 @@ def test_braid_studio_draws_the_rotors_among_the_gears():
     small = max(g["radius"] for g in drawn if g["slots"] == 2)
     assert small < min(g["radius"] for g in drawn if g["slots"] == 6)
     assert {g["slots"] for g in machine_geometry("hex_lace_7")["gears"]} == {6}
+
+
+def test_a_hexagonal_braid_is_not_made_by_its_carriers():
+    """Its bobbins cross a grid, which carriers pulling their yarns through a
+    forming ring do not make: asked so, braidpy hands the page nothing to make
+    it with, and the page tightens it sideways, saying so."""
+    from braidpy.web import build
+
+    spec = {"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}
+    assert "carriers" not in build({**spec, "settle": "carriers"}, tighten=False)

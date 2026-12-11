@@ -248,27 +248,17 @@ def _hex_switched(radius: int) -> Callable[[], HexagonalPlan]:
 # Hexagonal machines, six-slot gears on a hexagonal grid driven from a
 # programme: without switches, as a lace machine on a grid, then with a
 # rotor at each switch, as RWTH Aachen's and Herzog's, whose seven gears
-# have thirty.
+# have thirty.  Seven gears each: the programmes are examples of the
+# machines, not of braids worth their size, and larger grids run them the
+# same way (examples/demo_hexagonal.py).
 HEXAGONAL: dict[str, Entry[HexagonalPlan]] = {
     "hex_lace_7": Entry(
         "Hexagonal, 7 gears, no switches: a class of gears turning at a time",
         _hex_classes(1),
     ),
-    "hex_lace_19": Entry(
-        "Hexagonal, 19 gears, no switches: a class of gears turning at a time",
-        _hex_classes(2),
-    ),
     "hex_switched_7": Entry(
         "Hexagonal, 7 gears and 30 switches: every gear turning, then a row of switches",
         _hex_switched(1),
-    ),
-    "hex_switched_19": Entry(
-        "Hexagonal, 19 gears and 72 switches: every gear turning, then a row of switches",
-        _hex_switched(2),
-    ),
-    "hex_switched_37": Entry(
-        "Hexagonal, 37 gears and 132 switches: every gear turning, then a row of switches",
-        _hex_switched(3),
     ),
 }
 # Then the hexagonal machines installed packages add (braidpy.catalog
