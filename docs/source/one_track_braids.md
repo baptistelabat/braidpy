@@ -107,15 +107,25 @@ no published counterpart that we know of, checked only by braidpy's tests.
 
 A one-track braid's word shows neither α nor its phases, so it is not told
 from its word as a uniform one is. It is found as a prime is: by listing.
-`uniform_braids(n, c)` lists every α of at most *c* crossings, once per
-pattern, the shortest first; `one_track_braids(n, N, c)` takes every
-spacing of *n* strands among *N* phases of each, once per turn round the
-track; `find_track(braid, c, N)` looks a braid up among them, proven the
-same pattern by the conjugacy search where it is short enough.
+With *n* the braid's strands, *c* the most crossings α may have, and *N*
+the phases of the track ([the shortest period](#the-shortest-period)):
 
-How many uniform braids there are, by the crossings of their shortest α:
+- `uniform_braids(n, c)` lists every α on *n* strands, of at most *c*
+  crossings, whose permutation is one cycle ([told from the
+  word](#told-from-the-word)): every uniform braid of *n* strands with so
+  short an α, once per pattern ([Comparing braids](comparing_braids.md)),
+  the shortest first;
+- `one_track_braids(n, N, c)` takes each of those α on *N* strands, and
+  every way of keeping *n* of its *N* phases, the others taken out ([one
+  track, unevenly filled](#one-track-unevenly-filled)), once per turn round
+  the track;
+- `find_track(braid, c, N)` looks a braid up among them, proven the same
+  pattern by the conjugacy search where it is short enough.
 
-| strands | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+How many uniform braids there are, a row for each number of strands *n*, a
+column for the crossings of their shortest α:
+
+| *n* \ crossings of α | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | 2 | 2 | | | | | | | |
 | 3 | | 3 | | 4 | | 14 | | 36 |
@@ -130,7 +140,7 @@ Braids of one track that are not uniform, by the phases of their track and
 the crossings of its α, from α of at most six crossings — each counted
 once, with the fewest phases that make it:
 
-| strands | phases | α of 3 | 4 | 5 | 6 |
+| strands *n* | phases *N* | crossings of α: 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
 | 3 | 4 | 4 | | 22 | |
 | 3 | 5 | | 2 | | 19 |
@@ -177,6 +187,16 @@ round: σ₁²σ₂ is a track of two strands round a core, the first strand goi
 round it as the two trade places. As a word, a core is any strand the unit
 brings home, whether or not it stands still in between; one nothing
 crosses is a strand left aside, and no core.
+
+A braid round a core is a braid in an annulus, the core its hole: the other
+strands wind round it, and a strand that comes home can always be combed
+straight and taken for the hole, as braidpy's ring words take the core
+(`annulus_braid.cored_word`, the core strand 1). Such braids are a group of
+their own, the braids of the annulus (Kent and Peifer, 2002): a core extends
+a braid, rather than being one more of its strands. One core does not make
+a braid reducible, a ring round a single strand not counting; a core of
+several yarns is a bundle, and the braid round it then a braid of braids,
+reducible ([cabling](braid_algebra.md#cabling-braids-of-braids)).
 
 `Track` holds both (`n_tracks`, and `cores`, read off α), and the search
 takes them (`uniform_braids(n, c, n_tracks, n_cores)`, the same for
@@ -246,3 +266,6 @@ experimental.
   *Algebr. Geom. Topol.* 3, 1103 (2003).
 - W. P. Thurston, "On the geometry and dynamics of diffeomorphisms of
   surfaces", *Bull. Amer. Math. Soc.* 19, 417 (1988): the classification.
+- R. P. Kent IV and D. Peifer, "A geometric and algebraic description of
+  annular braid groups", *Internat. J. Algebra Comput.* 12, 85 (2002): braids
+  round a core, braids of the annulus.
