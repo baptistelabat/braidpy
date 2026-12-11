@@ -255,11 +255,14 @@ class DiskProgram(_DiskProgram, total=False):
 
 class DrawnLine(TypedDict):
     """A line of Ashley's drawing of a shape: the move along it, from where
-    to where, and the track it is on, numbered from 1."""
+    to where, the track it is on, numbered from 1, and the spaces it takes
+    a strand from and to, numbered from 1 as the drawing numbers them."""
 
     start: Point
     end: Point
     track: int
+    source: int
+    target: int
 
 
 # A cell of the grid a shape is drawn on: its name, as a link gives it, its

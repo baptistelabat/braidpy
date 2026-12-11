@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Hashable, Sequence
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 
@@ -48,6 +48,9 @@ from braidpy.web._types import (
     Source,
     Spec,
 )
+
+if TYPE_CHECKING:
+    from braidpy.ashley_solid_sinnet import AshleySolidSinnet
 
 
 def _sinnets():
@@ -384,6 +387,29 @@ def _from_shape(spec: Spec) -> Result:
     """A sinnet from the shape it is to take, as Ashley draws it
     (:func:`braidpy.making.ashley.sinnet_from_shape`), drawn as he draws
     it, its grid's cells beside, to change the shape by."""
+    sinnet, drawing, called = _shape_sinnet(spec)
+    result = _sinnet_result(sinnet, spec, Shape.cycles.read(spec), called)
+    result["ashley_shape"] = drawing
+    return result
+
+
+def shape_drawing(spec: Spec) -> ShapeDrawing:
+    """A sinnet from a shape, drawn as Ashley draws it, without its braid:
+    for Braid Studio to show at once, before the yarns are laid, which takes
+    many times longer.
+
+    Args:
+        spec: Braid Studio's description of the shape (:class:`Shape`).
+
+    Returns:
+        The drawing, as :func:`braidpy.web.build` gives it as ``ashley_shape``.
+    """
+    return _shape_sinnet(spec)[1]
+
+
+def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
+    """A sinnet from the shape asked for, named for it; Ashley's drawing of
+    it; and how the page calls it, the shape started from or your own."""
     import dataclasses
 
     from braidpy.making.ashley import (
@@ -446,7 +472,13 @@ def _from_shape(spec: Spec) -> Result:
         free.remove(line)
         ends = lines[line].ends if joins[line][0] == a else lines[line].ends[::-1]
         drawn.append(
-            {"start": list(ends[0]), "end": list(ends[1]), "track": track_of[k]}
+            {
+                "start": list(ends[0]),
+                "end": list(ends[1]),
+                "track": track_of[k],
+                "source": a,
+                "target": b,
+            }
         )
     drawing: ShapeDrawing = {
         "outline": [list(corner) for corner in outline],
@@ -476,9 +508,7 @@ def _from_shape(spec: Spec) -> Result:
     )
     named = dataclasses.replace(sinnet, shape=noun)
     called = "Your own shape," if own else "From a shape,"
-    result = _sinnet_result(named, spec, Shape.cycles.read(spec), called)
-    result["ashley_shape"] = drawing
-    return result
+    return named, drawing, called
 
 
 def _from_sinnet(spec: Spec) -> Result:

@@ -192,9 +192,9 @@ const FIELDS = {
     { name: "order", label: "Order of the moves", kind: "choice", from: "orders" },
     {
       name: "turned",
-      label: "Tracks turned round",
+      label: "Tracks reversed",
       kind: "text",
-      hint: "Each track's moves made the other way round, by number.",
+      hint: "The tracks, by number, whose strands move the other way along them.",
     },
     {
       name: "extra",

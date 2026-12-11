@@ -274,6 +274,9 @@ def test_a_sinnet_from_a_shape_is_the_book_s_and_drawn():
     assert drawn["counts"] == abok_3047.initial_counts_per_space
     assert len(drawn["lines"]) == len(drawn["spaces"]) == 12
     assert drawn["tracks"] == 3
+    # Each line the move from its space to the other, as the sinnet makes them.
+    moves = [(line["source"], line["target"]) for line in drawn["lines"]]
+    assert sorted(moves) == sorted(abok_3047.moves)
     shapes = catalog()["shape"]["shapes"]
     assert set(shapes) == {"square", "diagonal", "triangle", "skew"}
     assert set(shapes["square"]) >= {"oblong", "L", "U", "frame"}
@@ -371,3 +374,13 @@ def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
     )
     asked = build({"source": "sinnet", "name": "abok_3072", "cycles": 3}, tighten=False)
     assert asked["info"]["made"] == 3
+
+
+def test_a_shape_is_drawn_without_its_braid():
+    """The drawing Braid Studio shows at once, before the yarns are laid,
+    is the one the whole braid comes with."""
+    from braidpy.web import shape_drawing
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)
+    assert shape_drawing(spec) == whole["ashley_shape"]
