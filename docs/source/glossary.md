@@ -73,5 +73,10 @@ on a marudai, or by physics. See {doc}`rope_physics`.
 **sinnet** — a braid of several strands; **Ashley's solid sinnets** are those
 of *The Ashley Book of Knots* worked on his stand, a disk with spaces.
 
+**split** — a braid that is braids side by side: its strands fall in groups
+that never cross each other, σ₁σ₃ being strands 1–2 beside strands 3–4. Its
+closure is then a split link, its pieces pulled apart without cutting.
+(`pure_braid.strand_groups`.)
+
 **strand**, **yarn** — strand in the mathematics, yarn in the braid made: a
 yarn has a thickness.

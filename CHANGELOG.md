@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's card says when a braid is **split**, braids side by side on
+  strands that never cross, and which strands each part has
+  (`pure_braid.strand_groups`). Its *Closed up* line goes: what a braid
+  closes into depends on how many times it is made.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written

@@ -7,7 +7,14 @@
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.pure_braid import closing_repeats, components, cycles, is_pure, permutation
+from braidpy.pure_braid import (
+    closing_repeats,
+    components,
+    cycles,
+    is_pure,
+    permutation,
+    strand_groups,
+)
 
 FLAT = Braid((1, -2), n_strands=3)
 
@@ -63,3 +70,18 @@ def test_a_braid_closes_in_as_many_pieces_as_its_strands_have_cycles():
     assert closing_repeats(braid) == 6
     assert closing_repeats(braid, limit=5) is None
     assert components(Braid((1, 1), n_strands=3)) == 3
+
+
+@pytest.mark.parametrize(
+    "word, n_strands, groups",
+    [
+        ((1, 3), 4, [[0, 1], [2, 3]]),  # two twists side by side
+        ((1,), 3, [[0, 1], [2]]),  # a strand crossing none
+        ((1, 2, 3), 4, [[0, 1, 2, 3]]),  # one braid
+        ((1, -1, 3), 4, [[0], [1], [2, 3]]),  # σ₁σ₁⁻¹ taken out
+        ((2, 1, 2), 3, [[0, 1, 2]]),
+        ((1, 1, 3, 3), 4, [[0, 1], [2, 3]]),  # each pair linked, apart
+    ],
+)
+def test_strand_groups_never_cross_each_other(word, n_strands, groups):
+    assert strand_groups(Braid(word, n_strands)) == groups

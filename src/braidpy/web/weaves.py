@@ -120,7 +120,6 @@ def _from_weave(spec: Spec) -> Result:
     info: Info = {
         "n_strands": len(strands),
         "crossings": crossings,
-        "components": len(strands),
     }
     notes = [
         (
