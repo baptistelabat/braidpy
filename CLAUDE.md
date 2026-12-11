@@ -26,7 +26,7 @@ mistake before:
 | From a sinnet's moves back to its shape | `making.ashley.move_groups`, `shapes_from_moves` |
 | Which of the book's sinnets a shape draws | `solid_sinnets_catalog.DRAWN` |
 | A word's repeating unit | `pure_braid.repeating_unit` |
-| Uniform braids, braids of one track, searched for | `one_track` |
+| Uniform braids, braids of one track, the shortest period they allow | `one_track`; a machine's tracks, `horn_gear.tracks.shared_tracks` |
 | A braid of braids: strands made bundles, a braid inside each, and found again | `cabling` (`cable`, `cable_each`, `slid_to_end`, `find_cabling`); in the studio, `web.cables` |
 | Yarn physics, a marudai, in Python | `rope`, `form`, `marudai` (ports of `web/*.js`) |
 | Colours, Plotly play/pause controls | `utils.PALETTE`, `utils.play_controls` |

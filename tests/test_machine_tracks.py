@@ -101,18 +101,12 @@ def test_a_flat_machine_s_track_is_its_braid_s():
     from braidpy.horn_gear.simulation import state_period
     from braidpy.horn_gear.tracks import shared_tracks
     from braidpy.horn_gear.word import flat_word
-    from braidpy.one_track import uniform_track
+    from braidpy.one_track import uniform_root
 
     for make in (flat_braid_3, flat_braid_4, flat_braid_9):
         machine = make()
         carriers = machine.default_carriers()
         (track,) = shared_tracks(machine, carriers)
         word = flat_word(machine, carriers, n_steps=state_period(machine, carriers))
-        read = uniform_track(Braid(tuple(word), len(carriers)))
-        if track.uniform:
-            assert read is not None and (read.n_tracks, read.per_track) == (
-                1,
-                len(carriers),
-            ), make.__name__
-        else:
-            assert read is None, make.__name__
+        root = uniform_root(Braid(tuple(word), len(carriers)))
+        assert (root is not None) == track.uniform, make.__name__

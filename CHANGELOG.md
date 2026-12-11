@@ -7,24 +7,13 @@ What changed in each release of braidpy.
 ### New
 
 - Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
-  a braid is **uniform** — every strand one curve at even phases — exactly
-  when its repeating unit takes the strands round one cycle
-  (`uniform_root`, `is_uniform`), and is **of one track** when its strands
-  are some of the even phases of a uniform braid, as carriers unevenly
-  spaced round one track of a machine. Both are listed as primes are,
-  shortest first (`uniform_braids`, `one_track_braids`), a braid looked up
-  among them (`find_track`), with the shortest period either allows
-  (`Track.minimum_period`). Braid Studio says on every braid's card whether
-  it is uniform, and so needs a period of at least a yarn per strand.
-  Several tracks and cores, as machines have: read off the word
-  (`uniform_track`: the square braid two tracks of two, the rectangular
-  braids two of seven and of ten) and searched for (`n_tracks`,
-  `n_cores`); a uniform braid written by another unit, (σ₁²σ₂)² for
-  (σ₁σ₂)³, found by its power (`uniform_power`); a period measured where
-  the bound is not reached (`Track.laid_period`). The search keeps only
-  words that can still make the cycles asked for, and proves no conjugate
-  it can see by normal forms: the same lists, four strands and seven
-  crossings in seconds instead of minutes.
+  a braid is **uniform** — its strands one curve at even phases, as
+  carriers evenly spaced round one track — exactly when its repeating unit
+  takes the strands round one cycle (`uniform_root`, `is_uniform`); a braid
+  of one track, unevenly filled, is some of a uniform braid's strands
+  (`Track`). Either needs a period of at least `Track.minimum_period`, a
+  yarn diameter per strand for a uniform braid, however wide: Braid Studio
+  says so on every braid's card.
 - A machine's carriers grouped by the track they share, each at its phase
   (`horn_gear.tracks.shared_tracks`): one track for the plait and three
   for the three-band machine, where `compute_tracks` counts a path entered

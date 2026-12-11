@@ -1997,6 +1997,198 @@ def conjugate_view_turned(png_dir: Path | None) -> None:
     )
 
 
+def one_track_plait(png_dir: Path | None) -> None:
+    """The plait as one curve: its three strands over a period, then the
+    first strand moved up by a third and two thirds of a period, landing on
+    the other two."""
+    from braidpy import Braid
+    from braidpy.parametric_strand import sample_strands, strand_paths
+    from braidpy.utils import PALETTE
+
+    plait = Braid((1, -2) * 3, 3)
+    points = sample_strands(strand_paths(plait), per_unit=30)
+    period = len(plait.generators)
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.6), sharey=True)
+    for k, strand in enumerate(points):
+        axes[0].plot(strand[:, 0], strand[:, 2], color=PALETTE[k], lw=2.5)
+    first = points[0]
+    for k in range(3):
+        shift = k * period / 3
+        # The period before too, so the piece moved up still covers the frame.
+        z = np.concatenate([first[:, 2] - period, first[:, 2]]) + shift
+        x = np.concatenate([first[:, 0], first[:, 0]])
+        keep = (z >= 0) & (z <= period)
+        axes[1].plot(
+            x[keep],
+            z[keep],
+            color=PALETTE[k],
+            lw=2.5,
+            ls="-" if k == 0 else "--",
+        )
+    for ax in axes:
+        for k in (1, 2):
+            ax.axhline(k * period / 3, color=MUTED, lw=0.8, ls=":")
+        ax.set_xticks([0, 1, 2], ["slot 1", "slot 2", "slot 3"])
+        ax.set_ylim(0, period)
+    axes[0].set_ylabel("height, one period")
+    axes[0].set_title("The plait (σ₁σ₂⁻¹)³: its three strands", fontsize=10)
+    axes[1].set_title(
+        "Strand 1 (solid), moved up a third (blue) and two thirds (green)",
+        fontsize=10,
+    )
+    _save(
+        fig,
+        "one_track_plait",
+        png_dir,
+        _wrapped(
+            "Left, the plait's three strands over one period. Right, the first "
+            "strand alone, then moved up by a third of a period and by two thirds: "
+            "the copies fall on the second and the third strand. The three strands "
+            "are one curve, at three even phases: the plait is uniform, and its "
+            "period is α³ for α = σ₁σ₂⁻¹."
+        ),
+    )
+
+
+def one_track_bound(png_dir: Path | None) -> None:
+    """Why strands on one curve need height: the curve unrolled, each
+    strand passing a point of it later than the one before by its gap."""
+    from braidpy.utils import PALETTE
+
+    n_phases, taken = 4, (0, 1, 2)
+    period = 1.0
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    s = np.linspace(0, 1, 200)
+    for phase in range(n_phases):
+        on = phase in taken
+        for lap in (-1, 0, 1):
+            z = (s + lap) * period + phase * period / n_phases
+            ax.plot(
+                s,
+                z,
+                color=PALETTE[taken.index(phase)] if on else MUTED,
+                lw=2.5 if on else 1,
+                ls="-" if on else "--",
+            )
+    point = 0.55
+    low = point * period
+    high = low + period / n_phases
+    ax.axvline(point, color=INK, lw=0.8)
+    ax.annotate(
+        "",
+        xy=(point + 0.02, high),
+        xytext=(point + 0.02, low),
+        arrowprops={"arrowstyle": "<->", "color": INK},
+    )
+    ax.text(point + 0.06, (low + high) / 2, "g·P/N ≥ d", va="center", fontsize=10)
+    for z in (low, high):
+        ax.add_patch(plt.Circle((point, z), 0.035, fill=False, color=INK, lw=1.2))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, period)
+    ax.set_aspect("equal")
+    ax.set_xlabel("along the curve, once round")
+    ax.set_ylabel("height, one period P")
+    ax.set_title("Three strands on a track of four phases, one empty", fontsize=10)
+    _save(
+        fig,
+        "one_track_bound",
+        png_dir,
+        _wrapped(
+            "The track unrolled: across, the way round it; up, the height along the "
+            "braid. Each strand goes once round in a period, so it is a line; the "
+            "next strand is the same line g phases of N later (dashed: an empty "
+            "phase). Where two strands pass one point of the track, they are g·P/N "
+            "apart in height, and must be a diameter d apart: P ≥ N·d/g for the "
+            "nearest two. Evenly spaced, g = 1 and N = n: P ≥ n·d."
+        ),
+    )
+
+
+def one_track_machines(png_dir: Path | None) -> None:
+    """Machines from above, each carrier coloured by the track it shares
+    (horn_gear.tracks.shared_tracks), the phases of a track no carrier
+    takes drawn empty."""
+    from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4, tubular_braid_8
+    from braidpy.horn_gear.layout import carrier_radius, compute_layout, gear_radii
+    from braidpy.horn_gear.multiband import multiband_10_15_10
+    from braidpy.horn_gear.simulation import initial_state, step
+    from braidpy.horn_gear.tracks import shared_tracks
+    from braidpy.horn_gear.visualization import track_curves
+    from braidpy.utils import PALETTE
+
+    def place(machine, layout, gear, slot, time):
+        cx, cy = layout[gear]
+        angle = machine.slot_angle(gear, slot, time)
+        r = carrier_radius(machine, layout, gear)
+        return cx + r * math.cos(angle), cy + r * math.sin(angle)
+
+    # The empty phases are drawn where they make the point: on the flat braid
+    # of 4, eight phases and four carriers.  Elsewhere a machine's steps cut
+    # its tracks finer than its carriers are spaced, and they would bury them.
+    machines = [
+        (flat_braid_3(), "Flat braid of 3: one track, 3 of 3 phases", False),
+        (flat_braid_4(), "Flat braid of 4: one track, 4 of 8 phases", True),
+        (tubular_braid_8(), "Tubular braid of 8: two tracks", False),
+        (multiband_10_15_10(), "Three bands: three tracks", False),
+    ]
+    fig, axes = plt.subplots(1, 4, figsize=(15, 4.4))
+    for ax, (machine, title, empty) in zip(axes, machines):
+        layout = compute_layout(machine)
+        radii = gear_radii(machine)
+        for name, (x, y) in layout.items():
+            ax.add_patch(plt.Circle((x, y), radii[name], fill=False, color=MUTED, lw=1))
+        for _, curve in track_curves(machine, layout):
+            ax.plot(curve[:, 0], curve[:, 1], color=MUTED, lw=0.6, alpha=0.6)
+        carriers = machine.default_carriers()
+        tracks = shared_tracks(machine, carriers)
+        state = initial_state(machine, carriers)
+        where = {c.carrier_id: c.position for c in state.carriers}
+        for index, track in enumerate(tracks):
+            color = PALETTE[index % len(PALETTE)]
+            if empty and not track.uniform:
+                # A carrier at phase p is where the first is p phases' worth
+                # of steps on: so each empty phase is drawn there.
+                unit = track.n_steps // track.n_phases
+                first, now = track.carriers[0], initial_state(machine, carriers)
+                path = []
+                for _ in range(track.n_steps):
+                    path.append(
+                        next(c.position for c in now.carriers if c.carrier_id == first)
+                    )
+                    now = step(machine, now)
+                for p in range(track.n_phases):
+                    if p not in track.phases:
+                        t = p * unit
+                        ax.plot(
+                            *place(machine, layout, *path[t], t),
+                            "o",
+                            ms=7,
+                            mfc="white",
+                            mec=color,
+                            mew=1.5,
+                        )
+            for carrier in track.carriers:
+                ax.plot(
+                    *place(machine, layout, *where[carrier], 0), "o", ms=7, color=color
+                )
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(title, fontsize=10)
+    _save(
+        fig,
+        "one_track_machines",
+        png_dir,
+        _wrapped(
+            "Machines from above, each carrier coloured by the track it follows, "
+            "read off the machine (shared_tracks): two carriers share a track when "
+            "one goes, some steps later, exactly where the other went. The flat "
+            "braid of 4 has one track of eight phases and four carriers: the empty "
+            "phases are hollow. The tubular braid's carriers go round two tracks, one "
+            "each way; the three-band machine's, one track a band."
+        ),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--png", type=Path, default=None, help="also write PNG copies")
@@ -2036,7 +2228,11 @@ def main() -> int:
     algebra_conjugate_repeated(args.png)
     conjugate_view_turned(args.png)
     algebra_cabling(args.png)
-    print("\n26 figures written to docs/source/")
+    print("braids of one track:")
+    one_track_plait(args.png)
+    one_track_bound(args.png)
+    one_track_machines(args.png)
+    print("\n29 figures written to docs/source/")
     return 0
 
 
