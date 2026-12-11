@@ -15,7 +15,9 @@ turn.
 :class:`BraidingMachine` covers machines whose gears are geared together, where
 the carriers follow closed tracks fixed by the wiring.
 :class:`JacquardLaceMachine` covers machines whose gears are driven one by one
-from a punched programme, where they do not.  Both are laid out, simulated and
+from a punched programme, where they do not, and :class:`HexagonalMachine`
+the same on a hexagonal grid of six-slot gears, with or without switches;
+both are a :class:`ProgrammedMachine`.  All are laid out, simulated and
 drawn by the same code.
 
 :func:`yarn_paths` follows the carriers through a run and lays their yarns
@@ -23,9 +25,11 @@ off along the machine's axis, with no tension yet, and :func:`visualize_yarns`
 draws the result in 3D standing on the machine.
 """
 
+from .hexagonal import HexagonalMachine, hexagonal_lace, hexagonal_switched
 from .jacquard import (
     JacquardLaceMachine,
     JacquardProgramError,
+    ProgrammedMachine,
     jacquard_lace_ring,
     notch_positions,
 )
@@ -103,6 +107,8 @@ __all__ = [
     "CollisionError",
     "Connection",
     "GearAngles",
+    # hexagonal machines
+    "HexagonalMachine",
     # model
     "HornGear",
     # jacquard lace machine
@@ -111,6 +117,7 @@ __all__ = [
     "MachineState",
     "MultibandLine",
     "NoFixedTracks",
+    "ProgrammedMachine",
     "YarnPaths",
     "animate",
     "axial_clearance",
@@ -134,6 +141,8 @@ __all__ = [
     "contact_point",
     "default_take_off",
     "gear_radii",
+    "hexagonal_lace",
+    "hexagonal_switched",
     "initial_state",
     "jacquard_lace_ring",
     "jammed_contraction",
