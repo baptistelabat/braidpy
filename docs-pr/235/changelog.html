@@ -116,24 +116,13 @@
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Braids of one track (<code class="docutils literal notranslate"><span class="pre">braidpy.one_track</span></code>, docs: <em>Braids of one track</em>):
-a braid is <strong>uniform</strong> — every strand one curve at even phases — exactly
-when its repeating unit takes the strands round one cycle
-(<code class="docutils literal notranslate"><span class="pre">uniform_root</span></code>, <code class="docutils literal notranslate"><span class="pre">is_uniform</span></code>), and is <strong>of one track</strong> when its strands
-are some of the even phases of a uniform braid, as carriers unevenly
-spaced round one track of a machine. Both are listed as primes are,
-shortest first (<code class="docutils literal notranslate"><span class="pre">uniform_braids</span></code>, <code class="docutils literal notranslate"><span class="pre">one_track_braids</span></code>), a braid looked up
-among them (<code class="docutils literal notranslate"><span class="pre">find_track</span></code>), with the shortest period either allows
-(<code class="docutils literal notranslate"><span class="pre">Track.minimum_period</span></code>). Braid Studio says on every braid’s card whether
-it is uniform, and so needs a period of at least a yarn per strand.
-Several tracks and cores, as machines have: read off the word
-(<code class="docutils literal notranslate"><span class="pre">uniform_track</span></code>: the square braid two tracks of two, the rectangular
-braids two of seven and of ten) and searched for (<code class="docutils literal notranslate"><span class="pre">n_tracks</span></code>,
-<code class="docutils literal notranslate"><span class="pre">n_cores</span></code>); a uniform braid written by another unit, (σ₁²σ₂)² for
-(σ₁σ₂)³, found by its power (<code class="docutils literal notranslate"><span class="pre">uniform_power</span></code>); a period measured where
-the bound is not reached (<code class="docutils literal notranslate"><span class="pre">Track.laid_period</span></code>). The search keeps only
-words that can still make the cycles asked for, and proves no conjugate
-it can see by normal forms: the same lists, four strands and seven
-crossings in seconds instead of minutes.</p></li>
+a braid is <strong>uniform</strong> — its strands one curve at even phases, as
+carriers evenly spaced round one track — exactly when its repeating unit
+takes the strands round one cycle (<code class="docutils literal notranslate"><span class="pre">uniform_root</span></code>, <code class="docutils literal notranslate"><span class="pre">is_uniform</span></code>); a braid
+of one track, unevenly filled, is some of a uniform braid’s strands
+(<code class="docutils literal notranslate"><span class="pre">Track</span></code>). Either needs a period of at least <code class="docutils literal notranslate"><span class="pre">Track.minimum_period</span></code>, a
+yarn diameter per strand for a uniform braid, however wide: Braid Studio
+says so on every braid’s card.</p></li>
 <li><p>A machine’s carriers grouped by the track they share, each at its phase
 (<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.shared_tracks</span></code>): one track for the plait and three
 for the three-band machine, where <code class="docutils literal notranslate"><span class="pre">compute_tracks</span></code> counts a path entered
