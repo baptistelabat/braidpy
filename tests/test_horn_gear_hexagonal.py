@@ -300,6 +300,8 @@ def test_a_grid_too_small_for_the_strands_says_so():
         (b[0] - a[0], b[1] - a[1]) in {(1, 0), (-1, 0), (0, -1), (1, -1)}
         for a, b in pairwise(line)
     )
+
+
 # A turn of the view too small to bring two notches level, in radians.
 NUDGE = 0.01
 
