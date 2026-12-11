@@ -995,6 +995,54 @@ class Braid:
             for strand in range(1, self.n_strands + 1)
         )
 
+    def strand_groups(self) -> list[list[int]]:
+        """The strands in groups that never cross each other: two strands are
+        in one group if they cross, or each crosses a third of it, and so on.
+        A strand that crosses none is a group of its own.  More than one
+        group, the braid is split (:meth:`is_split`).
+
+        Read off the word, its crossings followed at once by their inverse
+        taken out first, ``σ₁σ₁⁻¹σ₃`` being ``σ₃``; a word whose groups meet
+        only through crossings some longer rewriting would take out is not
+        seen split.
+
+        Returns:
+            Each group, its strands by the place they start in, from 0, in
+            order; the groups by their first strand.
+        """
+        from braidpy.shortening import free_reduced
+
+        n = self.n_strands
+        group = list(range(n))  # each strand's group, by a strand of it
+
+        def root(strand: int) -> int:
+            while group[strand] != strand:
+                group[strand] = group[group[strand]]
+                strand = group[strand]
+            return strand
+
+        at = list(range(n))  # the strand in each place
+        for g in free_reduced(self.generators):
+            i = abs(g)
+            group[root(at[i - 1])] = root(at[i])
+            at[i - 1], at[i] = at[i], at[i - 1]
+        found: dict[int, list[int]] = {}
+        for strand in range(n):
+            found.setdefault(root(strand), []).append(strand)
+        return sorted(found.values())
+
+    def is_split(self) -> bool:
+        """Whether the braid is **split**: braids side by side, on strands
+        that never cross each other (:meth:`strand_groups`), as ``σ₁σ₃``.
+        Its closure is then a split link, its pieces pulled apart without
+        cutting.  A split braid is reducible (:meth:`is_reducible`), not
+        every reducible braid split.
+
+        Returns:
+            bool: True if its strands fall in more than one group.
+        """
+        return len(self.strand_groups()) > 1
+
     def is_reducible(self, limit: Optional[int] = 10000) -> bool:
         """Check if the braid is reducible.
 
