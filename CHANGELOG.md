@@ -46,8 +46,8 @@ What changed in each release of braidpy.
   neighbours then turning together and a rotor's half turn taking a bobbin
   across. Examples of each (`machine_catalog.HEXAGONAL`), and Braid
   Studio's *Hexagonal braiding machine*, your own programme too, its
-  yarns settled sideways or by physics (not on a marudai, nor by their
-  carriers through a forming ring, the bobbins crossing a whole grid).
+  yarns settled sideways, by physics, or by their carriers through a
+  forming ring (not on a marudai, the bobbins crossing a whole grid).
   `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
   ones alike.
 - A braid's crossings in layers, those of a layer made at once: its

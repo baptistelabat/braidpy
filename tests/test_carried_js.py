@@ -165,3 +165,33 @@ def test_carriers_far_apart_make_their_machines_braid(tmp_path, name):
     for angle in (0.1, 1.3):
         word = _read_whole(js["yarns"], job["eyes"][0], job["eyes"][-1], angle)
         assert _invariants(word, len(js["yarns"])) == want
+
+
+@pytest.mark.slow
+def test_a_hexagonal_machines_carriers_make_their_braid(tmp_path):
+    """A hexagonal machine's bobbins cross a whole grid, their yarns' runs
+    sweeping past each other under the ring.  The whole yarns, from where
+    they were gathered down to the carriers' eyes, are the carriers' own
+    braid, their eyes moving round each other on the deck: the very braid,
+    read from two directions."""
+    import numpy as np
+
+    from braidpy import Braid
+    from braidpy.carried import carriers_job
+    from braidpy.machine_catalog import HEXAGONAL
+    from braidpy.web._settings import Carried
+
+    machine = HEXAGONAL["hex_lace_7"].make().machine()
+    job = carriers_job(machine, Carried.most_steps)
+    js = _js("plain", tmp_path, job)
+    eyes = np.asarray(job["eyes"], float)
+    n = len(js["yarns"])
+    # The carriers' eyes as strands, a moment a unit down: their braid.
+    moving = [
+        np.column_stack([eyes[:, k], len(eyes) - np.arange(len(eyes))]).ravel()
+        for k in range(n)
+    ]
+    for angle in (0.1, 1.3):
+        made = _read_whole(js["yarns"], eyes[0], eyes[-1], angle)
+        own = _read_whole(moving, eyes[0], eyes[-1], angle)
+        assert Braid(tuple(made), n) == Braid(tuple(own), n)
