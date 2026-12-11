@@ -6,6 +6,13 @@ What changed in each release of braidpy.
 
 ### New
 
+- The theory manual opens on braids in space (docs: *Braids in space:
+  geometric and parametric*): a geometric braid, strands that never turn
+  back nor meet, the same braid however moved without cutting, and points
+  moving in a disk; braidpy's parametric braid, each strand a curve of its
+  height, laid from a word or read off a yarn, and the word read back; a
+  strand against a yarn. Two figures; the glossary's *geometric braid* and
+  *parametric braid*.
 - Braid Studio's card says when a braid is **split**, braids side by side on
   strands that never cross, and which strands each part has
   (`Braid.strand_groups`, `Braid.is_split`). Its *Closed up* line goes: what a braid

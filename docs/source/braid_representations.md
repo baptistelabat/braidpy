@@ -6,7 +6,8 @@ these, and moves between them.
 ## A braid in space, and the word read from one side
 
 A braid is strands in space, running from one end to the other without
-ever turning back, as down a tube.
+ever turning back, as down a tube: a geometric braid
+({doc}`geometric_braids`).
 
 ![A plait in space: three strands running down a tube, the farther parts paler, and arrows for three sides it can be looked at from](representation_space.svg)
 
@@ -189,11 +190,9 @@ normal forms are equal.
 
 ## A shape in space
 
-A braid word says nothing of a braid's shape; braidpy lays one for it.
-`to_parametric_strands()` gives each strand as a curve, crossing over or
-under where the word says, for a 3D view ({doc}`visualization`). How a
-braid's yarns settle into their real shape is the subject of
-{doc}`rope_physics` and {doc}`why_no_closed_form`.
+A braid word says nothing of a braid's shape; braidpy lays one for it, a
+parametric braid, and reads the word back off any shape
+({doc}`geometric_braids`).
 
 ## A way of making it
 
