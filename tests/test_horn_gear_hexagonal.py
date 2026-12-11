@@ -215,14 +215,18 @@ def test_braid_studio_draws_the_rotors_among_the_gears():
     assert {g["slots"] for g in machine_geometry("hex_lace_7")["gears"]} == {6}
 
 
-def test_a_hexagonal_braid_is_not_made_by_its_carriers():
-    """Its bobbins cross a grid, which carriers pulling their yarns through a
-    forming ring do not make: asked so, braidpy hands the page nothing to make
-    it with, and the page tightens it sideways, saying so."""
+def test_a_hexagonal_braid_can_be_made_by_its_carriers():
+    """Asked so, braidpy hands the page what it makes the braid from by its
+    carriers, over the steps the page makes (tests/test_carried_js.py makes
+    it); not asked, nothing."""
     from braidpy.web import build
+    from braidpy.web._settings import Carried
 
-    spec = {"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}
-    assert "carriers" not in build({**spec, "settle": "carriers"}, tighten=False)
+    spec = {"source": "hexagonal", "name": "hex_lace_7", "cycles": 2}
+    job = build({**spec, "settle": "carriers"}, tighten=False)["carriers"]
+    assert len(job["eyes"]) == Carried.most_steps * job["substeps"] + 1
+    assert len(job["eyes"][0]) == len(job["start"]) == 12
+    assert "carriers" not in build(spec, tighten=False)
 
 
 # A turn of the view too small to bring two notches level, in radians.

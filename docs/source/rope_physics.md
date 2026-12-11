@@ -338,8 +338,8 @@ in two halves, so it goes round the side braidpy's goes.
 ## Made by its carriers
 
 Made crossing by crossing, the braid is still made from the braid braidpy
-laid. {mod}`braidpy.carried` lays nothing: a horn gear machine's carriers go
-round their tracks, at the machine's real size, and each pulls its yarn, at
+laid. {mod}`braidpy.carried` lays nothing: a machine's carriers, a horn gear
+machine's or a hexagonal one's, go round their tracks, at the machine's real size, and each pulls its yarn, at
 a steady tension, up through a forming ring into the braid, which is taken
 off above at a steady rate. The yarns near the ring are beads, settled with
 the same stretching, bending, contact and friction as
@@ -387,7 +387,13 @@ Made by its carriers, seen with **Beads** and **Wireframe**: the beads settling 
   the machine making it.
 
 On the three-gear flat machine, the plait made crosses as the braid laid off
-the machine does, crossing for crossing (`tests/test_carried.py`).
+the machine does, crossing for crossing (`tests/test_carried.py`). On a
+hexagonal machine, whose bobbins cross a whole grid, their runs sweeping past
+each other under the ring, the whole yarns, from where they were gathered
+down to the carriers' eyes, are the carriers' own braid, their eyes moving
+round each other on the deck: the very braid, read from two directions
+(`tests/test_carried_js.py`, seven gears without switches, over the steps
+Braid Studio makes).
 `examples/demo_carried.py` draws it twice: near, the braid formed above the
 ring, its yarns as thick as they are; and to scale, the deck, the carriers,
 the yarns' runs and the ring. It is pure Python, some ten seconds a step of

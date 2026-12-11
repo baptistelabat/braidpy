@@ -426,6 +426,8 @@ class Hexagonal:
     radius = Count("radius", 1, low=1, high=MOST_RADIUS)
     switches = Text("switches", "no")
     program = Text("program", "")
+    # How it is to be settled: by its carriers (Carried).
+    settle = Text("settle", "")
     shown = (name, cycles)
 
 

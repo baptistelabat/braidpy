@@ -724,7 +724,7 @@ def _from_hex(spec: Spec) -> Result:
         info["pure"] = cycles % (info.get("pure_after") or 1) == 0
     keys = list(paths.points)
     color = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(keys)}
-    return _result(
+    result = _result(
         title + f", {cycles} passes",
         paths,
         diameter,
@@ -734,6 +734,9 @@ def _from_hex(spec: Spec) -> Result:
         notes=notes,
         timeline=_timeline(paths.trajectories, keys, "machine"),
     )
+    if Hexagonal.settle.read(spec) == Carried.settle and n_steps is not None:
+        _by_carriers(result, machine, carriers_at, n_steps, (), stopped)
+    return result
 
 
 def _loading(text: Any, machine: Any) -> list[tuple[str, int]] | None:
