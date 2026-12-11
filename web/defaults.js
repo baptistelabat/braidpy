@@ -46,7 +46,7 @@ export function showDefaults(used) {
 // otherwise, it stays chosen.
 export const CHOICES = {
   settle: {
-    guess: (source) => (source === "machine" ? "sideways" : "marudai"),
+    guess: (source) => (source === "machine" || source === "hexagonal" ? "sideways" : "marudai"),
     used: (u) => u.settle,
   },
   twist: {
@@ -60,13 +60,17 @@ export const CHOICES = {
 // braid word any — a word to settle by physics is laid round a ring, as
 // from a disk; a machine's braid, laid on its fell ring, sideways or by
 // physics, but not on a marudai, which makes only disk moves — but for a
-// lace machine, whose bobbins move round a ring of notches as on a disk.  Those it
-// cannot have are not offered.
+// lace machine, whose bobbins move round a ring of notches as on a disk.  A
+// hexagonal machine's, as a machine's.  Those it cannot have are not offered.
 const SETTLES = {
   machine: ["sideways", "endless", "physics", "crossing", "carriers"],
   // A lace machine is a ring of notches: its card runs on a marudai as
   // well, each gear's turn its two notches swapping bobbins.
   lace: ["marudai", "sideways", "endless", "physics", "crossing", "carriers"],
+  // A hexagonal machine's bobbins cross a whole grid, not a ring: no
+  // marudai makes that, nor carriers pulling their yarns up through a
+  // forming ring, which takes a braid through its thickness for one round it.
+  hexagonal: ["sideways", "endless", "physics", "crossing"],
   // Woven over a surface, the braid has the shape the surface gives it:
   // nothing to tighten or settle, only its yarn's diameter to choose.
   weave: [],
