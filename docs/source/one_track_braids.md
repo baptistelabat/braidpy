@@ -1,8 +1,11 @@
 # Braids of one track
 
-On a braiding machine, every carrier follows a **track**: the closed path its
-gears hand it round. A tubular machine has two, one each way round; a flat
-machine one, the carriers running out to one edge and back. This page is
+On a braiding machine whose gears are geared together, every carrier follows
+a **track**: the closed path its gears hand it round, the same at every
+turn. A tubular machine has two, one each way round; a flat machine one, the
+carriers running out to one edge and back. A machine driven by a programme,
+as a lace machine is, has tracks only as far as its programme, run over and
+over, sends each carrier the same way again. This page is
 about braids whose strands follow such a path, and about what that says of
 the braid. `braidpy.one_track` does it.
 
@@ -12,8 +15,8 @@ What it is for:
   it cannot be shorter, per repeat, than a yarn diameter for each strand,
   however wide it is drawn. Braid Studio says so on each braid's card.
 - **Which machine makes a braid.** A braid whose strands follow one track
-  can be made by carriers going round one track of a machine: the uniform
-  ones with a carrier at every place, the others with some places left empty.
+  can be made by carriers going round one track of a machine: evenly spaced
+  along it, they make the uniform ones; unevenly, the others.
 - **How many tracks a machine has.** Read off the machine, with the carriers
   on each and where they are along it, which is what loading a machine needs.
 
@@ -25,14 +28,21 @@ the first did a third of a period before, and the third what the second did.
 ![The plait's three strands, and the first one moved up by a third and two thirds of a period, landing on the others](one_track_plait.svg)
 
 Such a braid is **uniform**: one curve, its strands at even phases along it,
-as carriers evenly spaced round one track. Written as a word, over a period
-it is
+as carriers evenly spaced round one track. A braid takes each strand to a
+place, its **permutation** ({doc}`glossary`); following one strand from a
+repeat of the braid to the next, it goes from place to place until it is
+back in its own: those places are a **cycle** of the permutation. Written as
+a word, over a period a uniform braid is
 
-> **αⁿ**, for a braid α that takes the strands round all *n* places in one
-> cycle,
+> **αⁿ**, for a braid α whose permutation is one cycle of all *n* places,
 
 since each strand goes through the *n* pieces of α in turn, a piece behind
-the strand before it. For the plait, α = σ₁σ₂⁻¹; for a rope laid one turn a
+the strand before it. α is not pure, its strands moved on a place each; αⁿ
+is, every strand home.
+
+Evenly spaced is not at every place: carriers at every other place round a
+track are evenly spaced too, and make a uniform braid, the strands of the
+places left empty taken out of it. For the plait, α = σ₁σ₂⁻¹; for a rope laid one turn a
 period, α = σ₁σ₂…σₙ₋₁; the flat sinnet #2976 of *The Ashley Book of Knots*
 is uniform too.
 
@@ -41,25 +51,36 @@ is uniform too.
 braidpy compares braids by their repeating unit
 ([Comparing braids](comparing_braids.md)), and a power of a permutation is
 one cycle only if the permutation is. So a braid is uniform exactly when its
-repeating unit, its crossings that cancel taken out, takes the strands round
+repeating unit, its crossings that cancel taken out, has a permutation of
 one cycle. `uniform_root(braid)` gives that α, or None, with no search;
 `is_uniform(braid)` says yes or no.
 
 A braid written by another unit is not recognized: (σ₁²σ₂)² is the very braid
 (σ₁σ₂)³, made over and over, but its unit, σ₁²σ₂, is not one cycle.
 
-*Uniform* is not the *periodic* of the Nielsen–Thurston classification (a braid
-some power of which is a power of the full twist, `is_periodic()`): the two
-are unrelated. The plait is uniform, and it is neither periodic nor reducible
-but pseudo-Anosov.
+*Uniform* says how the strands follow each other. The Nielsen–Thurston
+classification says how a braid winds: **periodic**, some power of it a
+power of the full twist (`is_periodic()`); **reducible**, its strands in
+groups that can be ringed apart (`is_reducible()`); or **pseudo-Anosov**.
+The two are independent, and a uniform braid can be of any kind: the laid
+rope (σ₁σ₂)³ is periodic, a full twist; the plait (σ₁σ₂⁻¹)³ is
+pseudo-Anosov; α⁴ for α = σ₁³σ₂σ₃, on four strands, is reducible. The
+*periodic* of this classification is not the period of a braid made over
+and over.
 
 ## The shortest period
 
+Write:
+
+- *P* for the braid's **period**, the height over which it repeats;
+- *d* for the yarns' diameter;
+- *N* for the even **phases** the track is cut into, as many as places for
+  carriers round it;
+- *g* for the phases between the nearest two strands.
+
 Two strands following one curve pass the same point of it, one after the
-other. If the track is cut into *N* even phases and the nearest two strands
-are *g* phases apart, the second passes a point *g/N* of a period after the
-first, so a height of *g·P/N* lies between them there, and it must be a yarn
-diameter *d* at least:
+other, the second *g/N* of a period after the first. So a height of *g·P/N*
+lies between them there, and it must be a yarn diameter at least:
 
 > **P ≥ N·d / g** — `Track.minimum_period(d)`.
 
