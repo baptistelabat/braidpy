@@ -285,6 +285,12 @@ function byCarriers(id, result, job) {
   const out = onLevels(laid, fromFell(made.yarns), d);
   const last = result.carriers.eyes[result.carriers.eyes.length - 1];
   out.beads = carriedView({ ...made, eyes: last }, result.carriers, d);
+  // The yarns' middles at their nearest, where two cores pressed into each
+  // other: the deeper, the nearer they came to passing through each other.
+  if (made.deepest > 0) {
+    const core = 1 - result.carriers.settings.shell;
+    out.info.closest_approach = round((core - made.deepest) * d);
+  }
   // The making as it went, moment by moment, for the slider: when (in steps
   // of the machine), and its beads, how many made, and the carriers' eyes.
   out.beads.moments = made.frames.map((frame) => ({

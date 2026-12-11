@@ -9,7 +9,7 @@ import math
 import numpy as np
 import pytest
 
-from braidpy.carried import RADIUS, braid_by_carriers, figure
+from braidpy.carried import CLEAR, RADIUS, braid_by_carriers, carriers_job, figure
 from braidpy.machine_catalog import CATALOG
 
 # Steps of the flat plait, enough for its first crossings to be taken off.
@@ -81,6 +81,80 @@ def test_the_yarns_pass_inside_the_ring_and_reach_their_carriers(plait):
         assert r[level] < ring["radius"]
         assert plait.eyes[k][2] == 0
     assert math.isfinite(plait.deepest)
+
+
+def _pressed_job():
+    """A step of the flat plait, its second yarn started a third of a
+    diameter beside its first: the two press into each other at once."""
+    job = carriers_job(CATALOG["flat_3"].make(), 1, substeps=2)
+    first = np.asarray(job["start"][0]).reshape(-1, 3)
+    second = np.asarray(job["start"][1]).reshape(-1, 3)
+    second[: len(first)] = first[: len(second)] + [RADIUS * 2 / 3, 0, 0]
+    job["start"][1] = second.ravel().tolist()
+    return job
+
+
+def test_it_says_when_and_where_two_yarns_pressed_into_each_other():
+    from braidpy.carried import make
+
+    made = make(_pressed_job())
+    assert made["deepest"] > 0
+    at = made["deepest_at"]
+    assert sorted(at["yarns"]) == [0, 1]
+    assert 0 < at["step"] <= 1
+    assert at["height"] > 0
+
+
+def test_it_warns_when_two_yarns_may_have_passed_through_each_other(monkeypatch):
+    """Pressed in as deep as PASSED, the braid made may not be the
+    machine's: said so, with when and where."""
+    from braidpy import carried
+
+    job = _pressed_job()
+    monkeypatch.setattr(carried, "carriers_job", lambda *args, **kwargs: job)
+    monkeypatch.setattr(carried, "PASSED", 0.0)
+    with pytest.warns(UserWarning, match=r"Yarns [01] and [01] pressed .* step"):
+        braid_by_carriers(CATALOG["flat_3"].make(), 1)
+
+
+@pytest.mark.parametrize("name", list(CATALOG))
+def test_tied_as_the_deck_the_yarns_start_apart_in_their_carriers_places(name):
+    """Tied as the carriers lie, scaled down: on any deck, each yarn a little
+    more than touching the nearest, where its carrier is."""
+    job = carriers_job(CATALOG[name].make(), 1, substeps=1, tied="deck")
+    tops = np.array([flat[:2] for flat in job["start"]])
+    apart = np.linalg.norm(tops[:, None] - tops[None], axis=2)
+    np.fill_diagonal(apart, np.inf)
+    assert apart.min() == pytest.approx(2 * CLEAR * RADIUS)
+    eyes = np.asarray(job["eyes"][0])
+    assert np.allclose(tops * np.linalg.norm(eyes) / np.linalg.norm(tops), eyes)
+    assert job["ring"]["radius"] > np.linalg.norm(tops, axis=1).max()
+
+
+@pytest.mark.parametrize("name", list(CATALOG))
+def test_gathered_the_yarns_start_packed_each_on_its_carriers_way(name):
+    """Slid in from their carriers towards the centre: none nearer another
+    than touching, each touching the centre or a yarn, each still the way
+    its carrier lies from the centre, as near as it was or nearer."""
+    job = carriers_job(CATALOG[name].make(), 1, substeps=1)
+    tops = np.array([flat[:2] for flat in job["start"]])
+    apart = np.linalg.norm(tops[:, None] - tops[None], axis=2)
+    np.fill_diagonal(apart, np.inf)
+    touching = 2 * CLEAR * RADIUS
+    assert apart.min() >= touching * (1 - 1e-9)
+    from_center = np.linalg.norm(tops, axis=1)
+    assert np.all((from_center < 1e-9) | (apart.min(axis=1) <= touching * (1 + 1e-9)))
+    eyes = np.asarray(job["eyes"][0])
+    eye_far = np.linalg.norm(eyes, axis=1)
+    cross = eyes[:, 0] * tops[:, 1] - eyes[:, 1] * tops[:, 0]
+    assert np.allclose(cross, 0, atol=1e-9 * eye_far.max() ** 2)
+    assert np.all(np.einsum("ij,ij->i", eyes, tops) >= -1e-9)
+    assert np.all(from_center <= eye_far + 1e-9)
+
+
+def test_the_yarns_start_tied_gathered_or_as_the_deck():
+    with pytest.raises(ValueError, match="'gathered' or 'deck'"):
+        carriers_job(CATALOG["flat_3"].make(), 1, substeps=1, tied="knot")
 
 
 @pytest.mark.slow
