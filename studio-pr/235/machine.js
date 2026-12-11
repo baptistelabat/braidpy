@@ -6,10 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=4e9c7c30fd";
-import { drawTracks } from "./insets.js?v=4e9c7c30fd";
-import { inTime } from "./page.js?v=4e9c7c30fd";
-import { worker } from "./workers.js?v=4e9c7c30fd";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=43d3a69040";
+import { drawTracks } from "./insets.js?v=43d3a69040";
+import { inTime } from "./page.js?v=43d3a69040";
+import { worker } from "./workers.js?v=43d3a69040";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
@@ -126,10 +126,22 @@ export function attachMachine(holder) {
   const card = holder.querySelector("[name=card]");
   const graph = holder.querySelector("[name=graph]");
   const slots = holder.querySelector("[name=n_slots]");
+  // A hexagonal machine of your own by its radius, switches and programme
+  // (OWN_HEX), its lines joined by "/".
+  const radius = holder.querySelector("[name=radius]");
+  const switches = holder.querySelector("[name=switches]");
+  const program = holder.querySelector("[name=program]");
   const words = (input) => input.value.trim().split(/\s+/).join(" ");
+  const lines = (input) =>
+    input.value
+      .split(/[\n/]/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join("/");
   const machineName = () => {
     if (names.value !== "custom") return names.value;
     if (gears && card) return `lace:${gears.value}:${words(card)}`;
+    if (radius && program) return `hex:${radius.value}:${switches?.value === "yes" ? 1 : 0}:${lines(program)}`;
     if (graph && slots) return ownGearsName(graph.value, slots.value);
     return names.value;
   };
@@ -233,7 +245,9 @@ export function attachMachine(holder) {
   });
   // Your own card or gears: another machine with every change to them —
   // once the list has turned to "Your own…", as it does on the same change.
-  for (const input of [gears, card, graph, slots]) input?.addEventListener("input", () => queueMicrotask(another));
+  for (const input of [gears, card, graph, slots, radius, switches, program]) {
+    input?.addEventListener("input", () => queueMicrotask(another));
+  }
   document.addEventListener("machine-shape", () => {
     if (canvas.isConnected) fill();
   });
