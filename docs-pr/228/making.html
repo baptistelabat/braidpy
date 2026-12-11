@@ -53,6 +53,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#as-a-tube">As a tube</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#hexagonal-braiding-machines">Hexagonal braiding machines</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#a-kumihimo-disk">A kumihimo disk</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ashley-s-stand">Ashley’s stand</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#from-the-shape-it-is-to-take">From the shape it is to take</a></li>
@@ -165,6 +166,13 @@ are for later.</p>
 is a ring of 2-slot gears. A bobbin sits in a <strong>notch</strong>, cut where two
 neighbouring gears overlap, and a gear’s half turn swaps the bobbins of its
 two notches: the notches are the ring’s places, a half turn a swap.</p>
+<figure class="align-default" id="id1">
+<a class="reference external image-reference" href="../../studio-beta/make.html#source=lace&amp;name=lace_plait"><img alt="The plait on a Jacquard lace machine: its punched card driving the gears' switches, and the braid." src="_images/lace_plait.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The plait on the lace machine: its card, punched, turns the gears. <a class="studio-link reference external" href="../../studio-beta/make.html#source=lace&amp;name=lace_plait">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.lace</span><span class="w"> </span><span class="kn">import</span> <span class="n">lace_braid</span><span class="p">,</span> <span class="n">lace_card</span>
 
 <span class="n">plait</span> <span class="o">=</span> <span class="n">Braid</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -302,6 +310,56 @@ yarn:</p>
 gears, its pass a step a line.</p>
 </section>
 </section>
+<section id="hexagonal-braiding-machines">
+<h2>Hexagonal braiding machines<a class="headerlink" href="#hexagonal-braiding-machines" title="Link to this heading"></a></h2>
+<p>A <strong>hexagonal machine</strong> (<a class="reference internal" href="reference.html#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>) is a lace
+machine spread over a grid: horn gears of six slots on a hexagon of cells,
+each slot facing a neighbour, their circles cutting each other’s as the lace
+machine’s do, and a bobbin’s place the <strong>notch</strong> two circles cut. A bobbin
+in a notch goes with whichever of its two gears turns, so two gears sharing
+a notch may not turn in one step. A programme drives the gears one by one, a
+line a step: each turns a slot anticlockwise (<code class="docutils literal notranslate"><span class="pre">+</span></code>), clockwise (<code class="docutils literal notranslate"><span class="pre">-</span></code>) or not
+(<code class="docutils literal notranslate"><span class="pre">.</span></code>). The bobbins move across the whole grid, not round a ring, so the
+braid they make is solid, braided through its thickness; its word is read as
+any machine’s is, looking along the deck
+(<a class="reference internal" href="reference.html#braidpy.horn_gear.word.flat_word" title="braidpy.horn_gear.word.flat_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">flat_word()</span></code></a>).</p>
+<p><img alt="Hexagonal machines from above: 7 gears without switches, a bobbin in every notch; 7 gears with a two-slot rotor at each of their 30 switches" src="_images/hexagonal_machines.svg" /></p>
+<p>It comes in two kinds, as RWTH Aachen’s Institut für Textiltechnik built it:</p>
+<ul class="simple">
+<li><p><strong>Without switches</strong>, as its first, with the University of British
+Columbia, each notch is two neighbours’: no two neighbours turn together.
+The gears fall in three classes no two neighbours share, and the example
+turns each class in turn, a bobbin in every notch.</p></li>
+<li><p><strong>With switches</strong>, as its second, with Herzog (seven gears and thirty
+switches; Schreiber, Gries and others, 2012), a <strong>rotor</strong> stands at each
+switch: a horn gear of two slots between each two neighbours, and one on
+each slot of the edge. Each notch is then a gear’s and a rotor’s, so
+neighbouring gears turn together, and a half turn of a rotor takes the
+bobbin in its notch with one gear to its notch with the other, or the
+bobbins in both across, as a lace machine’s gears do. A line of the
+programme goes on after <code class="docutils literal notranslate"><span class="pre">|</span></code>, a sign a rotor, those between neighbours
+first (<a class="reference internal" href="reference.html#braidpy.making.hexagonal.rotors" title="braidpy.making.hexagonal.rotors"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotors()</span></code></a>). The example turns every
+gear, then the rotors of one direction of the grid, then every gear again
+and the next direction’s rotors
+(<a class="reference internal" href="reference.html#braidpy.making.hexagonal.rotor_program" title="braidpy.making.hexagonal.rotor_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotor_program()</span></code></a>). It was found by
+simulating such programmes: threaded as it is, each bobbin crosses five
+gears or more and none meet in thousands of steps, on 7, 19 and 37 gears;
+a bobbin in any other notch of a rotor between neighbours goes round its
+own gear for ever.</p></li>
+</ul>
+<p>Both are a <a class="reference internal" href="reference.html#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a>, as the
+lace machine now is: a step is the gears and rotors turning, each a slot
+either way. <code class="docutils literal notranslate"><span class="pre">HexagonalMachine(radius,</span> <span class="pre">program,</span> <span class="pre">switches)</span></code> makes one, and
+<code class="docutils literal notranslate"><span class="pre">machine_catalog.HEXAGONAL</span></code> lists the examples, seven gears each:
+<code class="docutils literal notranslate"><span class="pre">examples/demo_hexagonal.py</span></code> runs the same programmes on 19 and 37 gears. They
+show the machines working, not braids worth their size: finding the
+programme that makes a given braid on them is not done yet. Braid Studio makes them
+under <em>Hexagonal braiding machine</em>, drawn from above, rotors and all, to
+thread by hand and turned by the handle as any machine; <strong>Your own
+programme…</strong> takes the gears from the middle to an edge (1 to 4: 7 to 61
+gears), whether it has switches, and a programme, its lines on their own or
+with <code class="docutils literal notranslate"><span class="pre">/</span></code> between.</p>
+</section>
 <section id="a-kumihimo-disk">
 <h2>A kumihimo disk<a class="headerlink" href="#a-kumihimo-disk" title="Link to this heading"></a></h2>
 <p>On a kumihimo disk (a mobidai, <a class="reference internal" href="reference.html#module-braidpy.mobidai" title="braidpy.mobidai"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.mobidai</span></code></a>) a move takes one
@@ -314,6 +372,13 @@ place it left, and the lifted strand settles into the neighbour’s old place,
 neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
 Studio offers the smallest of 32 and 64 slots that holds the braid, the
 same disk with each slot’s mark halved.</p>
+<figure class="align-default" id="id2">
+<a class="reference external image-reference" href="../../studio-beta/make.html#source=mobidai&amp;name=KONGO_8"><img alt="Kongo gumi on a kumihimo disk of eight strands, its moves drawn on the disk above the braid it makes." src="_images/kongo_disk.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Kongo gumi on a disk of eight slots: its moves, and the braid. <a class="studio-link reference external" href="../../studio-beta/make.html#source=mobidai&amp;name=KONGO_8">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <p>The two strands need not be neighbours: lifted over every strand between,
 strands <code class="docutils literal notranslate"><span class="pre">t</span></code> and <code class="docutils literal notranslate"><span class="pre">s</span></code> cross in three moves however far apart, a band letter
 <code class="docutils literal notranslate"><span class="pre">a_ts</span></code> (<a class="reference internal" href="braid_representations.html#in-band-generators"><span class="std std-ref">in band generators</span></a>)
@@ -358,6 +423,13 @@ searches for a sinnet that makes the braid
 among the spaces, and a cycle of moves in which every space gives a strand
 and receives one, as the book’s sinnets do. Fewer spaces are tried first;
 a sinnet is found when its braid has the topology wanted.</p>
+<figure class="align-default" id="id3">
+<a class="reference external image-reference" href="../../studio-beta/make.html#source=sinnet&amp;name=abok_3042"><img alt="Ashley's eight-strand round sinnet, #3042, made on his stand: the stand's spaces and moves, and the braid." src="_images/ashley_sinnet.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Ashley’s eight-strand round sinnet, #3042, on his stand. <a class="studio-link reference external" href="../../studio-beta/make.html#source=sinnet&amp;name=abok_3042">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ashley</span><span class="w"> </span><span class="kn">import</span> <span class="n">ashley_sinnet</span><span class="p">,</span> <span class="n">sinnet_spec</span>
 
 <span class="n">search</span> <span class="o">=</span> <span class="n">ashley_sinnet</span><span class="p">(</span><span class="n">plait</span><span class="p">)</span>
@@ -393,6 +465,13 @@ is the braid itself, exactly, though not a sinnet of the book’s kind.</p>
 lines, each turning at the outline in a bight into the next. The bights are
 the stand’s spaces and the lines its moves
 (<a class="reference internal" href="reference.html#braidpy.making.ashley.sinnet_from_shape" title="braidpy.making.ashley.sinnet_from_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">sinnet_from_shape()</span></code></a>):</p>
+<figure class="align-default" id="id4">
+<a class="reference external image-reference" href="../../studio-beta/make.html#source=shape&amp;grid=triangle&amp;shape=triangle&amp;size=2&amp;cycles=10"><img alt="A ten-strand triangular sinnet, Ashley's #3045, made from the shape it is to take, drawn as cells on a triangular grid." src="_images/sinnet_from_shape.webp" style="width: 1400px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">A sinnet from its shape: ten strands in a triangle, Ashley’s #3045. <a class="studio-link reference external" href="../../studio-beta/make.html#source=shape&amp;grid=triangle&amp;shape=triangle&amp;size=2&amp;cycles=10">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <ul class="simple">
 <li><p><strong>The lines</strong> run parallel to the shape’s sides, the first half a spacing
 in from a side, the next a spacing on, as many as fit.</p></li>

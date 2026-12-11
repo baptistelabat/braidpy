@@ -78,7 +78,33 @@ hints throughout.
 They are in three parts — the user manual, the theory manual and this
 guide — and each page links to others rather than repeat them. The figures
 are drawn by `scripts/gen_docs_figures.py` from braidpy's own functions: change one,
-draw them again. On every push to `develop` that touches the pages or the
+draw them again.
+
+A subject is introduced by a picture of it in Braid Studio, before it is
+explained. Each picture is described in `docs/screenshots.toml` — the braid,
+by the studio's own address, and what the view shows — and taken by
+`make docs-screenshots`, which builds the studio and opens each in a
+headless browser, into `docs/source/screenshots/`. A page shows one by its
+name, with a caption:
+
+````md
+```{screenshot} plait
+The plait, typed as its braid word.
+```
+````
+
+Its alt text comes from its description, and clicking it, or the *Open in
+Braid Studio* link its caption ends with, opens the same braid in Braid
+Studio (`docs/source/_ext/screenshot.py`). A page links to the studio
+anywhere with the `studio` role, by a picture's name or by the studio's
+own address: `` {studio}`made on a disk <kongo_disk>` ``,
+`` {studio}`the plait <source=word&word=1 -2&n_strands=3&repeat=6>` ``. The pictures may
+be a little behind the studio between releases, but not at one:
+`docs/source/screenshots/manifest.json` records what each was taken from,
+`make docs` says how many are behind, and `make release` refuses to tag
+while any is (`python3 web/docs_screenshots.py --check` says which).
+
+On every push to `develop` that touches the pages or the
 code they are drawn from, the documentation workflow (`docs.yml`) builds
 them and publishes them to GitHub Pages under `develop/`; on every push to
 a pull request that does, under `docs-pr/<number>/`, taken down once it is
@@ -93,8 +119,10 @@ A release needs `uv`. Its steps, each by its own command, so that one
 failing stops the rest:
 
 1. **On `develop`, a release PR** sets the version in `pyproject.toml`,
-   `server.json` (twice) and `uv.lock` (`uv lock`), and turns `CHANGELOG.md`'s
-   "Unreleased" into the version and its date.
+   `server.json` (twice) and `uv.lock` (`uv lock`), turns `CHANGELOG.md`'s
+   "Unreleased" into the version and its date, and takes the
+   documentation's pictures of Braid Studio again
+   (`make docs-screenshots`), so that they show the release.
 2. **Merge `develop` into `main`** by a pull request from `develop`, merged
    with a merge commit, not squashed, so that `main` keeps `develop`'s
    history.
@@ -105,7 +133,8 @@ failing stops the rest:
    - that `main` fast-forwards to `origin/main`;
    - that `server.json` and `CHANGELOG.md` agree with `pyproject.toml`'s
      version;
-   - that no tag of that version exists, here or on GitHub.
+   - that no tag of that version exists, here or on GitHub;
+   - that the documentation's pictures of Braid Studio show it as it is.
 
    Then it tags `main` with the version and pushes the tag. The release
    workflow (`release.yml`) builds the package and publishes it on PyPI,

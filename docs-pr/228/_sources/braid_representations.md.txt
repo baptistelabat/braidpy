@@ -3,6 +3,31 @@
 A braid can be written down many ways. braidpy reads and writes each of
 these, and moves between them.
 
+## A braid in space, and the word read from one side
+
+A braid is strands in space, running from one end to the other without
+ever turning back, as down a tube: a geometric braid
+({doc}`geometric_braids`).
+
+![A plait in space: three strands running down a tube, the farther parts paler, and arrows for three sides it can be looked at from](representation_space.svg)
+
+To write it down, it is looked at from one side, and what is seen is its
+shadow on a plane across the view, as on a wall behind it. Where the shadows
+of two strands cross, the strand nearer the viewer passes in front. That
+shadow is the braid's **diagram**. Read from the top down, each crossing is
+named by the places it swaps, counted from the left: `σᵢ` when the strand in
+place `i` passes in front of the one in place `i + 1`, `σᵢ⁻¹` when it passes
+behind. The crossings in order are the braid's **word**, as the next section
+writes them.
+
+Which side the braid is looked from is a choice. The strands are the same
+from every side, and so is the braid; its word is not. From another side,
+the same braid gives another word, sometimes with more crossings. How the
+words of one braid seen from different sides are related is told under
+*Conjugates* in {doc}`braid_algebra`.
+
+![One plait seen from three sides: its ends from above with the plane of each view, the shadow, and the word it gives](representation_views.svg)
+
 ## A braid word
 
 A braid on `n` strands is written as its crossings in order, each an Artin
@@ -10,6 +35,8 @@ generator: `σᵢ` crosses the strand in place `i` over the one in place
 `i + 1`, `σᵢ⁻¹` under ({doc}`usage`). braidpy keeps a braid as the list of
 signed indices, `Braid([1, -2], n_strands=3)` for `σ₁σ₂⁻¹`, and writes it in
 the usual notations:
+
+{studio}`Open the plait, σ₁σ₂⁻¹ repeated, in Braid Studio <plait>`.
 
 | Notation | `σ₁σ₂⁻¹` | Written by | Read by |
 |---|---|---|---|
@@ -20,6 +47,28 @@ the usual notations:
 | math-braid, braidlab | `<1 : -2>` | `format_to_notation()` | |
 
 In letters, `a` is `σ₁`, `b` is `σ₂` and so on; a capital is the inverse.
+
+**Crossings made at once.** Crossings at slots `i` and `j` with
+`|i − j| ≥ 2` touch no strand in common: they commute, and a hand or a
+machine makes them at the same time. A braid's steps may say so, a tuple
+for crossings made at once: `Braid([(1, 3), 2, (1, 3)], 3)`, written
+`(σ₁σ₃)σ₂(σ₁σ₃)` (an empty tuple, `()`, is a step where nothing crosses).
+`braid.layers()` groups any word so, each crossing in the earliest layer
+it can be: its **Cartier–Foata normal form** (Cartier and Foata, 1969), the
+same however crossings far apart are swapped, and in as few steps as can
+be, the braid's `depth()`. `braid.layered()` is the braid with its layers as
+steps, `braid.format(layered=True)` writes them, and
+{func}`~braidpy.braidword.parse_process` reads them back
+({func}`~braidpy.braidword.parse_word` reads the crossings, in order, and
+reads `format()`'s own `σ₁σ₂⁻¹` too).
+
+```python
+b = Braid([1, 3, 2, 3, 1, -2, 4], n_strands=5)
+b.layers()  # [(1, 3), (2,), (1, 3), (-2, 4)]
+b.depth()  # 4 steps for 7 crossings
+b.format(layered=True)  # '(σ₁σ₃)σ₂(σ₁σ₃)(σ₂⁻¹σ₄)'
+b.plot(layered=True)  # a layer's crossings side by side: 4 heights, not 7
+```
 
 ## A ring word, round a core
 
@@ -93,6 +142,44 @@ the reduced matrix gives the closure's **Alexander polynomial**
 ({func}`braidpy.properties.alexander_polynomial`), an invariant of the knot
 or link the braid closes into.
 
+Equal braids have equal matrices; whether different braids always have
+different ones — whether the representation is **faithful** — depends on
+the number of strands. It is for two and three strands (Magnus and Peluso,
+1969), and is not from five on: Moody found braids of nine strands or more
+with the identity's matrix (1991), Long and Paton of six (1993), Bigelow of
+five (1999). Four strands were long the open case; `Braid.to_matrix` cites
+a preprint of 2026 (arXiv:2607.05283) showing the representation faithful
+there too. braidpy relies on none of it: two braids are told apart exactly
+by handle reduction, or the Garside normal form ({meth}`Braid.__eq__
+<braidpy.braid.Braid.__eq__>`), the Burau matrix only proving first, when
+it can, that two braids differ. What else it gives the comparison of braids
+is its characteristic polynomial, an invariant of a braid's conjugacy class
+that tells many apart but not all, faithful or not
+([comparing braids](comparing_braids.md#the-burau-polynomial-where-the-alexander-polynomial-vanishes)).
+
+The **Lawrence–Krammer–Bigelow representation** is faithful for every
+number of strands (Bigelow 2001, Krammer 2002): matrices `n(n−1)/2` square in
+two variables `q` and `t`, Krammer's σₖ moving only the basis vectors
+`x_{i,j}` with `i` or `j` at `k` or `k + 1`
+({func}`braidpy.properties.lkb_matrix_mod`, modulo a prime at integers `q`
+and `t`). braidpy uses it to prove two braids different before deciding
+exactly ({doc}`braid_algebra`).
+
+A video on the Burau representation:
+
+```{raw} html
+<div class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/2U_34Rs0X-c"
+    title="A video on the Burau representation" loading="lazy"
+    style="width: 100%; aspect-ratio: 16 / 9; border: 0"
+    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen></iframe>
+</div>
+```
+
+[Watch it on YouTube](https://www.youtube.com/watch?v=2U_34Rs0X-c), where the
+page cannot show it.
+
 ## A normal form
 
 Of all the words making a braid, the **Garside normal form** picks one: a
@@ -103,11 +190,9 @@ normal forms are equal.
 
 ## A shape in space
 
-A braid word says nothing of a braid's shape; braidpy lays one for it.
-`to_parametric_strands()` gives each strand as a curve, crossing over or
-under where the word says, for a 3D view ({doc}`visualization`). How a
-braid's yarns settle into their real shape is the subject of
-{doc}`rope_physics` and {doc}`why_no_closed_form`.
+A braid word says nothing of a braid's shape; braidpy lays one for it, a
+parametric braid, and reads the word back off any shape
+({doc}`geometric_braids`).
 
 ## A way of making it
 

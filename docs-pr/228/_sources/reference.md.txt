@@ -53,6 +53,10 @@ Braid words, their notations, operations and properties.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.cabling
+   :members:
+   :show-inheritance:
+
 .. automodule:: braidpy.band_canonical_form
    :members:
    :show-inheritance:
@@ -203,6 +207,11 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.horn_gear.hexagonal
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.horn_gear.handle
    :members:
    :undoc-members:
@@ -254,6 +263,11 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.making.hexagonal
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.making.ashley
    :members:
    :undoc-members:
@@ -295,6 +309,11 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :show-inheritance:
 
 .. automodule:: braidpy.symmetric_braid
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.one_track
    :members:
    :undoc-members:
    :show-inheritance:

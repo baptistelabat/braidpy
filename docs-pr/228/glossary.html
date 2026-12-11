@@ -102,8 +102,16 @@ to its start.</p>
 braid below it made.</p>
 <p><strong>fingerprint</strong> — the few numbers braidpy compares braids by, the same
 however a braid is written. See <a class="reference internal" href="comparing_braids.html"><span class="doc">Comparing braids</span></a>.</p>
+<p><strong>geometric braid</strong> — a braid as strands in space: curves from <em>n</em> points
+on a top plane to <em>n</em> points on a bottom one, never turning back nor
+meeting, the same braid however they are moved without cutting, the ends
+held. With the ends in a row, the same on top and bottom, the braids make
+the braid group. See <a class="reference internal" href="geometric_braids.html"><span class="std std-doc">braids in space</span></a>.</p>
 <p><strong>Grow</strong> — Braid Studio’s replay of a braid being made. See
 <a class="reference internal" href="braid_studio.html"><span class="std std-doc">Braid Studio</span></a>.</p>
+<p><strong>hexagonal braiding machine</strong> — horn gears of six slots on a hexagonal
+grid, driven one by one by a programme, with or without a <strong>switch</strong> between
+each two neighbours. See <a class="reference internal" href="making.html#hexagonal-braiding-machines"><span class="std std-ref">hexagonal machines</span></a>.</p>
 <p><strong>horn gear (maypole) machine</strong> — a braiding machine whose carriers ride
 round a ring of turning gears, half one way, half the other.</p>
 <p><strong>Jacquard lace machine</strong> — a horn gear machine whose gears are switched by a
@@ -114,12 +122,15 @@ punched card, so that it braids a pattern.</p>
 tightened.</p>
 <p><strong>marudai</strong> — the round Japanese braiding stand: yarns hang on bobbins over a
 polished mirror, the braid forming below its hole. See <a class="reference internal" href="marudai.html"><span class="doc">Making a braid on a marudai</span></a>.</p>
-<p><strong>notch</strong> — on a lace machine, where two neighbouring gears overlap: a
-bobbin’s place between turns. The patents call it where two <strong>race-circles</strong>
+<p><strong>notch</strong> — on a lace or hexagonal machine, where two neighbouring gears
+meet: a bobbin’s place between turns. The patents call it where two <strong>race-circles</strong>
 intersect. See <a class="reference internal" href="making.html#the-jacquard-lace-machine"><span class="std std-ref">the lace machine</span></a>.</p>
 <p><strong>pattern bar</strong> — in the lace machine patents, the bar, set by the pattern,
 that clutches the <strong>quoits</strong> to be turned at a step: a line of braidpy’s
 punchcard.</p>
+<p><strong>parametric braid</strong> — a geometric braid as braidpy holds it: each strand a
+curve of its height, laid from a word or given as points along a yarn. See
+<a class="reference internal" href="geometric_braids.html"><span class="std std-doc">braids in space</span></a>.</p>
 <p><strong>permutation</strong> — where a braid takes each strand: the strand starting in
 place <code class="docutils literal notranslate"><span class="pre">i</span></code> ends in place <code class="docutils literal notranslate"><span class="pre">perm()[i</span> <span class="pre">-</span> <span class="pre">1]</span></code>.</p>
 <p><strong>pure braid</strong> — a braid that brings every strand back to its place.</p>
@@ -134,8 +145,16 @@ common step between the ways of making it. See <a class="reference internal" hre
 on a marudai, or by physics. See <a class="reference internal" href="rope_physics.html"><span class="doc">Settling a braid by physics</span></a>.</p>
 <p><strong>sinnet</strong> — a braid of several strands; <strong>Ashley’s solid sinnets</strong> are those
 of <em>The Ashley Book of Knots</em> worked on his stand, a disk with spaces.</p>
+<p><strong>split</strong> — a braid that is braids side by side: its strands fall in groups
+that never cross each other, σ₁σ₃ being strands 1–2 beside strands 3–4. Its
+closure is then a split link, its pieces pulled apart without cutting.
+(<code class="docutils literal notranslate"><span class="pre">Braid.strand_groups</span></code>, <code class="docutils literal notranslate"><span class="pre">Braid.is_split</span></code>.)</p>
 <p><strong>strand</strong>, <strong>yarn</strong> — strand in the mathematics, yarn in the braid made: a
-yarn has a thickness.</p>
+yarn has a thickness.
+<strong>switch</strong> — on a hexagonal machine, a <strong>rotor</strong>: a horn gear of two slots
+between two neighbouring gears, or on a slot of the edge, its circle
+cutting theirs. A half turn takes a bobbin from one gear to the other. See
+<a class="reference internal" href="making.html#hexagonal-braiding-machines"><span class="std std-ref">hexagonal machines</span></a>.</p>
 </section>
 
 

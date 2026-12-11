@@ -47,6 +47,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html">Braids in space: geometric and parametric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_representations.html">Braid representations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html">Braid algebra</a></li>
 <li class="toctree-l2"><a class="reference internal" href="comparing_braids.html">Comparing braids</a></li>
@@ -63,6 +64,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="braided_tube.html">The shape of a braided tube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html">Why a braid’s shape has no closed form</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html">Braids of one track</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a></li>
 <li class="toctree-l2"><a class="reference internal" href="horn_gear_layout.html">Laying out a horn gear machine</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rope_physics.html">Settling a braid by physics</a></li>
@@ -104,6 +106,13 @@
 <p>A rope is the one braid in braidpy whose shape can be written down. This page
 says what the shape is, where each formula comes from, and — since it matters
 for reading the code — which of them is exact and which is a search.</p>
+<figure class="align-default" id="id1">
+<a class="reference external image-reference" href="../../studio-beta/make.html#source=word&amp;word=1+2&amp;n_strands=3&amp;repeat=6"><img alt="A rope of three strands laid together, the braid word 1 2 repeated: each strand a helix, none crossing over or under another." src="_images/laid_rope.webp" style="width: 640px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">A rope of three strands in Braid Studio: three helices, no crossing. <a class="studio-link reference external" href="../../studio-beta/make.html#source=word&amp;word=1+2&amp;n_strands=3&amp;repeat=6">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <p>Everything here lives in <a class="reference internal" href="reference.html#module-braidpy.annulus_braid" title="braidpy.annulus_braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.annulus_braid</span></code></a>.</p>
 <section id="a-rope-has-no-crossings">
 <h2>A rope has no crossings<a class="headerlink" href="#a-rope-has-no-crossings" title="Link to this heading"></a></h2>

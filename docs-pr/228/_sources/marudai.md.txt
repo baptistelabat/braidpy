@@ -7,6 +7,10 @@ new place and drawn tight, the braid settling below. `web/marudai.js` does it
 in the browser, and `braidpy.marudai` is the same algorithm in Python, to
 read and to check it by.
 
+```{screenshot} marudai_making
+Kongo gumi half made on the marudai, its bobbins hanging.
+```
+
 The method is that of braid3dmin, a kumihimo simulation in three.js: yarns
 as chains of beads, pulled by their bobbins, relaxed a bead at a time. This
 page describes braidpy's own implementation of it, in its own terms; the code
@@ -81,6 +85,8 @@ of beads up the braid's axis, from where the braid begins to 20 units above
 its tip, past the carriers, kept growing as the braid grows. This is
 braidpy's own; braid3dmin has no core, and a braid saved for it is saved
 without one.
+
+{studio}`Open Kongo gumi made round a core of yarn in Braid Studio <source=mobidai&name=KONGO_8&core=yarn>`.
 
 - **Of yarn,** its end is drawn straight up, and it gives way to the yarns
   pressing on it; its beads freeze as the braid is made round them.

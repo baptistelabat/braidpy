@@ -7,6 +7,10 @@ one another where the pattern says so. Any closed mesh then carries a braid —
 a torus, a handle, a last, a lamp shade — and the braid covers it evenly
 whatever the shape.
 
+```{screenshot} woven_jack
+Strands woven over a jack of cubes, snug on its faces.
+```
+
 This page states that problem as braidpy would pose it: the inputs, the
 methods, what each takes and returns and refuses, how the pieces compose, and
 how to tell whether it worked. Its first case — one strip across every

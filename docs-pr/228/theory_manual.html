@@ -19,7 +19,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Braid representations" href="braid_representations.html" />
+    <link rel="next" title="Braids in space: geometric and parametric" href="geometric_braids.html" />
     <link rel="prev" title="Changelog" href="changelog.html" /> 
 </head>
 
@@ -45,12 +45,14 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Theory manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html">Braids in space: geometric and parametric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_representations.html">Braid representations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html">Braid algebra</a></li>
 <li class="toctree-l2"><a class="reference internal" href="comparing_braids.html">Comparing braids</a></li>
 <li class="toctree-l2"><a class="reference internal" href="laid_rope.html">The shape of a laid rope</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braided_tube.html">The shape of a braided tube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html">Why a braid’s shape has no closed form</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html">Braids of one track</a></li>
 <li class="toctree-l2"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a></li>
 <li class="toctree-l2"><a class="reference internal" href="horn_gear_layout.html">Laying out a horn gear machine</a></li>
 <li class="toctree-l2"><a class="reference internal" href="rope_physics.html">Settling a braid by physics</a></li>
@@ -88,14 +90,26 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="theory-manual">
 <h1>Theory manual<a class="headerlink" href="#theory-manual" title="Link to this heading"></a></h1>
-<p>The ideas behind braidpy: braids as words and as a group, how braids are
+<p>The ideas behind braidpy: braids as strands in space, as words and as a
+group, how braids are
 compared, the shape a braid takes and why it has no formula, how its yarns
 are settled by physics, and how a braid may cover a shape of any kind. Each
 page says what braidpy computes and why, with the code that does it.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Braids</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="geometric_braids.html">Braids in space: geometric and parametric</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#a-parametric-braid">A parametric braid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#a-geometric-braid">A geometric braid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#ends-in-a-row-the-braid-group">Ends in a row: the braid group</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#from-a-geometric-braid-to-a-word">From a geometric braid to a word</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#parametric-braids-in-braidpy">Parametric braids in braidpy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#a-strand-and-a-yarn">A strand, and a yarn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html#references">References</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="braid_representations.html">Braid representations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="braid_representations.html#a-braid-in-space-and-the-word-read-from-one-side">A braid in space, and the word read from one side</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_representations.html#a-braid-word">A braid word</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_representations.html#a-ring-word-round-a-core">A ring word, round a core</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_representations.html#in-band-generators">In band generators</a></li>
@@ -111,6 +125,7 @@ page says what braidpy computes and why, with the code that does it.</p>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html#deciding-whether-two-words-are-the-same-braid">Deciding whether two words are the same braid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html#shortening-a-word">Shortening a word</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html#twists-and-conjugates">Twists and conjugates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braid_algebra.html#cabling-braids-of-braids">Cabling: braids of braids</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html#further">Further</a></li>
 </ul>
 </li>
@@ -158,6 +173,17 @@ page says what braidpy computes and why, with the code that does it.</p>
 <li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html#why-there-is-no-closed-form">2. Why there is no closed form</a></li>
 <li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html#where-closed-form-does-survive">3. Where closed form does survive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html#what-is-in-the-package-and-what-it-is-for">5. What is in the package, and what it is for</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="one_track_braids.html">Braids of one track</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#one-curve-at-even-phases">One curve, at even phases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#told-from-the-word">Told from the word</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#the-shortest-period">The shortest period</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#one-track-unevenly-filled">One track, unevenly filled</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#a-machine-s-tracks">A machine’s tracks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#experimental-finding-them-several-tracks-cores">Experimental: finding them, several tracks, cores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#what-is-known-and-what-is-braidpy-s">What is known, and what is braidpy’s</a></li>
+<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html#references">References</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a><ul>
@@ -235,7 +261,7 @@ page says what braidpy computes and why, with the code that does it.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="changelog.html" class="btn btn-neutral float-left" title="Changelog" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="braid_representations.html" class="btn btn-neutral float-right" title="Braid representations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="geometric_braids.html" class="btn btn-neutral float-right" title="Braids in space: geometric and parametric" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
