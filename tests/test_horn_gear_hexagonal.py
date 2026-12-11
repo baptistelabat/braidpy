@@ -227,3 +227,27 @@ def test_a_hexagonal_braid_can_be_made_by_its_carriers():
     assert len(job["eyes"]) == Carried.most_steps * job["substeps"] + 1
     assert len(job["eyes"][0]) == len(job["start"]) == 12
     assert "carriers" not in build(spec, tighten=False)
+
+
+# A turn of the view too small to bring two notches level, in radians.
+NUDGE = 0.01
+
+
+@pytest.mark.parametrize("name", sorted(HEXAGONAL))
+def test_a_hexagonal_machine_is_seen_off_its_grids_rows(name):
+    """Seen along the grid's rows, notches lie level, one behind the other,
+    and bobbins passing level are read as crossing or not by a hair: the
+    view turned a hair either way reads another braid.  Seen from its own
+    direction, off the rows, the braid is the same however it is nudged."""
+    from braidpy.horn_gear.hexagonal import VIEW_ANGLE
+
+    machine = HEXAGONAL[name].make().machine()
+    n = len(machine.default_carriers())
+    steps = machine.contact_period()
+
+    def seen(angle):
+        return Braid(tuple(flat_word(machine, n_steps=steps, angle=angle)), n)
+
+    assert machine.view_angle == VIEW_ANGLE
+    assert seen(None) == seen(VIEW_ANGLE - NUDGE) == seen(VIEW_ANGLE + NUDGE)
+    assert not seen(-NUDGE) == seen(0.0) == seen(NUDGE)

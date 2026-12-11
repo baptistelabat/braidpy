@@ -153,10 +153,13 @@ def flat_word(
     n_steps: Optional[int] = None,
     n_substeps: int = 64,
     scale: float = 1.0,
+    angle: Optional[float] = None,
 ) -> list[int]:
     """The Artin word of the braid this machine makes, seen from the front.
 
-    Carriers are ordered left to right across the deck and a crossing is
+    Carriers are ordered left to right across the deck, seen from the
+    direction ``angle`` (the machine's own, :attr:`~braidpy.horn_gear.model
+    .BraidingMachine.view_angle`, if not given), and a crossing is
     recorded whenever two neighbours exchange places.  Its sign says which
     passed in front: positive when the one arriving from the left passes on
     the near side, the convention
@@ -174,6 +177,8 @@ def flat_word(
         n_substeps: Samples per step.  Two carriers exchanging and exchanging
             back within one sample are missed, so this is generous by default.
         scale: Layout scale.
+        angle: The direction it is seen from, in radians anticlockwise from
+            the deck's ``x`` axis; the machine's own if None.
 
     Returns:
         The word, as signed generator indices.
@@ -181,8 +186,14 @@ def flat_word(
     """
     tracks = _trajectories(machine, carriers, n_steps, n_substeps, scale)
     ids = sorted(tracks.xy)
-    across = np.column_stack([tracks.xy[cid][:, 0] for cid in ids])
-    depth = np.column_stack([tracks.xy[cid][:, 1] for cid in ids])
+    turned = machine.view_angle if angle is None else angle
+    c, s = math.cos(turned), math.sin(turned)
+    across = np.column_stack(
+        [c * tracks.xy[cid][:, 0] + s * tracks.xy[cid][:, 1] for cid in ids]
+    )
+    depth = np.column_stack(
+        [-s * tracks.xy[cid][:, 0] + c * tracks.xy[cid][:, 1] for cid in ids]
+    )
 
     # Carriers level at the start, one behind the other, are in the order
     # they came there in: read over a whole period, the machine back as it
