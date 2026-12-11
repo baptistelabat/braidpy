@@ -30,7 +30,7 @@ from braidpy.horn_gear.multiband import (
     twin_plait,
 )
 from braidpy.horn_gear.simulation import simulate
-from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+from braidpy.horn_gear.tracks import simulation_period, slot_cycles
 from braidpy.utils import PALETTE
 
 
@@ -53,7 +53,7 @@ def test_no_track_leaves_its_band():
     """A half meets only its own band's neighbour, so the three bands never
     exchange a carrier."""
     machine = multiband_10_15_10()
-    tracks = compute_tracks(machine)
+    tracks = slot_cycles(machine)
     for track in tracks:
         assert len({machine.band_of(gear) for gear, _ in track}) == 1
     assert {machine.band_of(gear) for track in tracks for gear, _ in track} == {0, 1, 2}
@@ -225,7 +225,7 @@ def test_the_smallest_multiband_braids_two_plaits():
     assert first_band.count(True) == first_band.count(False) == 3
     assert simulation_period(machine) == 6
     simulate(machine, 6, loading)
-    for track in compute_tracks(machine):
+    for track in slot_cycles(machine):
         assert {gear in ("G0", "G1a") for gear, _ in track} in ({True}, {False})
 
 

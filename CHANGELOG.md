@@ -6,6 +6,27 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
+  a braid is **uniform** — its strands one curve at even phases, as
+  carriers evenly spaced round one track — exactly when its repeating unit
+  takes the strands round one cycle (`uniform_root`, `is_uniform`); a braid
+  of one track, unevenly filled, is some of a uniform braid's strands
+  (`Track`). Either needs a period of at least `Track.minimum_period`, a
+  yarn diameter per strand for a uniform braid, however wide: Braid Studio
+  says so on every braid's card.
+- Braids of one track, searched for (experimental): the uniform braids
+  listed as primes are, shortest first (`uniform_braids`), and those of one
+  track unevenly filled (`one_track_braids`), a braid looked up among them
+  (`find_track`); several tracks and cores, read off the word
+  (`uniform_track`: the square braid two tracks of two, the rectangular
+  braids two of seven and of ten) and searched for (`n_tracks`,
+  `n_cores`); a uniform braid written by another unit, (σ₁²σ₂)² for
+  (σ₁σ₂)³, found by its power (`uniform_power`); a period measured where
+  the bound is not reached (`Track.laid_period`).
+- A machine's carriers grouped by the track they share, each at its phase
+  (`horn_gear.tracks.tracks`): one track for the plait and three
+  for the three-band machine, where `slot_cycles` counts a path entered
+  at another time as another track.
 - The theory manual opens on braids in space (docs: *Braids in space:
   geometric and parametric*): a geometric braid, strands that never turn
   back nor meet, the same braid however moved without cutting, and points
@@ -158,6 +179,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- A horn gear machine's slots, as a carrier set off from each at step 0
+  goes round them, are its **slot cycles**, not its tracks:
+  `horn_gear.tracks.compute_tracks`, `compute_track` and `tracks_summary`
+  are `slot_cycles`, `slot_cycle` and `slot_cycles_summary`, the old names
+  still answering, with a `DeprecationWarning`, for this release and the
+  next. Its tracks are `horn_gear.tracks.tracks`.
 - A multiband machine's carriers are drawn as a cable's bundles are: each
   band in shades of its colour, lighter and darker in turn, so the bands
   are told apart and, within one, each carrier from its neighbours

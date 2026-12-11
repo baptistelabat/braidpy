@@ -40,6 +40,17 @@ export function describe(result, seconds) {
     // Pure, and trivial with any one strand out, as the Borromean rings.
     ["Brunnian", info.brunnian === undefined ? undefined : info.brunnian ? "yes" : "no"],
     [
+      // Every strand doing what its neighbour did a fraction of a period
+      // before: one curve at even phases, which no period shorter than a
+      // yarn per strand can hold (braidpy.one_track).
+      "Uniform",
+      info.uniform === undefined
+        ? undefined
+        : info.uniform
+          ? `yes: period at least ${info.n_strands} yarns`
+          : "no",
+    ],
+    [
       // Which of periodic, reducible or pseudo-Anosov it is
       // (Nielsen–Thurston); null when the search was too long.
       "Kind",

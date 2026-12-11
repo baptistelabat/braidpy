@@ -388,6 +388,8 @@
 "yes" = "oui"
 "no" = "non"
 "Brunnian" = "Brunnienne"
+"Uniform" = "Uniforme"
+"yes: period at least {#} yarns" = "oui : période d'au moins {} fils"
 "The machine's gears, to place and mesh by hand" = "Les poupées arbrées de la machine, à placer et engrener à la main"
 "Snap next to the gears placed" = "Aimanter contre les poupées arbrées placées"
 "One slot fewer on the gear chosen" = "Une fente de moins sur la poupée arbrée choisie"

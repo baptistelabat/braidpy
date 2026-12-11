@@ -29,10 +29,13 @@ tracks overlap.
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass
 from functools import reduce
 from math import lcm
 from typing import Optional
 
+from .._renamed import renamed_globals
 from .model import BraidingMachine
 
 
@@ -54,6 +57,9 @@ def _require_fixed_tracks(machine: BraidingMachine, what: str) -> None:
 
 # A position is (gear_name, slot_index)
 Position = tuple[str, int]
+
+# Which carrier: as the simulation numbers them.
+CarrierId = int
 
 # A track is an ordered list of positions visited, ending just before
 # returning to the start (i.e. the start is NOT repeated at the end).
@@ -216,12 +222,13 @@ def _follow(
     )
 
 
-def compute_track(
+def slot_cycle(
     machine: BraidingMachine,
     start: Position,
     max_steps: int = 100_000,
 ) -> Track:
-    """Follow a single carrier from ``start`` until it returns.
+    """The slots a carrier set off from ``start`` at step 0 goes round,
+    until it is back there with the machine as it started.
 
     Time advances for real: the contact pattern shifts every step, exactly as
     in :func:`~braidpy.horn_gear.simulation.simulate`.  A carrier holds its
@@ -269,8 +276,12 @@ def simulation_period(machine: BraidingMachine, max_steps: int = 100_000) -> int
     return reduce(lcm, (_follow(machine, p, max_steps)[1] for p in positions), 1)
 
 
-def compute_tracks(machine: BraidingMachine) -> list[Track]:
-    """Compute all distinct closed tracks for the machine.
+def slot_cycles(machine: BraidingMachine) -> list[Track]:
+    """The machine's slots, partitioned into the cycles a carrier set off
+    from each at step 0 goes round.
+
+    Not its tracks (:func:`tracks`): a path entered at another time, from
+    another slot, is counted here as another cycle.
 
     A slot belongs to one gear and one track, so the tracks partition the
     slots.  Following a track out of *every* slot instead would not improve on
@@ -307,18 +318,18 @@ def compute_tracks(machine: BraidingMachine) -> list[Track]:
     for pos in all_positions:
         if pos in seen:
             continue
-        track = compute_track(machine, pos)
+        track = slot_cycle(machine, pos)
         tracks.append(track)
         seen.update(track)
 
     return tracks
 
 
-def tracks_summary(tracks: list[Track]) -> dict[str, int]:
+def slot_cycles_summary(tracks: list[Track]) -> dict[str, int]:
     """Return summary statistics for a list of tracks.
 
     Args:
-        tracks: Output of compute_tracks.
+        tracks: Output of :func:`slot_cycles`.
 
     Returns:
         Dict with keys 'n_tracks', 'min_length', 'max_length', 'total_positions'.
@@ -332,3 +343,120 @@ def tracks_summary(tracks: list[Track]) -> dict[str, int]:
         "max_length": max(lengths),
         "total_positions": sum(lengths),
     }
+
+
+@dataclass(frozen=True)
+class SharedTrack:
+    """Carriers following one path, some of its even phases taken: a
+    machine's track as :class:`braidpy.one_track.Track` has it.
+
+    Args:
+        carriers: The carriers on it, in the order they follow each other
+            round it, the first at phase 0.
+        n_steps: Steps a carrier takes to go round it, back at the point it
+            set off from with the machine as it was.
+        n_phases: ``N``: the even phases it is divided into, ``n_steps``
+            over the fewest steps between two of its carriers' phases.
+        phases: Each carrier's phase, in the order of ``carriers``.
+    """
+
+    carriers: tuple[CarrierId, ...]
+    n_steps: int
+    n_phases: int
+    phases: tuple[int, ...]
+
+    @property
+    def uniform(self) -> bool:
+        """Whether every phase is taken: the carriers evenly spaced."""
+        return len(self.phases) == self.n_phases
+
+
+def tracks(
+    machine: BraidingMachine,
+    carriers: Optional[dict[CarrierId, Position]] = None,
+) -> list[SharedTrack]:
+    """The machine's loaded tracks: its carriers grouped by the path they
+    follow, each at its phase along it.
+
+    Two carriers are on one track when one goes, a few steps later, exactly
+    where the other went: the same points, by angle and not by slot
+    (:func:`~braidpy.horn_gear.simulation.carrier_places`).  Not
+    :func:`slot_cycles`, which follows every slot from step 0 and counts
+    a path entered at another time as another track; here a track is
+    counted once, however many carriers it has and whichever slots they set
+    off from, and an empty one not at all.  Nor
+    :func:`~braidpy.horn_gear.visualization.track_curves`, which draws each
+    loop of gears once, loaded or not, and says nothing of the carriers.
+
+    Args:
+        machine: The machine definition, geared together.
+        carriers: The loading; the machine's own if None.
+
+    Returns:
+        Each track, by its first carrier.
+
+    Raises:
+        NoFixedTracks: If the machine is driven by a programme.
+        RuntimeError: If the machine does not come back as it started.
+    """
+    from .simulation import carrier_places, initial_state, state_period, step
+
+    _require_fixed_tracks(machine, "Sharing tracks")
+    if carriers is None:
+        carriers = machine.default_carriers()
+    period = state_period(machine, carriers)
+    if period is None:
+        raise RuntimeError("The machine does not come back as it started.")
+    # Over a period the carriers trade places; a carrier is back where it
+    # set off once its cycle of trades is done, at most every one of them.
+    rounds = len(carriers)
+    state = initial_state(machine, carriers)
+    places: dict[CarrierId, list[tuple[str, int]]] = {c: [] for c in carriers}
+    for _ in range(period * rounds):
+        for carrier, place in carrier_places(machine, state).items():
+            places[carrier].append(place)
+        state = step(machine, state)
+
+    def closing(path: list[tuple[str, int]]) -> int:
+        for steps in range(period, len(path) + 1, period):
+            if len(path) % steps == 0 and path == path[steps:] + path[:steps]:
+                return steps
+        return len(path)
+
+    found: list[SharedTrack] = []
+    left = list(carriers)
+    while left:
+        first = left.pop(0)
+        path = places[first]
+        steps = closing(path)
+        loop = path[:steps]
+        shifts = {first: 0}
+        for other in list(left):
+            mine = places[other][:steps]
+            for shift in range(steps):
+                if mine == loop[shift:] + loop[:shift]:
+                    shifts[other] = shift
+                    left.remove(other)
+                    break
+        unit = reduce(math.gcd, shifts.values(), steps)
+        ordered = sorted(shifts, key=shifts.__getitem__)
+        found.append(
+            SharedTrack(
+                tuple(ordered),
+                steps,
+                steps // unit,
+                tuple(shifts[c] // unit for c in ordered),
+            )
+        )
+    return found
+
+
+# Renamed: they follow slots, not tracks (see :func:`tracks`).
+__getattr__ = renamed_globals(
+    __name__,
+    {
+        "compute_tracks": "slot_cycles",
+        "compute_track": "slot_cycle",
+        "tracks_summary": "slot_cycles_summary",
+    },
+)

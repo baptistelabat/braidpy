@@ -25,6 +25,7 @@ off along the machine's axis, with no tension yet, and :func:`visualize_yarns`
 draws the result in 3D standing on the machine.
 """
 
+from .._renamed import renamed_globals
 from .hexagonal import HexagonalMachine, hexagonal_lace, hexagonal_switched
 from .jacquard import (
     JacquardLaceMachine,
@@ -86,10 +87,10 @@ from .take_off import (
 from .tracks import (
     NoFixedTracks,
     circulation,
-    compute_track,
-    compute_tracks,
     ring_order,
     simulation_period,
+    slot_cycle,
+    slot_cycles,
     walk,
 )
 from .visualization import animate, visualize_machine, visualize_tracks
@@ -133,9 +134,6 @@ __all__ = [
     "circulation",
     # layout
     "compute_layout",
-    # tracks
-    "compute_track",
-    "compute_tracks",
     "contact_angle",
     # geometry derived from the layout
     "contact_point",
@@ -156,6 +154,8 @@ __all__ = [
     "simulate",
     "simulation_period",
     "slot_angles",
+    "slot_cycle",
+    "slot_cycles",
     "slot_offsets",
     "state_period",
     "step",
@@ -169,3 +169,7 @@ __all__ = [
     "walk",
     "yarn_paths",
 ]
+
+__getattr__ = renamed_globals(
+    __name__, {"compute_tracks": "slot_cycles", "compute_track": "slot_cycle"}
+)

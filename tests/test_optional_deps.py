@@ -33,13 +33,13 @@ def test_braidpy_computes_without_its_drawing_libraries():
         """
 from braidpy import Braid, tools, web
 from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import compute_tracks
+from braidpy.horn_gear.tracks import slot_cycles
 from braidpy.solid_sinnets_catalog import abok_3042
 b = Braid([1, 2, -1])
 b.draw()
 print(b.format_to_notation(target="alpha"))
 print(tools.compare_braids("1 -2", "-2 1")["same_braid"])
-print(len(compute_tracks(tubular_braid_8())))
+print(len(slot_cycles(tubular_braid_8())))
 print(abok_3042.braid().n_strands)
 print(len(web.build({"source": "word", "word": "1 -2", "n_strands": 3}, tighten=False)["strands"]))
 """

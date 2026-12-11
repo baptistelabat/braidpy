@@ -159,6 +159,9 @@ class Info(TypedDict, total=False):
     # Pure, and trivial with any one strand out (Braid.is_brunnian): said
     # only of a pure braid small enough to ask.
     brunnian: bool
+    # Every strand doing what its neighbour did a fraction of a period
+    # before (braidpy.one_track.is_uniform).
+    uniform: bool
     # Which of periodic, reducible or pseudo-Anosov the braid is
     # (Nielsen–Thurston): None when the super summit set was too big to
     # look through.

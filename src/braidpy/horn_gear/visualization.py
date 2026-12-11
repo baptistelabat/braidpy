@@ -75,7 +75,7 @@ from .simulation import (
     simulate,
     state_period,
 )
-from .tracks import Track, compute_tracks, simulation_period, walk
+from .tracks import Track, simulation_period, slot_cycles, walk
 
 # Which way a gear is turning, at a glance: green clockwise, red the other
 # way, grey standing still.  An ordinary machine turns every gear every step,
@@ -332,7 +332,7 @@ def track_curves(
     if not machine.has_fixed_tracks:
         return []
     if tracks is None:
-        tracks = compute_tracks(machine)
+        tracks = slot_cycles(machine)
 
     radii = {
         name: carrier_radius(machine, layout, name, scale) for name in machine.gears
@@ -903,7 +903,7 @@ def visualize_tracks(
         Plotly Figure.
     """
     if tracks is None:
-        tracks = compute_tracks(machine)
+        tracks = slot_cycles(machine)
 
     fig = visualize_machine(machine, scale=scale, title=title)
     layout = compute_layout(machine, scale=scale)

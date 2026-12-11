@@ -138,12 +138,12 @@ decides the braid.
 
 ```python
 from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+from braidpy.horn_gear.tracks import slot_cycles, simulation_period
 from braidpy.horn_gear.loading import load_carriers
 from braidpy.horn_gear.simulation import simulate
 
 machine = tubular_braid_8()
-len(compute_tracks(machine))  # 4 closed tracks
+len(slot_cycles(machine))  # 4 closed tracks
 simulation_period(machine)  # 8 steps to come home
 
 history = simulate(machine, simulation_period(machine), load_carriers(machine))

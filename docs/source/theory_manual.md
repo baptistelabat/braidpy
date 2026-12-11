@@ -23,6 +23,7 @@ comparing_braids.md
 laid_rope.md
 braided_tube.md
 why_no_closed_form.md
+one_track_braids.md
 solving_numerically.md
 ```
 
