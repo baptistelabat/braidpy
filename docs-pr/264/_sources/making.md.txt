@@ -266,8 +266,10 @@ once, as {func}`~braidpy.ring_program.from_braid` packs them. Any braid goes
 on a grid with a gear a strand: the rectangular braids, two tracks of seven
 and of ten, on 19 and 37 gears, in 31 and 39 steps. Read back off the
 machine, the braid is the word's, its strands in another row
-(`tests/test_horn_gear_hexagonal.py`). A bobbin to a gear is not how such
-machines are filled; packing more bobbins on is for later.
+(`tests/test_horn_gear_hexagonal.py`). Braid Studio routes every braid it
+makes so, under **Make it as…**, to make on the machine, copy or download.
+A bobbin to a gear is not how such machines are filled; packing more
+bobbins on is for later.
 
 Braid Studio makes them
 under *Hexagonal braiding machine*, drawn from above, rotors and all, to
