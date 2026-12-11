@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=e140751a19";
-import { englishText, tr } from "./i18n.js?v=e140751a19";
-import { $, round } from "./page.js?v=e140751a19";
-import { lastResult } from "./scene.js?v=e140751a19";
-import { widestAcross } from "./section.js?v=e140751a19";
-import { writeSpec } from "./spec.js?v=e140751a19";
-import { pending, submit, worker } from "./workers.js?v=e140751a19";
+import { catalog } from "./fields.js?v=80f75d84fe";
+import { englishText, tr } from "./i18n.js?v=80f75d84fe";
+import { $, round } from "./page.js?v=80f75d84fe";
+import { lastResult } from "./scene.js?v=80f75d84fe";
+import { widestAcross } from "./section.js?v=80f75d84fe";
+import { writeSpec } from "./spec.js?v=80f75d84fe";
+import { pending, submit, worker } from "./workers.js?v=80f75d84fe";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -194,9 +194,10 @@ export function showKin(kin) {
 }
 
 // The braid made other ways (braidpy.making): its repeating unit as a
-// kumihimo disk's moves, to make here; as a lace machine's punchcard, to
-// make here, copy or download; and, when asked, as a sinnet on Ashley's stand, which
-// is searched for.  None: nothing shown.
+// kumihimo disk's moves, to make here; as a lace machine's punchcard and as
+// a hexagonal machine's programme, to make here, copy or download; and,
+// when asked, as a sinnet on Ashley's stand, which is searched for.  None:
+// nothing shown.
 export function showMaking(making) {
   const box = $("making");
   box.replaceChildren();
@@ -319,6 +320,31 @@ export function showMaking(making) {
       URL.revokeObjectURL(a.href);
     }),
   );
+
+  // A hexagonal machine with switches, its bobbins routed across the grid,
+  // one to a gear (braidpy.making.hexagonal.routed_program): to make here,
+  // copy or download.
+  const hexagonal = making.hexagonal;
+  if (hexagonal) {
+    const program =
+      `Hexagonal machine of ${hexagonal.gears} gears, with switches; bobbins at ${hexagonal.threading}.\n` +
+      "A line a step: + a gear turning anticlockwise, - clockwise, . not; after |, each rotor, the same.\n" +
+      hexagonal.program +
+      "\n";
+    item(
+      link("Hexagonal machine", hexagonal.spec),
+      muted(` ${hexagonal.gears} gears, ${hexagonal.steps} steps a repeat, a bobbin a gear `),
+      small("Copy programme", (button) => copyText(program, button)),
+      small("Download", () => {
+        const file = new Blob([program], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file);
+        a.download = "hexagonal-programme.txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }),
+    );
+  }
   box.append(title, list);
 }
 

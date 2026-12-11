@@ -5,8 +5,8 @@
 // Settings left empty, and choices not made, take the braid's own: shown
 // greyed with "default" once it is made.
 
-import { englishText } from "./i18n.js?v=e140751a19";
-import { $, round } from "./page.js?v=e140751a19";
+import { englishText } from "./i18n.js?v=80f75d84fe";
+import { $, round } from "./page.js?v=80f75d84fe";
 
 // A setting left empty takes the braid's own default, shown greyed with
 // "default" once the braid is made.  Going into the field puts the default
@@ -68,9 +68,9 @@ const SETTLES = {
   // well, each gear's turn its two notches swapping bobbins.
   lace: ["marudai", "sideways", "endless", "physics", "crossing", "carriers"],
   // A hexagonal machine's bobbins cross a whole grid, not a ring: no
-  // marudai makes that, nor carriers pulling their yarns up through a
-  // forming ring, which takes a braid through its thickness for one round it.
-  hexagonal: ["sideways", "endless", "physics", "crossing"],
+  // marudai makes that.  Its carriers pull their yarns up through a forming
+  // ring as a horn gear machine's do.
+  hexagonal: ["sideways", "endless", "physics", "crossing", "carriers"],
   // Woven over a surface, the braid has the shape the surface gives it:
   // nothing to tighten or settle, only its yarn's diameter to choose.
   weave: [],
