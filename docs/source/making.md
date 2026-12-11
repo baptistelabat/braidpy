@@ -213,8 +213,10 @@ a notch may not turn in one step. A programme drives the gears one by one, a
 line a step: each turns a slot anticlockwise (`+`), clockwise (`-`) or not
 (`.`). The bobbins move across the whole grid, not round a ring, so the
 braid they make is solid, braided through its thickness; its word is read as
-any machine's is, looking along the deck
-({func}`~braidpy.horn_gear.word.flat_word`).
+any machine's is ({func}`~braidpy.horn_gear.word.flat_word`), but seen from
+15° off the grid's rows (`VIEW_ANGLE`): along them, notches lie level, one
+behind the other, and two bobbins passing level would be read as crossing
+or not by a hair.
 
 ![Hexagonal machines from above: 7 gears without switches, a bobbin in every notch; 7 gears with a two-slot rotor at each of their 30 switches](hexagonal_machines.svg)
 

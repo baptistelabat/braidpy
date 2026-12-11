@@ -49,7 +49,9 @@ What changed in each release of braidpy.
   yarns settled sideways or by physics (not on a marudai, nor by their
   carriers through a forming ring, the bobbins crossing a whole grid).
   `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
-  ones alike.
+  ones alike. A hexagonal machine's braid is read from 15° off its grid's
+  rows (`BraidingMachine.view_angle`, `flat_word(angle=)`): seen along them,
+  notches lie level, one behind the other, and its words were misread.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written
