@@ -158,7 +158,9 @@ Studio’s <em>Hexagonal braiding machine</em>, your own programme too, its
 yarns settled sideways or by physics (not on a marudai, nor by their
 carriers through a forming ring, the bobbins crossing a whole grid).
 <code class="docutils literal notranslate"><span class="pre">horn_gear.ProgrammedMachine</span></code> drives the lace machine and the hexagonal
-ones alike.</p></li>
+ones alike. A hexagonal machine’s braid is read from 15° off its grid’s
+rows (<code class="docutils literal notranslate"><span class="pre">BraidingMachine.view_angle</span></code>, <code class="docutils literal notranslate"><span class="pre">flat_word(angle=)</span></code>): seen along them,
+notches lie level, one behind the other, and its words were misread.</p></li>
 <li><p>A braid’s crossings in layers, those of a layer made at once: its
 Cartier–Foata normal form (<code class="docutils literal notranslate"><span class="pre">Braid.layers()</span></code>), its number of steps
 (<code class="docutils literal notranslate"><span class="pre">depth()</span></code>), the braid with its layers as steps (<code class="docutils literal notranslate"><span class="pre">layered()</span></code>), written
