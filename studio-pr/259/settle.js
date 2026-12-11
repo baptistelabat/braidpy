@@ -18,7 +18,7 @@
 // And asked {type: "b3d", id, result, twist, d}, the braid made on the
 // marudai as braid3dmin saves it (b3d.js): {type: "b3d", id, text}.
 
-importScripts("tighten.js?v=2e73e85d5f", "rope.js?v=2e73e85d5f", "form.js?v=2e73e85d5f", "carried.js?v=2e73e85d5f", "marudai.js?v=2e73e85d5f", "b3d.js?v=2e73e85d5f");
+importScripts("tighten.js?v=71f8bace90", "rope.js?v=71f8bace90", "form.js?v=71f8bace90", "carried.js?v=71f8bace90", "marudai.js?v=71f8bace90", "b3d.js?v=71f8bace90");
 
 function status(text) {
   self.postMessage({ type: "status", text });
