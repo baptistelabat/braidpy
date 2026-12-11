@@ -18,7 +18,7 @@
 // And asked {type: "b3d", id, result, twist, d}, the braid made on the
 // marudai as braid3dmin saves it (b3d.js): {type: "b3d", id, text}.
 
-importScripts("tighten.js?v=1751501ca5", "rope.js?v=1751501ca5", "form.js?v=1751501ca5", "carried.js?v=1751501ca5", "marudai.js?v=1751501ca5", "b3d.js?v=1751501ca5");
+importScripts("tighten.js?v=e140751a19", "rope.js?v=e140751a19", "form.js?v=e140751a19", "carried.js?v=e140751a19", "marudai.js?v=e140751a19", "b3d.js?v=e140751a19");
 
 function status(text) {
   self.postMessage({ type: "status", text });
@@ -285,6 +285,12 @@ function byCarriers(id, result, job) {
   const out = onLevels(laid, fromFell(made.yarns), d);
   const last = result.carriers.eyes[result.carriers.eyes.length - 1];
   out.beads = carriedView({ ...made, eyes: last }, result.carriers, d);
+  // The yarns' middles at their nearest, where two cores pressed into each
+  // other: the deeper, the nearer they came to passing through each other.
+  if (made.deepest > 0) {
+    const core = 1 - result.carriers.settings.shell;
+    out.info.closest_approach = round((core - made.deepest) * d);
+  }
   // The making as it went, moment by moment, for the slider: when (in steps
   // of the machine), and its beads, how many made, and the carriers' eyes.
   out.beads.moments = made.frames.map((frame) => ({

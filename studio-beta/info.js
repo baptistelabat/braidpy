@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=1751501ca5";
-import { englishText, tr } from "./i18n.js?v=1751501ca5";
-import { $, round } from "./page.js?v=1751501ca5";
-import { lastResult } from "./scene.js?v=1751501ca5";
-import { widestAcross } from "./section.js?v=1751501ca5";
-import { writeSpec } from "./spec.js?v=1751501ca5";
-import { pending, submit, worker } from "./workers.js?v=1751501ca5";
+import { catalog } from "./fields.js?v=e140751a19";
+import { englishText, tr } from "./i18n.js?v=e140751a19";
+import { $, round } from "./page.js?v=e140751a19";
+import { lastResult } from "./scene.js?v=e140751a19";
+import { widestAcross } from "./section.js?v=e140751a19";
+import { writeSpec } from "./spec.js?v=e140751a19";
+import { pending, submit, worker } from "./workers.js?v=e140751a19";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -39,6 +39,17 @@ export function describe(result, seconds) {
     ["Pure", info.pure === undefined ? undefined : info.pure ? "yes" : "no"],
     // Pure, and trivial with any one strand out, as the Borromean rings.
     ["Brunnian", info.brunnian === undefined ? undefined : info.brunnian ? "yes" : "no"],
+    [
+      // Every strand doing what its neighbour did a fraction of a period
+      // before: one curve at even phases, which no period shorter than a
+      // yarn per strand can hold (braidpy.one_track).
+      "Uniform",
+      info.uniform === undefined
+        ? undefined
+        : info.uniform
+          ? `yes: period at least ${info.n_strands} yarns`
+          : "no",
+    ],
     [
       // Which of periodic, reducible or pseudo-Anosov it is
       // (Nielsen–Thurston); null when the search was too long.
