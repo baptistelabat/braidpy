@@ -452,7 +452,10 @@ The studio has a form and a 3D view.
   as a ring word, made as a tube, the shortest stretch that repeated makes
   it ([as a tube](making.md#as-a-tube)); for a cable whose bundles are laid side by
   side, its outer braid on a disk, each bobbin wound with its bundle's yarns
-  together, far fewer bobbins and moves; and, when asked, a sinnet on Ashley's stand, to make. The
+  together, far fewer bobbins and moves; a hexagonal machine's programme,
+  its bobbins routed across the grid a bobbin a gear
+  ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
+  download; and, when asked, a sinnet on Ashley's stand, to make. The
   braid is drawn in the middle of what the card leaves free.
 
   ```{screenshot} card_info

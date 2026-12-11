@@ -354,8 +354,28 @@ lace machine now is: a step is the gears and rotors turning, each a slot
 either way. <code class="docutils literal notranslate"><span class="pre">HexagonalMachine(radius,</span> <span class="pre">program,</span> <span class="pre">switches)</span></code> makes one, and
 <code class="docutils literal notranslate"><span class="pre">machine_catalog.HEXAGONAL</span></code> lists the examples, seven gears each:
 <code class="docutils literal notranslate"><span class="pre">examples/demo_hexagonal.py</span></code> runs the same programmes on 19 and 37 gears. They
-show the machines working, not braids worth their size: finding the
-programme that makes a given braid on them is not done yet. Braid Studio makes them
+show the machines working, not braids worth their size.</p>
+<p>The other way, from a braid to a programme, the bobbins are <strong>routed</strong>
+across the grid, on a machine with switches
+(<a class="reference internal" href="reference.html#braidpy.making.hexagonal.routed_program" title="braidpy.making.hexagonal.routed_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">routed_program()</span></code></a>, and
+<code class="docutils literal notranslate"><span class="pre">horn_gear.hexagonal_routed(braid)</span></code> the machine). The strands go along a line
+of gears, each the next one’s neighbour, row by row
+(<a class="reference internal" href="reference.html#braidpy.making.hexagonal.snake_cells" title="braidpy.making.hexagonal.snake_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">snake_cells()</span></code></a>), a bobbin on each, as a braid
+word has them in a row. A gear holding one bobbin turns it round its own
+circle past no other, crossing nothing; a rotor’s half turn takes the
+bobbins in its two notches across each other, a crossing, its sign the way
+the rotor turns. So a crossing <code class="docutils literal notranslate"><span class="pre">σᵢ^±1</span></code> is the gears of places <code class="docutils literal notranslate"><span class="pre">i</span></code> and
+<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">1</span></code> turned until their bobbins face each other across the rotor between
+them, then that rotor turned; crossings of no place in common are made at
+once, as <a class="reference internal" href="reference.html#braidpy.ring_program.from_braid" title="braidpy.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a> packs them. Any braid goes
+on a grid with a gear a strand: the rectangular braids, two tracks of seven
+and of ten, on 19 and 37 gears, in 31 and 39 steps. Read back off the
+machine, the braid is the word’s, its strands in another row
+(<code class="docutils literal notranslate"><span class="pre">tests/test_horn_gear_hexagonal.py</span></code>). Braid Studio routes every braid it
+makes so, under <strong>Make it as…</strong>, to make on the machine, copy or download.
+A bobbin to a gear is not how such machines are filled; packing more
+bobbins on is for later.</p>
+<p>Braid Studio makes them
 under <em>Hexagonal braiding machine</em>, drawn from above, rotors and all, to
 thread by hand and turned by the handle as any machine; <strong>Your own
 programme…</strong> takes the gears from the middle to an edge (1 to 4: 7 to 61
