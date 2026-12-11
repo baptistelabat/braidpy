@@ -133,8 +133,8 @@ braids two of seven and of ten) and searched for (<code class="docutils literal 
 (σ₁σ₂)³, found by its power (<code class="docutils literal notranslate"><span class="pre">uniform_power</span></code>); a period measured where
 the bound is not reached (<code class="docutils literal notranslate"><span class="pre">Track.laid_period</span></code>).</p></li>
 <li><p>A machine’s carriers grouped by the track they share, each at its phase
-(<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.shared_tracks</span></code>): one track for the plait and three
-for the three-band machine, where <code class="docutils literal notranslate"><span class="pre">compute_tracks</span></code> counts a path entered
+(<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.tracks</span></code>): one track for the plait and three
+for the three-band machine, where <code class="docutils literal notranslate"><span class="pre">slot_cycles</span></code> counts a path entered
 at another time as another track.</p></li>
 <li><p>Hexagonal braiding machines (<code class="docutils literal notranslate"><span class="pre">horn_gear.hexagonal</span></code>): six-slot gears on a
 hexagonal grid, their circles cutting each other’s, driven by a programme
@@ -278,6 +278,12 @@ stdio, as before. A test drives the server as a client does
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>A horn gear machine’s slots, as a carrier set off from each at step 0
+goes round them, are its <strong>slot cycles</strong>, not its tracks:
+<code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.compute_tracks</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_track</span></code> and <code class="docutils literal notranslate"><span class="pre">tracks_summary</span></code>
+are <code class="docutils literal notranslate"><span class="pre">slot_cycles</span></code>, <code class="docutils literal notranslate"><span class="pre">slot_cycle</span></code> and <code class="docutils literal notranslate"><span class="pre">slot_cycles_summary</span></code>, the old names
+still answering, with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, for this release and the
+next. Its tracks are <code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.tracks</span></code>.</p></li>
 <li><p>A multiband machine’s carriers are drawn as a cable’s bundles are: each
 band in shades of its colour, lighter and darker in turn, so the bands
 are told apart and, within one, each carrier from its neighbours
