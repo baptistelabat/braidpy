@@ -7,6 +7,7 @@
 braid back off what it made.  See ``docs/source/making.md``.
 
 - :mod:`braidpy.making.lace`: the Jacquard lace machine's punchcard;
+- :mod:`braidpy.making.hexagonal`: the hexagonal machines' grid and programmes;
 - :mod:`braidpy.making.disk`: moves on a kumihimo disk;
 - :mod:`braidpy.making.ashley`: a sinnet on Ashley's stand, by searching.
 """

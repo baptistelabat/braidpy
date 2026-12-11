@@ -8,7 +8,7 @@ Serves ``web/site`` locally, opens it in headless Chromium through
 Playwright, and for each source checks that braidpy, running in the page,
 made the braid and every yarn was drawn — with nothing logged as an error;
 for the plait, that the card says what else makes it, and how to make it
-on a disk or a lace machine; and for a machine,
+on a disk or a lace machine; and for a machine, a lace or a hexagonal one,
 that its handle turns it a step.
 
     python web/build.py
@@ -81,6 +81,21 @@ CASES = [
     ({"source": "machine", "name": "flat_3", "cycles": 1, "settle": "carriers"}, 3),
     # A lace machine, its card turning the gears; its handle too.
     ({"source": "lace", "name": "lace_plait", "cycles": 2}, 3),
+    # A hexagonal machine, without switches and with; its handle too.
+    ({"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}, 12),
+    ({"source": "hexagonal", "name": "hex_switched_7", "cycles": 1}, 14),
+    # And one of your own programme.
+    (
+        {
+            "source": "hexagonal",
+            "name": "custom",
+            "radius": 1,
+            "switches": "no",
+            "program": "...+.../+...++./.++...+",
+            "cycles": 1,
+        },
+        12,
+    ),
     # And a card of your own: every gear turning on a ring of 6.
     (
         {
@@ -253,7 +268,7 @@ def main() -> int:
                     and not errors
                 )
             # A machine's handle turns it a step.
-            if spec["source"] in ("machine", "lace"):
+            if spec["source"] in ("machine", "lace", "hexagonal"):
                 try:
                     forward = ".handle button[title='Turn the handle a step']"
                     page.wait_for_selector(forward + ":not([disabled])", timeout=30000)

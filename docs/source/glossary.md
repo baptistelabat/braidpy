@@ -29,6 +29,10 @@ however a braid is written. See {doc}`comparing_braids`.
 **Grow** — Braid Studio's replay of a braid being made. See
 [Braid Studio](braid_studio.md).
 
+**hexagonal braiding machine** — horn gears of six slots on a hexagonal
+grid, driven one by one by a programme, with or without a **switch** between
+each two neighbours. See [hexagonal machines](making.md#hexagonal-braiding-machines).
+
 **horn gear (maypole) machine** — a braiding machine whose carriers ride
 round a ring of turning gears, half one way, half the other.
 
@@ -44,8 +48,8 @@ tightened.
 **marudai** — the round Japanese braiding stand: yarns hang on bobbins over a
 polished mirror, the braid forming below its hole. See {doc}`marudai`.
 
-**notch** — on a lace machine, where two neighbouring gears overlap: a
-bobbin's place between turns. The patents call it where two **race-circles**
+**notch** — on a lace or hexagonal machine, where two neighbouring gears
+meet: a bobbin's place between turns. The patents call it where two **race-circles**
 intersect. See [the lace machine](making.md#the-jacquard-lace-machine).
 
 **pattern bar** — in the lace machine patents, the bar, set by the pattern,
@@ -80,3 +84,8 @@ closure is then a split link, its pieces pulled apart without cutting.
 
 **strand**, **yarn** — strand in the mathematics, yarn in the braid made: a
 yarn has a thickness.
+**switch** — on a hexagonal machine, a **rotor**: a horn gear of two slots
+between two neighbouring gears, or on a slot of the edge, its circle
+cutting theirs. A half turn takes a bobbin from one gear to the other. See
+[hexagonal machines](making.md#hexagonal-braiding-machines).
+
