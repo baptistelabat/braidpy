@@ -14,6 +14,15 @@ What changed in each release of braidpy.
   (`Track`). Either needs a period of at least `Track.minimum_period`, a
   yarn diameter per strand for a uniform braid, however wide: Braid Studio
   says so on every braid's card.
+- Braids of one track, searched for (experimental): the uniform braids
+  listed as primes are, shortest first (`uniform_braids`), and those of one
+  track unevenly filled (`one_track_braids`), a braid looked up among them
+  (`find_track`); several tracks and cores, read off the word
+  (`uniform_track`: the square braid two tracks of two, the rectangular
+  braids two of seven and of ten) and searched for (`n_tracks`,
+  `n_cores`); a uniform braid written by another unit, (σ₁²σ₂)² for
+  (σ₁σ₂)³, found by its power (`uniform_power`); a period measured where
+  the bound is not reached (`Track.laid_period`).
 - A machine's carriers grouped by the track they share, each at its phase
   (`horn_gear.tracks.shared_tracks`): one track for the plait and three
   for the three-band machine, where `compute_tracks` counts a path entered
