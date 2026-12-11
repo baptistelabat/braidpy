@@ -207,6 +207,11 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.horn_gear.hexagonal
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.horn_gear.handle
    :members:
    :undoc-members:
@@ -254,6 +259,11 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :show-inheritance:
 
 .. automodule:: braidpy.making.lace
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.making.hexagonal
    :members:
    :undoc-members:
    :show-inheritance:
