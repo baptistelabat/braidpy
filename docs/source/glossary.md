@@ -26,6 +26,10 @@ braid below it made.
 **fingerprint** — the few numbers braidpy compares braids by, the same
 however a braid is written. See {doc}`comparing_braids`.
 
+**geometric braid** — a braid as strands in space: curves from one end to
+the other that never turn back nor meet, the same braid however they are
+moved without cutting. See [braids in space](geometric_braids.md).
+
 **Grow** — Braid Studio's replay of a braid being made. See
 [Braid Studio](braid_studio.md).
 
@@ -51,6 +55,10 @@ intersect. See [the lace machine](making.md#the-jacquard-lace-machine).
 **pattern bar** — in the lace machine patents, the bar, set by the pattern,
 that clutches the **quoits** to be turned at a step: a line of braidpy's
 punchcard.
+
+**parametric braid** — a geometric braid as braidpy holds it: each strand a
+curve of its height, laid from a word or given as points along a yarn. See
+[braids in space](geometric_braids.md).
 
 **permutation** — where a braid takes each strand: the strand starting in
 place `i` ends in place `perm()[i - 1]`.

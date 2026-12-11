@@ -6,6 +6,13 @@ What changed in each release of braidpy.
 
 ### New
 
+- The theory manual opens on braids in space (docs: *Braids in space:
+  geometric and parametric*): a geometric braid, strands that never turn
+  back nor meet, the same braid however moved without cutting, and points
+  moving in a disk; braidpy's parametric braid, each strand a curve of its
+  height, laid from a word or read off a yarn, and the word read back; a
+  strand against a yarn. Two figures; the glossary's *geometric braid* and
+  *parametric braid*.
 - A braid's crossings in layers, those of a layer made at once: its
   Cartier–Foata normal form (`Braid.layers()`), its number of steps
   (`depth()`), the braid with its layers as steps (`layered()`), written
