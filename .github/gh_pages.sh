@@ -8,6 +8,11 @@
 # site's front page, listing everything gh-pages holds, is written again
 # each time (pages_index.py).
 #
+# In a workflow, each time, the documentation and studio of every pull
+# request no longer open are taken down too: a pull request closed while it
+# could not be merged starts no workflow of its own (GitHub runs none for a
+# pull request it cannot merge), and its pages would stay.
+#
 #   gh_pages.sh <path on gh-pages> <folder or file, or ""> <commit message>
 #
 # Several builds publish at once (the studios of develop and of each pull
@@ -45,6 +50,37 @@ if [ -n "${GITHUB_TOKEN:-}" ]; then
 else
   remote="$(git remote get-url origin)"
 fi
+# The pull requests open now, by number, asked of GitHub once: none asked
+# (and so none taken down) if it cannot be, or run by hand.
+open_pulls=""
+asked=false
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  if open_pulls="$(curl -fsS -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" |
+    python3 -c 'import json, sys; print(" ".join(str(p["number"]) for p in json.load(sys.stdin)))')"; then
+    asked=true
+  else
+    echo "Could not ask GitHub which pull requests are open: none taken down." >&2
+  fi
+fi
+
+# A pull request's pages, by its number, taken down once it is no longer
+# open; a branch's studio, by its name, is left.
+sweep_closed() {
+  "$asked" || return 0
+  local folder number
+  for folder in docs-pr/* studio-pr/*; do
+    [ -d "$folder" ] || continue
+    number="${folder#*/}"
+    [[ "$number" =~ ^[0-9]+$ ]] || continue
+    if ! [[ " $open_pulls " == *" $number "* ]]; then
+      rm -rf "$folder"
+      echo "Taken down $folder: pull request $number is not open."
+    fi
+  done
+}
+
 work="$(mktemp -d)"
 git clone --quiet --depth 1 --branch gh-pages "$remote" "$work"
 cd "$work"
@@ -64,6 +100,7 @@ for attempt in $(seq "$ATTEMPTS"); do
     mkdir -p "$(dirname "$path")"
     cp "$source" "$path"
   fi
+  sweep_closed
   python3 "$index" .
   git add -A .
   if git diff --cached --quiet; then

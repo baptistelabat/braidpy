@@ -239,6 +239,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- The documentation and Braid Studio of a pull request closed while it
+  could not be merged stayed on the site (#254's): GitHub starts no
+  `pull_request` workflow for it. They are taken down on
+  `pull_request_target`, which it starts even then, and every publishing
+  takes down the pages of each pull request no longer open
+  (`.github/gh_pages.sh`).
 - `properties.burau_matrix_mod` and `burau_polynomial_mod` took a 0 in a
   word, a place kept, for a crossing, and changed the matrix's last row:
   σ₁·0·σ₂ was not σ₁σ₂.

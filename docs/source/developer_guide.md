@@ -108,7 +108,9 @@ On every push to `develop` that touches the pages or the
 code they are drawn from, the documentation workflow (`docs.yml`) builds
 them and publishes them to GitHub Pages under `develop/`; on every push to
 a pull request that does, under `docs-pr/<number>/`, taken down once it is
-closed; and when a version is tagged, under the version. The site's front
+closed (and, should that be missed, at the next publishing, which takes
+down the pages of every pull request no longer open); and when a version is
+tagged, under the version. The site's front
 page lists them all, with Braid Studio's, and is written again each time
 (`.github/pages_index.py`). `make doc-deploy` publishes a release's by
 hand, from `main`, should its workflow have failed.

@@ -44,7 +44,7 @@ on:
       - ".github/gh_pages.sh"
       - ".github/pages_index.py"
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
     paths:
       - "src/**"
       - "web/**"
@@ -52,6 +52,12 @@ on:
       - ".github/workflows/braid_studio.yml"
       - ".github/gh_pages.sh"
       - ".github/pages_index.py"
+  # Closed, merged or not, its pages go.  Started as pull_request_target,
+  # from the branch it went into, which GitHub does even for a pull request
+  # it cannot merge, for which pull_request starts nothing; nothing of the
+  # pull request's is checked out or run.
+  pull_request_target:
+    types: [closed]
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
@@ -243,7 +249,7 @@ jobs:
 
   # A pull request closed, merged or not: its studio goes.
   take-down:
-    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
       contents: write
