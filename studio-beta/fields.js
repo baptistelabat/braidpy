@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=80f75d84fe";
-import { attachEditor, attachShape } from "./editor.js?v=80f75d84fe";
-import { attachMachine } from "./machine.js?v=80f75d84fe";
-import { attachGears } from "./gears.js?v=80f75d84fe";
-import { $ } from "./page.js?v=80f75d84fe";
-import { submit } from "./workers.js?v=80f75d84fe";
+import { attachDiagram } from "./diagram.js?v=8aa34b0ccb";
+import { attachEditor, attachShape } from "./editor.js?v=8aa34b0ccb";
+import { attachMachine } from "./machine.js?v=8aa34b0ccb";
+import { attachGears } from "./gears.js?v=8aa34b0ccb";
+import { $ } from "./page.js?v=8aa34b0ccb";
+import { submit } from "./workers.js?v=8aa34b0ccb";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -53,25 +53,26 @@ const FIELDS = {
         ["band", "Round a circle, any two crossing: a band word"],
       ],
     },
+    // How many strands, beside how they lie, before the word that crosses them.
+    { name: "n_strands", label: "Number of strands", kind: "number", min: 2, max: 32 },
     {
       name: "word",
       label: "Braid word",
       kind: "textarea",
       hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
     },
-    { name: "n_strands", label: "How many", kind: "number", min: 2, max: 32 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
   ],
   // A braid of braids (braidpy.web.cables): every strand of a braid word a
   // bundle, laid, twisted or braided inside.
   cabled: [
+    { name: "n_strands", label: "Number of bundles", kind: "number", min: 2, max: 16 },
     {
       name: "word",
       label: "Braid word of the bundles",
       kind: "textarea",
       hint: "The braid the bundles make, as a braid word: 1 -2 is a plait of three bundles.",
     },
-    { name: "n_strands", label: "How many", kind: "number", min: 2, max: 16 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
     {
       name: "sizes",
@@ -96,12 +97,14 @@ const FIELDS = {
       min: -12,
       max: 12,
       hint: "How far a twisted bundle turns each repeat, the other way below 0: a pair's single crossing is a half turn.",
+      when: { inside: ["twisted"] },
     },
     {
       name: "inner",
       label: "Braid word inside",
       kind: "text",
       hint: "A braided bundle's own braid word each repeat, on its own strands; a bundle too small for it is laid.",
+      when: { inside: ["braided"] },
     },
     {
       name: "where",
@@ -113,6 +116,7 @@ const FIELDS = {
         ["end", "All at the end"],
       ],
       hint: "The same braid wherever the inside is made, slid along its bundles; the yarns show where.",
+      when: { inside: ["twisted", "braided"] },
     },
   ],
   kumihimo: [
@@ -173,15 +177,15 @@ const FIELDS = {
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12 },
   ],
   shape: [
-    // The Braid list offers only braids of the grid and shape chosen.
-    { name: "grid", label: "Grid", kind: "choice", from: "grids", narrows: true },
+    // A braid chosen sets its grid and shape; either changed, the braid is
+    // your own (attachExamples).
+    { name: "grid", label: "Grid", kind: "choice", from: "grids" },
     {
       name: "shape",
       label: "Shape",
       kind: "choice",
       from: "shapes",
       by: "grid",
-      narrows: true,
     },
     {
       name: "cells",
@@ -192,9 +196,9 @@ const FIELDS = {
     { name: "order", label: "Order of the moves", kind: "choice", from: "orders" },
     {
       name: "turned",
-      label: "Tracks turned round",
+      label: "Tracks reversed",
       kind: "text",
-      hint: "Each track's moves made the other way round, by number.",
+      hint: "The tracks, by number, whose strands move the other way along them.",
     },
     {
       name: "extra",
@@ -359,13 +363,23 @@ export function entryDefaults(source, name) {
   return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
 }
 
+// A row of numbers with none of them shown is hidden too, taking no room.
+function fitRows(holder) {
+  for (const row of holder.querySelectorAll(".row")) {
+    row.hidden = [...row.children].every((label) => label.hidden);
+  }
+}
+
 export function renderFields(source, values = {}) {
   const about = catalog[source];
   // As asked, else the braid's own, else the source's.
   const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
-  const numbers = [];
+  // Numbers side by side, a row of those that come one after another, where
+  // they come; and the fields shown only for another's values.
+  let row = null;
+  const shownWhen = [];
   for (const field of FIELDS[source]) {
     const label = document.createElement("label");
     label.className = "field";
@@ -409,9 +423,33 @@ export function renderFields(source, values = {}) {
       label.append(hint);
     }
     if (field.custom) label.dataset.custom = "";
-    if (field.kind === "number") numbers.push(label);
-    else holder.append(label);
+    if (field.when) shownWhen.push([label, field.when]);
+    if (field.kind === "number") {
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "row";
+        holder.append(row);
+      }
+      row.append(label);
+    } else {
+      row = null;
+      holder.append(label);
+    }
   }
+  // A field shown only while others have the values it is for, as a twisted
+  // bundle's half turns: hidden, it means nothing to the braid.
+  const showWhen = () => {
+    for (const [label, when] of shownWhen) {
+      label.hidden = !Object.entries(when).every(([name, values]) =>
+        values.includes(holder.querySelector(`[name=${name}]`)?.value),
+      );
+    }
+    fitRows(holder);
+  };
+  for (const name of new Set(shownWhen.flatMap(([, when]) => Object.keys(when)))) {
+    holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
+  }
+  showWhen();
   // Choices offered by another's value follow it as it changes.
   for (const field of FIELDS[source].filter((f) => f.by)) {
     const by = holder.querySelector(`[name=${field.by}]`);
@@ -424,12 +462,6 @@ export function renderFields(source, values = {}) {
       if ([...input.options].some((o) => o.value === kept)) input.value = kept;
       input.dispatchEvent(new Event("change"));
     });
-  }
-  if (numbers.length) {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.append(...numbers);
-    holder.append(row);
   }
   // "Your own moves…" shows what a catalogued braid is made of, ready to
   // change: it starts from the braid chosen before.  A kumihimo disk's
@@ -451,6 +483,7 @@ export function renderFields(source, values = {}) {
     };
     const showCustom = (shown) => {
       for (const label of holder.querySelectorAll("[data-custom]")) label.hidden = !shown;
+      fitRows(holder);
     };
     entries.addEventListener("change", () => {
       const custom = entries.value === "custom";
@@ -502,24 +535,13 @@ function attachExamples(source, examples, holder) {
   title.textContent = "Braid";
   const list = document.createElement("select");
   list.id = "field-example";
-  // Only the braids whose fields that narrow the list are as chosen.
-  const narrowing = FIELDS[source].filter((f) => f.narrows).map((f) => f.name);
-  const offer = () => {
-    const value = (name) => holder.querySelector(`[name=${name}]`)?.value ?? "";
-    list.replaceChildren(
-      ...examples
-        .map((example, k) => [example, k])
-        .filter(([example]) => narrowing.every((name) => String(example[name] ?? "") === value(name)))
-        .map(([example, k]) => new Option(example.title, String(k))),
-      new Option("Your own…", "custom"),
-    );
-  };
-  offer();
+  list.replaceChildren(
+    ...examples.map((example, k) => new Option(example.title, String(k))),
+    new Option("Your own…", "custom"),
+  );
   label.append(title, list);
-  // After what is chosen first, as a sinnet's grid and shape; else first.
-  const after = holder.querySelector("[name=shape]")?.closest("label");
-  if (after) after.after(label);
-  else holder.prepend(label);
+  // First: the braid chosen sets the fields below it.
+  holder.prepend(label);
   const shown = () => {
     const value = (name) => holder.querySelector(`[name=${name}]`)?.value ?? "";
     const same = (example) =>
@@ -529,14 +551,8 @@ function attachExamples(source, examples, holder) {
           String(wanted).replace(/\s+/g, " ").trim() === value(key).replace(/\s+/g, " ").trim(),
       ) && (example.layout ?? "row") === (value("layout") || "row");
     const k = examples.findIndex(same);
-    list.value = k < 0 || ![...list.options].some((o) => o.value === String(k)) ? "custom" : String(k);
+    list.value = k < 0 ? "custom" : String(k);
   };
-  for (const name of narrowing) {
-    holder.querySelector(`[name=${name}]`).addEventListener("change", () => {
-      offer();
-      shown();
-    });
-  }
   list.addEventListener("change", () => {
     if (list.value === "custom") return;
     renderFields(source, examples[Number(list.value)]);

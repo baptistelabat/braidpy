@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=80f75d84fe";
-import { showKin, showKind, showMaking } from "./info.js?v=80f75d84fe";
+import { onChosen, rebase } from "./colours.js?v=8aa34b0ccb";
+import { showKin, showKind, showMaking } from "./info.js?v=8aa34b0ccb";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=80f75d84fe";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=80f75d84fe";
-import { unpack } from "./frames.js?v=80f75d84fe";
-import { machineShapes, machineWanted } from "./machine.js?v=80f75d84fe";
-import { $ } from "./page.js?v=80f75d84fe";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=80f75d84fe";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=80f75d84fe";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=8aa34b0ccb";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=8aa34b0ccb";
+import { unpack } from "./frames.js?v=8aa34b0ccb";
+import { machineShapes, machineWanted } from "./machine.js?v=8aa34b0ccb";
+import { $ } from "./page.js?v=8aa34b0ccb";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=8aa34b0ccb";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=8aa34b0ccb";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=80f75d84fe");
+  settler = new Worker("settle.js?v=8aa34b0ccb");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -172,6 +172,10 @@ function heard(data) {
       fit();
     }
     topAtFrame(data.frame);
+  } else if (data.type === "shape") {
+    if (data.id !== pending) return;
+    // A sinnet's shape, drawn beside the form before its yarns are laid.
+    document.dispatchEvent(new CustomEvent("braid-shape", { detail: data.shape }));
   } else if (data.type === "laid") {
     if (data.id !== pending) return;
     withKind(data.result, keys.get(data.id));
