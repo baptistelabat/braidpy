@@ -60,7 +60,7 @@ from braidpy.web._types import (
     Source,
     Spec,
 )
-from braidpy.web.disks import from_b3d
+from braidpy.web.disks import from_b3d, shape_drawing
 from braidpy.web.machines import machine_geometry, machine_origin, machine_turned
 
 __all__ = [
@@ -80,6 +80,7 @@ __all__ = [
     "parse_word",
     "premade",
     "premade_specs",
+    "shape_drawing",
 ]
 
 # What can be made, in the order the page offers it: each source's

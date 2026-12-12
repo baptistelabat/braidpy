@@ -172,6 +172,10 @@ function heard(data) {
       fit();
     }
     topAtFrame(data.frame);
+  } else if (data.type === "shape") {
+    if (data.id !== pending) return;
+    // A sinnet's shape, drawn beside the form before its yarns are laid.
+    document.dispatchEvent(new CustomEvent("braid-shape", { detail: data.shape }));
   } else if (data.type === "laid") {
     if (data.id !== pending) return;
     withKind(data.result, keys.get(data.id));

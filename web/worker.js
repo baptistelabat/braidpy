@@ -19,6 +19,8 @@
 //                  a design saved by braid3d, to read as your own mobidai
 // Messages out:  {type: "status", text}
 //                {type: "ready", catalog, version}
+//                {type: "shape", id, shape}  a sinnet's shape, as Ashley
+//                  draws it, before its yarns are laid (web.shape_drawing)
 //                {type: "laid", id, result, job, settle, twist}
 //                  the braid as laid, for settle.js to settle
 //                {type: "kin", id, kin}
@@ -128,6 +130,16 @@ async function build(id, spec) {
   if (["machine", "lace", "hexagonal"].includes(spec.source)) await machinery();
   status("Laying the yarns…");
   pyodide.globals.set("spec_json", JSON.stringify(spec));
+  // A sinnet from a shape is drawn at once (editor.js), before its yarns
+  // are laid, which takes many times longer.
+  if (spec.source === "shape") {
+    try {
+      const shape = await pyodide.runPythonAsync("json.dumps(web.shape_drawing(json.loads(spec_json)))");
+      self.postMessage({ type: "shape", id, shape: JSON.parse(shape) });
+    } catch {
+      // The build below says what is wrong.
+    }
+  }
   let result;
   try {
     // braidpy lays the yarns and says how to tighten them; the tightening
