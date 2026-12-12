@@ -363,11 +363,13 @@ export function entryDefaults(source, name) {
   return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
 }
 
-// How to fill a field in, shown at full size over the form below its name
-// while its "?" is pointed at or has the focus, and kept shown once it is
-// clicked (a touch screen points at nothing) until it is clicked again:
-// always shown, small, it took much room and was hard to read.  Each
-// field's once, the form's own written in make.html among them.
+// How to fill a field in, shown at full size between its name and its
+// field while its "?" is pointed at or has the focus, and kept shown once
+// it is clicked (a touch screen points at nothing) until it is clicked
+// again: always shown, small, it took much room and was hard to read.  In
+// its place, not over the form: over it, it hid the field to fill in.  The
+// "?" has no title, whose own box would cover the help.  Each field's once,
+// the form's own written in make.html among them.
 export function attachHelp(root) {
   for (const hint of root.querySelectorAll(".field > small.hint")) {
     const label = hint.parentElement;
@@ -379,11 +381,10 @@ export function attachHelp(root) {
     button.className = "help";
     button.textContent = "?";
     button.setAttribute("translate", "no");
-    button.title = "How to fill it in";
+    button.setAttribute("aria-label", "How to fill it in");
     button.setAttribute("aria-expanded", "false");
     let kept = false;
     const show = (shown) => {
-      if (shown) hint.style.top = `${name.offsetTop + name.offsetHeight}px`;
       hint.hidden = !shown;
       button.setAttribute("aria-expanded", String(shown));
     };
@@ -401,6 +402,8 @@ export function attachHelp(root) {
       show(kept);
     });
     name.append(button);
+    // Under the name, before the field it says how to fill in.
+    name.after(hint);
   }
 }
 
