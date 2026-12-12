@@ -9,13 +9,13 @@
       content="Describe a braid — a braid word, a kumihimo pattern, a disk braid, an Ashley sinnet, a braiding machine or a lace machine — and see it laid and tightened in 3D, computed by braidpy in your browser."
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=8aa34b0ccb" />
+    <link rel="stylesheet" href="style.css?v=63141d7826" />
     <script>
       // braidpy's worker starts first, while three.js and the page's
       // modules load: Python is the slowest to start.  What it says before
       // the page is ready to hear it is kept for workers.js to read.
       window.braidpy = (() => {
-        const worker = new Worker("worker.js?v=8aa34b0ccb");
+        const worker = new Worker("worker.js?v=63141d7826");
         const early = [];
         worker.onmessage = ({ data }) => early.push(data);
         const pyodideUrl =
@@ -42,8 +42,8 @@
       }
     </script>
     <!-- First, on its own: the page is shown once its words are in the site's language. -->
-    <script type="module" src="i18n.js?v=8aa34b0ccb"></script>
-    <script type="module" src="app.js?v=8aa34b0ccb"></script>
+    <script type="module" src="i18n.js?v=63141d7826"></script>
+    <script type="module" src="app.js?v=63141d7826"></script>
   </head>
   <body>
     <aside class="panel">
@@ -92,7 +92,7 @@
               step="10"
               placeholder="default"
             />
-            <small>0 lays the yarns with no tension. The marudai draws its yarns tight itself, without these.</small>
+            <small class="hint">0 lays the yarns with no tension. The marudai draws its yarns tight itself, without these.</small>
           </label>
           <label class="field">
             <span>Settle the yarns</span>
@@ -104,7 +104,7 @@
               <option value="crossing">Physics: made crossing by crossing, with friction, then settled (beta)</option>
               <option value="carriers">By its carriers: each pulling its yarn through a forming ring, to scale (beta)</option>
             </select>
-            <small>The marudai takes disk braids, braid words and lace machines; physics, any braid but one round rigid cores; its carriers, a machine's braid.</small>
+            <small class="hint">The marudai takes disk braids, braid words and lace machines; physics, any braid but one round rigid cores; its carriers, a machine's braid.</small>
           </label>
           <label class="field">
             <span>Twist</span>
@@ -113,7 +113,7 @@
               <option value="turns">Held while every bobbin turns together, hanging free otherwise</option>
               <option value="free">Untwisted: the braid hanging free, turning as its yarns pull it</option>
             </select>
-            <small>Each braid's own is marked "default". On a marudai, untwisted, the bobbins turning together carry the braid round with them: a rope's twist comes straight back out. Settled by physics, the end the braid is drawn off by is held or turns. Tightened sideways, endless or not, the yarns keep the twist they were laid with.</small>
+            <small class="hint">Each braid's own is marked "default". On a marudai, untwisted, the bobbins turning together carry the braid round with them: a rope's twist comes straight back out. Settled by physics, the end the braid is drawn off by is held or turns. Tightened sideways, endless or not, the yarns keep the twist they were laid with.</small>
           </label>
         </details>
 

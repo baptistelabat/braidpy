@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { inTime } from "./page.js?v=8aa34b0ccb";
+import { inTime } from "./page.js?v=63141d7826";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -144,9 +144,9 @@ export function attachEditor(source, holder) {
   for (const heard of ["click", "keyup", "select"]) moves.addEventListener(heard, fromCaret);
 
   // What there is to draw and click: places round a circle, and who is
-  // where once the moves up to the cursor are made.
-  function state() {
-    const upTo = pairs(moves.value).slice(0, made());
+  // where once the moves up to the cursor are made (or the first ``upTo``).
+  function state(upTo = made()) {
+    upTo = pairs(moves.value).slice(0, upTo);
     if (source === "mobidai") {
       const n = Math.max(3, Number(holder.querySelector("[name=n_slots]").value) || 32);
       const start = (holder.querySelector("[name=slots]").value.match(/\d+/g) || []).map(Number);
@@ -186,6 +186,10 @@ export function attachEditor(source, holder) {
         : -Math.PI / 2 - (2 * Math.PI * (index - 1 + fraction)) / n;
     return [Math.cos(turn), Math.sin(turn)];
   }
+
+  // How far round its space a sinnet's strand is drawn, the i-th of so
+  // many: anticlockwise from its clockwise end, the earliest the right-hand.
+  const inSpace = (i, many) => 0.15 + (0.7 * (i + 0.5)) / many;
 
   function draw() {
     // Gone with its fields, when another source was chosen.
@@ -247,8 +251,7 @@ export function attachEditor(source, holder) {
         ctx.fillText(space, c + (r + 13) * lx, c + (r + 13) * ly);
         const group = view.groups[space - 1];
         group.forEach((strand, i) => {
-          const fraction = 0.15 + (0.7 * (i + 0.5)) / group.length;
-          const [x, y] = place(space, view.n, size, fraction);
+          const [x, y] = place(space, view.n, size, inSpace(i, group.length));
           ctx.fillStyle = hue(strand, view.strands);
           ctx.beginPath();
           ctx.arc(c + (r - 12) * x, c + (r - 12) * y, 5, 0, 2 * Math.PI);
@@ -265,10 +268,40 @@ export function attachEditor(source, holder) {
         const [x, y] = place(where, view.n, size);
         return [c + reach * x, c + reach * y];
       };
-      const [x0, y0] = at(last[0]);
-      const [x1, y1] = at(last[1]);
+      let [x0, y0] = at(last[0]);
+      let [x1, y1] = at(last[1]);
+      // Where the strand moved was, ringed in its colour: the place it left.
+      let left = null;
+      // On a sinnet, from the strand moved, where it was in its space —
+      // an odd space's right-hand, an even one's left — to where it went
+      // in — an odd space's left end, an even one's right — not from the
+      // middle of one space to the middle of the other.
+      if (source !== "mobidai") {
+        const before = state(shown - 1).groups;
+        const [from, to] = last;
+        const leaving = before[from - 1] || [];
+        if (leaving.length && from !== to && view.groups[to - 1]) {
+          const end = from % 2 ? leaving.length - 1 : 0;
+          const mover = leaving[end];
+          const joined = view.groups[to - 1];
+          const strand = (space, i, many) => {
+            const [x, y] = place(space, view.n, size, inSpace(i, many));
+            return [c + (r - 12) * x, c + (r - 12) * y];
+          };
+          [x0, y0] = strand(from, end, leaving.length);
+          [x1, y1] = strand(to, joined.indexOf(mover), joined.length);
+          left = hue(mover, view.strands);
+        }
+      }
       const bend = 0.35;
       const [mx, my] = [c + (x0 + x1 - 2 * c) * bend, c + (y0 + y1 - 2 * c) * bend];
+      if (left) {
+        ctx.strokeStyle = left;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x0, y0, 5, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
       ctx.strokeStyle = accent;
       ctx.lineWidth = 2;
       ctx.beginPath();

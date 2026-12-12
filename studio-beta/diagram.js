@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=8aa34b0ccb";
+import { PALETTE, strandColor } from "./colours.js?v=63141d7826";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.
@@ -50,7 +50,8 @@ export function attachDiagram(holder) {
   const wordLabel = wordField.closest("label");
   const named = () => {
     const [title, hint] = WORD_HINTS[layoutField.value] || WORD_HINTS.row;
-    wordLabel.querySelector("span").textContent = title;
+    // Only the name's words: its help's "?" (fields.js) stays beside it.
+    wordLabel.querySelector("span").firstChild.data = title;
     wordLabel.querySelector("small").textContent = hint;
   };
   layoutField.addEventListener("change", () => {

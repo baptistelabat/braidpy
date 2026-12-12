@@ -171,6 +171,7 @@ export const catalogs = {
 "Round a circle, any two crossing: a band word": "Autour d'un cercle, deux brins quelconques se croisant : un mot de bande",
 "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.": "Des générateurs signés — 1 -2 — ou s1 s2^-1, ou des lettres, aB ; en lettres de bande, 4:1 croise les brins 4 et 1 devant ceux d'entre eux, 1:4 dans l'autre sens.",
 "Number of strands": "Nombre de brins",
+"How to fill it in": "Comment le remplir",
 "Repeat": "Répéter",
 "Moves": "Mouvements",
 "S swaps the top and bottom strands, R turns the disk a quarter.": "S échange les brins du haut et du bas, R tourne le disque d'un quart.",

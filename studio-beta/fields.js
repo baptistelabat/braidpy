@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=8aa34b0ccb";
-import { attachEditor, attachShape } from "./editor.js?v=8aa34b0ccb";
-import { attachMachine } from "./machine.js?v=8aa34b0ccb";
-import { attachGears } from "./gears.js?v=8aa34b0ccb";
-import { $ } from "./page.js?v=8aa34b0ccb";
-import { submit } from "./workers.js?v=8aa34b0ccb";
+import { attachDiagram } from "./diagram.js?v=63141d7826";
+import { attachEditor, attachShape } from "./editor.js?v=63141d7826";
+import { attachMachine } from "./machine.js?v=63141d7826";
+import { attachGears } from "./gears.js?v=63141d7826";
+import { $ } from "./page.js?v=63141d7826";
+import { submit } from "./workers.js?v=63141d7826";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -363,6 +363,50 @@ export function entryDefaults(source, name) {
   return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
 }
 
+// How to fill a field in, shown at full size between its name and its
+// field while its "?" is pointed at or has the focus, and kept shown once
+// it is clicked (a touch screen points at nothing) until it is clicked
+// again: always shown, small, it took much room and was hard to read.  In
+// its place, not over the form: over it, it hid the field to fill in.  The
+// "?" has no title, whose own box would cover the help.  Each field's once,
+// the form's own written in make.html among them.
+export function attachHelp(root) {
+  for (const hint of root.querySelectorAll(".field > small.hint")) {
+    const label = hint.parentElement;
+    const name = label.querySelector(":scope > span");
+    if (!name || name.querySelector(".help")) continue;
+    hint.hidden = true;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "help";
+    button.textContent = "?";
+    button.setAttribute("translate", "no");
+    button.setAttribute("aria-label", "How to fill it in");
+    button.setAttribute("aria-expanded", "false");
+    let kept = false;
+    const show = (shown) => {
+      hint.hidden = !shown;
+      button.setAttribute("aria-expanded", String(shown));
+    };
+    button.addEventListener("pointerenter", () => show(true));
+    button.addEventListener("pointerleave", () => show(kept));
+    button.addEventListener("focus", () => show(true));
+    button.addEventListener("blur", () => {
+      kept = false;
+      show(false);
+    });
+    button.addEventListener("click", (event) => {
+      // In a label: not a click on its field.
+      event.preventDefault();
+      kept = !kept;
+      show(kept);
+    });
+    name.append(button);
+    // Under the name, before the field it says how to fill in.
+    name.after(hint);
+  }
+}
+
 // A row of numbers with none of them shown is hidden too, taking no room.
 function fitRows(holder) {
   for (const row of holder.querySelectorAll(".row")) {
@@ -419,6 +463,7 @@ export function renderFields(source, values = {}) {
     label.append(input);
     if (field.hint) {
       const hint = document.createElement("small");
+      hint.className = "hint";
       hint.textContent = field.hint;
       label.append(hint);
     }
@@ -450,6 +495,7 @@ export function renderFields(source, values = {}) {
     holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
   }
   showWhen();
+  attachHelp(document);
   // Choices offered by another's value follow it as it changes.
   for (const field of FIELDS[source].filter((f) => f.by)) {
     const by = holder.querySelector(`[name=${field.by}]`);
