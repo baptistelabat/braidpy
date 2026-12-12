@@ -632,7 +632,9 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.parse_word"><code class="docutils literal notranslate"><span class="pre">parse_word()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.premade"><code class="docutils literal notranslate"><span class="pre">premade()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.premade_specs"><code class="docutils literal notranslate"><span class="pre">premade_specs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.web.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.disks.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.web.disks.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.machines.machine_geometry"><code class="docutils literal notranslate"><span class="pre">machine_geometry()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.machines.tracks"><code class="docutils literal notranslate"><span class="pre">tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.machines.machine_turned"><code class="docutils literal notranslate"><span class="pre">machine_turned()</span></code></a></li>
@@ -17301,6 +17303,22 @@ source’s defaults is left to them.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.web.shape_drawing">
+<span class="sig-prename descclassname"><span class="pre">braidpy.web.</span></span><span class="sig-name descname"><span class="pre">shape_drawing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.web.Spec" title="braidpy.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ShapeDrawing</span></span></span><a class="headerlink" href="#braidpy.web.shape_drawing" title="Link to this definition"></a></dt>
+<dd><p>A sinnet from a shape, drawn as Ashley draws it, without its braid:
+for Braid Studio to show at once, before the yarns are laid, which takes
+many times longer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>spec</strong> – Braid Studio’s description of the shape (<code class="xref py py-class docutils literal notranslate"><span class="pre">Shape</span></code>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The drawing, as <a class="reference internal" href="#braidpy.web.build" title="braidpy.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.web.build()</span></code></a> gives it as <code class="docutils literal notranslate"><span class="pre">ashley_shape</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p id="module-braidpy.web.disks">Disk braids: kumihimo’s own S/R moves, a mobidai braid, an Ashley solid
 sinnet.  Each is laid round a ring with its rows in the order the disk
 makes their crossings, so the page can show the disk and the braid in step,
@@ -17321,6 +17339,22 @@ starts, in its colour, a cycle’s moves and how many cycles.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the file holds no design, or one not read here.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.web.disks.shape_drawing">
+<span class="sig-prename descclassname"><span class="pre">braidpy.web.disks.</span></span><span class="sig-name descname"><span class="pre">shape_drawing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.web.Spec" title="braidpy.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ShapeDrawing</span></span></span><a class="headerlink" href="#braidpy.web.disks.shape_drawing" title="Link to this definition"></a></dt>
+<dd><p>A sinnet from a shape, drawn as Ashley draws it, without its braid:
+for Braid Studio to show at once, before the yarns are laid, which takes
+many times longer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>spec</strong> – Braid Studio’s description of the shape (<code class="xref py py-class docutils literal notranslate"><span class="pre">Shape</span></code>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The drawing, as <a class="reference internal" href="#braidpy.web.build" title="braidpy.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.web.build()</span></code></a> gives it as <code class="docutils literal notranslate"><span class="pre">ashley_shape</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
