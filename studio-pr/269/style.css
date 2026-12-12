@@ -126,6 +126,8 @@ form {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  /* Its help shown over the form, from just below its name. */
+  position: relative;
 }
 
 .field[hidden] {
@@ -142,8 +144,9 @@ form {
   font-size: 12px;
 }
 
-/* How to fill a field in: a "?" beside its name, and, clicked, the help at
- * the page's own size under the field. */
+/* How to fill a field in: a "?" beside its name, and, pointed at or
+ * clicked, the help at the page's own size over the form, below the name:
+ * the fields under it do not move. */
 .field .help {
   margin-left: 6px;
   width: 18px;
@@ -164,12 +167,18 @@ form {
 }
 
 .field small.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
   color: var(--ink);
   font-size: 15px;
   line-height: 1.45;
   padding: 8px 10px;
+  border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   background: var(--field);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
 }
 
 .field small.hint[hidden] {

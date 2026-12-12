@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=0f3f301033";
-import { attachEditor, attachShape } from "./editor.js?v=0f3f301033";
-import { attachMachine } from "./machine.js?v=0f3f301033";
-import { attachGears } from "./gears.js?v=0f3f301033";
-import { $ } from "./page.js?v=0f3f301033";
-import { submit } from "./workers.js?v=0f3f301033";
+import { attachDiagram } from "./diagram.js?v=8586a202d4";
+import { attachEditor, attachShape } from "./editor.js?v=8586a202d4";
+import { attachMachine } from "./machine.js?v=8586a202d4";
+import { attachGears } from "./gears.js?v=8586a202d4";
+import { $ } from "./page.js?v=8586a202d4";
+import { submit } from "./workers.js?v=8586a202d4";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -363,9 +363,11 @@ export function entryDefaults(source, name) {
   return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
 }
 
-// How to fill a field in, under it, shown at full size only when its "?"
-// is clicked: always shown, small, it took much room and was hard to read.
-// Each field's once, the form's own written in make.html among them.
+// How to fill a field in, shown at full size over the form below its name
+// while its "?" is pointed at or has the focus, and kept shown once it is
+// clicked (a touch screen points at nothing) until it is clicked again:
+// always shown, small, it took much room and was hard to read.  Each
+// field's once, the form's own written in make.html among them.
 export function attachHelp(root) {
   for (const hint of root.querySelectorAll(".field > small.hint")) {
     const label = hint.parentElement;
@@ -379,11 +381,24 @@ export function attachHelp(root) {
     button.setAttribute("translate", "no");
     button.title = "How to fill it in";
     button.setAttribute("aria-expanded", "false");
+    let kept = false;
+    const show = (shown) => {
+      if (shown) hint.style.top = `${name.offsetTop + name.offsetHeight}px`;
+      hint.hidden = !shown;
+      button.setAttribute("aria-expanded", String(shown));
+    };
+    button.addEventListener("pointerenter", () => show(true));
+    button.addEventListener("pointerleave", () => show(kept));
+    button.addEventListener("focus", () => show(true));
+    button.addEventListener("blur", () => {
+      kept = false;
+      show(false);
+    });
     button.addEventListener("click", (event) => {
       // In a label: not a click on its field.
       event.preventDefault();
-      hint.hidden = !hint.hidden;
-      button.setAttribute("aria-expanded", String(!hint.hidden));
+      kept = !kept;
+      show(kept);
     });
     name.append(button);
   }
