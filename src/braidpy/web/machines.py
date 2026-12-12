@@ -772,7 +772,19 @@ def machine_geometry(name: str) -> MachineGeometry:
     the colour cores are drawn in, and, for a machine of gears geared
     together, the machine written as the gears that mesh
     (:func:`~braidpy.horn_gear.described.graph_of`), for your own to start
-    from."""
+    from.
+
+    The page asks again as it loads a machine by hand, and each ask would
+    otherwise make the machine from its graph again, seconds for one of
+    many gears: asked once, a machine is drawn from what it said before.
+    The answer is the page's to read, not to change.
+    """
+    return _geometry(name)
+
+
+@lru_cache(maxsize=4)
+def _geometry(name: str) -> MachineGeometry:
+    """A machine as the page draws it, made once."""
     from braidpy.horn_gear.described import axial_text
     from braidpy.horn_gear.layout import (
         axial_position,

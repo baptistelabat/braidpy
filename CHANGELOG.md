@@ -239,6 +239,13 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- A horn gear machine of your own can be typed in again: every keystroke
+  asked braidpy to lay the machine out again (seconds for one of many
+  gears, in the page), so typing a long graph queued minutes of asks and
+  the machine seemed to follow only the drawn editor. The form asks once
+  the typing stops (machine.js), the worker answers only the newest ask
+  (worker.js), and `machine_geometry` draws a machine once, from what it
+  said before.
 - The documentation and Braid Studio of a pull request closed while it
   could not be merged stayed on the site (#254's): GitHub starts no
   `pull_request` workflow for it. They are taken down on
