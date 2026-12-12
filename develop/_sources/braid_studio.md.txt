@@ -56,7 +56,10 @@ The studio has a form and a 3D view.
 - Each source asks for what it needs: the word and the number of strands; the
   pattern and how often to repeat it; which braid, and for how many cycles.
   The advanced section sets the yarn diameter and how hard the yarns are
-  pulled (the tightening steps; 0 lays them with no tension).
+  pulled (the tightening steps; 0 lays them with no tension). A field with
+  more to say about how to fill it in has a **?** beside its name: pointed
+  at, its help shows between the name and the field; clicked, it stays,
+  until clicked again (on a touch screen, as nothing is pointed at).
 
   ```{screenshot} form_fields
   A braid word's form, Yarn and tightening unfolded.
