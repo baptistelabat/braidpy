@@ -351,6 +351,12 @@ of the time it took, with the same result.</p></li>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>The documentation and Braid Studio of a pull request closed while it
+could not be merged stayed on the site (#254’s): GitHub starts no
+<code class="docutils literal notranslate"><span class="pre">pull_request</span></code> workflow for it. They are taken down on
+<code class="docutils literal notranslate"><span class="pre">pull_request_target</span></code>, which it starts even then, and every publishing
+takes down the pages of each pull request no longer open
+(<code class="docutils literal notranslate"><span class="pre">.github/gh_pages.sh</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">properties.burau_matrix_mod</span></code> and <code class="docutils literal notranslate"><span class="pre">burau_polynomial_mod</span></code> took a 0 in a
 word, a place kept, for a crossing, and changed the matrix’s last row:
 σ₁·0·σ₂ was not σ₁σ₂.</p></li>
