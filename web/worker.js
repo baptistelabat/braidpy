@@ -48,6 +48,9 @@
 
 let pyodide = null;
 let machinesReady = false;
+// How many geometry asks have come: a queued one that a later ask has
+// superseded is skipped, for each ask has the whole machine laid out again.
+let geometryAsked = 0;
 // The catalog of braids by topology, made with the site: without it, no
 // kin are found.
 let topologies = false;
@@ -333,6 +336,7 @@ async function machinery() {
 self.onmessage = (event) => {
   const message = event.data;
   if (message.type === "build") latest = message.id;
+  if (message.type === "geometry") message.asked = ++geometryAsked;
   // A catalog braid made with the site is laid at once, Python or not:
   // only what is found from it — its kin, its other ways — waits for Python.
   if (message.type === "build" && (message.premade || message.info)) {
@@ -351,7 +355,11 @@ self.onmessage = (event) => {
     try {
       if (message.type === "init") await init(message.pyodideUrl);
       else if (message.type === "build") await build(message.id, message.spec);
-      else if (message.type === "geometry") await geometry(message.name);
+      else if (message.type === "geometry") {
+        // No longer the machine wanted: the page has moved on, and the
+        // newest ask is answered in this one's place.
+        if (message.asked === geometryAsked) await geometry(message.name);
+      }
       else if (message.type === "turn") await turn(message);
       else if (message.type === "sinnet") await sinnet(message.id);
       else if (message.type === "origin") await origin(message);

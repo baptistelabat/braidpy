@@ -69,6 +69,10 @@ const AXIAL_REACH = 1.2;
 // between steps.
 const SWEEP_MS = 360;
 const RUN_PAUSE_MS = 60;
+// How long a pause in typing asks for another machine: long enough that a
+// word typed in a breath is one ask, short enough that the machine seems
+// to follow at once.
+const ASK_AFTER_MS = 400;
 
 export function attachMachine(holder) {
   const names = holder.querySelector("select[name=name]");
@@ -245,8 +249,16 @@ export function attachMachine(holder) {
   });
   // Your own card or gears: another machine with every change to them —
   // once the list has turned to "Your own…", as it does on the same change.
+  // Asked once the typing stops: every ask has braidpy lay the machine out
+  // again, seconds for a machine of many gears, so one ask a keystroke
+  // queued minutes of them and the machine seemed deaf to what was typed.
+  let askedAnother = null;
+  const anotherSoon = () => {
+    clearTimeout(askedAnother);
+    askedAnother = setTimeout(another, ASK_AFTER_MS);
+  };
   for (const input of [gears, card, graph, slots, radius, switches, program]) {
-    input?.addEventListener("input", () => queueMicrotask(another));
+    input?.addEventListener("input", anotherSoon);
   }
   document.addEventListener("machine-shape", () => {
     if (canvas.isConnected) fill();

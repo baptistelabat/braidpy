@@ -197,6 +197,17 @@ def test_a_machine_is_drawn_for_the_page_to_load_by_hand():
     assert shape["loading"] == [list(own[k]) for k in sorted(own)]
 
 
+def test_a_machine_drawn_once_is_drawn_from_what_it_said():
+    """The page asks again as it loads a machine by hand, and each ask of
+    the same machine is answered from the first: a machine of many gears
+    takes seconds to make from its graph, and typing it in asks often."""
+    from braidpy.web import machine_geometry
+
+    drawn = machine_geometry("twin_plait")
+    assert machine_geometry("twin_plait") is drawn
+    json.dumps(drawn)
+
+
 def test_a_machine_loaded_by_hand():
     """Its carriers given as gear:slot: its own loading is the same braid; a
     carrier fewer, a yarn fewer."""

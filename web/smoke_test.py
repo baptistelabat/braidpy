@@ -196,6 +196,63 @@ def _front_page(browser, base: str, query: str) -> bool:
     return ok
 
 
+def _typed_gears(browser, base: str, query: str) -> bool:
+    """A machine of your own, typed in: the machine is made of the text.
+
+    Every ask has braidpy make the machine from its graph again, seconds
+    for one of many gears, so the page asks once the typing stops
+    (machine.js) and the worker answers only the newest ask (worker.js).
+    Typed a keystroke at a time, the machine drawn is still the text's
+    when the keys stop, and the text is left as it was typed.
+    """
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "make.html" + query)
+        page.wait_for_function(
+            "() => document.getElementById('source').options.length > 0",
+            timeout=120000,
+        )
+        page.select_option("#source", "machine")
+        page.wait_for_selector("select[name=name]")
+        page.select_option("select[name=name]", "tubular_8")
+        page.select_option("select[name=name]", "custom")
+        # Your own starts from the machine chosen before, its graph and
+        # slots filled once braidpy has said what that machine is; typed
+        # before that, braidpy still reads the graph, its slots the default.
+        try:
+            page.wait_for_function(
+                "() => document.querySelector('[name=n_slots]').value !== ''",
+                timeout=30000,
+            )
+        except PlaywrightTimeout:
+            pass
+        typed = "A-B B-C C-D D-E E-F F-G G-H H-I I-J J-A"
+        page.focus("textarea[name=graph]")
+        page.keyboard.press("Control+a")
+        page.keyboard.press("Delete")
+        page.keyboard.type(typed, delay=40)
+        page.wait_for_function(
+            "() => document.querySelector('.editor.machine small')"
+            ".textContent.includes('10 gears')",
+            timeout=60000,
+        )
+        kept = page.input_value("textarea[name=graph]").strip() == typed
+        ok = kept and not errors
+    except PlaywrightTimeout as error:
+        ok = False
+        errors.append(str(error).splitlines()[0])
+    print(
+        f"{'ok  ' if ok else 'FAIL'} typed gears: a machine typed in is made of it"
+        + (f"  errors: {errors}" if errors else "")
+    )
+    page.close()
+    return ok
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pyodide", help="Where Pyodide is; its CDN if not given.")
@@ -377,6 +434,7 @@ def main() -> int:
                 )
                 page.screenshot(path=args.screenshots / f"{name}.png")
             page.close()
+        failures += not _typed_gears(browser, base, query)
         browser.close()
     server.shutdown()
     return 1 if failures else 0
