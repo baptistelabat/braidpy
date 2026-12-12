@@ -363,6 +363,32 @@ export function entryDefaults(source, name) {
   return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
 }
 
+// How to fill a field in, under it, shown at full size only when its "?"
+// is clicked: always shown, small, it took much room and was hard to read.
+// Each field's once, the form's own written in make.html among them.
+export function attachHelp(root) {
+  for (const hint of root.querySelectorAll(".field > small.hint")) {
+    const label = hint.parentElement;
+    const name = label.querySelector(":scope > span");
+    if (!name || name.querySelector(".help")) continue;
+    hint.hidden = true;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "help";
+    button.textContent = "?";
+    button.setAttribute("translate", "no");
+    button.title = "How to fill it in";
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", (event) => {
+      // In a label: not a click on its field.
+      event.preventDefault();
+      hint.hidden = !hint.hidden;
+      button.setAttribute("aria-expanded", String(!hint.hidden));
+    });
+    name.append(button);
+  }
+}
+
 // A row of numbers with none of them shown is hidden too, taking no room.
 function fitRows(holder) {
   for (const row of holder.querySelectorAll(".row")) {
@@ -419,6 +445,7 @@ export function renderFields(source, values = {}) {
     label.append(input);
     if (field.hint) {
       const hint = document.createElement("small");
+      hint.className = "hint";
       hint.textContent = field.hint;
       label.append(hint);
     }
@@ -450,6 +477,7 @@ export function renderFields(source, values = {}) {
     holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
   }
   showWhen();
+  attachHelp(document);
   // Choices offered by another's value follow it as it changes.
   for (const field of FIELDS[source].filter((f) => f.by)) {
     const by = holder.querySelector(`[name=${field.by}]`);
