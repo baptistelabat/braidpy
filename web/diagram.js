@@ -50,7 +50,8 @@ export function attachDiagram(holder) {
   const wordLabel = wordField.closest("label");
   const named = () => {
     const [title, hint] = WORD_HINTS[layoutField.value] || WORD_HINTS.row;
-    wordLabel.querySelector("span").textContent = title;
+    // Only the name's words: its help's "?" (fields.js) stays beside it.
+    wordLabel.querySelector("span").firstChild.data = title;
     wordLabel.querySelector("small").textContent = hint;
   };
   layoutField.addEventListener("change", () => {
