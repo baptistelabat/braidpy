@@ -252,6 +252,13 @@ given, a field's help behind a ?.
 - Tightening measures its distances directly, where `numpy.linalg.norm`'s
   overhead sat in the innermost loops: a braid tightens in about four fifths
   of the time it took, with the same result.
+- A gear of your own machine, drawn, is easier to choose: a click on a gear
+  is the gear's wherever it lands, the contact keeping only the gap between
+  the two rims; the gear chosen is drawn over its neighbours, in a bolder
+  tint; and the gears are named in a row under the drawing, one to click to
+  choose, for a machine too big to click its gears in. A drag or a click to
+  place lands where it is meant when the drawing is fitted whole into its
+  box, as it is when the machine is taller or wider than the box.
 
 ### Fixed
 
