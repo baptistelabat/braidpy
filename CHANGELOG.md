@@ -4,6 +4,22 @@ What changed in each release of braidpy.
 
 ## Unreleased
 
+A release of wider braids and new machines. Hexagonal braiding machines
+arrive, with and without switches — the lace machine's grid, and RWTH
+Aachen's and Herzog's — a braid made on them by a programme read off the
+strands, and Braid Studio's **Make it as…** writing that programme for any
+braid with a gear a strand. A braid is said to be **uniform** — its strands
+one curve at even phases — exactly when its repeating unit takes them round
+one cycle, and braids of one track, even unevenly filled ones, are searched
+for among the small ones. Strands become **bundles**: a braid of braids is
+made and found again, the plait laid double among them, and braids are told
+apart faster by proofs of difference — Burau and Lawrence–Krammer–Bigelow
+among them — before the exact ones are asked. Carriers are followed round
+their machine and the yarns carried by them, the settling shown as beads;
+weaves lie snug on shapes, cubes and tubes that fork; and Braid Studio's
+form is drawn anew — your own machine click-drawn, its fields in the order
+given, a field's help behind a ?.
+
 ### New
 
 - Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
