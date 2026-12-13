@@ -10,14 +10,15 @@
 // - {steps, n_slots, placed}: a machine built step by step, as the editor's
 //   clicks build it — ["add", x, y, slots], ["move", name, x, y],
 //   ["split", name], ["click", name, name], ["remove", name] — and written;
-//   with where a gear of the last step's radius could snap to.
+//   with where a gear of the last step's radius could snap to, and which
+//   way each axle turns, gears that mesh turning opposite ways.
 //
-// Prints JSON: {text, spots, alone}.
+// Prints JSON: {text, spots, alone, radii, turn}.
 
 import fs from "node:fs";
 
 const model_ = await import("../../web/gearmodel.js");
-const { clicked, freeName, fromGeometry, graphText, radius, remeshed, removed, split, spots, alone } = model_;
+const { clicked, freeName, fromGeometry, graphText, radius, remeshed, removed, split, spots, alone, turned } = model_;
 
 const job = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 let model = job.shape ? fromGeometry(job.shape) : { axles: [], links: [] };
@@ -41,11 +42,13 @@ for (const [op, ...args] of job.steps ?? []) {
   }
 }
 const r = Math.sqrt(job.n_slots);
+const turn = turned(model);
 console.log(
   JSON.stringify({
     text: graphText(model, job.n_slots, job.placed),
     spots: spots(model, r).map((p) => [p.x, p.y]),
     alone: alone(model),
     radii: Object.fromEntries(model.axles.map((a) => [a.parts.join("+"), radius(a)])),
+    turn: Object.fromEntries(model.axles.map((a) => [a.parts.join("+"), turn.get(a)])),
   }),
 );

@@ -141,3 +141,32 @@ def test_a_gear_of_its_own_slots_is_written_so(tmp_path):
     out = _run(tmp_path, steps=steps, n_slots=4, placed=False)
     assert out["text"] == "A-B:6"
     assert machine_from_graph(out["text"], n_slots=4).gears["B"].n_slots == 6
+
+
+def test_gears_that_mesh_turn_opposite_ways(tmp_path):
+    """A ring of four: neighbours turn opposite ways, round the ring and
+    back again."""
+    steps = [["add", 0, 0, 4], ["add", 4, 0, 4], ["add", 4, 4, 4], ["add", 0, 4, 4]]
+    out = _run(tmp_path, steps=steps, n_slots=4, placed=False)
+    assert out["turn"] == {"A": 0, "B": 1, "C": 0, "D": 1}
+
+
+def test_gears_meshing_nothing_turn_as_they_please(tmp_path):
+    """Two gears apart, each separate: both begun the same way."""
+    out = _run(
+        tmp_path, steps=[["add", 0, 0, 4], ["add", 20, 0, 4]], n_slots=4, placed=False
+    )
+    assert out["turn"] == {"A": 0, "B": 0}
+
+
+def test_a_gear_split_keeps_one_turn_with_its_halves(tmp_path):
+    """A split gear is one axle: one turn for it and its parts, its
+    neighbour's the other way."""
+    steps = [
+        ["add", 0, 0, 4],
+        ["add", 4, 0, 4],
+        ["split", "A"],
+    ]
+    out = _run(tmp_path, steps=steps, n_slots=4, placed=False)
+    assert set(out["turn"]) == {"Aa+Ab", "B"}
+    assert out["turn"] == {"Aa+Ab": 0, "B": 1}

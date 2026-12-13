@@ -223,6 +223,13 @@ given, a field's help behind a ?.
   strand in goldenrod, which can be seen on a white page. `draw_diagram`
   takes a colour for each strand (`colors`), and a cable's bundles get
   their shades from `utils.bundle_colors`.
+- The drawn editor colours each gear and its name green or red as it
+  turns: gears that mesh turn opposite ways, so the two colours say at a
+  glance which gears mesh with which; each separate machine begun as it
+  pleases. A cross where a gear could go takes the colour of the turn a
+  gear there would join, and the error's red where it would mesh gears of
+  both turns — a ring of an odd number, that cannot turn (web/gearmodel.js,
+  web/gears.js).
 - Comparing braids (`==`, `is_trivial`) first asks what can only prove
   them different: the strands' ends, the crossings' signs, the Burau
   matrix and the Lawrence–Krammer–Bigelow image of a vector, modulo a

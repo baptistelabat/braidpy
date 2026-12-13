@@ -67,6 +67,38 @@ export function touching(a, b) {
   return Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - sum) <= TOUCH * sum;
 }
 
+// Which way each axle turns, 0 or 1: gears that mesh turn opposite ways,
+// so this is the parity of the mesh graph, each separate machine of the
+// drawing begun as it pleases.  An axle meshing nothing turns as 0.  A
+// ring of an odd number of gears cannot turn; drawn so, its colours say
+// so only where the eye looks, and braidpy refuses the machine.
+export function turned(model) {
+  const turn = new Map();
+  const neighbors = new Map(model.axles.map((a) => [a, []]));
+  for (const [p, q] of model.links) {
+    const a = model.axles.find((x) => x.parts.includes(p));
+    const b = model.axles.find((x) => x.parts.includes(q));
+    if (a && b && a !== b) {
+      neighbors.get(a).push(b);
+      neighbors.get(b).push(a);
+    }
+  }
+  for (const start of model.axles) {
+    if (turn.has(start)) continue;
+    turn.set(start, 0);
+    for (const queue = [start]; queue.length; ) {
+      const axle = queue.shift();
+      for (const n of neighbors.get(axle)) {
+        if (!turn.has(n)) {
+          turn.set(n, 1 - turn.get(axle));
+          queue.push(n);
+        }
+      }
+    }
+  }
+  return turn;
+}
+
 // Where a gear of radius r could stand, snapped: against any gear, a
 // quarter turn apart round it, or against two at once, as a ring or a
 // matrix closes; none where it would overlap a gear.  ``skip`` is an axle
