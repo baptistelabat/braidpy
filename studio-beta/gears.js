@@ -23,8 +23,8 @@ import {
   split,
   spots,
   touching,
-} from "./gearmodel.js?v=9920622030";
-import { machineShapes, ownGearsName } from "./machine.js?v=9920622030";
+} from "./gearmodel.js?v=7773b0e032";
+import { machineShapes, ownGearsName } from "./machine.js?v=7773b0e032";
 
 const SVG = "http://www.w3.org/2000/svg";
 // Room round the machine, in gears of four slots' radii.
@@ -46,10 +46,14 @@ const DRAG_PX = 4;
 const STROKE = 0.04;
 const DASH = 0.15;
 const LABEL = 0.45;
-const CHOSEN_TINT = 0.15;
+const CHOSEN_TINT = 0.3;
 // A gear's slots, as "Slots per gear" allows them.
 const MOST_SLOTS = 24;
 const LEAST_SLOTS = 2;
+// A gear's slots when "Slots per gear" says nothing, as braidpy reads the
+// empty field (horn_gear.described.machine_from_graph's n_slots).  Nought
+// would draw ghosts without size, and a gear added unseen.
+const DEFAULT_SLOTS = 4;
 
 function svg(name, attributes = {}) {
   const element = document.createElementNS(SVG, name);
@@ -90,8 +94,13 @@ export function attachGears(holder) {
   const tools = document.createElement("div");
   tools.className = "examples";
   tools.append(snapBox, fewer, more, halve, drop);
+  // A machine of many gears draws them small, and a gear grown over a
+  // neighbour (a split gear's) hides the rim behind it: the gears are
+  // named here, one to click to choose where the drawing is too fine.
+  const chips = document.createElement("div");
+  chips.className = "examples chips";
   const help = document.createElement("small");
-  box.append(drawing, tools, help);
+  box.append(drawing, chips, tools, help);
   graph.closest("label").after(box);
 
   let model = { axles: [], links: [] };
@@ -100,7 +109,7 @@ export function attachGears(holder) {
   let dragging = null; // {axle, from: {x, y}, start: [px, py], moved}
   let view = null; // {left, top, width, height}: what is drawn, in layout units
 
-  const nSlots = () => Number(slotsField.value);
+  const nSlots = () => Number(slotsField.value) || DEFAULT_SLOTS;
   const shape = () => machineShapes.get(ownGearsName(graph.value, slotsField.value));
 
   // Written into the text, as the form's own input: the machine drawn again
@@ -123,11 +132,16 @@ export function attachGears(holder) {
     draw();
   }
 
-  // From the page's pixels to the layout's units, y up.
+  // From the page's pixels to the layout's units, y up.  The drawing is
+  // fitted whole into the element, at the lesser of the two scales and
+  // centred the other way, so the element's box is not the drawing's.
   function at(event) {
     const box = drawing.getBoundingClientRect();
-    const x = view.left + ((event.clientX - box.left) / box.width) * view.width;
-    const y = view.top + view.height - ((event.clientY - box.top) / box.height) * view.height;
+    const scale = Math.min(box.width / view.width, box.height / view.height);
+    const left = (box.width - view.width * scale) / 2;
+    const top = (box.height - view.height * scale) / 2;
+    const x = view.left + (event.clientX - box.left - left) / scale;
+    const y = view.top + view.height - (event.clientY - box.top - top) / scale;
     return { x, y };
   }
 
@@ -204,39 +218,10 @@ export function attachGears(holder) {
       target.addEventListener("click", () => add(p.x, p.y));
       drawing.append(spot);
     }
-    for (const axle of model.axles) {
-      const group = svg("g");
-      const circle = svg("circle", {
-        cx: axle.x,
-        cy: flip(axle.y),
-        r: radius(axle),
-        fill: axle === chosen ? accent : "transparent",
-        "fill-opacity": axle === chosen ? CHOSEN_TINT : 0,
-        stroke: axle === chosen ? accent : muted,
-        "stroke-width": axle === chosen ? 2 * stroke : stroke,
-      });
-      circle.style.cursor = "grab";
-      circle.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        drawing.setPointerCapture?.(event.pointerId);
-        dragging = { axle, from: { x: axle.x, y: axle.y }, start: [event.clientX, event.clientY], moved: false };
-      });
-      const label = svg("text", {
-        x: axle.x,
-        y: flip(axle.y),
-        "text-anchor": "middle",
-        "dominant-baseline": "middle",
-        "font-size": UNIT * LABEL,
-        fill: muted,
-      });
-      label.textContent =
-        axle.parts.join("+") + (axle.slots === nSlots() ? "" : `:${axle.slots}`);
-      label.style.pointerEvents = "none";
-      group.append(circle, label);
-      drawing.append(group);
-    }
     // Every pair of axles that touch: where they mesh, filled; where they
     // touch but do not, hollow.  A click changes which parts mesh there.
+    // Drawn under the gears: a click on a gear is the gear's, and the
+    // contact keeps the sliver of the valley between the two rims.
     for (let i = 0; i < model.axles.length; i++) {
       for (let j = i + 1; j < model.axles.length; j++) {
         const [a, b] = [model.axles[i], model.axles[j]];
@@ -269,6 +254,56 @@ export function attachGears(holder) {
         drawing.append(dot);
       }
     }
+    // The gear chosen drawn last: a split gear's circle grows over its
+    // neighbours, and a gear under one is still to be seen and hit.
+    for (const axle of [...model.axles].sort((a, b) => (a === chosen) - (b === chosen))) {
+      const group = svg("g");
+      const circle = svg("circle", {
+        cx: axle.x,
+        cy: flip(axle.y),
+        r: radius(axle),
+        fill: axle === chosen ? accent : "transparent",
+        "fill-opacity": axle === chosen ? CHOSEN_TINT : 0,
+        stroke: axle === chosen ? accent : muted,
+        "stroke-width": axle === chosen ? 3 * stroke : stroke,
+      });
+      circle.style.cursor = "grab";
+      // Hit the disc, not the stroke: the stroke straddles the rim, where
+      // the contact sits, and would keep its click from the contact.
+      circle.style.pointerEvents = "visibleFill";
+      circle.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        drawing.setPointerCapture?.(event.pointerId);
+        dragging = { axle, from: { x: axle.x, y: axle.y }, start: [event.clientX, event.clientY], moved: false };
+      });
+      const label = svg("text", {
+        x: axle.x,
+        y: flip(axle.y),
+        "text-anchor": "middle",
+        "dominant-baseline": "middle",
+        "font-size": UNIT * LABEL,
+        fill: muted,
+      });
+      label.textContent =
+        axle.parts.join("+") + (axle.slots === nSlots() ? "" : `:${axle.slots}`);
+      label.style.pointerEvents = "none";
+      group.append(circle, label);
+      drawing.append(group);
+    }
+    chips.replaceChildren();
+    for (const axle of model.axles) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = axle.parts.join("+") + (axle.slots === nSlots() ? "" : `:${axle.slots}`);
+      chip.title = "Choose this gear";
+      chip.setAttribute("aria-pressed", String(axle === chosen));
+      chip.addEventListener("click", () => {
+        chosen = chosen === axle ? null : axle;
+        draw();
+      });
+      chips.append(chip);
+    }
+    chips.hidden = !model.axles.length;
     for (const control of [fewer, more, halve, drop]) control.disabled = !chosen;
     halve.textContent = chosen && chosen.parts.length > 1 ? "Join" : "Split";
     const known = shape();

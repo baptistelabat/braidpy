@@ -244,6 +244,11 @@ button:focus-visible {
   background: var(--field);
 }
 
+.editor.gears .chips button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .editor.gears label {
   display: inline-flex;
   align-items: center;
