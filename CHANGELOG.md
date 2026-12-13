@@ -239,6 +239,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- A gear added to a machine, drawn, had as many slots as "Slots per gear"
+  said, and none where it said nothing: an empty field — as it is until
+  braidpy has said what the machine chosen before is — drew the ghost
+  crosses without their dashed gear, and a gear added unseen, of no slots.
+  The drawn editor reads the empty field as braidpy does, its default of 4
+  (web/gears.js).
 - A horn gear machine of your own can be typed in again: every keystroke
   asked braidpy to lay the machine out again (seconds for one of many
   gears, in the page), so typing a long graph queued minutes of asks and

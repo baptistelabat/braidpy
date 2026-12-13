@@ -50,6 +50,10 @@ const CHOSEN_TINT = 0.15;
 // A gear's slots, as "Slots per gear" allows them.
 const MOST_SLOTS = 24;
 const LEAST_SLOTS = 2;
+// A gear's slots when "Slots per gear" says nothing, as braidpy reads the
+// empty field (horn_gear.described.machine_from_graph's n_slots).  Nought
+// would draw ghosts without size, and a gear added unseen.
+const DEFAULT_SLOTS = 4;
 
 function svg(name, attributes = {}) {
   const element = document.createElementNS(SVG, name);
@@ -100,7 +104,7 @@ export function attachGears(holder) {
   let dragging = null; // {axle, from: {x, y}, start: [px, py], moved}
   let view = null; // {left, top, width, height}: what is drawn, in layout units
 
-  const nSlots = () => Number(slotsField.value);
+  const nSlots = () => Number(slotsField.value) || DEFAULT_SLOTS;
   const shape = () => machineShapes.get(ownGearsName(graph.value, slotsField.value));
 
   // Written into the text, as the form's own input: the machine drawn again
