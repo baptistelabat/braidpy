@@ -97,7 +97,7 @@ def test_a_full_twist_is_n_turns():
 def test_a_disk_braid_is_shorter_in_band_letters():
     """Kongo gumi on 8 strands: its strands cross the disk, each crossing a
     band letter where it is a run of crossings of neighbours."""
-    from braidpy.making import _unit
+    from braidpy.web.making import _unit
     from braidpy.web import build
 
     info = build(
