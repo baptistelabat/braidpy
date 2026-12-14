@@ -405,8 +405,8 @@ The studio has a form and a 3D view.
   (`-3`), and a move from a space left empty makes nothing. Clicking a
   space's curved arrow turns its track the other way. Clicking a cell of the
   shape takes it off, and one beside it, drawn thin, adds it, the cells then
-  listed in **Cells**, the shape's own. **What can I do here?**, under the
-  drawing, lists all a click does. **At each corner** adds
+  listed in **Cells**, the shape's own. The **?** above the
+  drawing lists all a click does. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

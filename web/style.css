@@ -149,8 +149,9 @@ form {
 }
 
 /* How to fill a field in: a "?" beside its name, and, pointed at or
- * clicked, the help at the page's own size between the name and the field. */
-.field .help {
+ * clicked, the help at the page's own size between the name and the field;
+ * a drawing's the same, what a click on it does (.shape-actions). */
+.help {
   margin-left: 6px;
   width: 18px;
   height: 18px;
@@ -164,12 +165,13 @@ form {
   vertical-align: 1px;
 }
 
-.field .help[aria-expanded="true"] {
+.help[aria-expanded="true"] {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-.field small.hint {
+.field small.hint,
+.shape-actions {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.45;
@@ -179,7 +181,8 @@ form {
   background: var(--field);
 }
 
-.field small.hint[hidden] {
+.field small.hint[hidden],
+.shape-actions[hidden] {
   display: none;
 }
 
@@ -288,11 +291,15 @@ button:focus-visible {
   fill-opacity: 0.25;
 }
 
-/* All a click can do on a shape's drawing, folded away under it. */
-.shape-actions ul {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 13px;
+/* A shape's drawing's "?", at its top right, and all a click on the
+ * drawing does, a list. */
+.shape-help {
+  text-align: right;
+}
+
+.shape-actions {
+  margin: 4px 0;
+  padding-left: 28px;
 }
 
 .examples {

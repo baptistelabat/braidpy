@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { inTime } from "./page.js";
+import { helpButton, inTime } from "./page.js";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -449,7 +449,7 @@ const CELL_OPACITY = 0.12;
 // A cell beside the shape, that a click adds: its rim's width, in pixels on
 // the screen whatever the drawing's size, very thin.
 const BESIDE_WIDTH_PX = 1;
-// What can be done on the drawing, said under it.
+// What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
   "Click a cell of the shape to take it off.",
   "Click a cell drawn thin beside the shape to add it.",
@@ -678,19 +678,18 @@ export function attachShape(holder) {
   const { first, back, forward, reading, stepper } = steps();
   const play = button("▶ Play", "Make the moves, round after round");
   stepper.insertBefore(play, reading);
-  // All a click can do, folded away.
-  const actions = document.createElement("details");
-  actions.className = "advanced shape-actions";
-  const summary = document.createElement("summary");
-  summary.textContent = "What can I do here?";
-  const list = document.createElement("ul");
+  // All a click can do, behind a "?" above the drawing, as a field's help.
+  const actions = document.createElement("ul");
+  actions.className = "hint shape-actions";
   for (const action of SHAPE_ACTIONS) {
     const item = document.createElement("li");
     item.textContent = action;
-    list.append(item);
+    actions.append(item);
   }
-  actions.append(summary, list);
-  box.append(drawing, stepper, help, actions);
+  const top = document.createElement("div");
+  top.className = "shape-help";
+  top.append(helpButton(actions, "What a click does"));
+  box.append(top, actions, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
