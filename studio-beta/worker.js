@@ -27,7 +27,7 @@
 //                {type: "kind", id, kind}
 //                {type: "making", id, making}
 //                  the braid made other ways: a kumihimo disk's moves and a
-//                  lace machine's punchcard (braidpy.making.for_page)
+//                  lace machine's punchcard (braidpy.web.making.for_page)
 //                {type: "sinnet", id, sinnet}
 //                  a sinnet on Ashley's stand, searched for when asked
 //                  the braid's other ways of being made, and the braids
@@ -214,7 +214,7 @@ async function making(id, info) {
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(`
-from braidpy import making as _making
+from braidpy.web import making as _making
 json.dumps(_making.for_page(json.loads(info_json)))
 `);
     self.postMessage({ type: "making", id, making: JSON.parse(text) });
@@ -230,7 +230,7 @@ async function sinnet(id) {
   try {
     found = JSON.parse(
       await pyodide.runPythonAsync(`
-from braidpy import making as _making
+from braidpy.web import making as _making
 json.dumps(_making.sinnet_for_page(json.loads(info_json)))
 `),
     );
