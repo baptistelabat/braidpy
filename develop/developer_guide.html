@@ -233,6 +233,12 @@ mistake before:</p>
 <section id="rules">
 <h3>Rules<a class="headerlink" href="#rules" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>Areas, each importing only from those below.</strong> From the top:
+applications (Studio, MCP), catalogs, visualization, manufacturing,
+geometry, core, foundation; the modules of each are listed in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">[tool.importlinter]</span></code>, and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">layers</span></code> checks them.
+A new module goes in its area’s list; an import going up is mended, not
+added to <code class="docutils literal notranslate"><span class="pre">ignore_imports</span></code>.</p></li>
 <li><p><strong>One implementation.</strong> Do not copy code between modules, nor between
 Python and JavaScript. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">duplicates</span></code> checks both and runs in CI.</p></li>
 <li><p><strong>JavaScript only where the browser needs speed.</strong> When a Python algorithm
@@ -281,7 +287,7 @@ directory: <code class="docutils literal notranslate"><span class="pre">web/site
 </section>
 <section id="before-pushing">
 <h3>Before pushing<a class="headerlink" href="#before-pushing" title="Link to this heading"></a></h3>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>lint<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>typecheck<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>duplicates
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>lint<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>typecheck<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>duplicates<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>layers
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">test</span></code> is the quick run CI makes on every push: every test but those
@@ -304,6 +310,10 @@ supported, and on demand (<code class="docutils literal notranslate"><span class
 last ran (pytest-testmon).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">typecheck</span></code>, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">lint</span></code> and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">duplicates</span></code> check types, style and
 code copied rather than shared, in Python and JavaScript.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">layers</span></code> checks that each of braidpy’s areas imports only from those
+below it: applications, catalogs, visualization, manufacturing, geometry,
+core and foundation, from the top, their modules listed in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">[tool.importlinter]</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/braid_studio.yml</span></code> builds Braid Studio and makes a braid
 of every kind in a browser, and publishes it: a release’s under
 <code class="docutils literal notranslate"><span class="pre">studio/</span></code>, <code class="docutils literal notranslate"><span class="pre">develop</span></code>’s under <code class="docutils literal notranslate"><span class="pre">studio-beta/</span></code>, each pull request’s under
