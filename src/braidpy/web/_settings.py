@@ -209,7 +209,10 @@ class Mobidai:
     """A mobidai braid from the catalogue, or your own."""
 
     name = Text("name", "KONGO_8")
-    cycles = Count("cycles", 6, low=1, high=40)
+    # At most enough cycles for a braid creeping round the disk to bring
+    # every strand home, as the catalogue by topology makes it: 28-kongo
+    # inazuma's 48.
+    cycles = Count("cycles", 6, low=1, high=64)
     # Your own: the disk's slots, and how far it turns after each cycle.
     n_slots = Count("n_slots", 32, low=3, high=128)
     shift = Count("shift", 0, low=-128, high=128)
