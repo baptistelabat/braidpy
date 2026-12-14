@@ -39,6 +39,12 @@ mistake before:
 
 ## Rules
 
+- **Areas, each importing only from those below.** From the top:
+  applications (Studio, MCP), catalogs, visualization, manufacturing,
+  geometry, core, foundation; the modules of each are listed in
+  `pyproject.toml`'s `[tool.importlinter]`, and `make layers` checks them.
+  A new module goes in its area's list; an import going up is mended, not
+  added to `ignore_imports`.
 - **One implementation.** Do not copy code between modules, nor between
   Python and JavaScript. `make duplicates` checks both and runs in CI.
 - **JavaScript only where the browser needs speed.** When a Python algorithm
@@ -87,7 +93,7 @@ mistake before:
 ## Before pushing
 
 ```sh
-make lint && make typecheck && make test && make duplicates
+make lint && make typecheck && make test && make duplicates && make layers
 ```
 
 `make test` is the quick run CI makes on every push: every test but those

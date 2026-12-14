@@ -13,7 +13,7 @@ assistant.
 ## Before opening a pull request
 
 ```sh
-make lint && make typecheck && make test && make duplicates
+make lint && make typecheck && make test && make duplicates && make layers
 ```
 
 `make test` runs the quick tests CI runs on every push. A test that takes

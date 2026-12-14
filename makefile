@@ -1,4 +1,4 @@
-.PHONY: help install-uv docs docs-screenshots doc-deploy release studio studio-serve studio-test duplicates test test-all test-changed
+.PHONY: help install-uv docs docs-screenshots doc-deploy release studio studio-serve studio-test layers duplicates test test-all test-changed
 .DEFAULT_GOAL := help
 
 # Define the version of uv you want to install
@@ -49,6 +49,9 @@ format: ## Format code consistently
 lint: ## Clean code or warn user
 	ruff format
 	ruff check . --fix
+
+layers: ## Fail on an import going up braidpy's areas (pyproject.toml's importlinter)
+	uv run --with import-linter==2.17 lint-imports
 
 duplicates: ## Fail on code copied rather than shared (Python and JavaScript)
 	uv run --with pylint==4.1.3 pylint --disable=all --enable=duplicate-code \
