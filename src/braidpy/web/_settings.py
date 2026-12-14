@@ -63,9 +63,12 @@ class Word:
     samples = 24
     samples_up_to = 100
     fewest_samples = 6
-    # How it is to be settled: by physics, it is laid round a ring.
+    # How it is to be settled: by physics, it is laid round a ring, as from
+    # a disk, unless asked to lie in a line, as from a flat machine.
     settle = Text("settle", "")
     by_physics = ("physics", "crossing")
+    laid = Text("laid", "ring")
+    lays = ("ring", "line")
     # What the page starts from; the words it offers are
     # braidpy.braid_catalog.word_examples().
     starts: ClassVar[dict[str, Default]] = {"word": "1 -2", "n_strands": 3, "repeat": 6}

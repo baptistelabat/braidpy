@@ -227,8 +227,13 @@ def _from_word(spec: Spec) -> Result:
     # Settled by physics, the strands are laid round a ring, as from a disk,
     # each crossing two neighbours swapping places: the moves a marudai
     # makes, so that the three ways of making a word make the same braid.
-    # In a row, the yarns are laid on their fell ring, the size of the braid.
-    on_ring = Word.settle.read(spec) in Word.by_physics
+    # Unless asked to lie in a line, as from a flat machine, for a flat
+    # braid; and in a row, the yarns are laid on their fell ring, the size
+    # of the braid.
+    laid = Word.laid.read(spec)
+    if laid not in Word.lays:
+        raise ValueError("Strands are laid round a ring or in a line.")
+    on_ring = Word.settle.read(spec) in Word.by_physics and laid == "ring"
     if on_ring:
         paths, timeline = _word_round_ring(
             word, n_strands, diameter, DISK_ITERATIONS.read(spec)
