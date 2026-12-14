@@ -5,10 +5,11 @@
 [![Documentation](https://img.shields.io/website?label=docs&style=flat-square&url=https%3A%2F%2Fbaptistelabat.github.io%2Fbraidpy)](https://baptistelabat.github.io/braidpy)
 [![License](https://img.shields.io/badge/license-MPL%202.0-brightgreen?style=flat-square)](LICENSE)
 
-A Python library for working with braids, from braid theory to the braids
-people make: by hand on a kumihimo disk, a marudai or Ashley's stand, or on a
-braiding or lace machine. It aims to help design real 3D braids using recent
-advances in braid theory, and to say how to make them.
+An open-source Python library for the design, simulation and manufacturing
+of braids: from braid theory to the braids people make, by hand on a kumihimo
+disk, a marudai or Ashley's stand, or on a braiding or lace machine. It aims
+to help design real 3D braids using recent advances in braid theory, and to
+say how to make them.
 
 - **[Braid Studio](https://baptistelabat.github.io/braidpy/studio/)**: braidpy
   in your browser. Describe a braid and see it laid, tightened and made in 3D,
