@@ -39,6 +39,9 @@ jobs:
       - name: Check for duplicated code
         run: make duplicates
 
+      - name: Check that imports keep to braidpy's areas
+        run: make layers
+
   full:
     name: continuous-integration
     if: github.event_name != 'push'
@@ -74,3 +77,6 @@ jobs:
 
       - name: Check for duplicated code
         run: make duplicates
+
+      - name: Check that imports keep to braidpy's areas
+        run: make layers
