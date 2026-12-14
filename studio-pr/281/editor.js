@@ -9,10 +9,18 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { inTime } from "./page.js?v=b902f0994c";
+import { inTime } from "./page.js?v=a2b958cc65";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
+}
+
+// Writing that reads on hue(i, n): dark on the light hues, yellow to cyan,
+// light on the dark ones, red, blue and violet.
+const LIGHT_HUES = [45, 200];
+function inkOn(i, n) {
+  const h = (360 * i) / Math.max(n, 1);
+  return h >= LIGHT_HUES[0] && h <= LIGHT_HUES[1] ? "#000" : "#fff";
 }
 
 function pairs(text) {
@@ -395,10 +403,10 @@ export function attachEditor(source, holder) {
 // A sinnet made from a shape, drawn as Ashley draws it once braidpy has
 // made it (braidpy.web's ashley_shape): its grid's cells, its lines,
 // coloured by track, each with an arrow the way its strands go, an arrow
-// round each space the way its track turns there, and its spaces, numbered, sized by the strands they start with.  As chosen,
-// clicking a track reverses it; clicking a space gives it a strand
-// more, shift-clicking takes one off; clicking a cell adds it to the shape
-// or takes it off.  The braid is made again.
+// round each space the way its track turns there, and its spaces, numbered.
+// Clicking a cell adds it to the shape or takes it off; a space's − and +
+// take or give it a strand, a track's buttons turn its way.  The braid is
+// made again.
 const SVG = "http://www.w3.org/2000/svg";
 // Margin round the shape, in the drawing's spacings between lines.
 const SHAPE_MARGIN = 1.1;
@@ -408,13 +416,13 @@ const LINE_WIDTH = 0.08;
 // The way a track turns at each space, in its colour, as a curved arrow
 // round the space, outside the turn, the way from the line coming in to
 // the line going out: how far out from the space's rim, how wide, its
-// head's length and width (a share of the length), the angle it spans
-// (radians), centred on the way out of the turn, and how faint.
+// head's length and width (a share of the length), its length along its
+// arc, in spacings, centred on the way out of the turn, and how faint.
 const TURN_GAP = 0.1;
 const TURN_WIDTH = 0.06;
 const TURN_HEAD = 0.2;
 const TURN_HEAD_WIDTH = 0.7;
-const TURN_SPAN = 1.7;
+const TURN_LENGTH = 0.75;
 const TURN_OPACITY = 0.8;
 // An arrow along each line, the way its strands go: its length and width
 // (a share of the length), in spacings, and the shares of the line it may
@@ -426,12 +434,15 @@ const ARROW_WIDTH = 0.6;
 const ARROW_FROM = 0.2;
 const ARROW_TO = 0.8;
 const ARROW_STEP = 0.05;
-const CLICK_WIDTH = 0.4;
 const RIM_WIDTH = 0.04;
 // The sinnet made on the drawing, move by move: each bobbin a bead, so far
 // apart on its space's turn; a move takes so long, its bobbin going along
 // the track, round a turn in so many straight steps at most.
 const BEAD = 0.1;
+// How far outside a space's turn its empty bobbin stands, which gives it a
+// strand more, in spacings: a bobbin's width and a little, clear of the
+// bobbins going along the track.
+const EMPTY_OUT = 0.25;
 const BEAD_GAP = 0.22;
 const MOVE_SECONDS = 0.5;
 const TURN_STEPS = 16;
@@ -440,12 +451,6 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
-// What a click on a shape's drawing does.
-const CLICKS = [
-  ["tracks", "Click a track to reverse the way its strands move"],
-  ["strands", "Click a space for a strand more, shift-click for one less"],
-  ["shape", "Click a cell to add it or take it off"],
-];
 // A space's number's size, in spacings.
 const NUMBER_SIZE = 0.32;
 
@@ -484,7 +489,7 @@ const flip = ([x, y]) => [x, -y];
 // to where the line going out starts.  ``away`` is the way out of the turn;
 // ``sweep`` the way round (1 anticlockwise in the drawing's angles, -1 the
 // other); ``at`` the point a share of the way along the turn; ``arrow`` the
-// arc of the curved arrow beside it, TURN_SPAN centred on ``away``, just
+// arc of the curved arrow beside it, TURN_LENGTH long centred on ``away``, just
 // outside the bobbins.
 function turnOf(shape, k) {
   const [cx, cy] = flip(shape.spaces[k]);
@@ -507,7 +512,8 @@ function turnOf(shape, k) {
     const r = r0 + (r1 - r0) * share;
     return [cx + r * Math.cos(t), cy + r * Math.sin(t)];
   };
-  const arrow = Math.max(r0, r1) + BEAD + TURN_GAP;
+  // Beyond the empty bobbin outside the turn (beadsOn), clear of it.
+  const arrow = Math.max(r0, r1) + EMPTY_OUT + BEAD + TURN_GAP;
   return { cx, cy, away: [Math.cos(away), Math.sin(away)], awayAngle: away, sweep, at, arrow };
 }
 
@@ -528,13 +534,16 @@ function mostInSpace(shape) {
 // it on round that turn, along its line and round the next space's turn to
 // its place there, the others sliding along their turns to theirs.  Returns
 // what draws it after so many moves, a share of the next one made.
-function beadsOn(shape, drawing, radius, say) {
-  const layer = svg("g", { "pointer-events": "none" });
+function beadsOn(shape, drawing, radius, say, take, add) {
+  const layer = svg("g");
   drawing.append(layer);
   const moves = shape.lines.map((line) => [line.source, line.target]);
   const n = moves.length;
   const total = shape.counts.reduce((a, b) => a + b, 0);
   const turns = shape.spaces.map((_, k) => turnOf(shape, k));
+  // The space each strand starts in, strands numbered as sinnetMoved
+  // numbers them: a click on it takes a strand off that space.
+  const startsIn = shape.counts.flatMap((count, k) => Array(count).fill(k + 1));
   const after = (k) => sinnetMoved(shape.counts, Array.from({ length: k }, (_, i) => moves[i % n])).groups;
   // How far along its space's turn, from the way in to the way out, the
   // i-th of so many strands waits.
@@ -581,6 +590,30 @@ function beadsOn(shape, drawing, radius, say) {
     const mover = part > 0 && leaving.length ? (source % 2 ? leaving[leaving.length - 1] : leaving[0]) : null;
     const line = shape.lines[k % n];
     layer.replaceChildren();
+    // Each space's empty bobbin, just outside its turn, in the middle:
+    // where it stays, whatever the bobbins on the track do.
+    now.forEach((_, k) => {
+      const turn = turns[k];
+      if (!turn) return;
+      const [mx, my] = turn.at(0.5);
+      const at = [mx + turn.away[0] * EMPTY_OUT, my + turn.away[1] * EMPTY_OUT];
+      const empty = svg("circle", {
+        cx: at[0],
+        cy: at[1],
+        r: BEAD,
+        style: "fill: var(--panel)",
+        stroke: "currentColor",
+        "stroke-opacity": OUTLINE_OPACITY,
+        "stroke-width": RIM_WIDTH / 2,
+        "stroke-dasharray": `${RIM_WIDTH} ${RIM_WIDTH}`,
+      });
+      empty.style.cursor = "pointer";
+      const tip = svg("title");
+      tip.textContent = `A strand more in space ${k + 1}`;
+      empty.append(tip);
+      empty.addEventListener("click", () => add(k + 1));
+      layer.append(empty);
+    });
     for (let strand = 0; strand < total; strand++) {
       const [p, q] = [from.get(strand), to.get(strand)];
       if (!p || !q) continue;
@@ -593,16 +626,21 @@ function beadsOn(shape, drawing, radius, say) {
         // Along its own turn, to where it now waits.
         at = point([p[0], p[1] + (q[1] - p[1]) * part]);
       }
-      layer.append(
-        svg("circle", {
-          cx: at[0],
-          cy: at[1],
-          r: BEAD,
-          fill: hue(strand, total),
-          stroke: "currentColor",
-          "stroke-width": RIM_WIDTH / 2,
-        }),
-      );
+      const bead = svg("circle", {
+        cx: at[0],
+        cy: at[1],
+        r: BEAD,
+        fill: hue(strand, total),
+        stroke: "currentColor",
+        "stroke-width": RIM_WIDTH / 2,
+      });
+      const space = startsIn[strand];
+      const tip = svg("title");
+      tip.textContent = `Click to take a strand off space ${space}`;
+      bead.style.cursor = "pointer";
+      bead.addEventListener("click", () => take(space));
+      bead.append(tip);
+      layer.append(bead);
     }
     const done = Math.round(shown);
     const last = done ? moves[(done - 1) % n] : null;
@@ -623,9 +661,6 @@ export function attachShape(holder) {
   const box = document.createElement("div");
   box.className = "editor";
   // What a click does: its own control, no part of the braid asked for.
-  const mode = document.createElement("select");
-  mode.setAttribute("aria-label", "A click on the drawing");
-  for (const [value, text] of CLICKS) mode.append(new Option(text, value));
   const drawing = svg("svg", { role: "img" });
   drawing.setAttribute("aria-label", "The shape, its tracks and spaces, and its grid");
   drawing.style.width = "100%";
@@ -636,7 +671,10 @@ export function attachShape(holder) {
   const { first, back, forward, reading, stepper } = steps();
   const play = button("▶ Play", "Make the moves, round after round");
   stepper.insertBefore(play, reading);
-  box.append(mode, drawing, stepper, help);
+  // Each track's way, as made or reversed, a pair of buttons in its colour.
+  const ways = document.createElement("div");
+  ways.className = "examples track-ways";
+  box.append(drawing, ways, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
@@ -647,10 +685,9 @@ export function attachShape(holder) {
     });
   }
   let last = null;
-  mode.addEventListener("change", () => last && draw(last));
 
   const again = () => document.getElementById("build").click();
-  const listed = (field) => (field.value.match(/\d+/g) || []).map(Number);
+  const listed = (field) => (field.value.match(/-?\d+/g) || []).map(Number);
   const toggle = (track) => {
     const now = listed(turned);
     turned.value = (now.includes(track) ? now.filter((t) => t !== track) : [...now, track])
@@ -658,12 +695,15 @@ export function attachShape(holder) {
       .join(" ");
     again();
   };
+  // A strand more in a space, or less: a strand given there taken back, or
+  // else one of the shape's own taken off, written as the space with a minus.
+  // Either way the braid becomes your own.
   const give = (space, more) => {
     const now = listed(extra);
-    if (more) now.push(space);
-    else if (now.includes(space)) now.splice(now.indexOf(space), 1);
-    else return;
-    extra.value = now.sort((a, b) => a - b).join(" ");
+    const undone = more ? -space : space;
+    if (now.includes(undone)) now.splice(now.indexOf(undone), 1);
+    else now.push(more ? space : -space);
+    extra.value = now.sort((a, b) => Math.abs(a) - Math.abs(b) || a - b).join(" ");
     again();
   };
 
@@ -731,9 +771,9 @@ export function attachShape(holder) {
     // Every space as large, as far as the most bobbins a space holds in a
     // round reach along its rim, unseen: the bobbins say how many it has.
     const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;
-    const clicking = mode.value;
     drawing.replaceChildren();
-    const shown = mode.value === "shape" ? shape.cells.flatMap((c) => c.points) : [];
+    // The cells beside the shape too, to be added by a click.
+    const shown = shape.cells.flatMap((c) => c.points);
     const xs = [...shape.outline, ...shown].map(([x]) => x);
     const ys = [...shape.outline, ...shown].map(([, y]) => y);
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
@@ -749,15 +789,11 @@ export function attachShape(holder) {
         "stroke-width": RIM_WIDTH / 2,
         "stroke-dasharray": cell.in ? "" : `${RIM_WIDTH * 2}`,
       });
-      if (clicking === "shape") {
-        area.style.cursor = "pointer";
-        const title = svg("title");
-        title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
-        area.append(title);
-        area.addEventListener("click", () => reshape(cell, shape));
-      } else if (!cell.in) {
-        continue;
-      }
+      area.style.cursor = "pointer";
+      const title = svg("title");
+      title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
+      area.append(title);
+      area.addEventListener("click", () => reshape(cell, shape));
       drawing.append(area);
     }
     for (const loop of [shape.outline, ...(shape.holes || [])]) {
@@ -789,16 +825,9 @@ export function attachShape(holder) {
       const color = hue(line.track - 1, shape.tracks);
       const [a, b] = segments[i];
       turning[line.source] = color;
-      const group = svg("g", clicking === "tracks" ? { cursor: "pointer" } : { "pointer-events": "none" });
-      const title = svg("title");
-      title.textContent = `Track ${line.track}: click to reverse the way its strands move`;
-      group.append(title);
-      group.append(
-        svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, "stroke-width": LINE_WIDTH }),
-
-        // A wider line, unseen, easier to click.
-        svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "transparent", "stroke-width": CLICK_WIDTH }),
-      );
+      // Not clicked: a click goes through to the cell beneath.
+      const group = svg("g", { "pointer-events": "none" });
+      group.append(svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, "stroke-width": LINE_WIDTH }));
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (length > 0) {
         const [ux, uy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
@@ -820,25 +849,23 @@ export function attachShape(holder) {
           }),
         );
       }
-      if (clicking === "tracks") group.addEventListener("click", () => toggle(line.track));
       drawing.append(group);
     }
     shape.spaces.forEach((point, k) => {
       const [x, y] = flip(point);
       const strands = shape.counts[k];
-      const group = svg("g", clicking === "strands" ? { cursor: "pointer" } : { "pointer-events": "none" });
+      const group = svg("g", { "pointer-events": "none" });
       const title = svg("title");
-      title.textContent = `Space ${k + 1}: ${strands} strand${strands === 1 ? "" : "s"}; click for one more, shift-click for one less`;
-      // No circle drawn: its bobbins show the space, as on a track plan.
-      // Unseen, it takes a click.
-      group.append(title, svg("circle", { cx: x, cy: y, r: radius, fill: "transparent" }));
+      title.textContent = `Space ${k + 1}: ${strands} strand${strands === 1 ? "" : "s"}`;
+      group.append(title);
       // Outside the figure, beyond the space's turn and its arrow.
       const way = turnOf(shape, k);
       const out = way?.away ?? [0, 1];
       const shift = (way ? way.arrow : radius) + NUMBER_OUT;
+      const [nx, ny] = [x + out[0] * shift, y + out[1] * shift];
       const number = svg("text", {
-        x: x + out[0] * shift,
-        y: y + out[1] * shift,
+        x: nx,
+        y: ny,
         "font-size": NUMBER_SIZE,
         "text-anchor": "middle",
         "dominant-baseline": "central",
@@ -846,7 +873,6 @@ export function attachShape(holder) {
       });
       number.textContent = String(k + 1);
       group.append(number);
-      if (clicking === "strands") group.addEventListener("click", (event) => give(k + 1, !event.shiftKey));
       drawing.append(group);
     });
     // Over the spaces, the way each track turns there, as the cover of
@@ -870,8 +896,9 @@ export function attachShape(holder) {
       );
       const { cx, cy, sweep } = way;
       const r = way.arrow;
-      const start = way.awayAngle - (sweep * TURN_SPAN) / 2;
-      const end = start + sweep * TURN_SPAN;
+      const span = TURN_LENGTH / r;
+      const start = way.awayAngle - (sweep * span) / 2;
+      const end = start + sweep * span;
       const at = (t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)];
       // The arc stops where the head starts, the head on round to its tip.
       const tail = end - (sweep * TURN_HEAD) / r;
@@ -896,7 +923,36 @@ export function attachShape(holder) {
       );
       drawing.append(group);
     });
-    beads = beadsOn(shape, drawing, radius, (text) => (reading.textContent = text));
+    // Each track's way: as made, or reversed, the one it goes filled in.
+    const reversed = listed(turned);
+    ways.replaceChildren();
+    for (let track = 1; track <= shape.tracks; track++) {
+      const color = hue(track - 1, shape.tracks);
+      const pair = document.createElement("span");
+      pair.className = "track-way";
+      for (const [back, text, title] of [
+        [false, "→", `Track ${track} as made`],
+        [true, "←", `Track ${track} reversed`],
+      ]) {
+        const choice = button(text, title);
+        const chosen = reversed.includes(track) === back;
+        choice.setAttribute("aria-pressed", String(chosen));
+        choice.style.borderColor = color;
+        choice.style.background = chosen ? color : "transparent";
+        choice.style.color = chosen ? inkOn(track - 1, shape.tracks) : "inherit";
+        if (!chosen) choice.addEventListener("click", () => toggle(track));
+        pair.append(choice);
+      }
+      ways.append(pair);
+    }
+    beads = beadsOn(
+      shape,
+      drawing,
+      radius,
+      (text) => (reading.textContent = text),
+      (space) => give(space, false),
+      (space) => give(space, true),
+    );
     beads(shownAt);
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
   }

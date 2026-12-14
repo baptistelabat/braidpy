@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=b902f0994c";
-import { attachEditor, attachShape } from "./editor.js?v=b902f0994c";
-import { attachMachine } from "./machine.js?v=b902f0994c";
-import { attachGears } from "./gears.js?v=b902f0994c";
-import { $ } from "./page.js?v=b902f0994c";
-import { submit } from "./workers.js?v=b902f0994c";
+import { attachDiagram } from "./diagram.js?v=a2b958cc65";
+import { attachEditor, attachShape } from "./editor.js?v=a2b958cc65";
+import { attachMachine } from "./machine.js?v=a2b958cc65";
+import { attachGears } from "./gears.js?v=a2b958cc65";
+import { $ } from "./page.js?v=a2b958cc65";
+import { submit } from "./workers.js?v=a2b958cc65";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -213,9 +213,9 @@ const FIELDS = {
     },
     {
       name: "extra",
-      label: "A strand more in spaces",
+      label: "Strands more or less in spaces",
       kind: "text",
-      hint: "Each space named holds a strand more from the start, twice named two.",
+      hint: "Each space named holds a strand more from the start, twice named two; named with a minus, as -3, a strand less.",
     },
     {
       name: "size",
