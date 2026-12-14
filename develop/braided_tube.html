@@ -108,7 +108,8 @@ spiralling one way round a tube and half the other, interlacing where they
 meet. This page explains the curve braidpy uses for it, the two things the
 published formula leaves unsaid, and where the tube’s radius comes from.</p>
 <p><a class="studio-link reference external" href="../studio-beta/make.html#source=machine&amp;name=tubular_8">Open a tubular braiding machine of 8 carriers in Braid Studio</a>.</p>
-<p>Everything here lives in <a class="reference internal" href="reference.html#module-braidpy.annulus_braid" title="braidpy.annulus_braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.annulus_braid</span></code></a>.</p>
+<p>The shapes here live in <a class="reference internal" href="reference.html#module-braidpy.tubes" title="braidpy.tubes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.tubes</span></code></a>, the ring’s moves in
+<a class="reference internal" href="reference.html#module-braidpy.annulus_braid" title="braidpy.annulus_braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.annulus_braid</span></code></a>.</p>
 <section id="the-curve">
 <h2>The curve<a class="headerlink" href="#the-curve" title="Link to this heading"></a></h2>
 <p>The model is Brunnschweiler’s, from page 19 of
@@ -131,7 +132,7 @@ path across the tube but none along it.</p>
 <h2>Two things the formula does not say<a class="headerlink" href="#two-things-the-formula-does-not-say" title="Link to this heading"></a></h2>
 <p>Written as above, the model is a single strand. Placing <span class="math notranslate nohighlight">\(n\)</span> of them takes two
 further decisions, and both are load-bearing —
-<a class="reference internal" href="reference.html#braidpy.annulus_braid.tubular_braid" title="braidpy.annulus_braid.tubular_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid()</span></code></a> makes them for you.</p>
+<a class="reference internal" href="reference.html#braidpy.tubes.tubular_braid" title="braidpy.tubes.tubular_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid()</span></code></a> makes them for you.</p>
 <p><strong>The strands alternate direction round the tube.</strong> Spaced evenly and
 alternating, two that cross meet where the radial swing is at its extreme, so
 one is fully out and the other fully in. Space them any other way and they
@@ -153,7 +154,7 @@ every one of them lands on a peak or a trough. Not one is missed.</p>
 <p><img alt="A cut at a crossing height" src="_images/tube_cross_section.svg" /></p>
 <p>Two things worth noticing. The crossing pair is <span class="math notranslate nohighlight">\(2b\)</span> apart radially, so a
 swing of half a diameter sets them exactly touching — which is why
-<a class="reference internal" href="reference.html#braidpy.annulus_braid.tubular_braid" title="braidpy.annulus_braid.tubular_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid()</span></code></a> defaults <span class="math notranslate nohighlight">\(b\)</span> to <span class="math notranslate nohighlight">\(d/2\)</span>. And all
+<a class="reference internal" href="reference.html#braidpy.tubes.tubular_braid" title="braidpy.tubes.tubular_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid()</span></code></a> defaults <span class="math notranslate nohighlight">\(b\)</span> to <span class="math notranslate nohighlight">\(d/2\)</span>. And all
 four crossings happen at the <em>same</em> height: each is a pair sharing one angle,
 so the cut shows them stacked radially, not spread round the circle.</p>
 </section>
@@ -177,7 +178,7 @@ gives a condition on <span class="math notranslate nohighlight">\(R\)</span>, an
 <div class="math notranslate nohighlight">
 \[R = b \max\!\left(\sqrt{1 + \tfrac{n^{2}}{4}},\;
     \tfrac{n}{2}\tan q\right)\]</div>
-<p>which is <a class="reference internal" href="reference.html#braidpy.annulus_braid.tubular_braid_radius" title="braidpy.annulus_braid.tubular_braid_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid_radius()</span></code></a>, in closed
+<p>which is <a class="reference internal" href="reference.html#braidpy.tubes.tubular_braid_radius" title="braidpy.tubes.tubular_braid_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid_radius()</span></code></a>, in closed
 form, from the geometry rather than by squeezing and measuring.</p>
 </section>
 <section id="which-condition-binds">
@@ -198,7 +199,7 @@ away as the strands turn towards the circumference.</p></li>
 <p>which tends to 45° as strands are added, so any braid of more than a few
 strands changes character near 45°.
 Some worked values, for strands 0.4 thick — “seated at” is
-<a class="reference internal" href="reference.html#braidpy.annulus_braid.packing_radius" title="braidpy.annulus_braid.packing_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">packing_radius()</span></code></a>, the strands merely side by
+<a class="reference internal" href="reference.html#braidpy.tubes.packing_radius" title="braidpy.tubes.packing_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">packing_radius()</span></code></a>, the strands merely side by
 side with no braid at all:</p>
 <table class="docutils align-default">
 <thead>
@@ -236,9 +237,9 @@ side with no braid at all:</p>
 </tr>
 </tbody>
 </table>
-<p><a class="reference internal" href="reference.html#braidpy.annulus_braid.crossing_binds_above" title="braidpy.annulus_braid.crossing_binds_above"><code class="xref py py-func docutils literal notranslate"><span class="pre">crossing_binds_above()</span></code></a> answers the question
+<p><a class="reference internal" href="reference.html#braidpy.tubes.crossing_binds_above" title="braidpy.tubes.crossing_binds_above"><code class="xref py py-func docutils literal notranslate"><span class="pre">crossing_binds_above()</span></code></a> answers the question
 directly:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.annulus_braid</span><span class="w"> </span><span class="kn">import</span> <span class="n">crossing_binds_above</span><span class="p">,</span> <span class="n">tubular_braid_radius</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.tubes</span><span class="w"> </span><span class="kn">import</span> <span class="n">crossing_binds_above</span><span class="p">,</span> <span class="n">tubular_braid_radius</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="n">crossing_binds_above</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">40</span><span class="p">))</span>  <span class="c1"># False — swing-bound</span>
@@ -255,13 +256,13 @@ them, so the first-order terms vanish and only the second-order ones matter —
 and those are quadratic in <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(m\)</span>, which is algebra.</p>
 <p><a class="reference internal" href="laid_rope.html"><span class="std std-doc">A laid rope</span></a> has no such point. Its strands never cross, their
 nearest approach is not at any symmetric position, and where it falls moves
-with the lay — so <a class="reference internal" href="reference.html#braidpy.annulus_braid.lay_radius" title="braidpy.annulus_braid.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> has to search.
+with the lay — so <a class="reference internal" href="reference.html#braidpy.tubes.lay_radius" title="braidpy.tubes.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> has to search.
 The general argument is in
 <a class="reference internal" href="why_no_closed_form.html"><span class="std std-doc">Why a braid’s shape has no closed form</span></a>.</p>
 </section>
 <section id="what-the-model-will-not-give-you">
 <h2>What the model will not give you<a class="headerlink" href="#what-the-model-will-not-give-you" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="reference.html#braidpy.annulus_braid.cover_factor" title="braidpy.annulus_braid.cover_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">cover_factor()</span></code></a> measures tightness the way a
+<p><a class="reference internal" href="reference.html#braidpy.tubes.cover_factor" title="braidpy.tubes.cover_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">cover_factor()</span></code></a> measures tightness the way a
 braider does — the fraction of the tube’s surface the strands hide. Half the
 strands run each way, so one direction covers the surface when its <span class="math notranslate nohighlight">\(n/2\)</span>
 strands, each crossing a circumferential cut in a segment of <span class="math notranslate nohighlight">\(d/\cos q\)</span>,
@@ -276,8 +277,8 @@ less than half its surface at every braid angle. Round strands that just clear
 one another leave the tube visibly open. Real sleeving closes because its yarn
 flattens where it crosses, letting the strands occupy less radial room than
 their nominal diameter — which this model does not describe.</p>
-<p>So treat <a class="reference internal" href="reference.html#braidpy.annulus_braid.radius_for_cover" title="braidpy.annulus_braid.radius_for_cover"><code class="xref py py-func docutils literal notranslate"><span class="pre">radius_for_cover()</span></code></a> as what you want
-and <a class="reference internal" href="reference.html#braidpy.annulus_braid.tubular_braid_radius" title="braidpy.annulus_braid.tubular_braid_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid_radius()</span></code></a> as what round
+<p>So treat <a class="reference internal" href="reference.html#braidpy.tubes.radius_for_cover" title="braidpy.tubes.radius_for_cover"><code class="xref py py-func docutils literal notranslate"><span class="pre">radius_for_cover()</span></code></a> as what you want
+and <a class="reference internal" href="reference.html#braidpy.tubes.tubular_braid_radius" title="braidpy.tubes.tubular_braid_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid_radius()</span></code></a> as what round
 strands allow, and read the gap between them as how much the yarn would have
 to give.</p>
 </section>
@@ -286,7 +287,7 @@ to give.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="laid_rope.html"><span class="std std-doc">The shape of a laid rope</span></a> — the same questions without
 crossings.</p></li>
-<li><p><a class="reference internal" href="reference.html#braidpy.annulus_braid.tubular_braid_clearance" title="braidpy.annulus_braid.tubular_braid_clearance"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid_clearance()</span></code></a> measures a built
+<li><p><a class="reference internal" href="reference.html#braidpy.tubes.tubular_braid_clearance" title="braidpy.tubes.tubular_braid_clearance"><code class="xref py py-func docutils literal notranslate"><span class="pre">tubular_braid_clearance()</span></code></a> measures a built
 tube’s actual clearance, which is how the formula above is checked.</p></li>
 <li><p>The figures on this page are drawn by <code class="docutils literal notranslate"><span class="pre">scripts/gen_docs_figures.py</span></code>, which computes
 them with the functions it documents.</p></li>

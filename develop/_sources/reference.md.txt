@@ -308,6 +308,11 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.tubes
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.symmetric_braid
    :members:
    :undoc-members:
