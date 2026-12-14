@@ -167,3 +167,26 @@ def moved_method(old: str, new: str, chain: bool = False) -> Callable:
 
     method.__doc__ = f"Now :func:`{new}`; kept for a release, warning."
     return method
+
+
+def moved_module(module: str, to: str) -> Callable:
+    """A module's ``__getattr__`` answering every name as the module it moved
+    to does, warning: the module kept at its old path, empty.
+
+    Args:
+        module: The old module's name, ``__name__``.
+        to: The module's new name.
+
+    Returns:
+        The ``__getattr__``, for the old module to hold.
+    """
+    from importlib import import_module
+
+    def __getattr__(name: str) -> Any:
+        if name.startswith("__"):
+            raise AttributeError(f"module {module!r} has no attribute {name!r}")
+        found = getattr(import_module(to), name)
+        _warn(f"{module}.{name}", f"{to}.{name}")
+        return found
+
+    return __getattr__

@@ -175,7 +175,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 """,
     "own_braids/__init__.py": """
-from braidpy.catalog import Entry
+from braidpy.catalogs.entry import Entry
 from braidpy.horn_gear.described import machine_from_graph
 
 MACHINES = {"own_ring": Entry("My own ring", lambda: machine_from_graph("A-B B-C C-D D-A"))}

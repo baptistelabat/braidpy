@@ -49,7 +49,7 @@ def _inside(spec: Spec, size: int) -> Any:
     many half turns of the whole bundle; or a braid word of its own, on as
     many of its strands as the word needs."""
     from braidpy.braid import Braid
-    from braidpy.braid_catalog import garside_half_twist_braid
+    from braidpy.catalogs.braids import garside_half_twist_braid
 
     inside = Cabled.inside.read(spec)
     if inside not in Cabled.insides:

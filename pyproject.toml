@@ -110,7 +110,7 @@ name = "braidpy's areas"
 type = "layers"
 layers = [
     "braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
-    "braidpy.catalog : braidpy.catalogue : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
+    "braidpy.catalogs : braidpy.catalogue : braidpy.catalog : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
     "braidpy.braid_diagram : braidpy.disk_animation",
     "braidpy.horn_gear : braidpy.making : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
     "braidpy.take_off : braidpy.tubes : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",

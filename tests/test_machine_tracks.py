@@ -8,9 +8,9 @@ them: on the machine to load, and in the view of it turning."""
 import numpy as np
 
 from braidpy import web
+from braidpy.catalogs.machines import CATALOG
 from braidpy.horn_gear.layout import compute_layout
 from braidpy.horn_gear.visualization import track_curves
-from braidpy.machine_catalog import CATALOG
 from braidpy.web.machines import machine_geometry
 
 
