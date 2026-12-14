@@ -144,7 +144,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.disk_animation
+.. automodule:: braidpy.visualization.disk_animation
    :members:
    :undoc-members:
    :show-inheritance:
@@ -298,7 +298,7 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.braid_diagram
+.. automodule:: braidpy.visualization.diagram
    :members:
    :undoc-members:
    :show-inheritance:

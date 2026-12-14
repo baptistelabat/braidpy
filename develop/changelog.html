@@ -323,11 +323,11 @@ listed in <code class="docutils literal notranslate"><span class="pre">pyproject
 in the wrong area moved, its old name still answering, with a
 <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, for this release and the next:</p>
 <ul>
-<li><p>drawing a braid is <code class="docutils literal notranslate"><span class="pre">braid_diagram.draw_diagram(braid)</span></code>, its strands as
+<li><p>drawing a braid is <code class="docutils literal notranslate"><span class="pre">visualization.diagram.draw_diagram(braid)</span></code>, its strands as
 curves <code class="docutils literal notranslate"><span class="pre">parametric_strand.parametric_strands(braid)</span></code>: <code class="docutils literal notranslate"><span class="pre">Braid.plot</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Braid.to_parametric_strands</span></code> go (<code class="docutils literal notranslate"><span class="pre">Braid.draw</span></code>, in the console, stays);</p></li>
 <li><p>a kumihimo or a sinnet is animated by
-<code class="docutils literal notranslate"><span class="pre">disk_animation.animate_kumihimo</span></code> and <code class="docutils literal notranslate"><span class="pre">animate_sinnet</span></code>, as a mobidai
+<code class="docutils literal notranslate"><span class="pre">visualization.disk_animation.animate_kumihimo</span></code> and <code class="docutils literal notranslate"><span class="pre">animate_sinnet</span></code>, as a mobidai
 already was: <code class="docutils literal notranslate"><span class="pre">Kumihimo.animate</span></code> and <code class="docutils literal notranslate"><span class="pre">AshleySolidSinnet.animate</span></code> go;</p></li>
 <li><p>the shapes of a laid rope and a braided tube (<code class="docutils literal notranslate"><span class="pre">lay_radius</span></code>,
 <code class="docutils literal notranslate"><span class="pre">rope_helices</span></code>, <code class="docutils literal notranslate"><span class="pre">tubular_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">tubular_braid_radius</span></code> and their kin)
@@ -342,7 +342,10 @@ are <code class="docutils literal notranslate"><span class="pre">braidpy.tubes</
 <code class="docutils literal notranslate"><span class="pre">mobidai_catalog</span></code> and <code class="docutils literal notranslate"><span class="pre">solid_sinnets_catalog</span></code> are <code class="docutils literal notranslate"><span class="pre">catalogs.braids</span></code>,
 <code class="docutils literal notranslate"><span class="pre">catalogs.machines</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.mobidai</span></code> and <code class="docutils literal notranslate"><span class="pre">catalogs.solid_sinnets</span></code>;
 a package adds to a catalogue under its new name, as <code class="docutils literal notranslate"><span class="pre">machines</span></code>
-(<code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code> is still read, with a warning).</p></li>
+(<code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code> is still read, with a warning);</p></li>
+<li><p>drawing braids is one package too, <code class="docutils literal notranslate"><span class="pre">braidpy.visualization</span></code>:
+<code class="docutils literal notranslate"><span class="pre">braid_diagram</span></code> is <code class="docutils literal notranslate"><span class="pre">visualization.diagram</span></code>, <code class="docutils literal notranslate"><span class="pre">disk_animation</span></code>
+<code class="docutils literal notranslate"><span class="pre">visualization.disk_animation</span></code>.</p></li>
 </ul>
 </li>
 <li><p>A horn gear machine’s slots, as a carrier set off from each at step 0
