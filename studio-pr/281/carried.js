@@ -19,8 +19,8 @@
   "use strict";
 
   const { nearPairs, stale, touching, spread, stretchAndBend, fireSums, fireMix, steer, moveBeads } =
-    root.yarnMechanics || require("./rope.js?v=024cc72b7a").yarnMechanics;
-  const frictionForce = root.frictionForce || require("./form.js?v=024cc72b7a").frictionForce;
+    root.yarnMechanics || require("./rope.js?v=b902f0994c").yarnMechanics;
+  const frictionForce = root.frictionForce || require("./form.js?v=b902f0994c").frictionForce;
 
   /**
    * The braid made from a job.
