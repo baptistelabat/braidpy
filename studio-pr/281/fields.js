@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=d02ae7f715";
-import { attachEditor, attachShape } from "./editor.js?v=d02ae7f715";
-import { attachMachine } from "./machine.js?v=d02ae7f715";
-import { attachGears } from "./gears.js?v=d02ae7f715";
-import { $ } from "./page.js?v=d02ae7f715";
-import { submit } from "./workers.js?v=d02ae7f715";
+import { attachDiagram } from "./diagram.js?v=9e16a3c1ca";
+import { attachEditor, attachShape } from "./editor.js?v=9e16a3c1ca";
+import { attachMachine } from "./machine.js?v=9e16a3c1ca";
+import { attachGears } from "./gears.js?v=9e16a3c1ca";
+import { $, helpButton } from "./page.js?v=9e16a3c1ca";
+import { submit } from "./workers.js?v=9e16a3c1ca";
 
 // The core a braid is made round (braidpy.web._settings.CORE).
 const CORE = {
@@ -375,44 +375,16 @@ export function entryDefaults(source, name) {
 }
 
 // How to fill a field in, shown at full size between its name and its
-// field while its "?" is pointed at or has the focus, and kept shown once
-// it is clicked (a touch screen points at nothing) until it is clicked
-// again: always shown, small, it took much room and was hard to read.  In
-// its place, not over the form: over it, it hid the field to fill in.  The
-// "?" has no title, whose own box would cover the help.  Each field's once,
-// the form's own written in make.html among them.
+// field while its "?" (helpButton) is pointed at or clicked: always shown,
+// small, it took much room and was hard to read.  In its place, not over
+// the form: over it, it hid the field to fill in.  Each field's once, the
+// form's own written in make.html among them.
 export function attachHelp(root) {
   for (const hint of root.querySelectorAll(".field > small.hint")) {
     const label = hint.parentElement;
     const name = label.querySelector(":scope > span");
     if (!name || name.querySelector(".help")) continue;
-    hint.hidden = true;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "help";
-    button.textContent = "?";
-    button.setAttribute("translate", "no");
-    button.setAttribute("aria-label", "How to fill it in");
-    button.setAttribute("aria-expanded", "false");
-    let kept = false;
-    const show = (shown) => {
-      hint.hidden = !shown;
-      button.setAttribute("aria-expanded", String(shown));
-    };
-    button.addEventListener("pointerenter", () => show(true));
-    button.addEventListener("pointerleave", () => show(kept));
-    button.addEventListener("focus", () => show(true));
-    button.addEventListener("blur", () => {
-      kept = false;
-      show(false);
-    });
-    button.addEventListener("click", (event) => {
-      // In a label: not a click on its field.
-      event.preventDefault();
-      kept = !kept;
-      show(kept);
-    });
-    name.append(button);
+    name.append(helpButton(hint, "How to fill it in"));
     // Under the name, before the field it says how to fill in.
     name.after(hint);
   }

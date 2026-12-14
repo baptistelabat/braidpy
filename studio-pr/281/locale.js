@@ -270,7 +270,7 @@ export const catalogs = {
 "After the last move": "Après le dernier mouvement",
 "▶ Play": "▶ Jouer",
 "Click to turn track {#} the other way": "Cliquez pour inverser le parcours {}",
-"What can I do here?": "Que puis-je faire ici ?",
+"What a click does": "Ce que fait un clic",
 "Click a cell of the shape to take it off.": "Cliquez une cellule de la forme pour l'enlever.",
 "Click a cell drawn thin beside the shape to add it.": "Cliquez une cellule tracée fin à côté de la forme pour l'ajouter.",
 "Click a curved arrow to turn its track the other way.": "Cliquez une flèche courbe pour inverser son parcours.",

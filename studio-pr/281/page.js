@@ -17,3 +17,36 @@ export function inTime(event) {
 export function round(value) {
   return Number(value.toPrecision(3));
 }
+
+// A "?" that shows its help while it is pointed at or has the focus, and
+// keeps it shown once clicked (a touch screen points at nothing) until it
+// is clicked again.  It has no title, whose own box would cover the help.
+export function helpButton(hint, label) {
+  hint.hidden = true;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "help";
+  button.textContent = "?";
+  button.setAttribute("translate", "no");
+  button.setAttribute("aria-label", label);
+  button.setAttribute("aria-expanded", "false");
+  let kept = false;
+  const show = (shown) => {
+    hint.hidden = !shown;
+    button.setAttribute("aria-expanded", String(shown));
+  };
+  button.addEventListener("pointerenter", () => show(true));
+  button.addEventListener("pointerleave", () => show(kept));
+  button.addEventListener("focus", () => show(true));
+  button.addEventListener("blur", () => {
+    kept = false;
+    show(false);
+  });
+  button.addEventListener("click", (event) => {
+    // In a label: not a click on its field.
+    event.preventDefault();
+    kept = !kept;
+    show(kept);
+  });
+  return button;
+}
