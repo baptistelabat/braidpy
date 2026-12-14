@@ -83,7 +83,7 @@ Three checks, all already in the package or its tests:
 ---
 ## A first, restricted version: a braid as it is made
 
-`braidpy.take_off` poses a restricted form of this problem for a braid as it
+`braidpy.geometry.take_off` poses a restricted form of this problem for a braid as it
 comes off whatever made it, and solves it. All it needs is where each strand's
 carrier was, in a plane, over time (`take_off.StrandTrajectories`), and
 several things can say that:

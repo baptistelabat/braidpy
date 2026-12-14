@@ -1814,8 +1814,8 @@ def test_a_machine_lays_its_braid_finely_enough_to_tighten(name):
     levels that tightening could let another through it unseen: carriers
     jumping as they were handed on did, and the three-band machine's bands
     came apart."""
+    from braidpy.geometry.take_off import SAFE_STEP, longest_step
     from braidpy.horn_gear.take_off import yarn_paths
-    from braidpy.take_off import SAFE_STEP, longest_step
     from braidpy.web._settings import Machine
 
     m = MACHINES[name].make()
@@ -2084,8 +2084,8 @@ def test_a_machine_lays_its_cores_only_when_asked():
 def test_a_rigid_core_stays_straight_and_a_yarn_core_gives_way():
     """Tightened, a core held rigid does not move, and the yarns are pushed
     off it; tightened as a yarn, it gives way to them."""
+    from braidpy.geometry.take_off import tighten_yarns
     from braidpy.horn_gear.take_off import yarn_paths
-    from braidpy.take_off import tighten_yarns
 
     machine = soutache_braid()
     paths = yarn_paths(

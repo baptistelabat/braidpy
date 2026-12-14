@@ -1097,7 +1097,7 @@ class Braid:
 
         It says nothing about which strand passed over which: that is the
         sign of the generator, and it is read separately — see
-        :func:`~braidpy.parametric_strand.strand_paths`.
+        :func:`~braidpy.geometry.parametric_strand.strand_paths`.
 
         Returns:
             A list of ``len(generators) + 1`` rows; row ``m`` holds the slot
@@ -1122,7 +1122,8 @@ class Braid:
     # braidpy's core: the functions are the way in, these answer for a
     # release, warning.
     to_parametric_strands = moved_method(
-        "Braid.to_parametric_strands", "braidpy.parametric_strand.parametric_strands"
+        "Braid.to_parametric_strands",
+        "braidpy.geometry.parametric_strand.parametric_strands",
     )
     plot = moved_method(
         "Braid.plot", "braidpy.visualization.diagram.draw_diagram", chain=True

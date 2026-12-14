@@ -26,7 +26,7 @@ It is found two ways here, which agree:
 
 From the word, a positive generator is a positive crossing, the usual
 convention: σ₁² closes into a Hopf link of linking number +1.  braidpy's own
-drawing of a word in space (:func:`braidpy.parametric_strand.strand_paths`,
+drawing of a word in space (:func:`braidpy.geometry.parametric_strand.strand_paths`,
 a positive generator's lower strand passing over towards +y, the braid
 rising along z) is its mirror image: yarns laid that way measure the
 opposite sign.  Either way, what is compared — a braid laid, then settled —

@@ -175,7 +175,7 @@ def test_a_lace_machine_made_on_a_marudai_is_the_braid_of_its_card(name):
     """Made on a marudai, the braid is read off the card, not the machine:
     the same word, and a disk program that reads back the card run twice."""
     from braidpy.annulus_braid import solid_word
-    from braidpy.take_off import disk_annular_word
+    from braidpy.geometry.take_off import disk_annular_word
     from braidpy.web.words import _ring_steps
 
     spec = {"source": "lace", "name": name, "cycles": 2, "iterations": 0}

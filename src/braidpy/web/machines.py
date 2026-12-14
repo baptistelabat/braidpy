@@ -533,8 +533,8 @@ def _lace_on_disk(spec: Spec) -> Result:
     (:func:`~braidpy.web.disks._disk_in_step`): a marudai has room for one
     whatever card it is made from.
     """
+    from braidpy.geometry.take_off import disk_trajectories
     from braidpy.making.lace import punchcard_text
-    from braidpy.take_off import disk_trajectories
     from braidpy.web.disks import CORE_NAME, _cored, _disk_in_step
     from braidpy.web.words import _in_order, _ring_steps
 

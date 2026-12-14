@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from test_take_off import _free_reduce, _word_of_yarns
 
-from braidpy.take_off import (
+from braidpy.geometry.take_off import (
     Periodic,
     _loop_settler,
     _tied_ends,

@@ -11,7 +11,7 @@ The braid coming off a horn gear machine.
 The machine says where each carrier is at every instant
 (:func:`carrier_trajectories`); from there the braid is laid, drawn in to a
 fell and tightened exactly as any other source of strands
-is — see :mod:`braidpy.take_off`, which holds the model.  This module only
+is — see :mod:`braidpy.geometry.take_off`, which holds the model.  This module only
 adds what a machine knows: its gears to stand the braid on, the middle of
 them for an axis, the axial cores the braid is laid round, and a take-off
 rate in proportion to its gears.
@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 else:
     go = lazy_module("plotly.graph_objects")
 
-from braidpy.take_off import (
+from braidpy.geometry.take_off import (
     StrandTrajectories,
     YarnPaths,
     _level_pairs,
@@ -41,7 +41,7 @@ from braidpy.take_off import (
     least_take_off,
     tighten_yarns,
 )
-from braidpy.take_off import visualize_yarns as _visualize_yarns
+from braidpy.geometry.take_off import visualize_yarns as _visualize_yarns
 
 from .layout import (
     axial_positions,
@@ -74,7 +74,7 @@ __all__ = [
 class CarrierTrajectories(StrandTrajectories):
     """Where every carrier went, sampled through a run of the machine.
 
-    :class:`~braidpy.take_off.StrandTrajectories` with times in steps, and the
+    :class:`~braidpy.geometry.take_off.StrandTrajectories` with times in steps, and the
     machine's layout kept alongside.
 
     Args:
@@ -358,7 +358,7 @@ def yarn_paths(
     """The braid a machine has made after ``n_steps`` steps.
 
     Follows the carriers (:func:`carrier_trajectories`) and lays their yarns
-    with :func:`~braidpy.take_off.lay_yarns`, which ``lay`` is passed to:
+    with :func:`~braidpy.geometry.take_off.lay_yarns`, which ``lay`` is passed to:
     ``fell_radius``, ``yarn_diameter``, ``fell_height``, ``axis``,
     ``n_converge`` and ``settle_length``.  The axis defaults to the middle of
     the gears.
@@ -422,7 +422,7 @@ def visualize_yarns(
 ) -> go.Figure:
     """The yarns in 3D, standing on the machine that laid them.
 
-    :func:`~braidpy.take_off.visualize_yarns`, with the gears outlined on the
+    :func:`~braidpy.geometry.take_off.visualize_yarns`, with the gears outlined on the
     deck and any axial core standing as a column through the braid.  Each
     yarn is drawn in its carrier's colour — the same colours as
     :func:`~braidpy.horn_gear.visualization.animate`.

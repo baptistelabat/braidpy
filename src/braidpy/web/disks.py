@@ -118,7 +118,7 @@ def _disk_in_step(
         The braid, and its clock: the disk's time at each crossing, and the
         braid's then; and the ring, without the core.
     """
-    from braidpy.take_off import (
+    from braidpy.geometry.take_off import (
         crossing_rows,
         disk_crossing_steps,
         lay_yarns,
@@ -168,14 +168,14 @@ def _cored(result: Result, core: str, keys: Sequence[Hashable], program) -> Resu
 
 
 def _kumihimo_cycles(pattern: str, n_strands: int):
-    from braidpy.take_off import kumihimo_steps
+    from braidpy.geometry.take_off import kumihimo_steps
 
     n_slots, start, steps = kumihimo_steps(pattern, n_strands)
     return start, steps, n_slots
 
 
 def _from_kumihimo(spec: Spec) -> Result:
-    from braidpy.take_off import kumihimo_steps, kumihimo_trajectories
+    from braidpy.geometry.take_off import kumihimo_steps, kumihimo_trajectories
 
     pattern = re.sub(r"\s+", "", Kumihimo.pattern.read(spec)).upper()
     n_strands = Kumihimo.n_strands.read(spec)
@@ -219,7 +219,7 @@ def _from_kumihimo(spec: Spec) -> Result:
 
 def _from_mobidai(spec: Spec) -> Result:
     from braidpy.catalogs.mobidai import CatalogedMobidai
-    from braidpy.take_off import mobidai_steps, mobidai_trajectories
+    from braidpy.geometry.take_off import mobidai_steps, mobidai_trajectories
 
     mobidais = _mobidais()
     name = Mobidai.name.read(spec)
@@ -539,7 +539,7 @@ def _from_sinnet(spec: Spec) -> Result:
 def _sinnet_result(sinnet, spec: Spec, cycles: int, called: str) -> Result:
     """A sinnet made on its disk, so many cycles, called so."""
     from braidpy.ashley_solid_sinnet import strand_colors
-    from braidpy.take_off import disk_trajectories
+    from braidpy.geometry.take_off import disk_trajectories
 
     diameter = DISK_YARN.read(spec)
     disk = sinnet.disk(cycles)
@@ -606,7 +606,7 @@ def _with_sectors(seen, disk):
     from the middle to the rim half a slot before each space's first."""
     import dataclasses
 
-    from braidpy.take_off import _disk_point
+    from braidpy.geometry.take_off import _disk_point
 
     lines = tuple(
         _disk_point(

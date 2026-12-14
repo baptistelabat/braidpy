@@ -52,7 +52,8 @@ def _js(case, tmp_path, job):
 def test_the_page_makes_it_as_braidpy_does_bead_for_bead(tmp_path, monkeypatch):
     """A whole step of the flat plait: the same beads to the last digit,
     the same made, the same deepest press."""
-    from braidpy import carried, form, rope
+    from braidpy import carried
+    from braidpy.geometry import form, rope
 
     for module in (rope, form, carried):
         monkeypatch.setattr(module, "math", rounded_math())

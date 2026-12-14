@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Braids woven over a shape (:mod:`braidpy.weave`) — cubes stacked into
+"""Braids woven over a shape (:mod:`braidpy.geometry.weave`) — cubes stacked into
 one, a solid, a ball, a torus, a mat, a basket: one strip across every edge
 of its surface, plain woven, drawn on it.
 
@@ -70,10 +70,10 @@ def _resampled(
 
 
 def _from_weave(spec: Spec) -> Result:
-    from braidpy.weave import Mesh, trace, woven_word
-    from braidpy.weave.examples import CUBE_SHAPES, SURFACES, cubes
-    from braidpy.weave.geometry import smoothed, strand_normals, strand_points
-    from braidpy.weave.snug import snug_strand
+    from braidpy.geometry.weave import Mesh, trace, woven_word
+    from braidpy.geometry.weave.examples import CUBE_SHAPES, SURFACES, cubes
+    from braidpy.geometry.weave.geometry import smoothed, strand_normals, strand_points
+    from braidpy.geometry.weave.snug import snug_strand
 
     name = Weave.name.read(spec)
     if name == OWN:
@@ -151,7 +151,7 @@ def _from_weave(spec: Spec) -> Result:
 
 
 def _weave_entry() -> Source:
-    from braidpy.weave.examples import CUBE_SHAPES, SURFACES
+    from braidpy.geometry.weave.examples import CUBE_SHAPES, SURFACES
 
     entries: list[Entry] = [
         {"name": name, "title": title, "pattern": {"cubes": _cell_text(cells)}}

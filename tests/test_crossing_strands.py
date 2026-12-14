@@ -3,13 +3,13 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Two strands crossing between two rotating disks:
-braidpy.crossing_strands."""
+braidpy.geometry.crossing_strands."""
 
 import numpy as np
 import pytest
 
-from braidpy.crossing_strands import TwoStrandCrossingModel
-from braidpy.parametric_strand import ParametricStrand
+from braidpy.geometry.crossing_strands import TwoStrandCrossingModel
+from braidpy.geometry.parametric_strand import ParametricStrand
 
 
 def test_simplified_circular_non_penetration():
@@ -312,10 +312,10 @@ def test_the_clearance_says_how_much_the_helix_was_widened():
 @pytest.mark.parametrize("angle", [90.0, 200.0])
 def test_the_bead_physics_leaves_the_shape_where_it_is(angle):
     """Laid as the model draws them, round strands a diameter thick, then
-    settled by braidpy.rope at one tension, fed from their bobbins, the top
+    settled by braidpy.geometry.rope at one tension, fed from their bobbins, the top
     plate drawn up as the strands pull it down: apart and wrapped alike, the
     beads hardly move, and never press their cores together."""
-    from braidpy.rope import relay, settle
+    from braidpy.geometry.rope import relay, settle
 
     model = TwoStrandCrossingModel(
         disk_radius=1.8,

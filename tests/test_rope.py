@@ -22,7 +22,11 @@ def _word_yarns(word, n_strands):
     1.5 apart, a crossing strand riding 0.7 off the row, 3 of rise a
     crossing."""
     from braidpy.braid import Braid
-    from braidpy.parametric_strand import SMOOTHSTEP, sample_strands, strand_paths
+    from braidpy.geometry.parametric_strand import (
+        SMOOTHSTEP,
+        sample_strands,
+        strand_paths,
+    )
 
     paths = strand_paths(
         Braid(tuple(word), n_strands), spacing=1.5, amplitude=0.7, profile=SMOOTHSTEP
@@ -32,8 +36,8 @@ def _word_yarns(word, n_strands):
 
 def _read_word(yarns):
     """The braid word read back off yarns, as braidpy reads a drawn one."""
-    from braidpy.parametric_strand import SampledStrand
-    from braidpy.symmetric_braid import braid_word
+    from braidpy.geometry.parametric_strand import SampledStrand
+    from braidpy.geometry.symmetric_braid import braid_word
 
     return braid_word([SampledStrand(y) for y in yarns], n_samples=2000)
 

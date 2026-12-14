@@ -14,7 +14,7 @@ Strands woven over a jack of cubes, snug on its faces.
 This page states that problem as braidpy would pose it: the inputs, the
 methods, what each takes and returns and refuses, how the pieces compose, and
 how to tell whether it worked. Its first case — one strip across every
-edge — is implemented ({mod}`braidpy.weave`, [below](#what-is-implemented));
+edge — is implemented ({mod}`braidpy.geometry.weave`, [below](#what-is-implemented));
 the rest is a specification, not a description — like [Solving a braid's
 shape numerically](solving_numerically.md), which it complements: that page settles
 strands held by tension in space; this one lays strands held by the surface
@@ -41,11 +41,11 @@ specification's job is to make the counting right by construction.
 
 ## What is implemented
 
-{mod}`braidpy.weave` weaves one strip across every edge, plain woven, over
+{mod}`braidpy.geometry.weave` weaves one strip across every edge, plain woven, over
 any oriented mesh — the case every larger strip count builds on, and the one
 that needs no search and no table of tiles:
 
-- **The strands** ({func}`~braidpy.weave.strands.trace`). Each face holds a segment at
+- **The strands** ({func}`~braidpy.geometry.weave.strands.trace`). Each face holds a segment at
   each corner, from the middle of the edge before it to the middle of the edge
   after. At an edge between two faces two strands cross, each going straight
   on: from the segment at one end of the edge in one face to the segment at
@@ -57,14 +57,14 @@ that needs no search and no table of tiles:
   which each face's run starts goes over. Along every strand that alternates —
   over, under, over — on any oriented mesh: a plain weave, over the side the
   faces' normals point to.
-- **In space** ({func}`~braidpy.weave.geometry.weave`): a
-  {class}`~braidpy.parametric_braid.ParametricBraid`, each strand through the
+- **In space** ({func}`~braidpy.geometry.weave.geometry.weave`): a
+  {class}`~braidpy.geometry.parametric_braid.ParametricBraid`, each strand through the
   middle of the edges it crosses, lifted off the surface along the normal, out
   where it goes over and in where it goes under, and through each segment's
   middle on the surface, joined by a Catmull–Rom spline through those points
-  ({func}`~braidpy.weave.geometry.smoothed`), as stage 5 asks: where it crosses
+  ({func}`~braidpy.geometry.weave.geometry.smoothed`), as stage 5 asks: where it crosses
   another it is as far off the surface as before.
-- **Snug** ({func}`~braidpy.weave.snug.snug_weave`): drawn as yarns drawn taut over
+- **Snug** ({func}`~braidpy.geometry.weave.snug.snug_weave`): drawn as yarns drawn taut over
   the shape lie, rather than loose. A taut yarn on a rigid surface follows a
   geodesic — across a flat face, a straight line — and the weave's trace
   already names every contact, so the snug shape needs no search and no
@@ -81,17 +81,17 @@ that needs no search and no table of tiles:
   shorter: the loose strand under passes inside the shape, the snug one goes
   round its outside. Where a fork is pinched, the faces shrink to nothing and
   no yarn of any thickness fits; there the strands still meet.
-- **Over cubes** ({func}`~braidpy.weave.examples.cubes`): the surface of cubes
+- **Over cubes** ({func}`~braidpy.geometry.weave.examples.cubes`): the surface of cubes
   stacked side by side, any shape, each face seen from outside — Braid
   Studio's **Woven over a shape**. Two cubes touching along an edge only leave an
   edge of four faces, not a surface, and are refused, named.
-- **Over other surfaces** ({data}`~braidpy.weave.examples.SURFACES`): the
+- **Over other surfaces** ({data}`~braidpy.geometry.weave.examples.SURFACES`): the
   regular solids, a cube and an icosahedron blown out onto a sphere (on
   triangles, the strands run three ways, a triaxial weave), a torus, and open
   surfaces whose strands end at the rim: a mat, a tube, a square basket. The
   rule is the same on all; only the faces differ.
-- **A woven fork is a braid** ({func}`~braidpy.weave.reading.woven_word`,
-  {func}`~braidpy.weave.examples.forked_tube`): over a tube that forks into
+- **A woven fork is a braid** ({func}`~braidpy.geometry.weave.reading.woven_word`,
+  {func}`~braidpy.geometry.weave.examples.forked_tube`): over a tube that forks into
   two or three legs — its trunk pinched into lobes that meet at the axis, a
   corner of the mesh and no edge, so the weave goes on round it — every
   strand runs from the trunk's rim into one leg, as many into each. Read up
@@ -100,7 +100,7 @@ that needs no search and no table of tiles:
   for a braid that branches, as a cable's breakout or a forked braided
   sleeve. Its ends lie on one ring at the top and on two or three below, so
   the word depends on the side it is seen from: the legs are laid apart
-  along x and it is read along y, a little turned ({data}`~braidpy.weave.reading.VIEW_TURN`)
+  along x and it is read along y, a little turned ({data}`~braidpy.geometry.weave.reading.VIEW_TURN`)
   so that no two strands cross at once; each crossing is found exactly, not
   sampled. A tube that splits round a hole and closes again is read the
   same way.
@@ -114,7 +114,7 @@ that needs no search and no table of tiles:
   an axis always weaves the diamond braid, which braidpy makes many other
   ways.
 
-`braidpy.weave.examples` has the meshes: the tetrahedron, the cube and the
+`braidpy.geometry.weave.examples` has the meshes: the tetrahedron, the cube and the
 quad tube. `tests/test_weave.py` makes the checks below, one to five.
 
 ## Notes on the specification
@@ -152,7 +152,7 @@ two differ, this page is what braidpy would do.
 
     weave.Mesh(vertices, faces)
 
-A new value type, in a new subpackage `braidpy.weave` (the same layout
+A new value type, in a new subpackage `braidpy.geometry.weave` (the same layout
 `take_off` uses: small modules, one stage each).
 
 - `vertices`: shape `(n, 3)`, the corners in space.

@@ -12,8 +12,8 @@
 // tests/test_carried_js.py runs both and compares them, bead for bead.
 //
 // The mechanics are rope.js's (stretching, bending, contact, FIRE) and
-// form.js's friction, as braidpy.carried uses braidpy.rope's and
-// braidpy.form's.
+// form.js's friction, as braidpy.carried uses braidpy.geometry.rope's and
+// braidpy.geometry.form's.
 
 (function (root) {
   "use strict";

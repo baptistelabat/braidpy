@@ -14,6 +14,7 @@ import math
 import pytest
 
 from braidpy.braid import Braid
+from braidpy.geometry.symmetric_braid import braid_word
 from braidpy.horn_gear import examples as ex
 from braidpy.horn_gear.tracks import simulation_period
 from braidpy.horn_gear.word import (
@@ -22,7 +23,6 @@ from braidpy.horn_gear.word import (
     flat_word,
     strands_for_checking,
 )
-from braidpy.symmetric_braid import braid_word
 
 # ── A flat braider, read two ways ─────────────────────────────────────────────
 

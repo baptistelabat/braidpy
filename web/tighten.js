@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Tightening the yarns, for the page: braidpy.take_off.tighten_yarns, step
+// Tightening the yarns, for the page: braidpy.geometry.take_off.tighten_yarns, step
 // for step, in JavaScript.
 //
 // It is the one slow part of making a braid, and in Python it is slow for a
@@ -27,7 +27,7 @@
   // along.  braidpy's SAME_SPOT.
   const SAME_SPOT = 1e-12;
   // How long, in diameters, a yarn's step between two free levels may grow
-  // as it is pulled taut, unless laid longer: braidpy.take_off.tighten.LONGEST_STEP,
+  // as it is pulled taut, unless laid longer: braidpy.geometry.take_off.tighten.LONGEST_STEP,
   // which says why.
   const LONGEST_STEP = 0.5;
 

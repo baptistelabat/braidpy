@@ -30,7 +30,7 @@ exchanges what places ``p`` and ``p + 1`` hold:
   one at ``p + 1``.  With the strands at places 1 to ``n``, counted from
   the seam, the positive swap of place ``i - 1`` is ``σᵢ``, the negative
   one ``σᵢ⁻¹``: the disk's own reading
-  (:func:`~braidpy.take_off.disk_annular_word`) reads them back so;
+  (:func:`~braidpy.geometry.take_off.disk_annular_word`) reads them back so;
 - a strand and an empty place make no crossing: the strand moves on by one
   place, to the empty one, and the swap's sign changes nothing;
 - two empty places: nothing moves.
@@ -126,7 +126,7 @@ class RingProgram:
     def disk(self) -> tuple[dict[Hashable, int], list[dict[Hashable, int]]]:
         """The program as a disk's moves: each strand's slot, 1-based, and
         per step, the one strand that moves and by how much — as
-        :func:`~braidpy.take_off.disk_annular_word` and Braid Studio take
+        :func:`~braidpy.geometry.take_off.disk_annular_word` and Braid Studio take
         them.  A swap is the lifted strand moved over its neighbour, then the
         neighbour moved into the place it left.
 
@@ -157,7 +157,7 @@ class RingProgram:
         Returns:
             The moves, and how many strands.
         """
-        from braidpy.take_off import disk_annular_word
+        from braidpy.geometry.take_off import disk_annular_word
 
         start, steps = self.disk()
         return disk_annular_word(start, steps, self.n_places, clockwise=True)

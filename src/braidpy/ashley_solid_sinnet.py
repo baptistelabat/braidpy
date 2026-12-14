@@ -47,7 +47,7 @@ import numpy as np
 
 from braidpy._renamed import moved_method, renamed_globals
 from braidpy.annulus_braid import solid_word
-from braidpy.take_off import disk_annular_word, disk_braid
+from braidpy.geometry.take_off import disk_annular_word, disk_braid
 from braidpy.utils import lazy_module
 
 if TYPE_CHECKING:
@@ -116,7 +116,7 @@ class AshleySolidSinnet:
 
     def annular_word(self, n_cycles: int = 1) -> list[int]:
         """The braid it makes, round the ring — see
-        :func:`~braidpy.take_off.disk_annular_word`."""
+        :func:`~braidpy.geometry.take_off.disk_annular_word`."""
         disk = self.disk(n_cycles)
         word, _ = disk_annular_word(
             disk.start, disk.steps, disk.n_slots, clockwise=False
@@ -144,7 +144,7 @@ class AshleySolidSinnet:
 
     def braid_3d(self, yarn_diameter: float = 0.12, n_cycles: int = 4, **kwargs):
         """The braid it makes, laid and tightened — see
-        :func:`~braidpy.take_off.disk_braid`."""
+        :func:`~braidpy.geometry.take_off.disk_braid`."""
         disk = self.disk(n_cycles)
         return disk_braid(
             disk.start,

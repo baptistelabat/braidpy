@@ -214,15 +214,15 @@ given, a field's help behind a ?.
   in the wrong area moved, its old name still answering, with a
   `DeprecationWarning`, for this release and the next:
   - drawing a braid is `visualization.diagram.draw_diagram(braid)`, its strands as
-    curves `parametric_strand.parametric_strands(braid)`: `Braid.plot` and
+    curves `geometry.parametric_strand.parametric_strands(braid)`: `Braid.plot` and
     `Braid.to_parametric_strands` go (`Braid.draw`, in the console, stays);
   - a kumihimo or a sinnet is animated by
     `visualization.disk_animation.animate_kumihimo` and `animate_sinnet`, as a mobidai
     already was: `Kumihimo.animate` and `AshleySolidSinnet.animate` go;
   - the shapes of a laid rope and a braided tube (`lay_radius`,
     `rope_helices`, `tubular_braid`, `tubular_braid_radius` and their kin)
-    are `braidpy.tubes`'; `annulus_braid` keeps the ring's words;
-  - `Track.laid_period(d)` is `parametric_braid.laid_period(track, d)`;
+    are `braidpy.geometry.tubes`'; `annulus_braid` keeps the ring's words;
+  - `Track.laid_period(d)` is `geometry.parametric_braid.laid_period(track, d)`;
   - looking among the catalogue's braids is `catalogs.braids.similar` and
     `catalog_braids`; `similarity.nearest` ranks the braids it is given;
   - Braid Studio's own ways of making a braid, `making.for_page` and
@@ -235,7 +235,11 @@ given, a field's help behind a ?.
     (`machine_catalog` is still read, with a warning);
   - drawing braids is one package too, `braidpy.visualization`:
     `braid_diagram` is `visualization.diagram`, `disk_animation`
-    `visualization.disk_animation`.
+    `visualization.disk_animation`;
+  - and a braid's shape, `braidpy.geometry`: `parametric_strand`,
+    `parametric_braid`, `symmetric_braid`, `crossing_strands`, `tubes`,
+    `rope`, `form`, and the packages `take_off` and `weave`, each under
+    `geometry.` (`geometry.take_off.sources`…).
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:

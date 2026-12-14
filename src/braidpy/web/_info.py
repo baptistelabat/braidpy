@@ -181,8 +181,8 @@ def _disk_unit(
     :data:`_MOST_CYCLES`."""
     from braidpy.annulus_braid import solid_word
     from braidpy.braid import Braid
+    from braidpy.geometry.take_off import disk_annular_word
     from braidpy.pure_braid import closing_repeats
-    from braidpy.take_off import disk_annular_word
 
     def repeats(k: int) -> int | None:
         """How many of ``k`` cycles make a pure braid."""
@@ -206,7 +206,7 @@ _MOST_CYCLES = 64
 def _disk_info(start, steps, n_slots: int, clockwise: bool) -> Info:
     """A disk braid's word, read round the ring and with the middle solid."""
     from braidpy.annulus_braid import solid_word
-    from braidpy.take_off import disk_annular_word
+    from braidpy.geometry.take_off import disk_annular_word
 
     annular, n = disk_annular_word(start, steps, n_slots, clockwise=clockwise)
     info = _braid_info(solid_word(annular, n), n)

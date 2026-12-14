@@ -145,8 +145,8 @@ def test_a_kumihimo_braid_reads_back_as_made_with_the_disk_turning_along(tmp_pat
     turns out — each strand taken across the disk going the long way round
     it went, in two steps: the braid braidpy's own word gives with its turns
     left out, by every measure of its fingerprint."""
+    from braidpy.geometry.take_off import kumihimo_steps
     from braidpy.similarity import fingerprint, same_fingerprint
-    from braidpy.take_off import kumihimo_steps
     from braidpy.topology_catalog import braid_of
     from braidpy.web import from_b3d
     from braidpy.web._info import _disk_info

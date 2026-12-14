@@ -39,7 +39,7 @@ slot and the first: lifted over all, a strand gone the other way round
 would make the same braid, and the braid read back is the word's exactly.
 
 :func:`disk_braid` reads the braid back as braidpy reads any mobidai's
-(:func:`~braidpy.take_off.mobidai_steps`).
+(:func:`~braidpy.geometry.take_off.mobidai_steps`).
 """
 
 from __future__ import annotations
@@ -278,7 +278,7 @@ def disk_braid(moves: DiskMoves) -> Braid:
         The braid.
     """
     from braidpy.annulus_braid import solid_word
-    from braidpy.take_off import disk_annular_word, mobidai_steps
+    from braidpy.geometry.take_off import disk_annular_word, mobidai_steps
 
     start, steps = mobidai_steps(moves.config(), n_cycles=1, drift=0)
     annular, n = disk_annular_word(start, steps, moves.n_slots, clockwise=True)

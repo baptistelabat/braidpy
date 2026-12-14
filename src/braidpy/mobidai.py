@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from braidpy.take_off.sources import cycle_drift
+from braidpy.geometry.take_off.sources import cycle_drift
 from braidpy.utils import lazy_module
 
 if TYPE_CHECKING:
@@ -271,7 +271,7 @@ class Mobidai:
         :attr:`braid_word` keeps one readable string per move, such as
         ``"s2^-1 s1^-1"``.  The rest of braidpy speaks signed integers — that
         is what :class:`~braidpy.braid.Braid` takes, and what
-        :func:`~braidpy.symmetric_braid.braid_word` returns — so this gives
+        :func:`~braidpy.geometry.symmetric_braid.braid_word` returns — so this gives
         the same word in that form, flattened across moves.
 
         Returns:

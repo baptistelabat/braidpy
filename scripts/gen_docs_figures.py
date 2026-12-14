@@ -858,8 +858,12 @@ def rope_results(png_dir: Path | None) -> None:
         print("  rope_results: skipped, needs Node.js")
         return
     from braidpy.braid import Braid
+    from braidpy.geometry.parametric_strand import (
+        SMOOTHSTEP,
+        sample_strands,
+        strand_paths,
+    )
     from braidpy.linking import yarn_linking
-    from braidpy.parametric_strand import SMOOTHSTEP, sample_strands, strand_paths
     from braidpy.web import build
 
     # A plait, laid by braidpy as the rope tests lay it.
@@ -1685,7 +1689,7 @@ def algebra_cabling(png_dir: Path | None) -> None:
 
 
 #: The plait in space the views are of: the symmetric flat braid
-#: (braidpy.symmetric_braid), its swing across, its swing over and under,
+#: (braidpy.geometry.symmetric_braid), its swing across, its swing over and under,
 #: and its period, in the drawing's units.
 PLAIT_SWING, PLAIT_RIDE, PLAIT_PERIOD = 1.0, 0.6, 6.0
 #: How far into its period the plait is read from: at its very start its
@@ -1735,14 +1739,14 @@ class _Turned:
 
 
 def _plait_seen(angle_deg: float) -> list:
-    from braidpy.symmetric_braid import figure_eight_strands
+    from braidpy.geometry.symmetric_braid import figure_eight_strands
 
     strands = figure_eight_strands(PLAIT_SWING, PLAIT_RIDE, PLAIT_PERIOD)
     return [_Turned(s, math.radians(angle_deg)) for s in strands]
 
 
 def _word_seen(angle_deg: float) -> list[int]:
-    from braidpy.symmetric_braid import braid_word
+    from braidpy.geometry.symmetric_braid import braid_word
 
     return braid_word(_plait_seen(angle_deg), VIEW_SAMPLES * 5)
 
@@ -1893,7 +1897,7 @@ def parametric_laying(png_dir: Path | None) -> None:
     diagram) and from the side (each crossing strand lifted towards the
     viewer or away), and the profile a strand moves sideways along."""
     from braidpy import Braid
-    from braidpy.parametric_strand import (
+    from braidpy.geometry.parametric_strand import (
         LINEAR,
         SMOOTHSTEP,
         evaluate_profile,
@@ -2127,7 +2131,7 @@ def one_track_plait(png_dir: Path | None) -> None:
     first strand moved up by a third and two thirds of a period, landing on
     the other two."""
     from braidpy import Braid
-    from braidpy.parametric_strand import sample_strands, strand_paths
+    from braidpy.geometry.parametric_strand import sample_strands, strand_paths
     from braidpy.utils import PALETTE
 
     plait = Braid((1, -2) * 3, 3)

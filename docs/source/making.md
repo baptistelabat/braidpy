@@ -55,7 +55,7 @@ program.disk()  # the same, as a disk's moves
 A braid word becomes a ring program crossing by crossing
 ({func}`~braidpy.ring_program.from_braid`), the crossings packed into rows
 where they commute. It is read back as a disk braid is
-({func}`~braidpy.take_off.disk_annular_word`): a swap is the lifted strand
+({func}`~braidpy.geometry.take_off.disk_annular_word`): a swap is the lifted strand
 moved over its neighbour, then the neighbour into the place it left.
 
 The ring has a seam, between its last place and its first. Strands carried

@@ -650,8 +650,8 @@ def test_a_layered_diagram_is_the_same_braid_in_fewer_heights(n):
     many heights as its depth: read back off the curves."""
     import random
 
-    from braidpy.parametric_strand import strand_paths
-    from braidpy.symmetric_braid import braid_word
+    from braidpy.geometry.parametric_strand import strand_paths
+    from braidpy.geometry.symmetric_braid import braid_word
 
     rng = random.Random(n)
     for _ in range(10):

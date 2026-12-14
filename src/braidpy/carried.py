@@ -33,8 +33,8 @@ follow:
   machine.
 
 Between moves of the carriers, the beads settle by FIRE, with the
-mechanics of :mod:`braidpy.rope` — stretching, bending, contact — and the
-friction of :mod:`braidpy.form`.  Pure Python, and slow: a reference, for
+mechanics of :mod:`braidpy.geometry.rope` — stretching, bending, contact — and the
+friction of :mod:`braidpy.geometry.form`.  Pure Python, and slow: a reference, for
 checking, and for a few steps of a small machine.
 """
 
@@ -49,8 +49,8 @@ from typing import TYPE_CHECKING, Any, Optional
 import numpy as np
 
 from braidpy._renamed import renamed_attribute
-from braidpy.form import _Bead, friction_force
-from braidpy.rope import (
+from braidpy.geometry.form import _Bead, friction_force
+from braidpy.geometry.rope import (
     fire_mix,
     fire_sums,
     move_beads,
@@ -88,7 +88,7 @@ CLEAR = 1.1  # yarns tied at the start so much further apart than touching
 SPACING = 0.5  # beads apart along a yarn
 BELOW = 10.0  # beads this far under the ring; below, a straight run
 ABOVE = 3.0  # free this far over the ring; above, made
-FRICTION = 0.3  # mu, as braidpy.form's
+FRICTION = 0.3  # mu, as braidpy.geometry.form's
 STRETCH = 100.0  # k_s
 BEND = 0.5  # k_b
 CONTACT = 100.0  # k_c, the yarns' cores
@@ -108,9 +108,9 @@ TOLERANCE = 2e-2  # settled once no force is larger
 # were nearer than half a diameter: they may have passed through each other,
 # and the braid made is then not the machine's.
 PASSED = RADIUS
-# Bead names in a friction spring's key, as braidpy.form's.
+# Bead names in a friction spring's key, as braidpy.geometry.form's.
 KEY = 4194304
-# FIRE's own (Bitzek et al., 2006), as braidpy.form uses them: its first
+# FIRE's own (Bitzek et al., 2006), as braidpy.geometry.form uses them: its first
 # and longest steps, its first mix, how it grows the step, shrinks it and
 # lessens the mix, and after how many steps downhill.
 FIRE = {
@@ -559,7 +559,7 @@ def _settle(
     mu, kt, key_of = st["friction"], st["grip"], st["key"]
     fire = st["fire"]
     # Near enough to touch before beads move a quarter diameter, as
-    # braidpy.form finds them.
+    # braidpy.geometry.form finds them.
     gap = math.ceil(2 / spacing) + 1
     reach = 1 + 2 * spacing + 0.5
     xs: list[float] = []
@@ -862,7 +862,7 @@ def figure(braid: CarriedBraid, view: str = "braid", n_around: int = 12) -> go.F
     Returns:
         The figure.
     """
-    from braidpy.parametric_strand import tube_mesh
+    from braidpy.geometry.parametric_strand import tube_mesh
 
     if view not in ("braid", "machine"):
         raise ValueError("A view is 'braid' or 'machine'.")

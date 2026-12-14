@@ -8,7 +8,7 @@ for reading the code — which of them is exact and which is a search.
 A rope of three strands in Braid Studio: three helices, no crossing.
 ```
 
-The shapes here live in {py:mod}`braidpy.tubes`, the ring's moves in
+The shapes here live in {py:mod}`braidpy.geometry.tubes`, the ring's moves in
 {py:mod}`braidpy.annulus_braid`.
 
 ## A rope has no crossings
@@ -69,7 +69,7 @@ D(w)^2 = 4R^2\sin^2\!\left(\frac{\pi w}{\lambda}\right)
 The first term is the chord across the circle between two points whose angles
 differ by $2\pi w/\lambda$; the second is what remains of the axial offset
 after sliding by $w$. Their clearance is this minimised over $w$ — one
-variable, no surface to search. {py:func}`~braidpy.tubes.helix_clearance`
+variable, no surface to search. {py:func}`~braidpy.geometry.tubes.helix_clearance`
 scans it and then refines by golden section.
 
 ![D(w) for a three-strand rope](rope_clearance.svg)
@@ -79,16 +79,16 @@ of them is the answer**:
 
 | Where | What it is | Which function sees it |
 | --- | --- | --- |
-| $w = k\lambda/n$ | the chord between neighbours at equal height | {py:func}`~braidpy.tubes.packing_radius` |
-| $w = 0$ | the pure axial offset $\lambda/n$ | {py:func}`~braidpy.tubes.minimum_lay` |
-| in between | the actual nearest approach | {py:func}`~braidpy.tubes.lay_radius` |
+| $w = k\lambda/n$ | the chord between neighbours at equal height | {py:func}`~braidpy.geometry.tubes.packing_radius` |
+| $w = 0$ | the pure axial offset $\lambda/n$ | {py:func}`~braidpy.geometry.tubes.minimum_lay` |
+| in between | the actual nearest approach | {py:func}`~braidpy.geometry.tubes.lay_radius` |
 
 A strand's nearest neighbour is not alongside it. It is a little further along
 the neighbour's *other* turn.
 
 ## The two bounds
 
-{py:func}`~braidpy.tubes.packing_radius` is the familiar
+{py:func}`~braidpy.geometry.tubes.packing_radius` is the familiar
 cross-section answer, $R = d / (2\sin(\pi/n))$: evenly spaced round a circle,
 neighbours touch when the chord between them is one diameter. It is exact —
 for strands that run straight. Give the rope any lay at all and the strands
@@ -97,7 +97,7 @@ neighbour's other turns. At the tightest lay they can be made at,
 three strands at the packing radius clear 0.76 of a diameter, and the
 shortfall barely eases with more strands — 0.71 at twelve.
 
-{py:func}`~braidpy.tubes.minimum_lay` is the other bound,
+{py:func}`~braidpy.geometry.tubes.minimum_lay` is the other bound,
 
 ```{math}
 \lambda \ge n\,d
@@ -117,7 +117,7 @@ that it is cheap and exact.
 
 ## Where the rope settles
 
-{py:func}`~braidpy.tubes.lay_radius` puts the two together. The
+{py:func}`~braidpy.geometry.tubes.lay_radius` puts the two together. The
 clearance rises with the radius, so bisection finds where it equals a
 diameter, bracketed below by the packing radius.
 
@@ -128,7 +128,7 @@ radius from above, and as the lay tightens towards $n d$ the radius runs away
 to infinity. A tighter rope is a fatter one.
 
 ```python
-from braidpy.tubes import lay_radius, packing_radius
+from braidpy.geometry.tubes import lay_radius, packing_radius
 
 packing_radius(3, 0.4)  # 0.231 — the zero-lay limit
 lay_radius(3, 0.4, lay=2.0)  # 0.259 — where it actually settles
@@ -157,9 +157,9 @@ neighbouring strands reads
 
 — a transcendental equation, with $w$ inside a sine on one side and linear on
 the other. It has no closed-form root, which is why
-{py:func}`~braidpy.tubes.lay_radius` bisects.
+{py:func}`~braidpy.geometry.tubes.lay_radius` bisects.
 
-So {py:func}`~braidpy.tubes.lay_radius` bisects. The problem is
+So {py:func}`~braidpy.geometry.tubes.lay_radius` bisects. The problem is
 well-posed and the answer is exact to tolerance; it simply is not a formula.
 The general version of this argument is in
 [Why a braid's shape has no closed form](why_no_closed_form.md).
@@ -168,7 +168,7 @@ The general version of this argument is in
 
 - [The shape of a braided tube](braided_tube.md) — the same questions where
   there *are* crossings, and where the radius does come out in closed form.
-- {py:func}`~braidpy.tubes.rope_helices` builds the curves themselves.
-- {py:func}`~braidpy.parametric_braid.closest_approach` measures the clearance
+- {py:func}`~braidpy.geometry.tubes.rope_helices` builds the curves themselves.
+- {py:func}`~braidpy.geometry.parametric_braid.closest_approach` measures the clearance
   of any set of strands numerically, which is how the formulas above are
   checked in the tests.

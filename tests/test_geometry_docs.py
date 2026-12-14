@@ -35,8 +35,10 @@ def defined_names() -> set:
     The pages refer to both — `annulus_braid` the module and `lay_radius` the
     function within one — so both have to be resolvable.
     """
-    names = {source.stem for source in PACKAGE.glob("*.py")}
-    for source in PACKAGE.glob("*.py"):
+    # The whole package: braidpy's areas are folders (braidpy.geometry…).
+    sources = list(PACKAGE.rglob("*.py"))
+    names = {source.stem for source in sources}
+    for source in sources:
         try:
             tree = ast.parse(source.read_text())
         except SyntaxError:  # pragma: no cover - a module mid-edit
@@ -146,7 +148,11 @@ def test_the_worked_values_on_the_tube_page_are_still_the_ones_the_code_gives():
     """
     import math
 
-    from braidpy.tubes import packing_radius, tubular_braid, tubular_braid_radius
+    from braidpy.geometry.tubes import (
+        packing_radius,
+        tubular_braid,
+        tubular_braid_radius,
+    )
 
     page = (DOCS / "braided_tube.md").read_text()
     diameter = 0.4

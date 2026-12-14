@@ -93,8 +93,8 @@ strands as curves:
 
 ```python
 from braidpy.visualization.diagram import draw_diagram
-from braidpy.parametric_braid import ParametricBraid
-from braidpy.parametric_strand import parametric_strands
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
 
 draw_diagram(plait)
 ParametricBraid(parametric_strands(plait)).plot()
