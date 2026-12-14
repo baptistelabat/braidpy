@@ -1283,7 +1283,7 @@ CATALOG: dict[str, Entry[AshleySolidSinnet]] = {
     if isinstance(value, AshleySolidSinnet)
 }
 # Then the braids installed packages add (braidpy.catalogs.entry.extended).
-CATALOG = extended("solid_sinnets_catalog", CATALOG)
+CATALOG = extended("solid_sinnets", CATALOG)
 
 
 # The catalogue's name as 0.3.0 shipped it, kept working.

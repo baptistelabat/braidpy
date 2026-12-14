@@ -36,6 +36,14 @@ GROUP = "braidpy.catalogs"
 # Its name before braidpy took American spelling: still read, warning, for
 # the release that renamed it and one more (braidpy._renamed).
 OLD_GROUP = "braidpy.catalogues"
+# Each catalogue's name before braidpy.catalogs, as its module was called:
+# still read, warning, for the release that renamed it and one more.
+OLD_NAMES = {
+    "braids": "braid_catalog",
+    "machines": "machine_catalog",
+    "mobidai": "mobidai_catalog",
+    "solid_sinnets": "solid_sinnets_catalog",
+}
 
 
 @dataclass(frozen=True)
@@ -91,16 +99,14 @@ class Entry(Generic[T]):
 def extended(name: str, own: dict[str, Entry[T]]) -> dict[str, Entry[T]]:
     """A catalogue of braidpy's, with the braids installed packages add to
     it: each entry point of :data:`GROUP` named ``name`` (the catalogue's
-    name, as its module was called before braidpy.catalogs, as
-    ``machine_catalog``, kept so that packages' entry points go on working;
-    or ``lace_machines`` and
+    module in braidpy.catalogs, as ``machines``; or ``lace_machines`` and
     ``hexagonal_machines`` for its lace and hexagonal machines) loads a dict
     of :class:`Entry` by name,
     listed after braidpy's own.  A package's catalogue imports from braidpy
     what its braids need, but not the catalogue it adds to.
 
     Args:
-        name: The catalogue's name, as its module was called; or
+        name: The catalogue's module in braidpy.catalogs; or
             ``lace_machines``, :data:`braidpy.catalogs.machines.LACE`; or
             ``hexagonal_machines``, :data:`braidpy.catalogs.machines.HEXAGONAL`.
         own: braidpy's own entries.
@@ -118,14 +124,18 @@ def extended(name: str, own: dict[str, Entry[T]]) -> dict[str, Entry[T]]:
 
     merged = dict(own)
     points = list(entry_points(group=GROUP, name=name))
-    for point in entry_points(group=OLD_GROUP, name=name):
-        warnings.warn(
-            f"{point.value} adds to braidpy under the entry point group "
-            f"{OLD_GROUP}, now {GROUP}; use it under its new name.",
-            DeprecationWarning,
-            stacklevel=_caller(sys._getframe()),
-        )
-        points.append(point)
+    old_name = OLD_NAMES.get(name, name)
+    for group in dict.fromkeys((GROUP, OLD_GROUP)):
+        for point in entry_points(group=group, name=old_name):
+            if (group, old_name) == (GROUP, name):
+                continue
+            warnings.warn(
+                f"{point.value} adds to braidpy as {group} {old_name}, "
+                f"now {GROUP} {name}; use it under its new name.",
+                DeprecationWarning,
+                stacklevel=_caller(sys._getframe()),
+            )
+            points.append(point)
     for point in points:
         for key, entry in point.load().items():
             if key in merged:

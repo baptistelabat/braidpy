@@ -69,7 +69,7 @@ def test_a_package_under_the_group_s_old_name_is_read_and_warned_of(monkeypatch)
 
     monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
     with pytest.warns(DeprecationWarning, match=GROUP):
-        merged = extended("machine_catalog", {"ours": Entry("Our braid", lambda: None)})
+        merged = extended("machines", {"ours": Entry("Our braid", lambda: None)})
     assert list(merged) == ["ours", "theirs"]
 
 
@@ -89,3 +89,30 @@ def test_a_catalog_s_old_path_still_answers_with_a_warning(old, new):
     with pytest.warns(DeprecationWarning, match=new):
         moved = getattr(old_module, name)
     assert moved is getattr(importlib.import_module(new), name)
+
+
+@pytest.mark.parametrize("group", ["braidpy.catalogs", "braidpy.catalogues"])
+def test_a_package_under_a_catalog_s_old_name_is_read_and_warned_of(monkeypatch, group):
+    """A package adding to the machines as machine_catalog, the module's
+    name before braidpy.catalogs: its machines are added all the same, with
+    a warning to name them machines."""
+    import importlib.metadata
+
+    from braidpy.catalogs.entry import Entry, extended
+
+    added = {"theirs": Entry("Their machine", lambda: None)}
+
+    class Point:
+        value = "their_package:MACHINES"
+
+        @staticmethod
+        def load():
+            return added
+
+    def entry_points(group: str, name: str, theirs: str = group):
+        return [Point()] if (group, name) == (theirs, "machine_catalog") else []
+
+    monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
+    with pytest.warns(DeprecationWarning, match="braidpy.catalogs machines"):
+        merged = extended("machines", {"ours": Entry("Our machine", lambda: None)})
+    assert list(merged) == ["ours", "theirs"]

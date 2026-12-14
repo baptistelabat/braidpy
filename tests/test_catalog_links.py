@@ -8,12 +8,10 @@ from urllib.parse import urlparse
 
 import pytest
 
-from braidpy import (
-    braid_catalog,
-    machine_catalog,
-    mobidai_catalog,
-    solid_sinnets_catalog,
-)
+from braidpy.catalogs import braids as braid_catalog
+from braidpy.catalogs import machines as machine_catalog
+from braidpy.catalogs import mobidai as mobidai_catalog
+from braidpy.catalogs import solid_sinnets as solid_sinnets_catalog
 from braidpy.catalogs.entry import KINDS, Link, ashley
 
 CATALOGS = [

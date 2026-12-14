@@ -246,7 +246,7 @@ It comes in two kinds, as RWTH Aachen's Institut für Textiltechnik built it:
 Both are a {class}`~braidpy.horn_gear.jacquard.ProgrammedMachine`, as the
 lace machine now is: a step is the gears and rotors turning, each a slot
 either way. `HexagonalMachine(radius, program, switches)` makes one, and
-`machine_catalog.HEXAGONAL` lists the examples, seven gears each:
+`catalogs.machines.HEXAGONAL` lists the examples, seven gears each:
 `examples/demo_hexagonal.py` runs the same programmes on 19 and 37 gears. They
 show the machines working, not braids worth their size.
 

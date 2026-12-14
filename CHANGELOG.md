@@ -230,7 +230,9 @@ given, a field's help behind a ?.
   - the catalogues are one package, `braidpy.catalogs`: `catalog` is
     `catalogs.entry`, and `braid_catalog`, `machine_catalog`,
     `mobidai_catalog` and `solid_sinnets_catalog` are `catalogs.braids`,
-    `catalogs.machines`, `catalogs.mobidai` and `catalogs.solid_sinnets`.
+    `catalogs.machines`, `catalogs.mobidai` and `catalogs.solid_sinnets`;
+    a package adds to a catalogue under its new name, as `machines`
+    (`machine_catalog` is still read, with a warning).
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:
@@ -271,8 +273,8 @@ given, a field's help behind a ?.
   settled on a marudai, came out shorter than it is wide now comes with
   cycles of its own, enough to be half as long again as wide (twelve at
   most for a sinnet or a shape). They are kept with the braids
-  (`catalog.Entry.cycles`, `solid_sinnets_catalog.CYCLES`,
-  `mobidai_catalog.CYCLES`, a shape example's `cycles`), offered to the page
+  (`catalogs.entry.Entry.cycles`, `catalogs.solid_sinnets.CYCLES`,
+  `catalogs.mobidai.CYCLES`, a shape example's `cycles`), offered to the page
   as the braid's own default, and the front page's pictures show them so.
   Cycles given in a link are made as asked.
 - Braid Studio is built faster. A pull request builds and tries the page

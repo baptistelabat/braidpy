@@ -120,7 +120,7 @@ CATALOG: dict[str, Entry[BraidingMachine]] = {
     ),
 }
 # Then the braids installed packages add (braidpy.catalogs.entry.extended).
-CATALOG = extended("machine_catalog", CATALOG)
+CATALOG = extended("machines", CATALOG)
 
 
 @dataclass(frozen=True)

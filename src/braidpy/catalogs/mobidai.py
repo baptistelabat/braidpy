@@ -3,8 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """
-mobidai_catalog.py
-==================
+braidpy.catalogs.mobidai
+========================
 
 Kumihimo braids transcribed from *Bracelets Kumihimo, technique des bracelets
 japonais* by Agnès Delage-Calvet, and braids shared by Richard Buenger in the
@@ -404,7 +404,7 @@ CATALOG: dict[str, Entry[CatalogedMobidai]] = {
     "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI, "UNERI_MARU_GENJI"),
 }
 # Then the braids installed packages add (braidpy.catalogs.entry.extended).
-CATALOG = extended("mobidai_catalog", CATALOG)
+CATALOG = extended("mobidai", CATALOG)
 
 
 # The classes' names as 0.3.0 shipped them, kept working.

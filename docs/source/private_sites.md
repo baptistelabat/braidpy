@@ -40,14 +40,15 @@ in the pages and the build, the files both sides change most.
    `build.py --profile` fills the pages with another (see below).
 2. **Catalogues from outside** — done. The machines, disk braids and
    sinnets the studio offers come from braidpy's catalogues
-   (`machine_catalog`, `mobidai_catalog`, `solid_sinnets_catalog`), each
+   (`catalogs.machines`, `catalogs.mobidai`, `catalogs.solid_sinnets`), each
    extended with what installed packages add to it
    ({func}`~braidpy.catalogs.entry.extended`): a package of the site's own names,
    by [entry points](https://packaging.python.org/en/latest/specifications/entry-points/)
-   in the group `braidpy.catalogs` (`braidpy.catalogues`, its name before,
-   still read for now, with a warning), a dict of
-   {class}`~braidpy.catalogs.entry.Entry` to add to a catalogue, by its module
-   name. The profile's `packages` name the site's packages, and the build
+   in the group `braidpy.catalogs`, a dict of
+   {class}`~braidpy.catalogs.entry.Entry` to add to a catalogue, named as its
+   module in `braidpy.catalogs` (`machines`, `mobidai`, `solid_sinnets`).
+   The group's name before, `braidpy.catalogues`, and a catalogue's name
+   before, as `machine_catalog`, are still read for now, with a warning. The profile's `packages` name the site's packages, and the build
    runs braidpy with them, so that the page, the braids made with the site
    and the catalogue of braids by topology all have their braids, and puts
    each package's wheel beside braidpy's (`wheels/manifest.json`), for
@@ -113,7 +114,7 @@ name = "designer-braids"
 version = "0.1"
 
 [project.entry-points."braidpy.catalogs"]
-machine_catalog = "designer_braids:MACHINES"
+machines = "designer_braids:MACHINES"
 ```
 
 ```python

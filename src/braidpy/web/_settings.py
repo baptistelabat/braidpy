@@ -310,7 +310,7 @@ class Shape:
     # of one braid (braidpy.topology_catalog).
     defining = (grid, shape, size, height, cells, order, turned, extra, corners)
     # Braids made so, offered as they come, each as it is described,
-    # after the book's that a shape draws (solid_sinnets_catalog.DRAWN).
+    # after the book's that a shape draws (catalogs.solid_sinnets.DRAWN).
     examples: ClassVar[list[dict[str, Default]]] = [
         {
             "title": "Hexagon, 3 lines a side",
