@@ -20,15 +20,15 @@ import matplotlib.pyplot as plt
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.braid_diagram import (
+from braidpy.parametric_strand import LINEAR, SMOOTHSTEP, strand_paths
+from braidpy.utils import terminal_colors
+from braidpy.visualization.diagram import (
     DIAGRAM_COLORS,
     diagram_segments,
     draw_diagram,
     sample_period,
     strand_color,
 )
-from braidpy.parametric_strand import LINEAR, SMOOTHSTEP, strand_paths
-from braidpy.utils import terminal_colors
 
 # ── Colour: the reason the diagram is drawn here at all ───────────────────────
 
@@ -138,7 +138,7 @@ def test_the_old_plot_still_draws_and_returns_the_braid_for_a_release():
     """Braid.plot is draw_diagram now: the method answers for a release,
     warning, and gives back the braid as it did, so calls chain."""
     braid = Braid([1, -2], n_strands=3)
-    with pytest.warns(DeprecationWarning, match="braid_diagram.draw_diagram"):
+    with pytest.warns(DeprecationWarning, match="visualization.diagram.draw_diagram"):
         assert braid.plot() is braid
     plt.close("all")
 

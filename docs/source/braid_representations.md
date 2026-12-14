@@ -63,7 +63,7 @@ steps, `braid.format(layered=True)` writes them, and
 reads `format()`'s own `σ₁σ₂⁻¹` too).
 
 ```python
-from braidpy.braid_diagram import draw_diagram
+from braidpy.visualization.diagram import draw_diagram
 
 b = Braid([1, 3, 2, 3, 1, -2, 4], n_strands=5)
 b.layers()  # [(1, 3), (2,), (1, 3), (-2, 4)]

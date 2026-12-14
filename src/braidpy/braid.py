@@ -1124,7 +1124,9 @@ class Braid:
     to_parametric_strands = moved_method(
         "Braid.to_parametric_strands", "braidpy.parametric_strand.parametric_strands"
     )
-    plot = moved_method("Braid.plot", "braidpy.braid_diagram.draw_diagram", chain=True)
+    plot = moved_method(
+        "Braid.plot", "braidpy.visualization.diagram.draw_diagram", chain=True
+    )
 
     def draw(self) -> "Braid":
         """Draw the braid in the terminal with arrows.

@@ -228,7 +228,7 @@ def _timeline(
         ring: For a disk, the strands round the ring the braid was laid
             from: the braid then hangs from the disk turned so each strand
             at the fell is nearest its carrier — see
-            :meth:`~braidpy.disk_animation.BraidGrowth.turn_at` — and how
+            :meth:`~braidpy.visualization.disk_animation.BraidGrowth.turn_at` — and how
             far it is turned is given at each instant, as ``turn``.
         tracks: For a machine, its tracks, each a colour and its points
             (:func:`braidpy.web.machines.tracks`), in the trajectories'

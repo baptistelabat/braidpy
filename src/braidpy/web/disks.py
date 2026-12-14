@@ -107,7 +107,7 @@ def _disk_in_step(
 ):
     """A disk's braid, laid round a ring with its rows made in the order
     the disk makes their crossings — as the side view of
-    :class:`~braidpy.disk_animation.BraidGrowth` does — so the page can show
+    :class:`~braidpy.visualization.disk_animation.BraidGrowth` does — so the page can show
     the disk and the braid in step.
 
     A core goes down the disk's middle, as kumihimo braids round one: it

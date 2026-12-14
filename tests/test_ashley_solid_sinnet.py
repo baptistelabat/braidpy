@@ -238,7 +238,7 @@ def test_the_mobidai_pattern_makes_the_same_braid(name):
 
 def test_a_sinnet_is_animated_strand_by_strand():
     from braidpy.catalogs.solid_sinnets import abok_3042
-    from braidpy.disk_animation import animate_sinnet
+    from braidpy.visualization.disk_animation import animate_sinnet
 
     fig = animate_sinnet(abok_3042, samples_per_step=2, side_view=True)
     labels = [s.label for s in fig.layout.sliders[0].steps if s.label]
@@ -276,16 +276,20 @@ def test_3057_and_3058_differ_only_in_the_way_round_not_in_the_braid():
 
 
 def test_the_animate_methods_moved_to_the_drawing_still_answer():
-    """Drawn by braidpy.disk_animation, above them among braidpy's areas:
+    """Drawn by braidpy.visualization.disk_animation, above them among braidpy's areas:
     the old methods answer for a release, warning, with the same figure."""
     from braidpy.catalogs.solid_sinnets import abok_3042
-    from braidpy.disk_animation import animate_kumihimo, animate_sinnet
     from braidpy.kumihimo import Kumihimo
+    from braidpy.visualization.disk_animation import animate_kumihimo, animate_sinnet
 
-    with pytest.warns(DeprecationWarning, match="disk_animation.animate_sinnet"):
+    with pytest.warns(
+        DeprecationWarning, match="visualization.disk_animation.animate_sinnet"
+    ):
         old = abok_3042.animate(samples_per_step=2)
     assert len(old.frames) == len(animate_sinnet(abok_3042, samples_per_step=2).frames)
     kumihimo = Kumihimo(8).move("SR")
-    with pytest.warns(DeprecationWarning, match="disk_animation.animate_kumihimo"):
+    with pytest.warns(
+        DeprecationWarning, match="visualization.disk_animation.animate_kumihimo"
+    ):
         old = kumihimo.animate(samples_per_step=2)
     assert len(old.frames) == len(animate_kumihimo(kumihimo, samples_per_step=2).frames)

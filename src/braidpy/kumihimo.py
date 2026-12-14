@@ -228,9 +228,9 @@ class Kumihimo:
         plt.tight_layout()
         plt.show()
 
-    # Drawn by braidpy.disk_animation, above it among braidpy's areas.
+    # Drawn by braidpy.visualization.disk_animation, above it among braidpy's areas.
     animate = moved_method(
-        "Kumihimo.animate", "braidpy.disk_animation.animate_kumihimo"
+        "Kumihimo.animate", "braidpy.visualization.disk_animation.animate_kumihimo"
     )
 
     # ----------------------------------------------------------------------

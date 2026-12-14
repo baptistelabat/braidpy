@@ -16,11 +16,6 @@ import sys
 sys.path.insert(0, "src")
 
 from braidpy.ashley_solid_sinnet import strand_colors
-from braidpy.disk_animation import (
-    animate_kumihimo,
-    animate_mobidai,
-    animate_sinnet,
-)
 from braidpy.horn_gear import (
     BraidingMachine,
     animate,
@@ -52,6 +47,11 @@ from braidpy.take_off import (
     mobidai_braid,
 )
 from braidpy.take_off import visualize_yarns as visualize_yarns_from
+from braidpy.visualization.disk_animation import (
+    animate_kumihimo,
+    animate_mobidai,
+    animate_sinnet,
+)
 
 
 def lace_program(n_gears, steps=8, hold=6):

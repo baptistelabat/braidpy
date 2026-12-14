@@ -149,7 +149,7 @@ def moved_method(old: str, new: str, chain: bool = False) -> Callable:
     Args:
         old: The method's old name, as ``Kumihimo.animate``.
         new: The function, by its full name, as
-            ``braidpy.disk_animation.animate_kumihimo``.
+            ``braidpy.visualization.disk_animation.animate_kumihimo``.
         chain: Whether the method gave back its object, to chain calls, as
             the old method did, whatever the function gives.
 

@@ -112,7 +112,7 @@ result = b * b.inverse()
 result.draw()
 
 # Plot the resulting braid.
-from braidpy.braid_diagram import draw_diagram
+from braidpy.visualization.diagram import draw_diagram
 
 draw_diagram(result)
 
@@ -180,7 +180,7 @@ takes the earliest strand of a space over every strand it passes to another
 space.
 
 ```python
-from braidpy.disk_animation import animate_sinnet
+from braidpy.visualization.disk_animation import animate_sinnet
 from braidpy.catalogs.solid_sinnets import abok_3042
 
 abok_3042.braid()  # the braid word one cycle makes

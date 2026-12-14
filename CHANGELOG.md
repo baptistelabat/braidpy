@@ -213,11 +213,11 @@ given, a field's help behind a ?.
   listed in `pyproject.toml` and checked by `make layers` in CI. What was
   in the wrong area moved, its old name still answering, with a
   `DeprecationWarning`, for this release and the next:
-  - drawing a braid is `braid_diagram.draw_diagram(braid)`, its strands as
+  - drawing a braid is `visualization.diagram.draw_diagram(braid)`, its strands as
     curves `parametric_strand.parametric_strands(braid)`: `Braid.plot` and
     `Braid.to_parametric_strands` go (`Braid.draw`, in the console, stays);
   - a kumihimo or a sinnet is animated by
-    `disk_animation.animate_kumihimo` and `animate_sinnet`, as a mobidai
+    `visualization.disk_animation.animate_kumihimo` and `animate_sinnet`, as a mobidai
     already was: `Kumihimo.animate` and `AshleySolidSinnet.animate` go;
   - the shapes of a laid rope and a braided tube (`lay_radius`,
     `rope_helices`, `tubular_braid`, `tubular_braid_radius` and their kin)
@@ -232,7 +232,10 @@ given, a field's help behind a ?.
     `mobidai_catalog` and `solid_sinnets_catalog` are `catalogs.braids`,
     `catalogs.machines`, `catalogs.mobidai` and `catalogs.solid_sinnets`;
     a package adds to a catalogue under its new name, as `machines`
-    (`machine_catalog` is still read, with a warning).
+    (`machine_catalog` is still read, with a warning);
+  - drawing braids is one package too, `braidpy.visualization`:
+    `braid_diagram` is `visualization.diagram`, `disk_animation`
+    `visualization.disk_animation`.
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:
