@@ -13,6 +13,8 @@
   --stage: #eeece7;
   --field: #faf9f7;
   --error: #b3261e;
+  --turn-even: #2e7d32;
+  --turn-odd: #d32f2f;
   color-scheme: light;
 }
 
@@ -28,6 +30,8 @@
     --stage: #101012;
     --field: #232327;
     --error: #ff8a80;
+    --turn-even: #81c784;
+    --turn-odd: #e57373;
     color-scheme: dark;
   }
 }
@@ -43,6 +47,8 @@
   --stage: #101012;
   --field: #232327;
   --error: #ff8a80;
+  --turn-even: #81c784;
+  --turn-odd: #e57373;
   color-scheme: dark;
 }
 

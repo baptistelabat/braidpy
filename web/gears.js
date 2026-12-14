@@ -23,6 +23,7 @@ import {
   split,
   spots,
   touching,
+  turned,
 } from "./gearmodel.js";
 import { machineShapes, ownGearsName } from "./machine.js";
 
@@ -166,6 +167,14 @@ export function attachGears(holder) {
     const line = style.getPropertyValue("--line").trim();
     const muted = style.getPropertyValue("--muted").trim();
     const accent = style.getPropertyValue("--accent").trim() || muted;
+    const error = style.getPropertyValue("--error").trim() || accent;
+    // The two ways of turning: gears that mesh turn opposite ways, so a
+    // gear is green or red as it turns, its name with it.
+    const turns = [
+      style.getPropertyValue("--turn-even").trim() || "#2e7d32",
+      style.getPropertyValue("--turn-odd").trim() || "#d32f2f",
+    ];
+    const turn = turned(model);
     drawing.replaceChildren();
     const r = Math.sqrt(nSlots());
     const ghosts = snap.checked ? spots(model, r) : [];
@@ -187,15 +196,21 @@ export function attachGears(holder) {
     const stroke = UNIT * STROKE;
     // Where a gear could go, snapped: a small cross, the gear it would be
     // dashed round it while the pointer is over it; a click puts one there.
+    // The cross is the color of the turn a gear there would join — the
+    // turn of the gears it would mesh — and the error's red where it would
+    // mesh gears of both turns, a ring of an odd number, that cannot turn.
     for (const p of ghosts) {
       const spot = svg("g");
       spot.style.cursor = "copy";
+      const met = model.axles.filter((a) => touching(a, { x: p.x, y: p.y, slots: nSlots(), parts: ["?"] }));
+      const ways = new Set(met.map((a) => turn.get(a)));
+      const color = ways.size > 1 ? error : ways.size ? turns[[...ways][0]] : muted;
       const outline = svg("circle", {
         cx: p.x,
         cy: flip(p.y),
         r,
         fill: "transparent",
-        stroke: muted,
+        stroke: color,
         "stroke-width": stroke,
         "stroke-dasharray": `${UNIT * DASH}`,
         visibility: "hidden",
@@ -205,12 +220,12 @@ export function attachGears(holder) {
       const target = svg("circle", { cx: p.x, cy: flip(p.y), r: arm * SPOT_REACH, fill: "transparent" });
       const cross = svg("path", {
         d: `M ${p.x - arm} ${flip(p.y)} h ${2 * arm} M ${p.x} ${flip(p.y) - arm} v ${2 * arm}`,
-        stroke: muted,
+        stroke: color,
         "stroke-width": stroke,
       });
       cross.style.pointerEvents = "none";
       const title = svg("title");
-      title.textContent = "Click to put a gear here";
+      title.textContent = ways.size > 1 ? "No gear turns here: it would close a ring of an odd number." : "Click to put a gear here";
       target.append(title);
       spot.append(outline, target, cross);
       spot.addEventListener("pointerenter", () => outline.setAttribute("visibility", "visible"));
@@ -258,13 +273,14 @@ export function attachGears(holder) {
     // neighbours, and a gear under one is still to be seen and hit.
     for (const axle of [...model.axles].sort((a, b) => (a === chosen) - (b === chosen))) {
       const group = svg("g");
+      const color = axle === chosen ? accent : turns[turn.get(axle) || 0];
       const circle = svg("circle", {
         cx: axle.x,
         cy: flip(axle.y),
         r: radius(axle),
         fill: axle === chosen ? accent : "transparent",
         "fill-opacity": axle === chosen ? CHOSEN_TINT : 0,
-        stroke: axle === chosen ? accent : muted,
+        stroke: color,
         "stroke-width": axle === chosen ? 3 * stroke : stroke,
       });
       circle.style.cursor = "grab";
@@ -282,7 +298,7 @@ export function attachGears(holder) {
         "text-anchor": "middle",
         "dominant-baseline": "middle",
         "font-size": UNIT * LABEL,
-        fill: muted,
+        fill: color,
       });
       label.textContent =
         axle.parts.join("+") + (axle.slots === nSlots() ? "" : `:${axle.slots}`);
