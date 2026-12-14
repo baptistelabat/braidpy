@@ -383,6 +383,19 @@ def _beside(grid: str, cells: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
     return sorted(cell for cell in near - taken if sides(cell) & edges)
 
 
+def _clickable(grid: str, cells: list[tuple[int, ...]], cell: tuple[int, ...]) -> bool:
+    """Whether the shape is still one, its cells meeting by their sides,
+    with this cell taken off it or added."""
+    from braidpy.making.ashley import grid_outline
+
+    toggled = set(cells) ^ {cell}
+    try:
+        grid_outline(grid, sorted(toggled))
+    except ValueError:
+        return False
+    return True
+
+
 def _from_shape(spec: Spec) -> Result:
     """A sinnet from the shape it is to take, as Ashley draws it
     (:func:`braidpy.making.ashley.sinnet_from_shape`), drawn as he draws
@@ -498,6 +511,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
                 "name": _cell_text(grid, cell),
                 "points": [list(p) for p in cell_outline(grid, cell)],
                 "in": taken,
+                "clickable": _clickable(grid, cells, cell),
             }
             for taken, group in (
                 (True, sorted(set(cells))),

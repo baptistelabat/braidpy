@@ -290,7 +290,7 @@
 "Click to turn track {#} the other way" = "Cliquez pour inverser le parcours {}"
 "What a click does" = "Ce que fait un clic"
 "Track plan" = "Plan des parcours"
-"Click a cell of the shape to take it off." = "Cliquez une cellule de la forme pour l'enlever."
+"Click a cell of the shape to take it off, if the rest stays in one piece." = "Cliquez une cellule de la forme pour l'enlever, si le reste tient d'un seul morceau."
 "Click a cell drawn thin beside the shape to add it." = "Cliquez une cellule tracée fin à côté de la forme pour l'ajouter."
 "Click a curved arrow to turn its track the other way." = "Cliquez une flèche courbe pour inverser son parcours."
 "Click a bobbin to take its strand off." = "Cliquez une bobine pour retirer son brin."
@@ -313,6 +313,7 @@
 "Made, the shape is drawn here." = "Une fois faite, la forme est dessinée ici."
 "Click to take this cell off" = "Cliquez pour enlever cette cellule"
 "Click to add this cell" = "Cliquez pour ajouter cette cellule"
+"Taken off, this cell would leave the shape in pieces" = "Enlevée, cette cellule laisserait la forme en morceaux"
 "{#} tracks, {#} spaces, {#} strands." = "{} parcours, {} espaces, {} brins."
 "{#} track, {#} spaces, {#} strands." = "{} parcours, {} espaces, {} brins."
 

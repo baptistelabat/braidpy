@@ -451,7 +451,7 @@ const CELL_OPACITY = 0.12;
 const BESIDE_WIDTH_PX = 1;
 // What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
-  "Click a cell of the shape to take it off.",
+  "Click a cell of the shape to take it off, if the rest stays in one piece.",
   "Click a cell drawn thin beside the shape to add it.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
@@ -798,7 +798,10 @@ export function attachShape(holder) {
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
     const [low, high] = [Math.min(...ys) - SHAPE_MARGIN, Math.max(...ys) + SHAPE_MARGIN];
     drawing.setAttribute("viewBox", `${left} ${-high} ${right - left} ${high - low}`);
-    for (const cell of shape.cells) {
+    // A cell beside that can't be added, the shape then meeting itself at a
+    // point only, is not drawn; one of the shape's that can't be taken off
+    // is, but takes no click.
+    for (const cell of shape.cells.filter((c) => c.in || c.clickable)) {
       const area = svg("polygon", {
         points: cell.points.map((p) => flip(p).join(",")).join(" "),
         fill: cell.in ? "currentColor" : "transparent",
@@ -807,13 +810,17 @@ export function attachShape(holder) {
         "stroke-opacity": cell.in ? CELL_OPACITY : OUTLINE_OPACITY,
         "stroke-width": cell.in ? RIM_WIDTH / 2 : 0,
       });
+      const title = svg("title");
+      area.append(title);
+      drawing.append(area);
+      if (!cell.clickable) {
+        title.textContent = "Taken off, this cell would leave the shape in pieces";
+        continue;
+      }
+      title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
       area.classList.add("shape-cell");
       area.style.cursor = "pointer";
-      const title = svg("title");
-      title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
-      area.append(title);
       area.addEventListener("click", () => reshape(cell, shape));
-      drawing.append(area);
     }
     for (const loop of [shape.outline, ...(shape.holes || [])]) {
       drawing.append(
@@ -875,7 +882,7 @@ export function attachShape(holder) {
     }
     // The cells beside the shape, that a click adds, over the tracks, which
     // would hide them: their rims only, a click going through to the cell.
-    for (const cell of shape.cells.filter((c) => !c.in)) {
+    for (const cell of shape.cells.filter((c) => !c.in && c.clickable)) {
       drawing.append(
         svg("polygon", {
           points: cell.points.map((p) => flip(p).join(",")).join(" "),

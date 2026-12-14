@@ -374,6 +374,33 @@ def test_a_shape_s_cells_are_its_own():
     assert len(drawn["outline"]) == 6
 
 
+def test_a_shape_s_cell_is_clickable_only_if_the_shape_stays_one():
+    """A cell a click would take off, or add, leaving cells that meet at a
+    point only is not offered: in a triangle, its middle cells pointing
+    down; each other cell is, and toggling it makes a shape."""
+    from braidpy.web import shape_drawing
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    cells = shape_drawing(spec)["cells"]
+    taken = [c["name"] for c in cells if c["in"]]
+    assert sorted(c["name"] for c in cells if not c["clickable"]) == [
+        "0,0v",
+        "0,1v",
+        "1,0v",
+    ]
+    for cell in cells:
+        now = (
+            [n for n in taken if n != cell["name"]]
+            if cell["in"]
+            else [*taken, cell["name"]]
+        )
+        if cell["clickable"]:
+            shape_drawing({**spec, "cells": " ".join(now)})
+        else:
+            with pytest.raises(ValueError, match="point only"):
+                shape_drawing({**spec, "cells": " ".join(now)})
+
+
 def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
     """A catalogued sinnet short for its width comes with cycles of its own,
     enough to be longer than wide, offered with it to the page; asked for
