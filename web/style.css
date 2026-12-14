@@ -282,6 +282,19 @@ button:focus-visible {
   display: none;
 }
 
+/* A shape's tracks, each a pair of buttons in its colour: as made, reversed. */
+.track-way {
+  display: inline-flex;
+}
+
+.track-way button {
+  border-width: 2px;
+}
+
+.track-way button + button {
+  margin-left: -2px;
+}
+
 .examples {
   display: flex;
   flex-wrap: wrap;

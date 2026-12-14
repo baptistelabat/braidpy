@@ -397,11 +397,13 @@ The studio has a form and a 3D view.
   outside of each of its spaces, a loop, and each bobbin waits on its
   space's turn; the buttons under the drawing make the moves a step at a
   time, or play them round after round, each bobbin going smoothly along
-  its track. As the list above the
-  drawing says, clicking a track makes its moves the other way round;
-  clicking a space gives it a strand more from the start, shift-clicking
-  takes one off; clicking a cell adds it to the shape, or takes it off, the
-  cells then listed in **Cells**, the shape's own. **At each corner** adds
+  its track. The **+** and **−** beside
+  a space's number give it a strand more from the start, or take one given
+  off; under the drawing, a pair of buttons in each track's colour makes
+  its moves as made (**→**) or the other way round (**←**). As the list above
+  the drawing says, clicking a track reverses it too, and clicking a cell
+  adds it to the shape, or takes it off, the cells then listed in
+  **Cells**, the shape's own. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

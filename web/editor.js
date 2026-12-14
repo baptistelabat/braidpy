@@ -15,6 +15,14 @@ function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
 }
 
+// Writing that reads on hue(i, n): dark on the light hues, yellow to cyan,
+// light on the dark ones, red, blue and violet.
+const LIGHT_HUES = [45, 200];
+function inkOn(i, n) {
+  const h = (360 * i) / Math.max(n, 1);
+  return h >= LIGHT_HUES[0] && h <= LIGHT_HUES[1] ? "#000" : "#fff";
+}
+
 function pairs(text) {
   return spans(text).map(({ move }) => move);
 }
@@ -441,13 +449,21 @@ const NUMBER_OUT = 0.3;
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
 // What a click on a shape's drawing does.
+// A space's strands are given and taken by its − and + beside its number,
+// each track's way by the buttons in its colour under the drawing.
 const CLICKS = [
   ["tracks", "Click a track to reverse the way its strands move"],
-  ["strands", "Click a space for a strand more, shift-click for one less"],
   ["shape", "Click a cell to add it or take it off"],
 ];
-// A space's number's size, in spacings.
+// A space's number's size, in spacings; its − and + as far either side
+// of it, each a button of so much radius, faint when it does nothing.
 const NUMBER_SIZE = 0.32;
+const PLUS_GAP = 0.34;
+const PLUS_RADIUS = 0.13;
+const PLUS_FAINT = 0.3;
+// How far the rim must lean sideways, as a share, for − and + to stand left
+// and right of a number rather than below and above it.
+const SIDEWAYS = 0.5;
 
 // Where segments a–b and c–d cross, or null.
 function meet(a, b, c, d) {
@@ -636,7 +652,10 @@ export function attachShape(holder) {
   const { first, back, forward, reading, stepper } = steps();
   const play = button("▶ Play", "Make the moves, round after round");
   stepper.insertBefore(play, reading);
-  box.append(mode, drawing, stepper, help);
+  // Each track's way, as made or reversed, a pair of buttons in its colour.
+  const ways = document.createElement("div");
+  ways.className = "examples track-ways";
+  box.append(mode, drawing, ways, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
@@ -826,19 +845,18 @@ export function attachShape(holder) {
     shape.spaces.forEach((point, k) => {
       const [x, y] = flip(point);
       const strands = shape.counts[k];
-      const group = svg("g", clicking === "strands" ? { cursor: "pointer" } : { "pointer-events": "none" });
+      const group = svg("g", { "pointer-events": "none" });
       const title = svg("title");
-      title.textContent = `Space ${k + 1}: ${strands} strand${strands === 1 ? "" : "s"}; click for one more, shift-click for one less`;
-      // No circle drawn: its bobbins show the space, as on a track plan.
-      // Unseen, it takes a click.
-      group.append(title, svg("circle", { cx: x, cy: y, r: radius, fill: "transparent" }));
+      title.textContent = `Space ${k + 1}: ${strands} strand${strands === 1 ? "" : "s"}`;
+      group.append(title);
       // Outside the figure, beyond the space's turn and its arrow.
       const way = turnOf(shape, k);
       const out = way?.away ?? [0, 1];
       const shift = (way ? way.arrow : radius) + NUMBER_OUT;
+      const [nx, ny] = [x + out[0] * shift, y + out[1] * shift];
       const number = svg("text", {
-        x: x + out[0] * shift,
-        y: y + out[1] * shift,
+        x: nx,
+        y: ny,
         "font-size": NUMBER_SIZE,
         "text-anchor": "middle",
         "dominant-baseline": "central",
@@ -846,8 +864,47 @@ export function attachShape(holder) {
       });
       number.textContent = String(k + 1);
       group.append(number);
-      if (clicking === "strands") group.addEventListener("click", (event) => give(k + 1, !event.shiftKey));
       drawing.append(group);
+      // Its − and +, either side of its number, along the rim: − only takes
+      // off a strand given here, the shape's own staying.
+      const given = listed(extra).includes(k + 1);
+      // − to the left of the number, or below it where the rim runs up and
+      // down, + the other side: the same way round at every space.
+      let along = [-out[1], out[0]];
+      if (Math.abs(along[0]) > SIDEWAYS ? along[0] < 0 : along[1] > 0) along = [-along[0], -along[1]];
+      for (const [sign, text, more] of [
+        [-1, "−", false],
+        [1, "+", true],
+      ]) {
+        const [bx, by] = [nx + along[0] * PLUS_GAP * sign, ny + along[1] * PLUS_GAP * sign];
+        const works = more || given;
+        const plus = svg("g", works ? { cursor: "pointer" } : { "pointer-events": "none", opacity: PLUS_FAINT });
+        const tip = svg("title");
+        tip.textContent = more ? `A strand more in space ${k + 1}` : `A strand less in space ${k + 1}`;
+        const label = svg("text", {
+          x: bx,
+          y: by,
+          "font-size": NUMBER_SIZE,
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          fill: "currentColor",
+        });
+        label.textContent = text;
+        plus.append(
+          tip,
+          svg("circle", {
+            cx: bx,
+            cy: by,
+            r: PLUS_RADIUS,
+            style: "fill: var(--panel)",
+            stroke: "currentColor",
+            "stroke-width": RIM_WIDTH / 2,
+          }),
+          label,
+        );
+        if (works) plus.addEventListener("click", () => give(k + 1, more));
+        drawing.append(plus);
+      }
     });
     // Over the spaces, the way each track turns there, as the cover of
     // Claudia Wollny's book draws it: a curved arrow round the space,
@@ -896,6 +953,28 @@ export function attachShape(holder) {
       );
       drawing.append(group);
     });
+    // Each track's way: as made, or reversed, the one it goes filled in.
+    const reversed = listed(turned);
+    ways.replaceChildren();
+    for (let track = 1; track <= shape.tracks; track++) {
+      const color = hue(track - 1, shape.tracks);
+      const pair = document.createElement("span");
+      pair.className = "track-way";
+      for (const [back, text, title] of [
+        [false, "→", `Track ${track} as made`],
+        [true, "←", `Track ${track} reversed`],
+      ]) {
+        const choice = button(text, title);
+        const chosen = reversed.includes(track) === back;
+        choice.setAttribute("aria-pressed", String(chosen));
+        choice.style.borderColor = color;
+        choice.style.background = chosen ? color : "transparent";
+        choice.style.color = chosen ? inkOn(track - 1, shape.tracks) : "inherit";
+        if (!chosen) choice.addEventListener("click", () => toggle(track));
+        pair.append(choice);
+      }
+      ways.append(pair);
+    }
     beads = beadsOn(shape, drawing, radius, (text) => (reading.textContent = text));
     beads(shownAt);
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
