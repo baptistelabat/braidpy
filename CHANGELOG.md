@@ -204,6 +204,18 @@ given, a field's help behind a ?.
   hosted one, a registry's runner. `braidpy-mcp` alone serves them over
   stdio, as before. A test drives the server as a client does
   (`tests/test_mcp_server.py`).
+- Thirty-three kumihimo disk patterns of mojikou.sakura.ne.jp join the disk
+  braids' catalogue, Braid Studio's among them: from yatsuse and Yedo
+  yatsu gumi to 24-Yoshiwara tsunagi and 28-mitake, read from the
+  patterns' file (`catalogs/data/kumihimo_disk_patterns.csv`,
+  `catalogs.mobidai.mojikou`). Those that run on a disk as the file gives
+  them are offered: their threads' slots given, each cycle of moves made
+  into empty slots and coming round to where it began, or turned round
+  the disk as a kongo spiral's. 16-kongo's Z and S spirals and 28-kongo
+  inazuma have their threads' slots worked out from their moves: in
+  pairs, not every other slot swapped as the file had them, the S
+  spiral's lost move restored. Those the file leaves to their diagrams
+  wait.
 
 ### Changed
 
