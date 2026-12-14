@@ -5,8 +5,9 @@
 """A catalogue of remarkable braids, as words."""
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Optional
 
 import braidpy.braid
 from braidpy import Braid
@@ -14,6 +15,9 @@ from braidpy.artin_generators import a
 from braidpy.braid import slide_strand, weave_strand
 from braidpy.catalog import Entry, Link, ashley
 from braidpy.utils import StrictlyPositiveInt
+
+if TYPE_CHECKING:
+    from braidpy.similarity import Match
 
 """
 In flat braid all the strands follow the same track
@@ -850,3 +854,30 @@ def word_examples() -> list[dict[str, Any]]:
 from braidpy._renamed import renamed_globals
 
 __getattr__ = renamed_globals(__name__, {"CATALOGUE": "CATALOG"})
+
+
+def catalog_braids() -> dict[str, Braid]:
+    """The braids of the catalogue, by name."""
+    return {name: entry.make() for name, entry in CATALOG.items()}
+
+
+def similar(
+    braid: Braid,
+    candidates: Optional[Mapping[str, Braid]] = None,
+    count: int = 5,
+) -> "list[Match]":
+    """The braids most like this one, nearest first
+    (:func:`braidpy.similarity.nearest`).
+
+    Args:
+        braid: The braid — your own, say.
+        candidates: The braids to look among, by name; by default the
+            catalogue's.
+        count: How many to give.
+
+    Returns:
+        Up to ``count`` matches, nearest first.
+    """
+    from braidpy.similarity import nearest
+
+    return nearest(braid, catalog_braids() if candidates is None else candidates, count)

@@ -123,11 +123,9 @@ ignore_imports = [
     "braidpy.ashley_solid_sinnet -> braidpy.disk_animation",
     "braidpy.braid -> braidpy.braid_diagram",
     "braidpy.braid -> braidpy.parametric_strand",
-    "braidpy.cabling -> braidpy.braid_catalog",
     "braidpy.kumihimo -> braidpy.disk_animation",
     "braidpy.one_track -> braidpy.parametric_braid",
     "braidpy.one_track -> braidpy.parametric_strand",
-    "braidpy.similarity -> braidpy.braid_catalog",
     "braidpy.take_off.sources -> braidpy.mobidai",
 ]
 # An exception no longer needed is reported, to be taken out.

@@ -15,7 +15,7 @@ mistake before:
 | Lay a word as curves or points, read a word back | `parametric_strand` (`strand_paths`, `sample_strands`, `SampledStrand`), `symmetric_braid.braid_word` |
 | Linking numbers, from a word or from yarns | `linking` |
 | Alexander polynomial, Burau matrix | `properties`, `braid.reduced_burau_generator` |
-| Compare braids, find similar ones | `similarity` |
+| Compare braids, find similar ones | `similarity`; among the catalogue's, `braid_catalog.similar` |
 | Braids by topology, and every way of making each | `topology_catalog` |
 | A braid as neighbours swapping places round a ring: the step to other ways of making it | `ring_program` |
 | A braid as a punchcard for the Jacquard lace machine | `making.lace` |

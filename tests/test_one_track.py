@@ -8,6 +8,7 @@ import pytest
 
 from braidpy import one_track
 from braidpy.braid import Braid
+from braidpy.braid_catalog import catalog_braids
 from braidpy.one_track import (
     Track,
     _joined,
@@ -21,7 +22,6 @@ from braidpy.one_track import (
     uniform_track,
 )
 from braidpy.pure_braid import cycles, is_pure
-from braidpy.similarity import catalog_braids
 from braidpy.symmetric_braid import minimum_period
 
 
