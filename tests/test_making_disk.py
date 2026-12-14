@@ -74,8 +74,8 @@ def test_a_disk_braid_takes_fewer_moves_in_band_letters():
     never takes more than three moves a crossing."""
     import random
 
-    from braidpy.web.making import _unit
     from braidpy.web import build
+    from braidpy.web.making import _unit
 
     info = build(
         {"source": "mobidai", "name": "KONGO_8", "iterations": 0}, tighten=False
