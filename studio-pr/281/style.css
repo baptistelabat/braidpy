@@ -291,12 +291,8 @@ button:focus-visible {
   fill-opacity: 0.25;
 }
 
-/* A shape's drawing's "?", at its top right, and all a click on the
- * drawing does, a list. */
-.shape-help {
-  text-align: right;
-}
-
+/* All a click on a shape's drawing does, a list behind the "?" by its
+ * title. */
 .shape-actions {
   margin: 4px 0;
   padding-left: 28px;

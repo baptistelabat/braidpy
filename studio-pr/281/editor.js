@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=9e16a3c1ca";
+import { helpButton, inTime } from "./page.js?v=66d4cc4700";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -446,12 +446,14 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
+// A cell of the shape that a click can't take off, darker than the others.
+const FIXED_CELL_OPACITY = 0.35;
 // A cell beside the shape, that a click adds: its rim's width, in pixels on
 // the screen whatever the drawing's size, very thin.
 const BESIDE_WIDTH_PX = 1;
 // What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
-  "Click a cell of the shape to take it off.",
+  "Click a cell of the shape to take it off. A darker cell can't be: without it, the others would meet at a point only.",
   "Click a cell drawn thin beside the shape to add it.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
@@ -678,7 +680,8 @@ export function attachShape(holder) {
   const { first, back, forward, reading, stepper } = steps();
   const play = button("▶ Play", "Make the moves, round after round");
   stepper.insertBefore(play, reading);
-  // All a click can do, behind a "?" above the drawing, as a field's help.
+  // Its title, as a field's name, and all a click can do behind a "?" just
+  // right of it, as a field's help.
   const actions = document.createElement("ul");
   actions.className = "hint shape-actions";
   for (const action of SHAPE_ACTIONS) {
@@ -687,9 +690,12 @@ export function attachShape(holder) {
     actions.append(item);
   }
   const top = document.createElement("div");
-  top.className = "shape-help";
-  top.append(helpButton(actions, "What a click does"));
-  box.append(top, actions, drawing, stepper, help);
+  top.className = "field";
+  const title = document.createElement("span");
+  title.textContent = "Track plan";
+  title.append(helpButton(actions, "What a click does"));
+  top.append(title, actions);
+  box.append(top, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
@@ -794,22 +800,29 @@ export function attachShape(holder) {
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
     const [low, high] = [Math.min(...ys) - SHAPE_MARGIN, Math.max(...ys) + SHAPE_MARGIN];
     drawing.setAttribute("viewBox", `${left} ${-high} ${right - left} ${high - low}`);
-    for (const cell of shape.cells) {
+    // A cell beside that can't be added, the shape then meeting itself at a
+    // point only, is not drawn; one of the shape's that can't be taken off
+    // is, but takes no click.
+    for (const cell of shape.cells.filter((c) => c.in || c.clickable)) {
       const area = svg("polygon", {
         points: cell.points.map((p) => flip(p).join(",")).join(" "),
         fill: cell.in ? "currentColor" : "transparent",
-        "fill-opacity": cell.in ? CELL_OPACITY : 0,
+        "fill-opacity": cell.in ? (cell.clickable ? CELL_OPACITY : FIXED_CELL_OPACITY) : 0,
         stroke: "currentColor",
         "stroke-opacity": cell.in ? CELL_OPACITY : OUTLINE_OPACITY,
         "stroke-width": cell.in ? RIM_WIDTH / 2 : 0,
       });
+      const title = svg("title");
+      area.append(title);
+      drawing.append(area);
+      if (!cell.clickable) {
+        title.textContent = "This cell can't be taken off: without it, the others would meet at a point only";
+        continue;
+      }
+      title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
       area.classList.add("shape-cell");
       area.style.cursor = "pointer";
-      const title = svg("title");
-      title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
-      area.append(title);
       area.addEventListener("click", () => reshape(cell, shape));
-      drawing.append(area);
     }
     for (const loop of [shape.outline, ...(shape.holes || [])]) {
       drawing.append(
@@ -871,7 +884,7 @@ export function attachShape(holder) {
     }
     // The cells beside the shape, that a click adds, over the tracks, which
     // would hide them: their rims only, a click going through to the cell.
-    for (const cell of shape.cells.filter((c) => !c.in)) {
+    for (const cell of shape.cells.filter((c) => !c.in && c.clickable)) {
       drawing.append(
         svg("polygon", {
           points: cell.points.map((p) => flip(p).join(",")).join(" "),
