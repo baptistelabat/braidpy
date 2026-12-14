@@ -242,11 +242,12 @@ or run it locally:</p>
 <p>The solid sinnets of the Ashley Book of Knots are worked on a disk: each move
 takes the earliest strand of a space over every strand it passes to another
 space.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.solid_sinnets_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">abok_3042</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.disk_animation</span><span class="w"> </span><span class="kn">import</span> <span class="n">animate_sinnet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.solid_sinnets_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">abok_3042</span>
 
 <span class="n">abok_3042</span><span class="o">.</span><span class="n">braid</span><span class="p">()</span>  <span class="c1"># the braid word one cycle makes</span>
 <span class="n">abok_3042</span><span class="o">.</span><span class="n">to_mobidai</span><span class="p">()</span>  <span class="c1"># the same, as a kumihimo disk pattern</span>
-<span class="n">abok_3042</span><span class="o">.</span><span class="n">animate</span><span class="p">(</span><span class="n">n_cycles</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">side_view</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">output_html</span><span class="o">=</span><span class="s2">"3042.html"</span><span class="p">)</span>
+<span class="n">animate_sinnet</span><span class="p">(</span><span class="n">abok_3042</span><span class="p">,</span> <span class="n">n_cycles</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">side_view</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">output_html</span><span class="o">=</span><span class="s2">"3042.html"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
