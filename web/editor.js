@@ -376,8 +376,8 @@ export function attachEditor(source, holder) {
 
 // A sinnet made from a shape, drawn as Ashley draws it once braidpy has
 // made it (braidpy.web's ashley_shape): its grid's cells, its lines,
-// coloured by track, an arrow round each space the way its track turns
-// there, and its spaces, numbered, sized by the strands they start with.  As chosen,
+// coloured by track, each with an arrow the way its strands go, an arrow
+// round each space the way its track turns there, and its spaces, numbered, sized by the strands they start with.  As chosen,
 // clicking a track reverses it; clicking a space gives it a strand
 // more, shift-clicking takes one off; clicking a cell adds it to the shape
 // or takes it off.  The braid is made again.
@@ -389,17 +389,27 @@ const SPACE_RADIUS = 0.28;
 // Widths of a line, of the wider line unseen round it that takes a click,
 // and of the outline and the spaces' rims, in spacings.
 const LINE_WIDTH = 0.08;
-// The way a track turns at each space, as a curved arrow round the space,
-// outside the turn, the way from the line coming in to the line going out:
-// how far out from the space's rim, how wide, its head's length and width
-// (a share of the length), the angle it spans (radians), centred on the
-// way out of the turn, and how faint, beside the lines.
+// The way a track turns at each space, in its colour, as a curved arrow
+// round the space, outside the turn, the way from the line coming in to
+// the line going out: how far out from the space's rim, how wide, its
+// head's length and width (a share of the length), the angle it spans
+// (radians), centred on the way out of the turn, and how faint.
 const TURN_GAP = 0.1;
 const TURN_WIDTH = 0.06;
 const TURN_HEAD = 0.2;
 const TURN_HEAD_WIDTH = 0.7;
 const TURN_SPAN = 1.7;
-const TURN_OPACITY = 0.6;
+const TURN_OPACITY = 0.8;
+// An arrow along each line, the way its strands go: its length and width
+// (a share of the length), in spacings, and the shares of the line it may
+// stand between, tried a step at a time from the middle out, each line's
+// put where it is farthest from the crossings of lines, the spaces, and
+// the arrows already put.
+const ARROW = 0.3;
+const ARROW_WIDTH = 0.6;
+const ARROW_FROM = 0.2;
+const ARROW_TO = 0.8;
+const ARROW_STEP = 0.05;
 const CLICK_WIDTH = 0.4;
 const RIM_WIDTH = 0.04;
 // The outline, faint beside the lines, and the grid's cells fainter still.
@@ -413,6 +423,33 @@ const CLICKS = [
 ];
 // A space's number, as a share of the radius of a space of one strand.
 const NUMBER_SIZE = 1.3;
+
+// Where segments a–b and c–d cross, or null.
+function meet(a, b, c, d) {
+  const [rx, ry] = [b[0] - a[0], b[1] - a[1]];
+  const [sx, sy] = [d[0] - c[0], d[1] - c[1]];
+  const cross = rx * sy - ry * sx;
+  if (Math.abs(cross) < 1e-12) return null;
+  const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / cross;
+  const u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / cross;
+  return t > 0 && t < 1 && u > 0 && u < 1 ? [a[0] + rx * t, a[1] + ry * t] : null;
+}
+
+// How far a point is from the nearest thing kept clear of, each a circle:
+// its centre and radius.
+function clearance(kept, [x, y]) {
+  return Math.min(Infinity, ...kept.map(({ at: [px, py], r }) => Math.hypot(x - px, y - py) - r));
+}
+
+// The shares of a line an arrow may stand at, from the middle out.
+function shares() {
+  const out = [];
+  for (let d = 0; 0.5 + d <= ARROW_TO + 1e-9 || 0.5 - d >= ARROW_FROM - 1e-9; d += ARROW_STEP) {
+    if (0.5 + d <= ARROW_TO + 1e-9) out.push(0.5 + d);
+    if (d > 0 && 0.5 - d >= ARROW_FROM - 1e-9) out.push(0.5 - d);
+  }
+  return out;
+}
 
 function svg(name, attributes = {}) {
   const element = document.createElementNS(SVG, name);
@@ -524,11 +561,26 @@ export function attachShape(holder) {
     // going out: the ways the track comes from and goes on to.
     const arrives = {};
     const leaves = {};
-    for (const line of shape.lines) {
+    const turning = {};
+    const segments = shape.lines.map((line) => [flip(line.start), flip(line.end)]);
+    // What an arrow along a line keeps clear of: where lines cross, the
+    // spaces, and the arrows put before it.
+    const kept = [];
+    segments.forEach(([a, b], i) => {
+      segments.slice(i + 1).forEach(([c, d]) => {
+        const at = meet(a, b, c, d);
+        if (at) kept.push({ at, r: 0 });
+      });
+    });
+    shape.spaces.forEach((point, k) =>
+      kept.push({ at: flip(point), r: SPACE_RADIUS * Math.sqrt(shape.counts[k]) }),
+    );
+    for (const [i, line] of shape.lines.entries()) {
       const color = hue(line.track - 1, shape.tracks);
-      const [a, b] = [flip(line.start), flip(line.end)];
+      const [a, b] = segments[i];
       leaves[line.source] = b;
       arrives[line.target] = a;
+      turning[line.source] = color;
       const group = svg("g", clicking === "tracks" ? { cursor: "pointer" } : { "pointer-events": "none" });
       const title = svg("title");
       title.textContent = `Track ${line.track}: click to reverse the way its strands move`;
@@ -539,6 +591,27 @@ export function attachShape(holder) {
         // A wider line, unseen, easier to click.
         svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "transparent", "stroke-width": CLICK_WIDTH }),
       );
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (length > 0) {
+        const [ux, uy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+        const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        let best = at(0.5);
+        for (const t of shares()) {
+          if (clearance(kept, at(t)) > clearance(kept, best)) best = at(t);
+        }
+        kept.push({ at: best, r: ARROW / 2 });
+        const tip = [best[0] + (ux * ARROW) / 2, best[1] + (uy * ARROW) / 2];
+        const back = [best[0] - (ux * ARROW) / 2, best[1] - (uy * ARROW) / 2];
+        const side = [-uy * ARROW * ARROW_WIDTH, ux * ARROW * ARROW_WIDTH];
+        group.append(
+          svg("polygon", {
+            points: [tip, [back[0] + side[0], back[1] + side[1]], [back[0] - side[0], back[1] - side[1]]]
+              .map((p) => p.join(","))
+              .join(" "),
+            fill: color,
+          }),
+        );
+      }
       if (clicking === "tracks") group.addEventListener("click", () => toggle(line.track));
       drawing.append(group);
     }
@@ -596,12 +669,13 @@ export function attachShape(holder) {
       const [p0, p1, tip] = [at(start), at(tail), at(end)];
       const [tx, ty] = [-Math.sin(tail) * sweep, Math.cos(tail) * sweep];
       const wide = [-ty * TURN_HEAD * TURN_HEAD_WIDTH, tx * TURN_HEAD * TURN_HEAD_WIDTH];
+      const color = turning[k + 1];
       const group = svg("g", { "pointer-events": "none", "fill-opacity": TURN_OPACITY, "stroke-opacity": TURN_OPACITY });
       group.append(
         svg("path", {
           d: `M ${p0[0]} ${p0[1]} A ${r} ${r} 0 0 ${sweep > 0 ? 1 : 0} ${p1[0]} ${p1[1]}`,
           fill: "none",
-          stroke: "currentColor",
+          stroke: color,
           "stroke-width": TURN_WIDTH,
           "stroke-linecap": "round",
         }),
@@ -609,7 +683,7 @@ export function attachShape(holder) {
           points: [tip, [p1[0] + wide[0], p1[1] + wide[1]], [p1[0] - wide[0], p1[1] - wide[1]]]
             .map((p) => p.join(","))
             .join(" "),
-          fill: "currentColor",
+          fill: color,
         }),
       );
       drawing.append(group);
