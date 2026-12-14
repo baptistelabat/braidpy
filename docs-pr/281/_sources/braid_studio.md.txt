@@ -400,10 +400,9 @@ The studio has a form and a 3D view.
   its track. The **+** and **−** beside
   a space's number give it a strand more from the start, or take one given
   off; under the drawing, a pair of buttons in each track's colour makes
-  its moves as made (**→**) or the other way round (**←**). As the list above
-  the drawing says, clicking a track reverses it too, and clicking a cell
-  adds it to the shape, or takes it off, the cells then listed in
-  **Cells**, the shape's own. **At each corner** adds
+  its moves as made (**→**) or the other way round (**←**). Clicking a cell, in the
+  shape or beside it, adds it to the shape or takes it off, the cells then
+  listed in **Cells**, the shape's own. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of
