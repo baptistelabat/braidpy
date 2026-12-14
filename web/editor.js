@@ -678,7 +678,8 @@ export function attachShape(holder) {
   const { first, back, forward, reading, stepper } = steps();
   const play = button("▶ Play", "Make the moves, round after round");
   stepper.insertBefore(play, reading);
-  // All a click can do, behind a "?" above the drawing, as a field's help.
+  // Its title, as a field's name, and all a click can do behind a "?" just
+  // right of it, as a field's help.
   const actions = document.createElement("ul");
   actions.className = "hint shape-actions";
   for (const action of SHAPE_ACTIONS) {
@@ -687,9 +688,12 @@ export function attachShape(holder) {
     actions.append(item);
   }
   const top = document.createElement("div");
-  top.className = "shape-help";
-  top.append(helpButton(actions, "What a click does"));
-  box.append(top, actions, drawing, stepper, help);
+  top.className = "field";
+  const title = document.createElement("span");
+  title.textContent = "Track plan";
+  title.append(helpButton(actions, "What a click does"));
+  top.append(title, actions);
+  box.append(top, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
