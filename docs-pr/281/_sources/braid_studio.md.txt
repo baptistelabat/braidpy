@@ -391,9 +391,12 @@ The studio has a form and a 3D view.
   hexagon, a square, #3078 larger and longer, an L, a U and hollow squares. The shape is its grid's cells,
   squares or triangles, and is drawn once made: its cells, its lines,
   coloured by track, each with an arrow the way its strands go, put clear
-  of the others, and its spaces, numbered, larger with more strands, each
-  with a curved arrow round it in its track's colour, the way the track
-  turns there, as the cover of Claudia Wollny's book draws a track plan. As the list above the
+  of the others, and its spaces, numbered, each with a curved arrow round
+  it in its track's colour, the way the track turns there, as the cover of
+  Claudia Wollny's book draws a track plan. Each bobbin is a bead in its
+  space, its yarn running up to the braid over the shape's middle; the
+  buttons under the drawing make the moves a step at a time, or play them
+  round after round, each bobbin going along its line. As the list above the
   drawing says, clicking a track makes its moves the other way round;
   clicking a space gives it a strand more from the start, shift-clicking
   takes one off; clicking a cell adds it to the shape, or takes it off, the
