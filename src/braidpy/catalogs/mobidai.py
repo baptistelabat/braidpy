@@ -457,8 +457,8 @@ def mojikou() -> dict[str, Entry[CatalogedMobidai]]:
     """The disk patterns of mojikou.sakura.ne.jp that run on a mobidai as the
     file gives them: those whose threads' slots it gives, each cycle of
     moves made from a thread's slot to an empty one and coming round to
-    where it began.  A pattern whose moves swap threads, as kongo's, or that
-    the file leaves to its diagram, is not among them, nor one the same as
+    where it began, or turned round the disk, as a kongo spiral's.  A pattern
+    the file leaves to its diagram is not among them, nor one the same as
     one before but for its colours, which the file gives for one only
     (Rikyu-arare's): the others' threads take :data:`~braidpy.utils.PALETTE`
     in turn.  Threads that never move, which the file leaves to the

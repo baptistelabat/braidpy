@@ -12,11 +12,11 @@ from braidpy.mobidai import Mobidai
 
 
 def test_the_patterns_that_run_as_given_are_cataloged():
-    """Thirty patterns run as the file gives them, each in the catalogue;
-    of those whose threads it gives, three don't come round to where they
-    began, as written, and are left out."""
+    """Thirty-three patterns run as the file gives them, each in the
+    catalogue; of those whose threads it gives, three don't come round to
+    where they began, as written, and are left out."""
     found = mojikou()
-    assert len(found) == 30
+    assert len(found) == 33
     assert set(found) <= set(CATALOG)
     titles = {entry.title for entry in found.values()}
     assert not titles & {"10-anda gumi", "Ayasugi gumi", "24-sasanami"}
@@ -56,3 +56,16 @@ def test_a_pattern_also_in_the_book_is_the_book_s_braid():
     the two number the disk's slots the same way round."""
     assert _fingerprint("MOJIKOU_YEDO_YATSU_GUMI") == _fingerprint("EDO_YATSU")
     assert _fingerprint("MOJIKOU_NAIKI_GUMI") == _fingerprint("NAIKI")
+
+
+def test_kongo_spirals_turn_their_two_ways_round_the_disk():
+    """16-kongo's Z spiral and its S spiral, threads in pairs, cross every
+    one way, each its own, and come round a slot turned, the disk turned
+    one way and the other while braiding."""
+    ways = {}
+    for name in ("MOJIKOU_16_KONGO_Z_SPIRAL", "MOJIKOU_16_KONGO_S_SPIRAL"):
+        disk = Mobidai(CATALOG[name].make().to_config())
+        disk.all_steps()
+        ways[name] = ({g > 0 for g in disk.generators}, disk.drift)
+    assert ways["MOJIKOU_16_KONGO_Z_SPIRAL"] == ({True}, -1)
+    assert ways["MOJIKOU_16_KONGO_S_SPIRAL"] == ({False}, 1)
