@@ -396,6 +396,11 @@ What the web page asks of braidpy.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.web.making
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.web.words
    :members:
    :undoc-members:

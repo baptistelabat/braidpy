@@ -398,8 +398,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.ring_program.Swap"><code class="docutils literal notranslate"><span class="pre">Swap</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.ring_program.from_braid"><code class="docutils literal notranslate"><span class="pre">from_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.ring_program.same_braid"><code class="docutils literal notranslate"><span class="pre">same_braid()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.for_page"><code class="docutils literal notranslate"><span class="pre">for_page()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.sinnet_for_page"><code class="docutils literal notranslate"><span class="pre">sinnet_for_page()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.disk.DiskMoves"><code class="docutils literal notranslate"><span class="pre">DiskMoves</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.disk.disk_braid"><code class="docutils literal notranslate"><span class="pre">disk_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.disk.disk_moves"><code class="docutils literal notranslate"><span class="pre">disk_moves()</span></code></a></li>
@@ -639,6 +637,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.machines.tracks"><code class="docutils literal notranslate"><span class="pre">tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.machines.machine_turned"><code class="docutils literal notranslate"><span class="pre">machine_turned()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.machines.machine_origin"><code class="docutils literal notranslate"><span class="pre">machine_origin()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.web.making.for_page"><code class="docutils literal notranslate"><span class="pre">for_page()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.web.making.sinnet_for_page"><code class="docutils literal notranslate"><span class="pre">sinnet_for_page()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.web.words.place_program"><code class="docutils literal notranslate"><span class="pre">place_program()</span></code></a></li>
 </ul>
 </li>
@@ -10367,61 +10367,6 @@ braid back off what it made.  See <code class="docutils literal notranslate"><sp
 <li><p><a class="reference internal" href="#module-braidpy.making.disk" title="braidpy.making.disk"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.disk</span></code></a>: moves on a kumihimo disk;</p></li>
 <li><p><a class="reference internal" href="#module-braidpy.making.ashley" title="braidpy.making.ashley"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ashley</span></code></a>: a sinnet on Ashley’s stand, by searching.</p></li>
 </ul>
-<dl class="py function">
-<dt class="sig sig-object py" id="braidpy.making.for_page">
-<span class="sig-prename descclassname"><span class="pre">braidpy.making.</span></span><span class="sig-name descname"><span class="pre">for_page</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.for_page" title="Link to this definition"></a></dt>
-<dd><p>What Braid Studio shows of the other ways of making the braid it
-made: its repeating unit as moves on a kumihimo disk, and as a lace
-machine’s punchcard.  Ashley’s stand is searched for only when asked
-(<a class="reference internal" href="#braidpy.making.sinnet_for_page" title="braidpy.making.sinnet_for_page"><code class="xref py py-func docutils literal notranslate"><span class="pre">sinnet_for_page()</span></code></a>).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>info</strong> – What <a class="reference internal" href="#braidpy.web.build" title="braidpy.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.web.build()</span></code></a> said of the braid.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Braid Studio’s description of the disk braid, on the
-smallest disk that holds it (<code class="docutils literal notranslate"><span class="pre">DISK_SLOTS</span></code>), and the moves; <code class="docutils literal notranslate"><span class="pre">lace</span></code>: the card, the gears, how the bobbins are threaded
-and Braid Studio’s description of the lace machine, and whether it
-makes the braid as a tube — for a braid made round a core, its
-strands going round across the ring’s seam, its card’s unit the
-shortest stretch that, repeated, makes it (<code class="xref py py-func docutils literal notranslate"><span class="pre">_tube_card()</span></code>).
-<code class="docutils literal notranslate"><span class="pre">bundled</span></code>, for a cable whose bundles are laid: its outer braid on
-a disk, each bobbin wound with its bundle’s yarns (<code class="xref py py-func docutils literal notranslate"><span class="pre">_bundled()</span></code>).
-<code class="docutils literal notranslate"><span class="pre">hexagonal</span></code>: the programme for a hexagonal machine with switches,
-its bobbins routed across the grid (<code class="xref py py-func docutils literal notranslate"><span class="pre">_hexagonal()</span></code>).
-Empty for a braid with no braid word, or too long.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">disk</span></code></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="braidpy.making.sinnet_for_page">
-<span class="sig-prename descclassname"><span class="pre">braidpy.making.</span></span><span class="sig-name descname"><span class="pre">sinnet_for_page</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_limit_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.sinnet_for_page" title="Link to this definition"></a></dt>
-<dd><p>A sinnet on Ashley’s stand making the braid Braid Studio made, as
-the page shows it: searched for, for at most <code class="docutils literal notranslate"><span class="pre">time_limit_s</span></code> seconds.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>info</strong> – What <a class="reference internal" href="#braidpy.web.build" title="braidpy.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.web.build()</span></code></a> said of the braid.</p></li>
-<li><p><strong>time_limit_s</strong> – Seconds to search for.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the sinnet, as Braid Studio makes it, or None if none was
-found, <code class="docutils literal notranslate"><span class="pre">exact</span></code> then being the braid made one strand per space
-(<a class="reference internal" href="#braidpy.making.ashley.ashley_moves" title="braidpy.making.ashley.ashley_moves"><code class="xref py py-func docutils literal notranslate"><span class="pre">ashley_moves()</span></code></a>), which always makes
-it; <code class="docutils literal notranslate"><span class="pre">complete</span></code>, whether every sinnet of up to as many spaces as
-strands was tried; <code class="docutils literal notranslate"><span class="pre">tried</span></code>, how many were.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">spec</span></code></p>
-</dd>
-</dl>
-</dd></dl>
-
 <p id="module-braidpy.making.disk">A braid as moves on a kumihimo disk (a mobidai).</p>
 <p>A mobidai’s move takes one strand from a slot to another, the short way
 round, lifted over every strand it passes (<a class="reference internal" href="#module-braidpy.mobidai" title="braidpy.mobidai"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.mobidai</span></code></a>).  The
@@ -17444,6 +17389,66 @@ where a carrier put on the machine there goes in its loading.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>(gear, slot) at step 0; None if no slot leads there.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p id="module-braidpy.web.making">What Braid Studio shows of the other ways of making the braid it made:
+its repeating unit as moves on a kumihimo disk, a lace machine’s
+punchcard, a hexagonal machine’s programme, and, when asked, a sinnet on
+Ashley’s stand – each made with <a class="reference internal" href="#module-braidpy.making" title="braidpy.making"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making</span></code></a>, and each as a link
+the page can open.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.web.making.for_page">
+<span class="sig-prename descclassname"><span class="pre">braidpy.web.making.</span></span><span class="sig-name descname"><span class="pre">for_page</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.web.making.for_page" title="Link to this definition"></a></dt>
+<dd><p>What Braid Studio shows of the other ways of making the braid it
+made: its repeating unit as moves on a kumihimo disk, and as a lace
+machine’s punchcard.  Ashley’s stand is searched for only when asked
+(<a class="reference internal" href="#braidpy.web.making.sinnet_for_page" title="braidpy.web.making.sinnet_for_page"><code class="xref py py-func docutils literal notranslate"><span class="pre">sinnet_for_page()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>info</strong> – What <a class="reference internal" href="#braidpy.web.build" title="braidpy.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.web.build()</span></code></a> said of the braid.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Braid Studio’s description of the disk braid, on the
+smallest disk that holds it (<code class="docutils literal notranslate"><span class="pre">DISK_SLOTS</span></code>), and the moves; <code class="docutils literal notranslate"><span class="pre">lace</span></code>: the card, the gears, how the bobbins are threaded
+and Braid Studio’s description of the lace machine, and whether it
+makes the braid as a tube — for a braid made round a core, its
+strands going round across the ring’s seam, its card’s unit the
+shortest stretch that, repeated, makes it (<code class="xref py py-func docutils literal notranslate"><span class="pre">_tube_card()</span></code>).
+<code class="docutils literal notranslate"><span class="pre">bundled</span></code>, for a cable whose bundles are laid: its outer braid on
+a disk, each bobbin wound with its bundle’s yarns (<code class="xref py py-func docutils literal notranslate"><span class="pre">_bundled()</span></code>).
+<code class="docutils literal notranslate"><span class="pre">hexagonal</span></code>: the programme for a hexagonal machine with switches,
+its bobbins routed across the grid (<code class="xref py py-func docutils literal notranslate"><span class="pre">_hexagonal()</span></code>).
+Empty for a braid with no braid word, or too long.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">disk</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.web.making.sinnet_for_page">
+<span class="sig-prename descclassname"><span class="pre">braidpy.web.making.</span></span><span class="sig-name descname"><span class="pre">sinnet_for_page</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_limit_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.web.making.sinnet_for_page" title="Link to this definition"></a></dt>
+<dd><p>A sinnet on Ashley’s stand making the braid Braid Studio made, as
+the page shows it: searched for, for at most <code class="docutils literal notranslate"><span class="pre">time_limit_s</span></code> seconds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>info</strong> – What <a class="reference internal" href="#braidpy.web.build" title="braidpy.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.web.build()</span></code></a> said of the braid.</p></li>
+<li><p><strong>time_limit_s</strong> – Seconds to search for.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the sinnet, as Braid Studio makes it, or None if none was
+found, <code class="docutils literal notranslate"><span class="pre">exact</span></code> then being the braid made one strand per space
+(<a class="reference internal" href="#braidpy.making.ashley.ashley_moves" title="braidpy.making.ashley.ashley_moves"><code class="xref py py-func docutils literal notranslate"><span class="pre">ashley_moves()</span></code></a>), which always makes
+it; <code class="docutils literal notranslate"><span class="pre">complete</span></code>, whether every sinnet of up to as many spaces as
+strands was tried; <code class="docutils literal notranslate"><span class="pre">tried</span></code>, how many were.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">spec</span></code></p>
 </dd>
 </dl>
 </dd></dl>
