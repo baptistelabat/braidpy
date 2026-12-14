@@ -63,6 +63,21 @@ def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
     assert laid["disk"] == row["disk"]
 
 
+def test_a_word_to_settle_by_physics_may_be_laid_in_a_line():
+    """Asked to lie in a line, as from a flat machine, a word to settle by
+    physics is laid as in a row: the same braid, and the same moves on a
+    marudai."""
+    spec = {"source": "word", "word": "1 -2 3", "n_strands": 4, "repeat": 3}
+    line = build({**spec, "settle": "physics", "laid": "line"}, tighten=False)
+    row = build(spec, tighten=False)
+    assert line["timeline"]["kind"] == "line"
+    assert line["info"]["word"] == row["info"]["word"]
+    assert line["strands"] == row["strands"]
+    assert line["disk"] == row["disk"]
+    with pytest.raises(ValueError, match="ring or in a line"):
+        build({**spec, "settle": "physics", "laid": "spiral"})
+
+
 def test_a_word_comes_with_its_moves_on_a_ring():
     result = build(
         {"source": "word", "word": "1 -2", "n_strands": 3, "repeat": 4}, tighten=False
