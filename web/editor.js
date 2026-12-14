@@ -446,12 +446,14 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
+// A cell of the shape that a click can't take off, darker than the others.
+const FIXED_CELL_OPACITY = 0.35;
 // A cell beside the shape, that a click adds: its rim's width, in pixels on
 // the screen whatever the drawing's size, very thin.
 const BESIDE_WIDTH_PX = 1;
 // What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
-  "Click a cell of the shape to take it off, if the rest stays in one piece.",
+  "Click a cell of the shape to take it off. A darker cell can't be: without it, the others would meet at a point only.",
   "Click a cell drawn thin beside the shape to add it.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
@@ -805,7 +807,7 @@ export function attachShape(holder) {
       const area = svg("polygon", {
         points: cell.points.map((p) => flip(p).join(",")).join(" "),
         fill: cell.in ? "currentColor" : "transparent",
-        "fill-opacity": cell.in ? CELL_OPACITY : 0,
+        "fill-opacity": cell.in ? (cell.clickable ? CELL_OPACITY : FIXED_CELL_OPACITY) : 0,
         stroke: "currentColor",
         "stroke-opacity": cell.in ? CELL_OPACITY : OUTLINE_OPACITY,
         "stroke-width": cell.in ? RIM_WIDTH / 2 : 0,
@@ -814,7 +816,7 @@ export function attachShape(holder) {
       area.append(title);
       drawing.append(area);
       if (!cell.clickable) {
-        title.textContent = "Taken off, this cell would leave the shape in pieces";
+        title.textContent = "This cell can't be taken off: without it, the others would meet at a point only";
         continue;
       }
       title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
