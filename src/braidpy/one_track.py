@@ -38,7 +38,7 @@ phases between them, so the nearest two on one track of ``m`` phases, ``g``
 apart, need ``g·P/m`` of height there to keep a diameter ``d`` apart, and
 ``P ≥ m·d/g`` (:meth:`Track.minimum_period`).  Uniform, ``g = 1`` and ``m =
 n``: ``P ≥ n·d``, as :func:`braidpy.symmetric_braid.minimum_period` says for
-the plait.  The bound is never reached; :meth:`Track.laid_period` measures
+the plait.  The bound is never reached; :func:`braidpy.parametric_braid.laid_period` measures
 the period one way of laying the braid needs, which brackets the true one
 from above.
 
@@ -76,6 +76,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import Optional
 
+from braidpy._renamed import moved_method
 from braidpy.braid import Braid
 from braidpy.braid_pattern import BraidPattern
 from braidpy.pure_braid import cycles, repeating_unit
@@ -91,28 +92,6 @@ __all__ = [
     "uniform_root",
     "uniform_track",
 ]
-
-#: How far apart neighbouring slots are laid, in diameters, when
-#: :meth:`Track.laid_period` lays a braid: one diameter would have
-#: neighbours that hold their slots touching all along.
-LAID_SPACING = 1.5
-
-#: How far off the axis a crossing strand rides, in diameters: the two of a
-#: crossing pass at twice this, so it is half a diameter and some.
-LAID_AMPLITUDE = 0.75
-
-#: Points sampled along each crossing of a laid braid to measure its
-#: clearance: the measurement converges from above as it grows.
-LAID_SAMPLES = 24
-
-#: How far a segment of a laid braid is stretched, in diameters, before
-#: giving up: past a few, a crossing that still touches does so at one
-#: height, which stretching cannot help.
-LAID_MOST_RISE = 64
-
-#: How close to the touching period :meth:`Track.laid_period` comes, as a
-#: fraction of it.
-LAID_TOLERANCE = 1e-3
 
 
 @dataclass(frozen=True)
@@ -198,77 +177,10 @@ class Track:
         """
         return self.per_track * diameter / min(self.gaps)
 
-    def laid_period(self, diameter: float) -> float:
-        """The shortest period at which the braid, laid crossing by crossing
-        (:func:`~braidpy.parametric_strand.strand_paths`, its slots
-        :data:`LAID_SPACING` diameters apart, a crossing strand riding
-        :data:`LAID_AMPLITUDE` off the axis), keeps its strands a diameter
-        apart (:func:`~braidpy.parametric_braid.closest_approach`).
-
-        A measured number where :meth:`minimum_period` is a bound: the true
-        shortest period lies between the two, the laying here being one way
-        and not the best.
-
-        Args:
-            diameter: How thick the strands are, in whatever unit: the
-                period is in it too.
-
-        Returns:
-            The period, found to :data:`LAID_TOLERANCE` of itself.
-
-        Raises:
-            ValueError: If no stretch clears, the strands of a crossing
-                touching at one height.
-        """
-        from braidpy.parametric_braid import closest_approach
-        from braidpy.parametric_strand import strand_paths
-
-        braid = _cancelled(self.braid())
-        paths = strand_paths(
-            braid,
-            spacing=LAID_SPACING * diameter,
-            amplitude=LAID_AMPLITUDE * diameter,
-            layered=True,
-        )
-        segments = paths[0].length
-        samples = LAID_SAMPLES * segments
-
-        def clear(rise: float) -> bool:
-            risen = [_Risen(path, rise) for path in paths]
-            return closest_approach(risen, n_samples=samples, span=0.5) >= diameter
-
-        # Rising a diameter a segment, strands that cross are a diameter
-        # apart at least where they pass; doubling from there finds a period
-        # that clears, and halving the difference the one that just does.
-        low, high = 0.0, diameter
-        while not clear(high):
-            if high > LAID_MOST_RISE * diameter:
-                raise ValueError(
-                    "Two strands crossing come nearer than a diameter at one "
-                    "height, however far the braid is stretched: the slots "
-                    "are too close or the crossing too flat."
-                )
-            low, high = high, 2 * high
-        while high - low > LAID_TOLERANCE * high:
-            middle = (low + high) / 2
-            low, high = (low, middle) if clear(middle) else (middle, high)
-        return high * segments
-
-
-@dataclass(frozen=True)
-class _Risen:
-    """A laid strand stretched along its axis: ``rise`` a segment."""
-
-    path: object
-    rise: float
-
-    @property
-    def length(self) -> float:
-        return self.path.length * self.rise  # type: ignore[attr-defined]
-
-    def position(self, z: float) -> tuple[float, float, float]:
-        x, y, _ = self.path.position(z / self.rise)  # type: ignore[attr-defined]
-        return x, y, z
+    # Measured by laying the braid, geometry, above it among braidpy's areas.
+    laid_period = moved_method(
+        "Track.laid_period", "braidpy.parametric_braid.laid_period"
+    )
 
 
 def _moving_cycles(braid: Braid) -> list[list[int]]:

@@ -146,11 +146,7 @@ def test_the_worked_values_on_the_tube_page_are_still_the_ones_the_code_gives():
     """
     import math
 
-    from braidpy.annulus_braid import (
-        packing_radius,
-        tubular_braid,
-        tubular_braid_radius,
-    )
+    from braidpy.tubes import packing_radius, tubular_braid, tubular_braid_radius
 
     page = (DOCS / "braided_tube.md").read_text()
     diameter = 0.4

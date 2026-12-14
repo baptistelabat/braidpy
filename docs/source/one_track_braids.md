@@ -240,7 +240,7 @@ they go.
 
 ### A measured period
 
-The bound *P* ≥ *m·d / g* is never reached. `Track.laid_period(d)` measures
+The bound *P* ≥ *m·d / g* is never reached. `parametric_braid.laid_period(track, d)` measures
 the period one way of laying the braid needs: crossing by crossing, its
 crossings in layers, slots one and a half diameters apart, a crossing
 strand riding three quarters of a diameter off the axis, stretched along

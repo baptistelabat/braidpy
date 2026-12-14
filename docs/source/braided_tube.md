@@ -7,7 +7,8 @@ published formula leaves unsaid, and where the tube's radius comes from.
 
 {studio}`Open a tubular braiding machine of 8 carriers in Braid Studio <source=machine&name=tubular_8>`.
 
-Everything here lives in {py:mod}`braidpy.annulus_braid`.
+The shapes here live in {py:mod}`braidpy.tubes`, the ring's moves in
+{py:mod}`braidpy.annulus_braid`.
 
 ## The curve
 
@@ -36,7 +37,7 @@ path across the tube but none along it.
 
 Written as above, the model is a single strand. Placing $n$ of them takes two
 further decisions, and both are load-bearing —
-{py:func}`~braidpy.annulus_braid.tubular_braid` makes them for you.
+{py:func}`~braidpy.tubes.tubular_braid` makes them for you.
 
 **The strands alternate direction round the tube.** Spaced evenly and
 alternating, two that cross meet where the radial swing is at its extreme, so
@@ -65,7 +66,7 @@ Cut across the tube at a crossing height and you see what the swing buys:
 
 Two things worth noticing. The crossing pair is $2b$ apart radially, so a
 swing of half a diameter sets them exactly touching — which is why
-{py:func}`~braidpy.annulus_braid.tubular_braid` defaults $b$ to $d/2$. And all
+{py:func}`~braidpy.tubes.tubular_braid` defaults $b$ to $d/2$. And all
 four crossings happen at the *same* height: each is a pair sharing one angle,
 so the cut shows them stacked radially, not spread round the circle.
 
@@ -96,7 +97,7 @@ R = b \max\!\left(\sqrt{1 + \tfrac{n^{2}}{4}},\;
     \tfrac{n}{2}\tan q\right)
 ```
 
-which is {py:func}`~braidpy.annulus_braid.tubular_braid_radius`, in closed
+which is {py:func}`~braidpy.tubes.tubular_braid_radius`, in closed
 form, from the geometry rather than by squeezing and measuring.
 
 ## Which condition binds
@@ -121,7 +122,7 @@ The crossover sits at
 which tends to 45° as strands are added, so any braid of more than a few
 strands changes character near 45°.
 Some worked values, for strands 0.4 thick — "seated at" is
-{py:func}`~braidpy.annulus_braid.packing_radius`, the strands merely side by
+{py:func}`~braidpy.tubes.packing_radius`, the strands merely side by
 side with no braid at all:
 
 | strands | braid angle | seated at | narrowest radius | once round in |
@@ -131,11 +132,11 @@ side with no braid at all:
 | 16 | 45° | 1.025 | 1.612 | 10.13 |
 | 8 | 65° | 0.523 | 1.716 | 5.03 |
 
-{py:func}`~braidpy.annulus_braid.crossing_binds_above` answers the question
+{py:func}`~braidpy.tubes.crossing_binds_above` answers the question
 directly:
 
 ```python
-from braidpy.annulus_braid import crossing_binds_above, tubular_braid_radius
+from braidpy.tubes import crossing_binds_above, tubular_braid_radius
 import math
 
 crossing_binds_above(8, math.radians(40))  # False — swing-bound
@@ -152,13 +153,13 @@ and those are quadratic in $p$ and $m$, which is algebra.
 
 [A laid rope](laid_rope.md) has no such point. Its strands never cross, their
 nearest approach is not at any symmetric position, and where it falls moves
-with the lay — so {py:func}`~braidpy.annulus_braid.lay_radius` has to search.
+with the lay — so {py:func}`~braidpy.tubes.lay_radius` has to search.
 The general argument is in
 [Why a braid's shape has no closed form](why_no_closed_form.md).
 
 ## What the model will not give you
 
-{py:func}`~braidpy.annulus_braid.cover_factor` measures tightness the way a
+{py:func}`~braidpy.tubes.cover_factor` measures tightness the way a
 braider does — the fraction of the tube's surface the strands hide. Half the
 strands run each way, so one direction covers the surface when its $n/2$
 strands, each crossing a circumferential cut in a segment of $d/\cos q$,
@@ -179,8 +180,8 @@ one another leave the tube visibly open. Real sleeving closes because its yarn
 flattens where it crosses, letting the strands occupy less radial room than
 their nominal diameter — which this model does not describe.
 
-So treat {py:func}`~braidpy.annulus_braid.radius_for_cover` as what you want
-and {py:func}`~braidpy.annulus_braid.tubular_braid_radius` as what round
+So treat {py:func}`~braidpy.tubes.radius_for_cover` as what you want
+and {py:func}`~braidpy.tubes.tubular_braid_radius` as what round
 strands allow, and read the gap between them as how much the yarn would have
 to give.
 
@@ -188,7 +189,7 @@ to give.
 
 - [The shape of a laid rope](laid_rope.md) — the same questions without
   crossings.
-- {py:func}`~braidpy.annulus_braid.tubular_braid_clearance` measures a built
+- {py:func}`~braidpy.tubes.tubular_braid_clearance` measures a built
   tube's actual clearance, which is how the formula above is checked.
 - The figures on this page are drawn by `scripts/gen_docs_figures.py`, which computes
   them with the functions it documents.
