@@ -403,9 +403,15 @@ The studio has a form and a 3D view.
   it off, the braid then your own: one of the shape's own taken off is
   written in **Strands more or less in spaces** as the space with a minus
   (`-3`), and a move from a space left empty makes nothing. Clicking a
-  space's curved arrow turns its track the other way. Clicking a cell of the
-  shape takes it off, and one beside it, drawn thin, adds it, the cells then
-  listed in **Cells**, the shape's own. The **?** by the
+  space's curved arrow turns its track the other way. Clicking cells marks
+  them, in the shape to take off and beside it, drawn thin, to add;
+  **Change the shape** then makes the braid once for them all, the cells
+  listed in **Cells**, the shape's own. A cell that can't change alone,
+  darker in the shape or dashed beside it, the cells then meeting at a
+  point only, changes with another marked with it: the middle of a
+  triangle, its cells pointing down, comes out with a cell beside each.
+  Cells braidpy can't make a shape of are left as they were, still
+  marked. The **?** by the
   drawing's title, **Track plan**, lists all a click does. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
