@@ -1387,7 +1387,7 @@ def _diagrams(
     0, or a list of them, each with a colour after it if not :data:`BAND`;
     and dotted lines across it before the crossings ``dividers`` lists, as
     between the repeats of a word; the figure."""
-    from braidpy.braid_diagram import draw_diagram, strand_color
+    from braidpy.visualization.diagram import draw_diagram, strand_color
 
     sizes = [(panel[1].n_strands, max(len(panel[1].generators), 1)) for panel in panels]
     widths = [0.9 + 0.55 * n for n, _ in sizes]
@@ -1767,7 +1767,7 @@ def _draw_seen(
     from matplotlib.collections import LineCollection
     from matplotlib.colors import to_rgb
 
-    from braidpy.braid_diagram import strand_color
+    from braidpy.visualization.diagram import strand_color
 
     deepest = PLAIT_SWING + PLAIT_RIDE  # how far a point can be from the axis
     pieces = []
@@ -1845,7 +1845,7 @@ def geometric_slices(png_dir: Path | None) -> None:
     """A geometric braid: the plait in space, cut across at a few heights,
     and each cut a disk with the strands' points in it, moving as one goes
     down."""
-    from braidpy.braid_diagram import strand_color
+    from braidpy.visualization.diagram import strand_color
 
     angle, tilt = SPACE_ANGLE_DEG, SPACE_TILT_DEG
     fig = plt.figure(figsize=(9.5, 7.2))
@@ -1893,7 +1893,6 @@ def parametric_laying(png_dir: Path | None) -> None:
     diagram) and from the side (each crossing strand lifted towards the
     viewer or away), and the profile a strand moves sideways along."""
     from braidpy import Braid
-    from braidpy.braid_diagram import strand_color
     from braidpy.parametric_strand import (
         LINEAR,
         SMOOTHSTEP,
@@ -1901,6 +1900,7 @@ def parametric_laying(png_dir: Path | None) -> None:
         sample_strands,
         strand_paths,
     )
+    from braidpy.visualization.diagram import strand_color
 
     word = Braid((1, -2), 3)
     fig, axes = plt.subplots(
@@ -1960,7 +1960,7 @@ def representation_space(png_dir: Path | None) -> None:
     """The plait in space, from a little above and to one side: its strands
     in depth, the tube they run in, and the sides the next figure looks
     from, arrows at its foot."""
-    from braidpy.braid_diagram import strand_color
+    from braidpy.visualization.diagram import strand_color
 
     angle, tilt = SPACE_ANGLE_DEG, SPACE_TILT_DEG
     fig, ax = plt.subplots(figsize=(5.2, 7.2))
@@ -2010,7 +2010,7 @@ def representation_space(png_dir: Path | None) -> None:
 def _ends_from_above(ax, angle_deg: float) -> None:
     """The plait's top ends seen from above, and an arrow for the way it is
     looked at from ``angle_deg``."""
-    from braidpy.braid_diagram import strand_color
+    from braidpy.visualization.diagram import strand_color
 
     for index, strand in enumerate(_plait_seen(0.0)):
         x, y, _ = strand.position(0.0)

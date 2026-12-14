@@ -168,7 +168,7 @@ name = "own-braids"
 version = "0.1"
 
 [project.entry-points."braidpy.catalogs"]
-machine_catalog = "own_braids:MACHINES"
+machines = "own_braids:MACHINES"
 
 [build-system]
 requires = ["setuptools>=61"]

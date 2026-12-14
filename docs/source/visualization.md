@@ -5,7 +5,7 @@ braidpy. They need its `viz` extra: `pip install "braidpy[viz]"`.
 
 ```python
 from braidpy import Braid
-from braidpy.braid_diagram import draw_diagram
+from braidpy.visualization.diagram import draw_diagram
 from braidpy.parametric_braid import ParametricBraid
 from braidpy.parametric_strand import parametric_strands
 

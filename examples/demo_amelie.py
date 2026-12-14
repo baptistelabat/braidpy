@@ -3,12 +3,12 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from braidpy import Braid
-from braidpy.braid_diagram import draw_diagram
 from braidpy.handles_reduction import dehornoy_reduce_core
 from braidpy.parametric_braid import (
     ParametricBraid,
 )
 from braidpy.parametric_strand import parametric_strands
+from braidpy.visualization.diagram import draw_diagram
 
 b = Braid((1, 2, 3, 1, 2, 4, -4, -2, -1, -3, -2, -1), n_strands=5)
 b.draw()

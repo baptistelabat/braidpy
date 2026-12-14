@@ -92,7 +92,7 @@ repeats, the strands numbered from the other side — see {doc}`comparing_braids
 strands as curves:
 
 ```python
-from braidpy.braid_diagram import draw_diagram
+from braidpy.visualization.diagram import draw_diagram
 from braidpy.parametric_braid import ParametricBraid
 from braidpy.parametric_strand import parametric_strands
 

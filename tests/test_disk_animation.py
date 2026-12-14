@@ -10,16 +10,16 @@ import matplotlib
 import numpy as np
 import pytest
 
-from braidpy.disk_animation import (
+from braidpy.kumihimo import Kumihimo
+from braidpy.mobidai import MobidaiConfig, Move, Strand
+from braidpy.take_off import disk_trajectories
+from braidpy.visualization.disk_animation import (
     BraidGrowth,
     animate_disk,
     animate_kumihimo,
     animate_mobidai,
     kumihimo_step_labels,
 )
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import MobidaiConfig, Move, Strand
-from braidpy.take_off import disk_trajectories
 
 matplotlib.use("Agg")
 

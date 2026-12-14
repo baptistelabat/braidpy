@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from braidpy import Braid
-from braidpy.braid_diagram import draw_diagram
+from braidpy.visualization.diagram import draw_diagram
 
 # These are just lines to avoid cleaning the imports, used only at runtime
 Braid(1)
