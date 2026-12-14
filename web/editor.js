@@ -400,10 +400,8 @@ export function attachEditor(source, holder) {
 // more, shift-clicking takes one off; clicking a cell adds it to the shape
 // or takes it off.  The braid is made again.
 const SVG = "http://www.w3.org/2000/svg";
-// Margin round the shape, and the radius of a space with one strand, in
-// the drawing's spacings between lines.
-const SHAPE_MARGIN = 1.2;
-const SPACE_RADIUS = 0.28;
+// Margin round the shape, in the drawing's spacings between lines.
+const SHAPE_MARGIN = 1.1;
 // Widths of a line, of the wider line unseen round it that takes a click,
 // and of the outline and the spaces' rims, in spacings.
 const LINE_WIDTH = 0.08;
@@ -450,8 +448,8 @@ const CLICKS = [
   ["strands", "Click a space for a strand more, shift-click for one less"],
   ["shape", "Click a cell to add it or take it off"],
 ];
-// A space's number, as a share of its radius.
-const NUMBER_SIZE = 0.6;
+// A space's number's size, in spacings.
+const NUMBER_SIZE = 0.32;
 
 // Where segments a–b and c–d cross, or null.
 function meet(a, b, c, d) {
@@ -718,9 +716,9 @@ export function attachShape(holder) {
 
   function draw(shape) {
     last = shape;
-    // Every space as large, as the most strands a space holds in a round
-    // need: the bobbins drawn in it say how many it has.
-    const radius = SPACE_RADIUS * Math.sqrt(mostInSpace(shape));
+    // Every space as large, as far as the most bobbins a space holds in a
+    // round reach along its rim, unseen: the bobbins say how many it has.
+    const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;
     const clicking = mode.value;
     drawing.replaceChildren();
     const shown = mode.value === "shape" ? shape.cells.flatMap((c) => c.points) : [];
@@ -828,24 +826,16 @@ export function attachShape(holder) {
       const group = svg("g", clicking === "strands" ? { cursor: "pointer" } : { "pointer-events": "none" });
       const title = svg("title");
       title.textContent = `Space ${k + 1}: ${strands} strand${strands === 1 ? "" : "s"}; click for one more, shift-click for one less`;
-      group.append(
-        title,
-        svg("circle", {
-          cx: x,
-          cy: y,
-          r: radius,
-          style: "fill: var(--panel)",
-          stroke: "currentColor",
-          "stroke-width": RIM_WIDTH,
-        }),
-      );
+      // No circle drawn: its bobbins show the space, as on a track plan.
+      // Unseen, it takes a click.
+      group.append(title, svg("circle", { cx: x, cy: y, r: radius, fill: "transparent" }));
       // Outside the figure, beyond the space's turn and its arrow.
       const out = outward(shape, k);
       const shift = radius + TURN_GAP + NUMBER_OUT;
       const number = svg("text", {
         x: x + out[0] * shift,
         y: y + out[1] * shift,
-        "font-size": radius * NUMBER_SIZE,
+        "font-size": NUMBER_SIZE,
         "text-anchor": "middle",
         "dominant-baseline": "central",
         fill: "currentColor",
