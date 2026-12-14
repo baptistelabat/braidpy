@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=66d4cc4700";
+import { PALETTE, strandColor } from "./colours.js?v=090d949de9";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.

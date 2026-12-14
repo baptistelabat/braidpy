@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=66d4cc4700";
-import { showKin, showKind, showMaking } from "./info.js?v=66d4cc4700";
+import { onChosen, rebase } from "./colours.js?v=090d949de9";
+import { showKin, showKind, showMaking } from "./info.js?v=090d949de9";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=66d4cc4700";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=66d4cc4700";
-import { unpack } from "./frames.js?v=66d4cc4700";
-import { machineShapes, machineWanted } from "./machine.js?v=66d4cc4700";
-import { $ } from "./page.js?v=66d4cc4700";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=66d4cc4700";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=66d4cc4700";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=090d949de9";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=090d949de9";
+import { unpack } from "./frames.js?v=090d949de9";
+import { machineShapes, machineWanted } from "./machine.js?v=090d949de9";
+import { $ } from "./page.js?v=090d949de9";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=090d949de9";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=090d949de9";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=66d4cc4700");
+  settler = new Worker("settle.js?v=090d949de9");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -217,6 +217,8 @@ function heard(data) {
   } else if (data.type === "error") {
     if (data.id !== undefined && data.id !== pending) return;
     setStatus(data.message, true);
+    // For what changed the form from beside it (editor.js), to undo.
+    document.dispatchEvent(new CustomEvent("braid-error", { detail: data.message }));
   }
 }
 

@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=66d4cc4700";
+import { helpButton, inTime } from "./page.js?v=090d949de9";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -446,15 +446,18 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
-// A cell of the shape that a click can't take off, darker than the others.
+// A cell of the shape that can't be taken off alone, darker than the others;
+// a cell beside that can't be added alone, its thin rim dashed so long, in
+// pixels.
 const FIXED_CELL_OPACITY = 0.35;
+const ALONE_DASH_PX = 3;
 // A cell beside the shape, that a click adds: its rim's width, in pixels on
 // the screen whatever the drawing's size, very thin.
 const BESIDE_WIDTH_PX = 1;
 // What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
-  "Click a cell of the shape to take it off. A darker cell can't be: without it, the others would meet at a point only.",
-  "Click a cell drawn thin beside the shape to add it.",
+  "Click cells to mark them: in the shape, to take them off; drawn thin beside it, to add them. Then Change the shape makes it once for them all.",
+  "A darker cell, or one dashed beside the shape, can't change alone: the cells would meet at a point only. Mark it with another.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
   "Click an empty bobbin, outside a turn, to give its space a strand.",
@@ -694,7 +697,17 @@ export function attachShape(holder) {
   const title = document.createElement("span");
   title.textContent = "Track plan";
   title.append(helpButton(actions, "What a click does"));
-  top.append(title, actions);
+  // The cells marked, to take off or add all at once: one braid made for
+  // them, not one for each.
+  const marking = document.createElement("div");
+  marking.className = "examples shape-marking";
+  const apply = button("Change the shape", "Take off and add the cells marked");
+  const clear = button("Clear", "Unmark the cells");
+  const markedSay = document.createElement("span");
+  markedSay.className = "step";
+  marking.append(apply, clear, markedSay);
+  marking.hidden = true;
+  top.append(title, actions, marking);
   box.append(top, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
@@ -728,15 +741,51 @@ export function attachShape(holder) {
     again();
   };
 
-  // A cell clicked comes in, or goes out: the cells written out whole, the
-  // tracks and strands, numbered on the shape as it was, forgotten.
-  const reshape = (cell, shape) => {
-    const now = shape.cells.filter((c) => c.in).map((c) => c.name);
-    cells.value = (now.includes(cell.name) ? now.filter((n) => n !== cell.name) : [...now, cell.name]).join(" ");
+  // The cells marked, by name: those of the shape to go, those beside to
+  // come in, all at once.  Applied, the cells are written out whole, the
+  // tracks and strands, numbered on the shape as it was, forgotten; should
+  // braidpy refuse the cells, the fields are as they were and the marks
+  // stay, to be changed.
+  const marked = new Set();
+  let undo = null;
+  const showMarks = () => {
+    for (const area of drawing.querySelectorAll(".shape-cell")) {
+      area.classList.toggle("marked", marked.has(area.dataset.name));
+    }
+    marking.hidden = !marked.size;
+    markedSay.textContent = `${marked.size} cell${marked.size === 1 ? "" : "s"} marked`;
+  };
+  const mark = (cell) => {
+    if (marked.has(cell.name)) marked.delete(cell.name);
+    else marked.add(cell.name);
+    showMarks();
+  };
+  apply.addEventListener("click", () => {
+    if (!last || !marked.size) return;
+    const now = last.cells.filter((c) => c.in && !marked.has(c.name)).map((c) => c.name);
+    const added = last.cells.filter((c) => !c.in && marked.has(c.name)).map((c) => c.name);
+    undo = { cells: cells.value, turned: turned.value, extra: extra.value, marked: [...marked] };
+    cells.value = [...now, ...added].join(" ");
     turned.value = "";
     extra.value = "";
+    marked.clear();
+    showMarks();
     again();
-  };
+  });
+  clear.addEventListener("click", () => {
+    marked.clear();
+    showMarks();
+  });
+  document.addEventListener("braid-error", ({ detail }) => {
+    if (!undo || !holder.isConnected) return;
+    cells.value = undo.cells;
+    turned.value = undo.turned;
+    extra.value = undo.extra;
+    for (const name of undo.marked) marked.add(name);
+    undo = null;
+    showMarks();
+    help.textContent = `Those cells can't change together: ${detail}`;
+  });
 
   // The moves made so far, the shown being as far as the drawing has got:
   // a move made is drawn going, its bobbin along its line.
@@ -800,10 +849,12 @@ export function attachShape(holder) {
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
     const [low, high] = [Math.min(...ys) - SHAPE_MARGIN, Math.max(...ys) + SHAPE_MARGIN];
     drawing.setAttribute("viewBox", `${left} ${-high} ${right - left} ${high - low}`);
-    // A cell beside that can't be added, the shape then meeting itself at a
-    // point only, is not drawn; one of the shape's that can't be taken off
-    // is, but takes no click.
-    for (const cell of shape.cells.filter((c) => c.in || c.clickable)) {
+    // Made: what was marked is done.
+    undo = null;
+    for (const name of [...marked]) if (!shape.cells.some((c) => c.name === name)) marked.delete(name);
+    // A cell that can't change alone, the cells then meeting at a point
+    // only, is marked all the same, to change with another.
+    for (const cell of shape.cells) {
       const area = svg("polygon", {
         points: cell.points.map((p) => flip(p).join(",")).join(" "),
         fill: cell.in ? "currentColor" : "transparent",
@@ -813,16 +864,19 @@ export function attachShape(holder) {
         "stroke-width": cell.in ? RIM_WIDTH / 2 : 0,
       });
       const title = svg("title");
-      area.append(title);
-      drawing.append(area);
-      if (!cell.clickable) {
-        title.textContent = "This cell can't be taken off: without it, the others would meet at a point only";
-        continue;
+      if (cell.clickable) {
+        title.textContent = cell.in ? "Click to mark this cell, to take it off" : "Click to mark this cell, to add it";
+      } else {
+        title.textContent = cell.in
+          ? "This cell can't be taken off alone: mark it with another"
+          : "This cell can't be added alone: mark it with another";
       }
-      title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
+      area.append(title);
+      area.dataset.name = cell.name;
       area.classList.add("shape-cell");
       area.style.cursor = "pointer";
-      area.addEventListener("click", () => reshape(cell, shape));
+      area.addEventListener("click", () => mark(cell));
+      drawing.append(area);
     }
     for (const loop of [shape.outline, ...(shape.holes || [])]) {
       drawing.append(
@@ -882,9 +936,10 @@ export function attachShape(holder) {
       }
       drawing.append(group);
     }
-    // The cells beside the shape, that a click adds, over the tracks, which
-    // would hide them: their rims only, a click going through to the cell.
-    for (const cell of shape.cells.filter((c) => !c.in && c.clickable)) {
+    // The cells beside the shape, that a click marks to add, over the
+    // tracks, which would hide them: their rims only, a click going through
+    // to the cell; dashed, one that can't be added alone.
+    for (const cell of shape.cells.filter((c) => !c.in)) {
       drawing.append(
         svg("polygon", {
           points: cell.points.map((p) => flip(p).join(",")).join(" "),
@@ -892,6 +947,7 @@ export function attachShape(holder) {
           stroke: "currentColor",
           "stroke-opacity": OUTLINE_OPACITY,
           "stroke-width": BESIDE_WIDTH_PX,
+          "stroke-dasharray": cell.clickable ? "none" : `${ALONE_DASH_PX}`,
           "vector-effect": "non-scaling-stroke",
           "pointer-events": "none",
         }),
@@ -993,6 +1049,7 @@ export function attachShape(holder) {
     );
     beads(shownAt);
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
+    showMarks();
   }
 
   document.addEventListener("braid-laid", ({ detail }) => {
