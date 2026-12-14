@@ -397,9 +397,11 @@ The studio has a form and a 3D view.
   outside of each of its spaces, a loop, and each bobbin waits on its
   space's turn; the buttons under the drawing make the moves a step at a
   time, or play them round after round, each bobbin going smoothly along
-  its track. The dashed **+** by a space's
-  bobbins gives it a strand more from the start, and a **−** there, once one
-  is given, takes it off; under the drawing, a pair of buttons in each track's colour makes
+  its track. As a horn gear machine's core
+  is offered, an empty bobbin, dashed and of no colour, by each space's
+  bobbins gives it a strand more from the start, and clicking a strand given
+  so takes it off again (the shape's own are each needed, the space running
+  empty without them); under the drawing, a pair of buttons in each track's colour makes
   its moves as made (**→**) or the other way round (**←**). Clicking a cell, in the
   shape or beside it, adds it to the shape or takes it off, the cells then
   listed in **Cells**, the shape's own. **At each corner** adds

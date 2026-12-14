@@ -447,15 +447,13 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
-// A space's number's size, in spacings.  Its − and + are by its bobbins,
-// not its number, which they would seem to count: at either end of its
-// turn's curved arrow, so far on round (radians), each a bobbin's size,
-// + an empty bobbin to fill, − only where a strand given can be taken off.
+// A space's number's size, in spacings; and how far on round (radians)
+// from the end of its turn's arrow the empty bobbin is that gives it one
+// more.
 const NUMBER_SIZE = 0.32;
 const PLUS_BEYOND = 0.45;
-const PLUS_SIGN = 0.22;
-// How far the rim must lean sideways, as a share, for − and + to stand left
-// and right of a number rather than below and above it.
+// How far the rim must lean sideways, as a share, for the empty bobbin to
+// stand to the right of a space rather than above it.
 const SIDEWAYS = 0.5;
 
 // Where segments a–b and c–d cross, or null.
@@ -537,13 +535,16 @@ function mostInSpace(shape) {
 // it on round that turn, along its line and round the next space's turn to
 // its place there, the others sliding along their turns to theirs.  Returns
 // what draws it after so many moves, a share of the next one made.
-function beadsOn(shape, drawing, radius, say) {
-  const layer = svg("g", { "pointer-events": "none" });
+function beadsOn(shape, drawing, radius, say, given, take) {
+  const layer = svg("g");
   drawing.append(layer);
   const moves = shape.lines.map((line) => [line.source, line.target]);
   const n = moves.length;
   const total = shape.counts.reduce((a, b) => a + b, 0);
   const turns = shape.spaces.map((_, k) => turnOf(shape, k));
+  // The space each strand starts in, strands numbered as sinnetMoved
+  // numbers them: a strand of a space given strands can be taken off.
+  const startsIn = shape.counts.flatMap((count, k) => Array(count).fill(k + 1));
   const after = (k) => sinnetMoved(shape.counts, Array.from({ length: k }, (_, i) => moves[i % n])).groups;
   // How far along its space's turn, from the way in to the way out, the
   // i-th of so many strands waits.
@@ -602,16 +603,25 @@ function beadsOn(shape, drawing, radius, say) {
         // Along its own turn, to where it now waits.
         at = point([p[0], p[1] + (q[1] - p[1]) * part]);
       }
-      layer.append(
-        svg("circle", {
-          cx: at[0],
-          cy: at[1],
-          r: BEAD,
-          fill: hue(strand, total),
-          stroke: "currentColor",
-          "stroke-width": RIM_WIDTH / 2,
-        }),
-      );
+      const bead = svg("circle", {
+        cx: at[0],
+        cy: at[1],
+        r: BEAD,
+        fill: hue(strand, total),
+        stroke: "currentColor",
+        "stroke-width": RIM_WIDTH / 2,
+      });
+      const space = startsIn[strand];
+      const tip = svg("title");
+      if (given(space)) {
+        tip.textContent = `Click to take a strand off space ${space}`;
+        bead.style.cursor = "pointer";
+        bead.addEventListener("click", () => take(space));
+      } else {
+        tip.textContent = `Space ${space} needs this strand: it would run empty`;
+      }
+      bead.append(tip);
+      layer.append(bead);
     }
     const done = Math.round(shown);
     const last = done ? moves[(done - 1) % n] : null;
@@ -842,53 +852,35 @@ export function attachShape(holder) {
       number.textContent = String(k + 1);
       group.append(number);
       drawing.append(group);
-      // Its − and +, by its bobbins, at either end of its turn's arrow: −
-      // only takes off a strand given here, the shape's own staying.
-      const given = listed(extra).includes(k + 1);
-      // − to the left, or below where the rim runs up and down, + the other
-      // side: the same way round at every space.
+      // A bobbin more to be had: an empty one, no colour, by its bobbins at
+      // the end of its turn's arrow, as a horn gear machine's core is
+      // offered; a click on it gives the space a strand, and a click on a
+      // strand given there takes one off (beadsOn).
       let along = [-out[1], out[0]];
       if (Math.abs(along[0]) > SIDEWAYS ? along[0] < 0 : along[1] > 0) along = [-along[0], -along[1]];
-      for (const [sign, text, more] of [
-        [-1, "−", false],
-        [1, "+", true],
-      ]) {
-        // The end of the arrow on the side − or + goes, as along says.
-        const r = way ? way.arrow : radius + TURN_GAP;
-        const base = Math.atan2(out[1], out[0]);
-        const side = Math.sign(along[0] * -out[1] + along[1] * out[0]) || 1;
-        const turnBy = side * sign * (TURN_SPAN / 2 + PLUS_BEYOND);
-        const [bx, by] = [x + r * Math.cos(base + turnBy), y + r * Math.sin(base + turnBy)];
-        // − only where there is a strand given to take off.
-        if (!more && !given) continue;
-        const plus = svg("g", { cursor: "pointer" });
-        const tip = svg("title");
-        tip.textContent = more ? `A strand more in space ${k + 1}` : `A strand less in space ${k + 1}`;
-        const label = svg("text", {
-          x: bx,
-          y: by,
-          "font-size": PLUS_SIGN,
-          "text-anchor": "middle",
-          "dominant-baseline": "central",
-          fill: "currentColor",
-        });
-        label.textContent = text;
-        plus.append(
-          tip,
-          svg("circle", {
-            cx: bx,
-            cy: by,
-            r: BEAD,
-            style: "fill: var(--panel)",
-            stroke: "currentColor",
-            "stroke-width": RIM_WIDTH / 2,
-            "stroke-dasharray": more ? `${RIM_WIDTH} ${RIM_WIDTH}` : "",
-          }),
-          label,
-        );
-        plus.addEventListener("click", () => give(k + 1, more));
-        drawing.append(plus);
-      }
+      const r = way ? way.arrow : radius + TURN_GAP;
+      const base = Math.atan2(out[1], out[0]);
+      const side = Math.sign(along[0] * -out[1] + along[1] * out[0]) || 1;
+      const turnBy = side * (TURN_SPAN / 2 + PLUS_BEYOND);
+      const [bx, by] = [x + r * Math.cos(base + turnBy), y + r * Math.sin(base + turnBy)];
+      const empty = svg("g", { cursor: "pointer" });
+      const tip = svg("title");
+      tip.textContent = `A strand more in space ${k + 1}`;
+      empty.append(
+        tip,
+        svg("circle", {
+          cx: bx,
+          cy: by,
+          r: BEAD,
+          style: "fill: var(--panel)",
+          stroke: "currentColor",
+          "stroke-opacity": OUTLINE_OPACITY,
+          "stroke-width": RIM_WIDTH / 2,
+          "stroke-dasharray": `${RIM_WIDTH} ${RIM_WIDTH}`,
+        }),
+      );
+      empty.addEventListener("click", () => give(k + 1, true));
+      drawing.append(empty);
     });
     // Over the spaces, the way each track turns there, as the cover of
     // Claudia Wollny's book draws it: a curved arrow round the space,
@@ -959,7 +951,14 @@ export function attachShape(holder) {
       }
       ways.append(pair);
     }
-    beads = beadsOn(shape, drawing, radius, (text) => (reading.textContent = text));
+    beads = beadsOn(
+      shape,
+      drawing,
+      radius,
+      (text) => (reading.textContent = text),
+      (space) => listed(extra).includes(space),
+      (space) => give(space, false),
+    );
     beads(shownAt);
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
   }
