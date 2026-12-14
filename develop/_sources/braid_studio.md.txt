@@ -22,7 +22,7 @@ strand, a pure braid), and by its writhe, its crossings counted with their
 signs (see {mod}`braidpy.similarity` for what each says). Each row says
 what else makes the same braid (the catalogue of braids by topology,
 {mod}`braidpy.topology_catalog`), and where the braid comes from and is
-shown made: the book, videos, pages ({class}`braidpy.catalog.Link`).
+shown made: the book, videos, pages ({class}`braidpy.catalogs.entry.Link`).
 Clicking a braid opens it in the studio, at once.
 
 ```{screenshot} front_page
