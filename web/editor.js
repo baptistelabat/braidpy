@@ -31,6 +31,50 @@ function spans(text) {
   return out;
 }
 
+// Who is in each space of a sinnet once these moves are made, as
+// braidpy.ashley_solid_sinnet moves them: each space's strands, numbered
+// from 0 in the order the spaces start with them, the earliest at a
+// space's clockwise end; a move takes an odd space's last strand or an even
+// one's first, and puts it first in an odd space or last in an even one.
+function sinnetMoved(counts, moves) {
+  const groups = [];
+  let next = 0;
+  for (const count of counts) {
+    groups.push(Array.from({ length: count }, () => next++));
+  }
+  for (const [from, to] of moves) {
+    const leaving = groups[from - 1];
+    const joining = groups[to - 1];
+    if (!leaving || !joining || !leaving.length || from === to) continue;
+    const mover = from % 2 ? leaving.pop() : leaving.shift();
+    if (to % 2) joining.unshift(mover);
+    else joining.push(mover);
+  }
+  return { groups, strands: next };
+}
+
+function button(text, title) {
+  const made = document.createElement("button");
+  made.type = "button";
+  made.textContent = text;
+  made.title = title;
+  return made;
+}
+
+// Buttons to step through moves, and what they read: to before the first,
+// a move back, a move on.
+function steps() {
+  const first = button("⏮", "Before the first move");
+  const back = button("◀", "A move back");
+  const forward = button("▶", "A move on");
+  const reading = document.createElement("span");
+  reading.className = "step";
+  const stepper = document.createElement("div");
+  stepper.className = "examples handle";
+  stepper.append(first, back, forward, reading);
+  return { first, back, forward, reading, stepper };
+}
+
 export function attachEditor(source, holder) {
   const moves = holder.querySelector("[name=moves]");
   const label = moves.closest("label");
@@ -55,22 +99,9 @@ export function attachEditor(source, holder) {
   const buttons = document.createElement("div");
   buttons.className = "examples";
   buttons.append(undo, clear);
-  const button = (text, title) => {
-    const made = document.createElement("button");
-    made.type = "button";
-    made.textContent = text;
-    made.title = title;
-    return made;
-  };
-  const first = button("⏮", "Before the first move");
-  const back = button("◀", "A move back");
-  const forward = button("▶", "A move on");
+  const { first, back, forward, reading, stepper } = steps();
   const end = button("⏭", "After the last move");
-  const reading = document.createElement("span");
-  reading.className = "step";
-  const stepper = document.createElement("div");
-  stepper.className = "examples handle";
-  stepper.append(first, back, forward, end, reading);
+  stepper.insertBefore(end, reading);
   box.append(canvas, help, stepper, buttons);
   label.after(box);
 
@@ -159,20 +190,7 @@ export function attachEditor(source, holder) {
       return { n, at, strands: start.length };
     }
     const counts = (holder.querySelector("[name=counts]").value.match(/\d+/g) || []).map(Number);
-    const groups = [];
-    let next = 0;
-    for (const count of counts) {
-      groups.push(Array.from({ length: count }, () => next++));
-    }
-    for (const [from, to] of upTo) {
-      const leaving = groups[from - 1];
-      const joining = groups[to - 1];
-      if (!leaving || !joining || !leaving.length || from === to) continue;
-      const mover = from % 2 ? leaving.pop() : leaving.shift();
-      if (to % 2) joining.unshift(mover);
-      else joining.push(mover);
-    }
-    return { n: counts.length, groups, strands: next };
+    return { n: counts.length, ...sinnetMoved(counts, upTo) };
   }
 
   // Where a place is on the canvas: a disk's slots clockwise from the top,
@@ -412,6 +430,19 @@ const ARROW_TO = 0.8;
 const ARROW_STEP = 0.05;
 const CLICK_WIDTH = 0.4;
 const RIM_WIDTH = 0.04;
+// The sinnet made on the drawing, move by move: each bobbin a bead in its
+// space, so far apart along the rim and so far in from its middle (out,
+// below 0), its space's number in, as a share of the space's radius, and
+// its yarn running up to the braid over the
+// shape's middle, faint; a move takes so long, its bobbin going along its
+// line.
+const BEAD = 0.1;
+const BEAD_GAP = 0.22;
+const BEAD_IN = -0.1;
+const NUMBER_IN = 0.5;
+const YARN_WIDTH = 0.03;
+const YARN_OPACITY = 0.35;
+const MOVE_SECONDS = 0.5;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
@@ -421,8 +452,8 @@ const CLICKS = [
   ["strands", "Click a space for a strand more, shift-click for one less"],
   ["shape", "Click a cell to add it or take it off"],
 ];
-// A space's number, as a share of the radius of a space of one strand.
-const NUMBER_SIZE = 1.3;
+// A space's number, as a share of its radius.
+const NUMBER_SIZE = 0.6;
 
 // Where segments a–b and c–d cross, or null.
 function meet(a, b, c, d) {
@@ -451,6 +482,128 @@ function shares() {
   return out;
 }
 
+// Drawn with y up, as the book draws it.
+const flip = ([x, y]) => [x, -y];
+
+// Which way is out of a shape's space k (from 0), on the drawing: away from
+// the lines that come in and go out there; and which way along its rim its
+// strands lie, the one leaving an odd space at the end towards the line
+// going out, an even one's at the other.
+function spaceWays(shape, k) {
+  const at = flip(shape.spaces[k]);
+  const toward = (p) => {
+    const [dx, dy] = [p[0] - at[0], p[1] - at[1]];
+    const d = Math.hypot(dx, dy) || 1;
+    return [dx / d, dy / d];
+  };
+  const out = shape.lines.find((line) => line.source === k + 1);
+  const into = shape.lines.find((line) => line.target === k + 1);
+  const goes = out ? toward(flip(out.end)) : [0, 0];
+  const comes = into ? toward(flip(into.start)) : [0, 0];
+  let away = [-(goes[0] + comes[0]), -(goes[1] + comes[1])];
+  const d = Math.hypot(...away);
+  away = d ? [away[0] / d, away[1] / d] : [0, -1];
+  let along = [-away[1], away[0]];
+  if ((along[0] * goes[0] + along[1] * goes[1] > 0) !== ((k + 1) % 2 === 1)) along = [-along[0], -along[1]];
+  return { away, along };
+}
+
+const outward = (shape, k) => spaceWays(shape, k).away;
+
+// The most strands any space of a shape's sinnet holds, over a round.
+function mostInSpace(shape) {
+  const moves = shape.lines.map((line) => [line.source, line.target]);
+  let most = Math.max(1, ...shape.counts);
+  for (let k = 1; k <= moves.length; k++) {
+    const { groups } = sinnetMoved(shape.counts, moves.slice(0, k));
+    most = Math.max(most, ...groups.map((group) => group.length));
+  }
+  return most;
+}
+
+// The sinnet made on a shape's drawing: each bobbin a bead in its space,
+// its yarn up to the braid over the shape's middle, and, between two
+// moves, everything on its way, the bobbin moved along its line.  Returns
+// what draws it after so many moves, a fraction of the next one made.
+function beadsOn(shape, drawing, yarns, say) {
+  const layer = svg("g", { "pointer-events": "none" });
+  drawing.append(layer);
+  const moves = shape.lines.map((line) => [line.source, line.target]);
+  const n = moves.length;
+  const total = shape.counts.reduce((a, b) => a + b, 0);
+  const ways = shape.spaces.map((_, k) => spaceWays(shape, k));
+  const middle = shape.spaces
+    .map(flip)
+    .reduce(([x, y], [px, py]) => [x + px / shape.spaces.length, y + py / shape.spaces.length], [0, 0]);
+  const after = (k) => sinnetMoved(shape.counts, Array.from({ length: k }, (_, i) => moves[i % n])).groups;
+  // Where each strand is, once so many moves are made.
+  const places = (groups) => {
+    const at = new Map();
+    groups.forEach((group, k) => {
+      const [cx, cy] = flip(shape.spaces[k]);
+      const { away, along } = ways[k];
+      group.forEach((strand, i) => {
+        const slide = (i - (group.length - 1) / 2) * BEAD_GAP;
+        at.set(strand, [cx + along[0] * slide - away[0] * BEAD_IN, cy + along[1] * slide - away[1] * BEAD_IN]);
+      });
+    });
+    return at;
+  };
+  // A point a share of the way along a path of points.
+  const along = (path, share) => {
+    const lengths = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
+    let left = share * lengths.reduce((a, b) => a + b, 0);
+    for (const [i, length] of lengths.entries()) {
+      if (left <= length && length > 0) {
+        const t = left / length;
+        return [path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t];
+      }
+      left -= length;
+    }
+    return path[path.length - 1];
+  };
+  return (shown) => {
+    if (!n) return;
+    const k = Math.floor(shown);
+    const share = shown - k;
+    const now = after(k);
+    const from = places(now);
+    const to = share > 0 ? places(after(k + 1)) : from;
+    const [source, target] = moves[k % n];
+    const leaving = now[source - 1];
+    const mover = share > 0 && leaving.length ? (source % 2 ? leaving[leaving.length - 1] : leaving[0]) : null;
+    const line = shape.lines[k % n];
+    layer.replaceChildren();
+    yarns.replaceChildren();
+    for (let strand = 0; strand < total; strand++) {
+      const [p, q] = [from.get(strand), to.get(strand)];
+      if (!p || !q) continue;
+      const at =
+        strand === mover
+          ? along([p, flip(line.start), flip(line.end), q], share)
+          : [p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share];
+      const color = hue(strand, total);
+      yarns.append(
+        svg("line", {
+          x1: at[0],
+          y1: at[1],
+          x2: middle[0],
+          y2: middle[1],
+          stroke: color,
+          "stroke-width": YARN_WIDTH,
+          "stroke-opacity": YARN_OPACITY,
+        }),
+      );
+      layer.append(
+        svg("circle", { cx: at[0], cy: at[1], r: BEAD, fill: color, stroke: "currentColor", "stroke-width": RIM_WIDTH / 2 }),
+      );
+    }
+    const done = Math.round(shown);
+    const last = done ? moves[(done - 1) % n] : null;
+    say(last ? `Move ${((done - 1) % n) + 1} of ${n}: ${last[0]}>${last[1]}` : "");
+  };
+}
+
 function svg(name, attributes = {}) {
   const element = document.createElementNS(SVG, name);
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -472,7 +625,12 @@ export function attachShape(holder) {
   drawing.style.width = "100%";
   const help = document.createElement("small");
   help.textContent = "Made, the shape is drawn here.";
-  box.append(mode, drawing, help);
+  // The moves made on the drawing, a step at a time or played round after
+  // round, as a disk's are stepped (attachEditor).
+  const { first, back, forward, reading, stepper } = steps();
+  const play = button("▶ Play", "Make the moves, round after round");
+  stepper.insertBefore(play, reading);
+  box.append(mode, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
@@ -513,8 +671,58 @@ export function attachShape(holder) {
     again();
   };
 
+  // The moves made so far, the shown being as far as the drawing has got:
+  // a move made is drawn going, its bobbin along its line.
+  let made = 0;
+  let shownAt = 0;
+  let playing = false;
+  let frameAsked = false;
+  let beads = null;
+  const ask = () => {
+    if (!frameAsked) {
+      frameAsked = true;
+      requestAnimationFrame(frame);
+    }
+  };
+  let before = performance.now();
+  function frame(now) {
+    frameAsked = false;
+    const seconds = Math.min((now - before) / 1000, MOVE_SECONDS);
+    before = now;
+    if (playing) made = Math.max(made, Math.floor(shownAt) + 1);
+    const step = seconds / MOVE_SECONDS;
+    shownAt = shownAt < made ? Math.min(made, shownAt + step) : Math.max(made, shownAt - step);
+    if (beads) beads(shownAt);
+    if (playing || shownAt !== made) ask();
+  }
+  const go = (to) => {
+    playing = false;
+    play.textContent = "▶ Play";
+    made = Math.max(0, to);
+    before = performance.now();
+    ask();
+  };
+  first.addEventListener("click", (event) => {
+    if (!inTime(event)) return;
+    go(0);
+    shownAt = 0;
+  });
+  back.addEventListener("click", (event) => inTime(event) && go(made - 1));
+  forward.addEventListener("click", (event) => inTime(event) && go(made + 1));
+  play.addEventListener("click", (event) => {
+    if (!inTime(event)) return;
+    playing = !playing;
+    play.textContent = playing ? "⏸ Pause" : "▶ Play";
+    made = Math.round(shownAt);
+    before = performance.now();
+    ask();
+  });
+
   function draw(shape) {
     last = shape;
+    // Every space as large, as the most strands a space holds in a round
+    // need: the bobbins drawn in it say how many it has.
+    const radius = SPACE_RADIUS * Math.sqrt(mostInSpace(shape));
     const clicking = mode.value;
     drawing.replaceChildren();
     const shown = mode.value === "shape" ? shape.cells.flatMap((c) => c.points) : [];
@@ -523,8 +731,6 @@ export function attachShape(holder) {
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
     const [low, high] = [Math.min(...ys) - SHAPE_MARGIN, Math.max(...ys) + SHAPE_MARGIN];
     drawing.setAttribute("viewBox", `${left} ${-high} ${right - left} ${high - low}`);
-    // Drawn with y up, as the book draws it.
-    const flip = ([x, y]) => [x, -y];
     for (const cell of shape.cells) {
       const area = svg("polygon", {
         points: cell.points.map((p) => flip(p).join(",")).join(" "),
@@ -573,7 +779,7 @@ export function attachShape(holder) {
       });
     });
     shape.spaces.forEach((point, k) =>
-      kept.push({ at: flip(point), r: SPACE_RADIUS * Math.sqrt(shape.counts[k]) }),
+      kept.push({ at: flip(point), r: radius }),
     );
     for (const [i, line] of shape.lines.entries()) {
       const color = hue(line.track - 1, shape.tracks);
@@ -615,6 +821,9 @@ export function attachShape(holder) {
       if (clicking === "tracks") group.addEventListener("click", () => toggle(line.track));
       drawing.append(group);
     }
+    // The yarns, under the spaces, from each bobbin up to the braid.
+    const yarns = svg("g", { "pointer-events": "none" });
+    drawing.append(yarns);
     shape.spaces.forEach((point, k) => {
       const [x, y] = flip(point);
       const strands = shape.counts[k];
@@ -626,16 +835,18 @@ export function attachShape(holder) {
         svg("circle", {
           cx: x,
           cy: y,
-          r: SPACE_RADIUS * Math.sqrt(strands),
+          r: radius,
           style: "fill: var(--panel)",
           stroke: "currentColor",
           "stroke-width": RIM_WIDTH,
         }),
       );
+      const out = outward(shape, k);
+      const shift = radius * NUMBER_IN;
       const number = svg("text", {
-        x,
-        y,
-        "font-size": SPACE_RADIUS * NUMBER_SIZE,
+        x: x - out[0] * shift,
+        y: y - out[1] * shift,
+        "font-size": radius * NUMBER_SIZE,
         "text-anchor": "middle",
         "dominant-baseline": "central",
         fill: "currentColor",
@@ -652,7 +863,7 @@ export function attachShape(holder) {
       const [into, out] = [arrives[k + 1], leaves[k + 1]];
       if (!into || !out) return;
       const [cx, cy] = flip(point);
-      const r = SPACE_RADIUS * Math.sqrt(shape.counts[k]) + TURN_GAP;
+      const r = radius + TURN_GAP;
       const angle = ([x, y]) => Math.atan2(y - cy, x - cx);
       const [from, to] = [angle(into), angle(out)];
       // Outside the turn: away from where the two lines go.
@@ -688,6 +899,8 @@ export function attachShape(holder) {
       );
       drawing.append(group);
     });
+    beads = beadsOn(shape, drawing, yarns, (text) => (reading.textContent = text));
+    beads(shownAt);
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
   }
 

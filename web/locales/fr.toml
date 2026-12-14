@@ -285,6 +285,8 @@
 "A move back" = "Un mouvement en arrière"
 "A move on" = "Un mouvement en avant"
 "After the last move" = "Après le dernier mouvement"
+"▶ Play" = "▶ Jouer"
+"Make the moves, round after round" = "Faire les mouvements, tour après tour"
 "Move {#} of {#}: {#}>{#}" = "Mouvement {} sur {} : {}>{}"
 "Move {#} of {#}" = "Mouvement {} sur {}"
 "Click a strand, then the slot it goes to: it goes in after move {#}." = "Cliquez sur un brin, puis sur la fente où il va : il s'insère après le mouvement {}."
