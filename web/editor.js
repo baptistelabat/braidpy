@@ -570,8 +570,9 @@ function beadsOn(shape, drawing, radius, say) {
   };
   return (shown) => {
     if (!n) return;
-    const k = Math.floor(shown);
-    const part = shown - k;
+    // Never before the first move, however the drawing got there.
+    const k = Math.max(0, Math.floor(shown));
+    const part = Math.max(0, shown - k);
     const now = after(k);
     const from = places(now);
     const to = part > 0 ? places(after(k + 1)) : from;
@@ -692,7 +693,9 @@ export function attachShape(holder) {
   let before = performance.now();
   function frame(now) {
     frameAsked = false;
-    const seconds = Math.min((now - before) / 1000, MOVE_SECONDS);
+    // A frame's time is when it began, which can be before the click that
+    // asked for it: never a step back.
+    const seconds = Math.max(0, Math.min((now - before) / 1000, MOVE_SECONDS));
     before = now;
     if (playing) made = Math.max(made, Math.floor(shownAt) + 1);
     const step = seconds / MOVE_SECONDS;
