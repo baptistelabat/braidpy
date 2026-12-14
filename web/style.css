@@ -285,10 +285,24 @@ button:focus-visible {
   display: none;
 }
 
-/* A shape's cell pointed at, which a click adds or takes off. */
+/* A shape's cell pointed at, which a click marks to add or take off; and
+ * one marked. */
 .shape-cell:hover {
   fill: currentColor;
   fill-opacity: 0.25;
+}
+
+.shape-marking[hidden] {
+  display: none;
+}
+
+.shape-cell.marked {
+  fill: var(--accent);
+  fill-opacity: 0.45;
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
 }
 
 /* All a click on a shape's drawing does, a list behind the "?" by its

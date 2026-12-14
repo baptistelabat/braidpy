@@ -217,6 +217,8 @@ function heard(data) {
   } else if (data.type === "error") {
     if (data.id !== undefined && data.id !== pending) return;
     setStatus(data.message, true);
+    // For what changed the form from beside it (editor.js), to undo.
+    document.dispatchEvent(new CustomEvent("braid-error", { detail: data.message }));
   }
 }
 
