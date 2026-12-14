@@ -34,7 +34,7 @@ def test_a_step_repeated_is_made_so_many_times():
     )
 
 
-def test_the_one_pattern_with_its_colours_has_them():
+def test_the_one_pattern_with_its_colors_has_them():
     """Rikyu-arare's threads are black, red and white, as the file says."""
     braid = CATALOG["MOJIKOU_RIKYU_GUMI_ARARE"].make()
     colors = dict(braid.initial_slots)
