@@ -402,10 +402,11 @@ The studio has a form and a 3D view.
   turn gives it a strand more from the start, and clicking a bobbin takes
   it off, the braid then your own: one of the shape's own taken off is
   written in **Strands more or less in spaces** as the space with a minus
-  (`-3`), and a move from a space left empty makes nothing; under the drawing, a pair of buttons in each track's colour makes
-  its moves as made (**→**) or the other way round (**←**). Clicking a cell, in the
-  shape or beside it, adds it to the shape or takes it off, the cells then
-  listed in **Cells**, the shape's own. **At each corner** adds
+  (`-3`), and a move from a space left empty makes nothing. Clicking a
+  space's curved arrow turns its track the other way. Clicking a cell of the
+  shape takes it off, and one beside it, drawn thin, adds it, the cells then
+  listed in **Cells**, the shape's own. **What can I do here?**, under the
+  drawing, lists all a click does. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

@@ -282,17 +282,17 @@ button:focus-visible {
   display: none;
 }
 
-/* A shape's tracks, each a pair of buttons in its colour: as made, reversed. */
-.track-way {
-  display: inline-flex;
+/* A shape's cell pointed at, which a click adds or takes off. */
+.shape-cell:hover {
+  fill: currentColor;
+  fill-opacity: 0.25;
 }
 
-.track-way button {
-  border-width: 2px;
-}
-
-.track-way button + button {
-  margin-left: -2px;
+/* All a click can do on a shape's drawing, folded away under it. */
+.shape-actions ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
 }
 
 .examples {

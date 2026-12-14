@@ -15,14 +15,6 @@ function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
 }
 
-// Writing that reads on hue(i, n): dark on the light hues, yellow to cyan,
-// light on the dark ones, red, blue and violet.
-const LIGHT_HUES = [45, 200];
-function inkOn(i, n) {
-  const h = (360 * i) / Math.max(n, 1);
-  return h >= LIGHT_HUES[0] && h <= LIGHT_HUES[1] ? "#000" : "#fff";
-}
-
 function pairs(text) {
   return spans(text).map(({ move }) => move);
 }
@@ -404,9 +396,9 @@ export function attachEditor(source, holder) {
 // made it (braidpy.web's ashley_shape): its grid's cells, its lines,
 // coloured by track, each with an arrow the way its strands go, an arrow
 // round each space the way its track turns there, and its spaces, numbered.
-// Clicking a cell adds it to the shape or takes it off; a space's − and +
-// take or give it a strand, a track's buttons turn its way.  The braid is
-// made again.
+// Clicking a cell adds it to the shape or takes it off, a bobbin takes its
+// strand off and an empty one gives a strand, a curved arrow turns its
+// track the other way.  The braid is made again.
 const SVG = "http://www.w3.org/2000/svg";
 // Margin round the shape, in the drawing's spacings between lines.
 const SHAPE_MARGIN = 1.1;
@@ -424,6 +416,9 @@ const TURN_HEAD = 0.2;
 const TURN_HEAD_WIDTH = 0.7;
 const TURN_LENGTH = 0.75;
 const TURN_OPACITY = 0.8;
+// The width round a curved arrow that takes a click, in spacings: wider
+// than the arrow, which is thin.
+const TURN_CLICK_WIDTH = 0.25;
 // An arrow along each line, the way its strands go: its length and width
 // (a share of the length), in spacings, and the shares of the line it may
 // stand between, tried a step at a time from the middle out, each line's
@@ -451,6 +446,18 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
+// A cell beside the shape, that a click adds: its rim's width, in pixels on
+// the screen whatever the drawing's size, very thin.
+const BESIDE_WIDTH_PX = 1;
+// What can be done on the drawing, said under it.
+const SHAPE_ACTIONS = [
+  "Click a cell of the shape to take it off.",
+  "Click a cell drawn thin beside the shape to add it.",
+  "Click a curved arrow to turn its track the other way.",
+  "Click a bobbin to take its strand off.",
+  "Click an empty bobbin, outside a turn, to give its space a strand.",
+  "▶ Play makes the moves round after round; ⏮ ◀ ▶ go through them a move at a time.",
+];
 // A space's number's size, in spacings.
 const NUMBER_SIZE = 0.32;
 
@@ -671,10 +678,19 @@ export function attachShape(holder) {
   const { first, back, forward, reading, stepper } = steps();
   const play = button("▶ Play", "Make the moves, round after round");
   stepper.insertBefore(play, reading);
-  // Each track's way, as made or reversed, a pair of buttons in its colour.
-  const ways = document.createElement("div");
-  ways.className = "examples track-ways";
-  box.append(drawing, ways, stepper, help);
+  // All a click can do, folded away.
+  const actions = document.createElement("details");
+  actions.className = "advanced shape-actions";
+  const summary = document.createElement("summary");
+  summary.textContent = "What can I do here?";
+  const list = document.createElement("ul");
+  for (const action of SHAPE_ACTIONS) {
+    const item = document.createElement("li");
+    item.textContent = action;
+    list.append(item);
+  }
+  actions.append(summary, list);
+  box.append(drawing, stepper, help, actions);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
@@ -786,9 +802,9 @@ export function attachShape(holder) {
         "fill-opacity": cell.in ? CELL_OPACITY : 0,
         stroke: "currentColor",
         "stroke-opacity": cell.in ? CELL_OPACITY : OUTLINE_OPACITY,
-        "stroke-width": RIM_WIDTH / 2,
-        "stroke-dasharray": cell.in ? "" : `${RIM_WIDTH * 2}`,
+        "stroke-width": cell.in ? RIM_WIDTH / 2 : 0,
       });
+      area.classList.add("shape-cell");
       area.style.cursor = "pointer";
       const title = svg("title");
       title.textContent = cell.in ? "Click to take this cell off" : "Click to add this cell";
@@ -807,7 +823,9 @@ export function attachShape(holder) {
         }),
       );
     }
+    // Each space's colour and track, those of the line leaving it.
     const turning = {};
+    const trackFrom = {};
     const segments = shape.lines.map((line) => [flip(line.start), flip(line.end)]);
     // What an arrow along a line keeps clear of: where lines cross, the
     // spaces, and the arrows put before it.
@@ -825,6 +843,7 @@ export function attachShape(holder) {
       const color = hue(line.track - 1, shape.tracks);
       const [a, b] = segments[i];
       turning[line.source] = color;
+      trackFrom[line.source] = line.track;
       // Not clicked: a click goes through to the cell beneath.
       const group = svg("g", { "pointer-events": "none" });
       group.append(svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, "stroke-width": LINE_WIDTH }));
@@ -850,6 +869,21 @@ export function attachShape(holder) {
         );
       }
       drawing.append(group);
+    }
+    // The cells beside the shape, that a click adds, over the tracks, which
+    // would hide them: their rims only, a click going through to the cell.
+    for (const cell of shape.cells.filter((c) => !c.in)) {
+      drawing.append(
+        svg("polygon", {
+          points: cell.points.map((p) => flip(p).join(",")).join(" "),
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-opacity": OUTLINE_OPACITY,
+          "stroke-width": BESIDE_WIDTH_PX,
+          "vector-effect": "non-scaling-stroke",
+          "pointer-events": "none",
+        }),
+      );
     }
     shape.spaces.forEach((point, k) => {
       const [x, y] = flip(point);
@@ -905,10 +939,24 @@ export function attachShape(holder) {
       const [p0, p1, tip] = [at(start), at(tail), at(end)];
       const [tx, ty] = [-Math.sin(tail) * sweep, Math.cos(tail) * sweep];
       const wide = [-ty * TURN_HEAD * TURN_HEAD_WIDTH, tx * TURN_HEAD * TURN_HEAD_WIDTH];
-      const group = svg("g", { "pointer-events": "none", "fill-opacity": TURN_OPACITY, "stroke-opacity": TURN_OPACITY });
+      // A click on it turns its track the other way.
+      const track = trackFrom[k + 1];
+      const group = svg("g", { "fill-opacity": TURN_OPACITY, "stroke-opacity": TURN_OPACITY });
+      group.style.cursor = "pointer";
+      const title = svg("title");
+      title.textContent = `Click to turn track ${track} the other way`;
+      group.addEventListener("click", () => toggle(track));
+      const arc = `M ${p0[0]} ${p0[1]} A ${r} ${r} 0 0 ${sweep > 0 ? 1 : 0} ${p1[0]} ${p1[1]}`;
       group.append(
+        title,
         svg("path", {
-          d: `M ${p0[0]} ${p0[1]} A ${r} ${r} 0 0 ${sweep > 0 ? 1 : 0} ${p1[0]} ${p1[1]}`,
+          d: arc,
+          fill: "none",
+          stroke: "transparent",
+          "stroke-width": TURN_CLICK_WIDTH,
+        }),
+        svg("path", {
+          d: arc,
           fill: "none",
           stroke: color,
           "stroke-width": TURN_WIDTH,
@@ -923,28 +971,6 @@ export function attachShape(holder) {
       );
       drawing.append(group);
     });
-    // Each track's way: as made, or reversed, the one it goes filled in.
-    const reversed = listed(turned);
-    ways.replaceChildren();
-    for (let track = 1; track <= shape.tracks; track++) {
-      const color = hue(track - 1, shape.tracks);
-      const pair = document.createElement("span");
-      pair.className = "track-way";
-      for (const [back, text, title] of [
-        [false, "→", `Track ${track} as made`],
-        [true, "←", `Track ${track} reversed`],
-      ]) {
-        const choice = button(text, title);
-        const chosen = reversed.includes(track) === back;
-        choice.setAttribute("aria-pressed", String(chosen));
-        choice.style.borderColor = color;
-        choice.style.background = chosen ? color : "transparent";
-        choice.style.color = chosen ? inkOn(track - 1, shape.tracks) : "inherit";
-        if (!chosen) choice.addEventListener("click", () => toggle(track));
-        pair.append(choice);
-      }
-      ways.append(pair);
-    }
     beads = beadsOn(
       shape,
       drawing,
