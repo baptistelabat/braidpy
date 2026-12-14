@@ -390,9 +390,10 @@ The studio has a form and a 3D view.
   and found among the others by topology: the book's triangles, flat oblong, squares on a corner and #3078, a
   hexagon, a square, #3078 larger and longer, an L, a U and hollow squares. The shape is its grid's cells,
   squares or triangles, and is drawn once made: its cells, its lines,
-  coloured by track, and its spaces, numbered, larger with more strands,
-  each with a curved arrow round it the way its track turns there, as the
-  cover of Claudia Wollny's book draws a track plan. As the list above the
+  coloured by track, each with an arrow the way its strands go, put clear
+  of the others, and its spaces, numbered, larger with more strands, each
+  with a curved arrow round it in its track's colour, the way the track
+  turns there, as the cover of Claudia Wollny's book draws a track plan. As the list above the
   drawing says, clicking a track makes its moves the other way round;
   clicking a space gives it a strand more from the start, shift-clicking
   takes one off; clicking a cell adds it to the shape, or takes it off, the
