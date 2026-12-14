@@ -31,14 +31,9 @@ on:
       - ".github/gh_pages.sh"
       - ".github/pages_index.py"
   pull_request:
-    types: [opened, synchronize, reopened]
+    # Closed, merged or not, its pages go (take-down).
+    types: [opened, synchronize, reopened, closed]
     paths: *documented
-  # Closed, merged or not, its pages go.  Started as pull_request_target,
-  # from the branch it went into, which GitHub does even for a pull request
-  # it cannot merge, for which pull_request starts nothing; nothing of the
-  # pull request's is checked out or run.
-  pull_request_target:
-    types: [closed]
   workflow_dispatch:
 
 concurrency:
@@ -105,13 +100,21 @@ jobs:
 
   # A pull request closed, merged or not: its documentation goes.
   take-down:
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository
+    # pull_request, not pull_request_target, which GitHub does not start on
+    # a public repository unless a policy allows it.  A pull request closed
+    # while it could not be merged starts nothing: its pages go with the
+    # next publishing (gh_pages.sh takes down those of every pull request
+    # no longer open).
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      # The scripts of the branch it went into: a closed pull request has
+      # no merge to check out.
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.ref }}
           sparse-checkout: |
             .github/gh_pages.sh
             .github/pages_index.py
