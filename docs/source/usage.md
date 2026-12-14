@@ -92,10 +92,12 @@ repeats, the strands numbered from the other side — see {doc}`comparing_braids
 strands as curves:
 
 ```python
+from braidpy.braid_diagram import draw_diagram
 from braidpy.parametric_braid import ParametricBraid
+from braidpy.parametric_strand import parametric_strands
 
-plait.plot()
-ParametricBraid(plait.to_parametric_strands()).plot()
+draw_diagram(plait)
+ParametricBraid(parametric_strands(plait)).plot()
 ```
 
 {doc}`visualization` shows each view.

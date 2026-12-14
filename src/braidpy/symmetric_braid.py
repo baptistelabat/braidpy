@@ -415,7 +415,7 @@ def braid_word(
     Which slots a crossing exchanges is read from the order of the strands
     across the braid, and its sign from which of the two was higher as they
     passed — the same convention
-    :meth:`~braidpy.braid.Braid.to_parametric_strands` draws with.
+    :func:`~braidpy.parametric_strand.parametric_strands` draws with.
 
     This is how a shape is checked against the braid it claims to be, rather
     than taken on trust.  It needs the strands to be ordered across the braid

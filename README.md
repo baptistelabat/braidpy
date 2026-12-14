@@ -102,7 +102,7 @@ b.format()
 # Display using other common notation. You should get 'abA'.
 b.format_to_notation(target="alpha")
 
-# Draw the braid in console. Alternatively use result.plot() for more advanced 2D plot.
+# Draw the braid in console. Alternatively use draw_diagram(result) for a 2D plot.
 b.draw()
 
 # Perform operations. See documentation for much more features !
@@ -112,19 +112,21 @@ result = b * b.inverse()
 result.draw()
 
 # Plot the resulting braid.
-result.plot()
+from braidpy.braid_diagram import draw_diagram
+
+draw_diagram(result)
 
 # Convert to parametric braid before plotting in 3D.
-strands = result.to_parametric_strands()
-from braidpy.parametric_braid import (
-    ParametricBraid,
-)
+from braidpy.parametric_braid import ParametricBraid
+from braidpy.parametric_strand import parametric_strands
+
+strands = parametric_strands(result)
 
 p = ParametricBraid(strands)  # .plot()
 p.plot()
 ```
 
-`result.plot()` gives the 2D diagram below — the braid runs down the page with its
+`draw_diagram(result)` gives the 2D diagram below — the braid runs down the page with its
 word above it, each strand in the same colour the console draws it in, and the strand
 passing behind interrupted where the two meet. `p.plot()` opens the 3D view.
 

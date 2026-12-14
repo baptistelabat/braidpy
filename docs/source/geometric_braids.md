@@ -104,7 +104,7 @@ a common length, whoever made them:
   axis; and they ride off the axis, towards the viewer the one passing in
   front, away the one behind, as far as the `amplitude`. Crossings made at
   once (*Crossings made at once* in {doc}`braid_representations`) may share
-  a height (`layered=True`). `Braid.to_parametric_strands()` lays the same
+  a height (`layered=True`). `parametric_strands(braid)` lays the same
   for a 3D view ({doc}`visualization`).
 - **A shape of its own**: the plait as three figure-eight strands
   ({func}`~braidpy.symmetric_braid.figure_eight_strands`), a rope laid as a

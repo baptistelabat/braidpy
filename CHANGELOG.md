@@ -38,7 +38,7 @@ given, a field's help behind a ?.
   braids two of seven and of ten) and searched for (`n_tracks`,
   `n_cores`); a uniform braid written by another unit, (σ₁²σ₂)² for
   (σ₁σ₂)³, found by its power (`uniform_power`); a period measured where
-  the bound is not reached (`Track.laid_period`).
+  the bound is not reached (`parametric_braid.laid_period`).
 - A machine's carriers grouped by the track they share, each at its phase
   (`horn_gear.tracks.tracks`): one track for the plait and three
   for the three-band machine, where `slot_cycles` counts a path entered
@@ -206,6 +206,27 @@ given, a field's help behind a ?.
   (`tests/test_mcp_server.py`).
 
 ### Changed
+
+- braidpy is sorted into **areas**, each importing only from those below:
+  applications (Braid Studio, the MCP server, the catalogue by topology),
+  catalogs, visualization, manufacturing, geometry, core and foundation,
+  listed in `pyproject.toml` and checked by `make layers` in CI. What was
+  in the wrong area moved, its old name still answering, with a
+  `DeprecationWarning`, for this release and the next:
+  - drawing a braid is `braid_diagram.draw_diagram(braid)`, its strands as
+    curves `parametric_strand.parametric_strands(braid)`: `Braid.plot` and
+    `Braid.to_parametric_strands` go (`Braid.draw`, in the console, stays);
+  - a kumihimo or a sinnet is animated by
+    `disk_animation.animate_kumihimo` and `animate_sinnet`, as a mobidai
+    already was: `Kumihimo.animate` and `AshleySolidSinnet.animate` go;
+  - the shapes of a laid rope and a braided tube (`lay_radius`,
+    `rope_helices`, `tubular_braid`, `tubular_braid_radius` and their kin)
+    are `braidpy.tubes`'; `annulus_braid` keeps the ring's words;
+  - `Track.laid_period(d)` is `parametric_braid.laid_period(track, d)`;
+  - looking among the catalogue's braids is `braid_catalog.similar` and
+    `catalog_braids`; `similarity.nearest` ranks the braids it is given;
+  - Braid Studio's own ways of making a braid, `making.for_page` and
+    `sinnet_for_page`, are `web.making`'s.
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:

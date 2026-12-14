@@ -281,7 +281,7 @@ Kept, because each is verified and none of it claims to be a physical shape:
 - `braid.Braid.slot_history` and `parametric_strand.strand_paths` — braid word
   → which slot each strand is in, and which side of each crossing it took.
   Exact combinatorics. The drawn curve agrees with braidpy's existing
-  `Braid.to_parametric_strands` to 5·10⁻¹⁶, so it is that drawing written in
+  `parametric_strands` to 5·10⁻¹⁶, so it is that drawing written in
   closed form, not a second convention.
 - `pure_braid` — whether a word closes, and how many repeats make it, which
   is what decides whether a strand's path has a period at all.

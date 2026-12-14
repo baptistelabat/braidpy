@@ -439,7 +439,7 @@ class TwoStrandCrossingModel:
     def to_parametric_strands(self) -> list[ParametricStrand]:
         """The two strands as braidpy's
         :class:`~braidpy.parametric_strand.ParametricStrand`, over ``[0, 1]``
-        from bottom to top, as :meth:`~braidpy.braid.Braid.to_parametric_strands`
+        from bottom to top, as :func:`~braidpy.parametric_strand.parametric_strands`
         gives a braid's.
         """
 

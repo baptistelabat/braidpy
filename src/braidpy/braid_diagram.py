@@ -157,7 +157,7 @@ def draw_diagram(
     line_width: float = 3.0,
     gap: float = 0.45,
     amplitude: float = 0.28,
-    profile: Profile = SMOOTHSTEP,
+    profile: Optional[Profile] = None,
     color: Optional[str] = None,
     title: Optional[str] = None,
     save: Optional[str] = None,
@@ -178,7 +178,7 @@ def draw_diagram(
         amplitude: How far a strand swings out of line as it crosses.  Larger
             is rounder; the crossing is drawn, not just implied.
         profile: How a strand travels sideways — :data:`SMOOTHSTEP` for
-            curves, :data:`LINEAR` for straight segments.
+            curves, the default, :data:`LINEAR` for straight segments.
         color: One colour for every strand.  By default each takes its own,
             the same colour :meth:`~braidpy.braid.Braid.draw` gives it.
         title: Heading; the braid's word by default, and "" for none.
@@ -193,7 +193,12 @@ def draw_diagram(
     Returns:
         The axes drawn on.
     """
-    paths = strand_paths(braid, amplitude=amplitude, profile=profile, layered=layered)
+    paths = strand_paths(
+        braid,
+        amplitude=amplitude,
+        profile=SMOOTHSTEP if profile is None else profile,
+        layered=layered,
+    )
     pieces = diagram_segments(paths, n_samples=n_samples, gap=gap)
     n_strands = len(paths)
     length = paths[0].length if paths else 1
