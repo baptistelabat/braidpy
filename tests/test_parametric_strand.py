@@ -103,7 +103,7 @@ def test_a_braided_strand_is_longer_than_the_axis_it_covers():
 
 def test_arc_length_is_right_where_it_can_be_checked():
     """A helix of radius R and one turn per unit is sqrt(1 + (2 pi R)^2) long."""
-    from braidpy.annulus_braid import Helix
+    from braidpy.tubes import Helix
 
     helix = Helix(radius=0.3, turns=1.0, length=1)
     assert arc_length(helix, 20_000) == pytest.approx(

@@ -12,6 +12,7 @@ mistake before:
 | Read a braid word from text | `braidword.parse_word` |
 | Permutation, purity, cycles, closing repeats | `pure_braid` |
 | Ring words, turns, `solid_word` / `ring_moves` | `annulus_braid` |
+| A laid rope's or a braided tube's shape, in closed form | `tubes` |
 | Lay a word as curves or points, read a word back | `parametric_strand` (`strand_paths`, `sample_strands`, `SampledStrand`), `symmetric_braid.braid_word` |
 | Linking numbers, from a word or from yarns | `linking` |
 | Alexander polynomial, Burau matrix | `properties`, `braid.reduced_burau_generator` |

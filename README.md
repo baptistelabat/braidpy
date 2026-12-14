@@ -194,7 +194,7 @@ reason is not want of effort.
 
 ```python
 import math
-from braidpy.annulus_braid import lay_radius, packing_radius, tubular_braid_radius
+from braidpy.tubes import lay_radius, packing_radius, tubular_braid_radius
 
 packing_radius(3, 0.4)  # 0.231 — the zero-lay limit
 lay_radius(3, 0.4, lay=2.0)  # 0.259 — where it really settles

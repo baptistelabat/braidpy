@@ -80,8 +80,8 @@ def test_closest_approach_finds_the_tightest_spot():
     """
     import math
 
-    from braidpy.annulus_braid import lay_radius, rope_helices
     from braidpy.parametric_braid import closest_approach
+    from braidpy.tubes import lay_radius, rope_helices
 
     diameter, lay = 0.4, 2.4
     touching = rope_helices(3, diameter=diameter, length=lay, turns=1.0)
@@ -105,9 +105,9 @@ def test_a_braid_can_be_drawn_as_yarn_rather_than_as_lines():
     A line drawing shows where the centres go and leaves whether the yarn
     touches or overlaps to be believed; this shows it.
     """
-    from braidpy.annulus_braid import lay_radius, minimum_lay, rope_helices
     from braidpy.parametric_braid import ParametricBraid
     from braidpy.parametric_strand import ParametricStrand
+    from braidpy.tubes import lay_radius, minimum_lay, rope_helices
 
     diameter = 0.4
     lay = minimum_lay(3, diameter) * 2
