@@ -529,5 +529,5 @@ makes it on your own lace machine
 ({meth}`~braidpy.making.lace.LaceCard.spec`) and to copy or download; and,
 when asked, a sinnet on Ashley's stand, searched for in the
 browser for a few seconds, a link that makes it — or the nearest, if no
-sinnet makes the braid ({func}`~braidpy.making.for_page`,
-{func}`~braidpy.making.sinnet_for_page`).
+sinnet makes the braid ({func}`~braidpy.web.making.for_page`,
+{func}`~braidpy.web.making.sinnet_for_page`).

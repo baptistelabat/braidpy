@@ -101,7 +101,7 @@ def half_twist_power(braid: Braid) -> int | None:
     a braid whose signs add up to no whole number of half twists is none;
     one whose do is Δᵐ if it is that braid.
     """
-    from braidpy.braid_catalog import garside_half_twist_braid
+    from braidpy.artin_generators import a
 
     k = braid.n_strands
     if k < 2:
@@ -111,7 +111,8 @@ def half_twist_power(braid: Braid) -> int | None:
     if exponent_sum % crossings_per_half_twist:
         return None
     m = exponent_sum // crossings_per_half_twist
-    half = garside_half_twist_braid(k)
+    # Δ, the half twist, as the catalogue's garside_half_twist_braid writes it.
+    half = a(0, k).half_twist()
     power = half**m if m >= 0 else half.inverse() ** -m
     return m if braid == power else None
 

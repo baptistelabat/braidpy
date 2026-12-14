@@ -178,11 +178,12 @@ takes the earliest strand of a space over every strand it passes to another
 space.
 
 ```python
+from braidpy.disk_animation import animate_sinnet
 from braidpy.solid_sinnets_catalog import abok_3042
 
 abok_3042.braid()  # the braid word one cycle makes
 abok_3042.to_mobidai()  # the same, as a kumihimo disk pattern
-abok_3042.animate(n_cycles=3, side_view=True, output_html="3042.html")
+animate_sinnet(abok_3042, n_cycles=3, side_view=True, output_html="3042.html")
 ```
 
 ## The shape a braid takes

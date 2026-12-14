@@ -87,6 +87,19 @@ _DRAWN = """([width, height, quality]) => {
 }"""
 
 
+# When a braid is ready to be pictured: settled; or, for one the page has
+# no way of settling, as a weave (the Settle field hidden), made, with
+# nothing more being worked on, no "…" in the status.  Waited for settling,
+# a weave would never be pictured, each run waiting it out to the timeout.
+_DONE = """() => {
+  const result = window.braidStudio?.result;
+  if (!result) return false;
+  if (result.settled) return true;
+  const settles = !document.getElementById('settle').closest('label').hidden;
+  return !settles && !document.getElementById('status').textContent.includes('…');
+}"""
+
+
 def _spec_key(spec: dict[str, Any]) -> str:
     return json.dumps(spec, sort_keys=True)
 
@@ -126,9 +139,7 @@ async def _picture(context, url: str, timeout_s: float) -> bytes:
     page = await context.new_page()
     try:
         await page.goto(url)
-        await page.wait_for_function(
-            "() => window.braidStudio?.result?.settled", timeout=timeout_s * 1000
-        )
+        await page.wait_for_function(_DONE, timeout=timeout_s * 1000)
         # The braid alone, framed close, drawn before it is read.
         await page.evaluate("() => window.braidStudio.portrait()")
         await page.wait_for_timeout(SETTLE_DRAWING_MS)

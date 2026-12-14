@@ -18,7 +18,7 @@ fingerprints.
 
 ```python
 from braidpy import Braid
-from braidpy.similarity import similar
+from braidpy.braid_catalog import similar
 
 # The plait, typed from its second crossing and repeated five times.
 mine = Braid([-2, 1] * 5, 3)

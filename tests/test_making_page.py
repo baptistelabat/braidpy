@@ -3,15 +3,15 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """What Braid Studio shows of the braid made other ways:
-braidpy.making.for_page and sinnet_for_page."""
+braidpy.web.making.for_page and sinnet_for_page."""
 
 import pytest
 
 from braidpy import Braid
 from braidpy.braid_pattern import alike
-from braidpy.making import for_page, sinnet_for_page
 from braidpy.making.disk import DiskMoves, disk_braid
 from braidpy.web import build
+from braidpy.web.making import for_page, sinnet_for_page
 
 
 def _info(spec):
@@ -221,3 +221,14 @@ def test_braid_studio_makes_the_hexagonal_programme_it_shows(spec):
     n = spec["n_strands"]
     # Read over the steps that bring every rotor back square: two passes.
     assert proven(Braid(word, n), Braid(unit * 2, n))
+
+
+def test_the_page_functions_moved_from_making_still_answer_there():
+    """Moved to braidpy.web.making, Braid Studio's own: the old names answer
+    for a release, warning."""
+    import braidpy.making
+    import braidpy.web.making
+
+    for name in ("for_page", "sinnet_for_page", "TUBE_CORE"):
+        with pytest.warns(DeprecationWarning, match=f"braidpy.web.making.{name}"):
+            assert getattr(braidpy.making, name) is getattr(braidpy.web.making, name)
