@@ -383,6 +383,19 @@ def _beside(grid: str, cells: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
     return sorted(cell for cell in near - taken if sides(cell) & edges)
 
 
+def _clickable(grid: str, cells: list[tuple[int, ...]], cell: tuple[int, ...]) -> bool:
+    """Whether the shape is still one, its cells meeting by their sides,
+    with this cell taken off it or added."""
+    from braidpy.making.ashley import grid_outline
+
+    toggled = set(cells) ^ {cell}
+    try:
+        grid_outline(grid, sorted(toggled))
+    except ValueError:
+        return False
+    return True
+
+
 def _from_shape(spec: Spec) -> Result:
     """A sinnet from the shape it is to take, as Ashley draws it
     (:func:`braidpy.making.ashley.sinnet_from_shape`), drawn as he draws
@@ -440,11 +453,14 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
     halfway = grid_halfway(grid)
     lines, joins, bights = shape_diagram(outline, holes, across, halfway)
     turned = sorted(set(_numbers(Shape.turned.read(spec) or "0", "tracks")) - {0})
+    # A space named holds a strand more from the start; named with a minus,
+    # a strand less, down to none.
     extra = [0] * len(bights)
-    for space in re.findall(r"\d+", Shape.extra.read(spec)):
-        if not 1 <= int(space) <= len(bights):
+    for named in re.findall(r"-?\d+", Shape.extra.read(spec)):
+        space = abs(int(named))
+        if not 1 <= space <= len(bights):
             raise ValueError(f"Spaces are numbered 1 to {len(bights)}.")
-        extra[int(space) - 1] += 1
+        extra[space - 1] += -1 if named.startswith("-") else 1
     for space in corner_spaces(outline, holes, across, halfway):
         extra[space - 1] += Shape.corners.read(spec)
     sinnet = sinnet_from_shape(
@@ -456,6 +472,9 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         across=across,
         halfway=halfway,
     )
+    emptied = [k + 1 for k, n in enumerate(sinnet.initial_counts_per_space) if n < 0]
+    if emptied:
+        raise ValueError(f"Space {emptied[0]} has no strand left to take off.")
     if sinnet.n_strands > Shape.most_strands:
         raise ValueError(f"That is over {Shape.most_strands} strands.")
     track_of = {
@@ -492,6 +511,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
                 "name": _cell_text(grid, cell),
                 "points": [list(p) for p in cell_outline(grid, cell)],
                 "in": taken,
+                "clickable": _clickable(grid, cells, cell),
             }
             for taken, group in (
                 (True, sorted(set(cells))),
