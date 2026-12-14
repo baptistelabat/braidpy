@@ -66,6 +66,10 @@ hints throughout.
   last ran (pytest-testmon).
 - `make typecheck`, `make lint` and `make duplicates` check types, style and
   code copied rather than shared, in Python and JavaScript.
+- `make layers` checks that each of braidpy's areas imports only from those
+  below it: applications, catalogs, visualization, manufacturing, geometry,
+  core and foundation, from the top, their modules listed in
+  `pyproject.toml`'s `[tool.importlinter]`.
 - `.github/workflows/braid_studio.yml` builds Braid Studio and makes a braid
   of every kind in a browser, and publishes it: a release's under
   `studio/`, `develop`'s under `studio-beta/`, each pull request's under
