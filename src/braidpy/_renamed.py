@@ -139,7 +139,7 @@ def moved_globals(module: str, to: str, names: Sequence[str]) -> Callable:
     return __getattr__
 
 
-def moved_method(old: str, new: str) -> Callable:
+def moved_method(old: str, new: str, chain: bool = False) -> Callable:
     """A method moved out of its class to a function of another module, the
     object its first argument: answering under its old name, warning.
 
@@ -150,6 +150,8 @@ def moved_method(old: str, new: str) -> Callable:
         old: The method's old name, as ``Kumihimo.animate``.
         new: The function, by its full name, as
             ``braidpy.disk_animation.animate_kumihimo``.
+        chain: Whether the method gave back its object, to chain calls, as
+            the old method did, whatever the function gives.
 
     Returns:
         The method, for the class to hold under its old name.
@@ -160,7 +162,31 @@ def moved_method(old: str, new: str) -> Callable:
 
     def method(self: Any, *args: Any, **kwargs: Any) -> Any:
         _warn(old, new)
-        return getattr(import_module(module), name)(self, *args, **kwargs)
+        made = getattr(import_module(module), name)(self, *args, **kwargs)
+        return self if chain else made
 
     method.__doc__ = f"Now :func:`{new}`; kept for a release, warning."
     return method
+
+
+def moved_module(module: str, to: str) -> Callable:
+    """A module's ``__getattr__`` answering every name as the module it moved
+    to does, warning: the module kept at its old path, empty.
+
+    Args:
+        module: The old module's name, ``__name__``.
+        to: The module's new name.
+
+    Returns:
+        The ``__getattr__``, for the old module to hold.
+    """
+    from importlib import import_module
+
+    def __getattr__(name: str) -> Any:
+        if name.startswith("__"):
+            raise AttributeError(f"module {module!r} has no attribute {name!r}")
+        found = getattr(import_module(to), name)
+        _warn(f"{module}.{name}", f"{to}.{name}")
+        return found
+
+    return __getattr__

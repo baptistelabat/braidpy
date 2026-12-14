@@ -6,9 +6,9 @@
 
 import pytest
 
-from braidpy import one_track
+from braidpy import parametric_braid
 from braidpy.braid import Braid
-from braidpy.braid_catalog import catalog_braids
+from braidpy.catalogs.braids import catalog_braids
 from braidpy.one_track import (
     Track,
     _joined,
@@ -21,6 +21,7 @@ from braidpy.one_track import (
     uniform_root,
     uniform_track,
 )
+from braidpy.parametric_braid import laid_period
 from braidpy.pure_braid import cycles, is_pure
 from braidpy.symmetric_braid import minimum_period
 
@@ -223,13 +224,21 @@ def test_the_laid_period_lies_above_the_bound():
     """Measured where the bound is not reached: the plait laid crossing by
     crossing clears a diameter at a period above n·d."""
     plait = Track(Braid((1, -2), 3), 3, (0, 1, 2))
-    laid = plait.laid_period(1.0)
+    laid = laid_period(plait, 1.0)
     assert plait.minimum_period(1.0) < laid < 3 * plait.minimum_period(1.0)
-    assert plait.laid_period(2.0) == pytest.approx(2 * laid, rel=0.01)
+    assert laid_period(plait, 2.0) == pytest.approx(2 * laid, rel=0.01)
 
 
 def test_a_laying_whose_crossings_touch_never_clears(monkeypatch):
-    monkeypatch.setattr(one_track, "LAID_SPACING", 1.0)
-    monkeypatch.setattr(one_track, "LAID_AMPLITUDE", 0.5)
+    monkeypatch.setattr(parametric_braid, "LAID_SPACING", 1.0)
+    monkeypatch.setattr(parametric_braid, "LAID_AMPLITUDE", 0.5)
     with pytest.raises(ValueError):
-        Track(Braid((1, -2), 3), 3, (0, 1, 2)).laid_period(1.0)
+        laid_period(Track(Braid((1, -2), 3), 3, (0, 1, 2)), 1.0)
+
+
+def test_laid_period_moved_to_the_geometry_still_answers_on_the_track():
+    """Track.laid_period is braidpy.parametric_braid.laid_period now: the
+    method answers for a release, warning, the same period."""
+    plait = uniform_track(Braid((1, -2), 3))
+    with pytest.warns(DeprecationWarning, match="parametric_braid.laid_period"):
+        assert plait.laid_period(1.0) == laid_period(plait, 1.0)

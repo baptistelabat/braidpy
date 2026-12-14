@@ -101,8 +101,7 @@ dev = [
 # - core: braids as mathematics, their words and invariants;
 # - foundation: what braidpy shares, not about braids.
 #
-# ``ignore_imports`` are the imports that go the wrong way today, each to
-# be taken out as it is mended: none is to be added.
+# No import goes the wrong way: none is to be let through.
 [tool.importlinter]
 root_package = "braidpy"
 
@@ -111,23 +110,13 @@ name = "braidpy's areas"
 type = "layers"
 layers = [
     "braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
-    "braidpy.catalog : braidpy.catalogue : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
+    "braidpy.catalogs : braidpy.catalogue : braidpy.catalog : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
     "braidpy.braid_diagram : braidpy.disk_animation",
     "braidpy.horn_gear : braidpy.making : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
-    "braidpy.take_off : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
+    "braidpy.take_off : braidpy.tubes : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
     "braidpy.braid : braidpy.braidword : braidpy.braid_word : braidpy.artin_generators : braidpy.garside_canonical_form : braidpy.band_canonical_form : braidpy.handles_reduction : braidpy.shortening : braidpy.conjugacy : braidpy.annulus_braid : braidpy.pure_braid : braidpy.closed_braid : braidpy.braid_pattern : braidpy.linking : braidpy.properties : braidpy.similarity : braidpy.cabling : braidpy.one_track",
     "braidpy._renamed : braidpy.utils",
 ]
-ignore_imports = [
-    "braidpy.annulus_braid -> braidpy.parametric_braid",
-    "braidpy.braid -> braidpy.braid_diagram",
-    "braidpy.braid -> braidpy.parametric_strand",
-    "braidpy.one_track -> braidpy.parametric_braid",
-    "braidpy.one_track -> braidpy.parametric_strand",
-    "braidpy.take_off.sources -> braidpy.mobidai",
-]
-# An exception no longer needed is reported, to be taken out.
-unmatched_ignore_imports_alerting = "error"
 
 [tool.pytest.ini_options]
 markers = [

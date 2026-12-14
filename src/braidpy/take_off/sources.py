@@ -60,7 +60,7 @@ def braid_word_trajectories(
     The strands stand in a row ``spacing`` apart, and a crossing swaps two
     neighbours, the one going over lifted ``lift * spacing`` to one side and
     the one going under to the other — the drawing of
-    :meth:`~braidpy.braid.Braid.to_parametric_strands`.  Anything that makes
+    :func:`~braidpy.parametric_strand.parametric_strands`.  Anything that makes
     a braid word can therefore be laid, tightened and drawn: a kumihimo
     sequence, a catalogue braid, or a word read off a machine.
 
@@ -79,7 +79,9 @@ def braid_word_trajectories(
 
     if not isinstance(braid, Braid):
         braid = Braid(tuple(braid))
-    strands = braid.to_parametric_strands(amplitude=1.0)
+    from braidpy.parametric_strand import parametric_strands
+
+    strands = parametric_strands(braid, amplitude=1.0)
     n_segments = len(braid.generators) + 1
     traj = parametric_trajectories(
         strands, n_samples=samples_per_crossing * n_segments + 1
@@ -226,6 +228,44 @@ def disk_trajectories(
     )
 
 
+def cycle_drift(
+    start_slots: list[int],
+    moves: Sequence,
+    n_slots: int,
+    n_shift_after_cycle: int = 0,
+) -> int:
+    """How many slots round a cycle leaves the strands from where they began.
+
+    Many braids do not bring their strands back to the slots they started in,
+    but to the same arrangement one or more slots round — kongo gumi creeps
+    one slot back each cycle — and the braider simply makes the same moves
+    again from where the strands now are.  That shift is a property of the
+    cycle, so it is read off it rather than written down: one cycle is made,
+    and the occupied slots compared with the starting ones turned round.
+
+    Args:
+        start_slots: The slots holding a strand at the start.
+        moves: One cycle's moves, each with its ``from_slot`` and ``to_slot``
+            (:class:`~braidpy.mobidai.Move`).
+        n_slots: Slots round the disk.
+        n_shift_after_cycle: How far the disk is turned after the moves.
+
+    Returns:
+        The drift, the smallest turn that matches; 0 if the cycle does not
+        bring the strands back to their arrangement at all.
+    """
+    occupied = set(start_slots)
+    for move in moves:
+        if move.from_slot in occupied:
+            occupied.discard(move.from_slot)
+            occupied.add(move.to_slot)
+    occupied = {(s - 1 + n_shift_after_cycle) % n_slots + 1 for s in occupied}
+    for drift in sorted(range(-(n_slots // 2), n_slots // 2 + 1), key=abs):
+        if {(s - 1 + drift) % n_slots + 1 for s in start_slots} == occupied:
+            return drift
+    return 0
+
+
 def mobidai_steps(
     mobidai, n_cycles: int = 1, drift: Optional[int] = None
 ) -> tuple[dict[Hashable, int], list[dict[Hashable, int]]]:
@@ -242,7 +282,7 @@ def mobidai_steps(
     strands now are: cycle ``c`` makes every move ``c * drift`` slots round
     from the first cycle's.  The drift is read off the cycle itself, as
     :class:`~braidpy.mobidai.Mobidai` does (see
-    :func:`~braidpy.mobidai.cycle_drift`).
+    :func:`cycle_drift`).
 
     Args:
         mobidai: The mobidai, or its configuration.
@@ -261,8 +301,6 @@ def mobidai_steps(
         where[key] = strand.position
     start = dict(where)
     if drift is None:
-        from braidpy.mobidai import cycle_drift
-
         drift = cycle_drift(
             list(start.values()), config.moves, n, config.n_shift_after_cycle
         )

@@ -111,7 +111,7 @@ from braidpy.take_off import (
 
 
 def _catalog():
-    import braidpy.solid_sinnets_catalog as catalog
+    import braidpy.catalogs.solid_sinnets as catalog
 
     return {
         name: value
@@ -142,7 +142,7 @@ def _end(disk):
 
 
 def test_a_move_takes_the_earliest_strand_over_all_it_passes():
-    from braidpy.solid_sinnets_catalog import abok_3042
+    from braidpy.catalogs.solid_sinnets import abok_3042
 
     disk = sinnet_disk(abok_3042)
     _order, crossings, _ = disk_crossing_steps(disk.start, disk.steps, disk.n_slots)
@@ -237,8 +237,8 @@ def test_the_mobidai_pattern_makes_the_same_braid(name):
 
 
 def test_a_sinnet_is_animated_strand_by_strand():
+    from braidpy.catalogs.solid_sinnets import abok_3042
     from braidpy.disk_animation import animate_sinnet
-    from braidpy.solid_sinnets_catalog import abok_3042
 
     fig = animate_sinnet(abok_3042, samples_per_step=2, side_view=True)
     labels = [s.label for s in fig.layout.sliders[0].steps if s.label]
@@ -251,7 +251,7 @@ def test_a_sinnet_is_animated_strand_by_strand():
 
 
 def test_a_sinnet_in_3d():
-    from braidpy.solid_sinnets_catalog import abok_3042
+    from braidpy.catalogs.solid_sinnets import abok_3042
 
     braid = abok_3042.braid_3d(0.12, n_cycles=1, iterations=60)
     assert len(braid.points) == 8
@@ -278,9 +278,9 @@ def test_3057_and_3058_differ_only_in_the_way_round_not_in_the_braid():
 def test_the_animate_methods_moved_to_the_drawing_still_answer():
     """Drawn by braidpy.disk_animation, above them among braidpy's areas:
     the old methods answer for a release, warning, with the same figure."""
+    from braidpy.catalogs.solid_sinnets import abok_3042
     from braidpy.disk_animation import animate_kumihimo, animate_sinnet
     from braidpy.kumihimo import Kumihimo
-    from braidpy.solid_sinnets_catalog import abok_3042
 
     with pytest.warns(DeprecationWarning, match="disk_animation.animate_sinnet"):
         old = abok_3042.animate(samples_per_step=2)

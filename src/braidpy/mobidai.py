@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from braidpy.take_off.sources import cycle_drift
 from braidpy.utils import lazy_module
 
 if TYPE_CHECKING:
@@ -89,43 +90,6 @@ class MobidaiConfig:
     n_shift_after_cycle: int
     n_slots: int = 32
     is_clockwise: bool = True
-
-
-def cycle_drift(
-    start_slots: list[int],
-    moves: list[Move],
-    n_slots: int,
-    n_shift_after_cycle: int = 0,
-) -> int:
-    """How many slots round a cycle leaves the strands from where they began.
-
-    Many braids do not bring their strands back to the slots they started in,
-    but to the same arrangement one or more slots round — kongo gumi creeps
-    one slot back each cycle — and the braider simply makes the same moves
-    again from where the strands now are.  That shift is a property of the
-    cycle, so it is read off it rather than written down: one cycle is made,
-    and the occupied slots compared with the starting ones turned round.
-
-    Args:
-        start_slots: The slots holding a strand at the start.
-        moves: One cycle's moves.
-        n_slots: Slots round the disk.
-        n_shift_after_cycle: How far the disk is turned after the moves.
-
-    Returns:
-        The drift, the smallest turn that matches; 0 if the cycle does not
-        bring the strands back to their arrangement at all.
-    """
-    occupied = set(start_slots)
-    for move in moves:
-        if move.from_slot in occupied:
-            occupied.discard(move.from_slot)
-            occupied.add(move.to_slot)
-    occupied = {(s - 1 + n_shift_after_cycle) % n_slots + 1 for s in occupied}
-    for drift in sorted(range(-(n_slots // 2), n_slots // 2 + 1), key=abs):
-        if {(s - 1 + drift) % n_slots + 1 for s in start_slots} == occupied:
-            return drift
-    return 0
 
 
 def drifted(move: Move, offset: int, n_slots: int) -> Move:

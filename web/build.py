@@ -498,7 +498,7 @@ def build(
     wheels.mkdir()
     braidpy = _wheel(ROOT, wheels)
     # The site's own packages, installed after braidpy, whose catalogs
-    # they add to (braidpy.catalog.extended).
+    # they add to (braidpy.catalogs.entry.extended).
     own = [_wheel(package, wheels) for package in described["packages"]]
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     (wheels / "manifest.json").write_text(

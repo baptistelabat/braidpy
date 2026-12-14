@@ -12,10 +12,11 @@ mistake before:
 | Read a braid word from text | `braidword.parse_word` |
 | Permutation, purity, cycles, closing repeats | `pure_braid` |
 | Ring words, turns, `solid_word` / `ring_moves` | `annulus_braid` |
+| A laid rope's or a braided tube's shape, in closed form | `tubes` |
 | Lay a word as curves or points, read a word back | `parametric_strand` (`strand_paths`, `sample_strands`, `SampledStrand`), `symmetric_braid.braid_word` |
 | Linking numbers, from a word or from yarns | `linking` |
 | Alexander polynomial, Burau matrix | `properties`, `braid.reduced_burau_generator` |
-| Compare braids, find similar ones | `similarity`; among the catalogue's, `braid_catalog.similar` |
+| Compare braids, find similar ones | `similarity`; among the catalogue's, `catalogs.braids.similar` |
 | Braids by topology, and every way of making each | `topology_catalog` |
 | A braid as neighbours swapping places round a ring: the step to other ways of making it | `ring_program` |
 | A braid as a punchcard for the Jacquard lace machine | `making.lace` |
@@ -26,13 +27,13 @@ mistake before:
 | A sinnet from the shape it takes, as Ashley draws it | `making.ashley.sinnet_from_shape` |
 | A shape as cells on a grid (square, diagonal, triangular), its outline | `making.ashley.grid_shape`, `grid_outline` |
 | From a sinnet's moves back to its shape | `making.ashley.move_groups`, `shapes_from_moves` |
-| Which of the book's sinnets a shape draws | `solid_sinnets_catalog.DRAWN` |
+| Which of the book's sinnets a shape draws | `catalogs.solid_sinnets.DRAWN` |
 | A word's repeating unit | `pure_braid.repeating_unit` |
 | Uniform braids, braids of one track, searched for, the shortest period they allow | `one_track`; a machine's tracks, `horn_gear.tracks.tracks` |
 | A braid of braids: strands made bundles, a braid inside each, and found again | `cabling` (`cable`, `cable_each`, `slid_to_end`, `find_cabling`); in the studio, `web.cables` |
 | Yarn physics, a marudai, in Python | `rope`, `form`, `marudai` (ports of `web/*.js`) |
 | Colours, Plotly play/pause controls | `utils.PALETTE`, `utils.play_controls` |
-| A catalogue of braids | `catalog.Entry`, each catalogue's `CATALOG` |
+| A catalogue of braids | `catalogs.entry.Entry`, each catalogue's `CATALOG` |
 | Your own horn gear machine drawn: snap places, meshing, the graph written | `web/gearmodel.js` (drawn by `web/gears.js`) |
 | Defaults and limits for the web page | `web/_settings.py` |
 | The page in another language: a text by its English | `web/i18n.js`, `web/locales/` |
@@ -43,8 +44,8 @@ mistake before:
   applications (Studio, MCP), catalogs, visualization, manufacturing,
   geometry, core, foundation; the modules of each are listed in
   `pyproject.toml`'s `[tool.importlinter]`, and `make layers` checks them.
-  A new module goes in its area's list; an import going up is mended, not
-  added to `ignore_imports`.
+  A new module goes in its area's list; an import going up is mended, never
+  let through.
 - **One implementation.** Do not copy code between modules, nor between
   Python and JavaScript. `make duplicates` checks both and runs in CI.
 - **JavaScript only where the browser needs speed.** When a Python algorithm

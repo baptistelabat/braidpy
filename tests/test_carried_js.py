@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 from js_maths import rounded_math
 
-from braidpy.machine_catalog import CATALOG
+from braidpy.catalogs.machines import CATALOG
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
 
@@ -178,7 +178,7 @@ def test_a_hexagonal_machines_carriers_make_their_braid(tmp_path):
 
     from braidpy import Braid
     from braidpy.carried import carriers_job
-    from braidpy.machine_catalog import HEXAGONAL
+    from braidpy.catalogs.machines import HEXAGONAL
     from braidpy.web._settings import Carried
 
     machine = HEXAGONAL["hex_lace_7"].make().machine()

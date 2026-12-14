@@ -251,8 +251,8 @@ def nearest(
 ) -> list[Match]:
     """The braids most like this one among those given, nearest first.
 
-    The braids of :mod:`braidpy.braid_catalog` are looked among by
-    :func:`braidpy.braid_catalog.similar`.
+    The braids of :mod:`braidpy.catalogs.braids` are looked among by
+    :func:`braidpy.catalogs.braids.similar`.
 
     Args:
         braid: The braid — your own, say.
@@ -279,11 +279,13 @@ def nearest(
 
 
 # Looking among the catalogue's braids is the catalogue's, moved to
-# braidpy.braid_catalog, answered there, warning; and the name 0.3.0 shipped
+# braidpy.catalogs.braids, answered there, warning; and the name 0.3.0 shipped
 # for one of them, kept working.
 from braidpy._renamed import moved_globals, renamed_globals
 
-_moved = moved_globals(__name__, "braidpy.braid_catalog", ["similar", "catalog_braids"])
+_moved = moved_globals(
+    __name__, "braidpy.catalogs.braids", ["similar", "catalog_braids"]
+)
 _renamed = renamed_globals(__name__, {"catalogue_braids": "catalog_braids"})
 
 

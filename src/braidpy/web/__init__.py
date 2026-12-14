@@ -30,9 +30,9 @@ source offered:
 ``{"source": "kumihimo", "pattern": "SR", "n_strands": 8, "repeat": 8}``
     Kumihimo's own moves: swap top and bottom, rotate a quarter.
 ``{"source": "mobidai", "name": "KONGO_8", "cycles": 8}``
-    A disk braid from the catalogue (:mod:`braidpy.mobidai_catalog`).
+    A disk braid from the catalogue (:mod:`braidpy.catalogs.mobidai`).
 ``{"source": "sinnet", "name": "abok_3042", "cycles": 4}``
-    An Ashley solid sinnet (:mod:`braidpy.solid_sinnets_catalog`).
+    An Ashley solid sinnet (:mod:`braidpy.catalogs.solid_sinnets`).
 ``{"source": "machine", "name": "tubular_8", "cycles": 3}``
     A horn gear braiding machine (:mod:`braidpy.horn_gear.examples`).
 
@@ -218,7 +218,7 @@ def braids(topologies: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     Returns:
         Per braid: ``key``, a name for its files; ``title``; ``source``;
         ``spec``, what :func:`build` makes it from; ``links``, as
-        :class:`braidpy.catalog.Link` has them; and, if its topology is
+        :class:`braidpy.catalogs.entry.Link` has them; and, if its topology is
         known, ``topology``, its name, ``n_strands``, ``loops``, the sizes
         of the loops its closure makes, ``writhe``, and ``same``, the
         titles of the other braids of the catalogue it is.  A braid the

@@ -246,7 +246,7 @@ It comes in two kinds, as RWTH Aachen's Institut für Textiltechnik built it:
 Both are a {class}`~braidpy.horn_gear.jacquard.ProgrammedMachine`, as the
 lace machine now is: a step is the gears and rotors turning, each a slot
 either way. `HexagonalMachine(radius, program, switches)` makes one, and
-`machine_catalog.HEXAGONAL` lists the examples, seven gears each:
+`catalogs.machines.HEXAGONAL` lists the examples, seven gears each:
 `examples/demo_hexagonal.py` runs the same programmes on 19 and 37 gears. They
 show the machines working, not braids worth their size.
 
@@ -507,13 +507,13 @@ moves are ordered. A pentagon drawn as #3079 is, on no grid, is not found
 yet.
 
 The book's sinnets that a shape draws say so in the catalogue
-({data}`~braidpy.solid_sinnets_catalog.DRAWN`): its grid, shape and size,
+({data}`~braidpy.catalogs.solid_sinnets.DRAWN`): its grid, shape and size,
 and whether the sinnet so made is the book's braid or only draws its lines,
 its moves made in another order (#3070, #3073 to #3075).
 
 ```python
 from braidpy.making.ashley import move_groups, shapes_from_moves
-from braidpy.solid_sinnets_catalog import abok_3047, abok_3073
+from braidpy.catalogs.solid_sinnets import abok_3047, abok_3073
 
 move_groups(abok_3047.moves).family  # three directions, a third of the moves each
 shapes_from_moves(abok_3047.moves)[0].name  # 'triangle, 4 by 2 on the triangle grid'

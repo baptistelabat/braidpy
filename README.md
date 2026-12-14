@@ -102,7 +102,7 @@ b.format()
 # Display using other common notation. You should get 'abA'.
 b.format_to_notation(target="alpha")
 
-# Draw the braid in console. Alternatively use result.plot() for more advanced 2D plot.
+# Draw the braid in console. Alternatively use draw_diagram(result) for a 2D plot.
 b.draw()
 
 # Perform operations. See documentation for much more features !
@@ -112,19 +112,21 @@ result = b * b.inverse()
 result.draw()
 
 # Plot the resulting braid.
-result.plot()
+from braidpy.braid_diagram import draw_diagram
+
+draw_diagram(result)
 
 # Convert to parametric braid before plotting in 3D.
-strands = result.to_parametric_strands()
-from braidpy.parametric_braid import (
-    ParametricBraid,
-)
+from braidpy.parametric_braid import ParametricBraid
+from braidpy.parametric_strand import parametric_strands
+
+strands = parametric_strands(result)
 
 p = ParametricBraid(strands)  # .plot()
 p.plot()
 ```
 
-`result.plot()` gives the 2D diagram below — the braid runs down the page with its
+`draw_diagram(result)` gives the 2D diagram below — the braid runs down the page with its
 word above it, each strand in the same colour the console draws it in, and the strand
 passing behind interrupted where the two meet. `p.plot()` opens the 3D view.
 
@@ -179,7 +181,7 @@ space.
 
 ```python
 from braidpy.disk_animation import animate_sinnet
-from braidpy.solid_sinnets_catalog import abok_3042
+from braidpy.catalogs.solid_sinnets import abok_3042
 
 abok_3042.braid()  # the braid word one cycle makes
 abok_3042.to_mobidai()  # the same, as a kumihimo disk pattern
@@ -194,7 +196,7 @@ reason is not want of effort.
 
 ```python
 import math
-from braidpy.annulus_braid import lay_radius, packing_radius, tubular_braid_radius
+from braidpy.tubes import lay_radius, packing_radius, tubular_braid_radius
 
 packing_radius(3, 0.4)  # 0.231 — the zero-lay limit
 lay_radius(3, 0.4, lay=2.0)  # 0.259 — where it really settles

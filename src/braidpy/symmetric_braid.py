@@ -226,7 +226,7 @@ def symmetric_contact_needs(amplitude: float, height: float) -> bool:
     A braided tube's tightest spot is its crossing, which is a point of
     symmetry for both strands and therefore a critical point of the
     distance whatever the parameters — which is what lets its radius be
-    written down (:func:`~braidpy.annulus_braid.tubular_braid_radius`).
+    written down (:func:`~braidpy.tubes.tubular_braid_radius`).
 
     This family has a candidate for the same role: ``w = P/4``, where the two
     strands sit either side of the widest part of the swing and so are at the
@@ -415,7 +415,7 @@ def braid_word(
     Which slots a crossing exchanges is read from the order of the strands
     across the braid, and its sign from which of the two was higher as they
     passed — the same convention
-    :meth:`~braidpy.braid.Braid.to_parametric_strands` draws with.
+    :func:`~braidpy.parametric_strand.parametric_strands` draws with.
 
     This is how a shape is checked against the braid it claims to be, rather
     than taken on trust.  It needs the strands to be ordered across the braid

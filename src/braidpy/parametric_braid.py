@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Optional, cast
 
@@ -25,6 +26,8 @@ if TYPE_CHECKING:
     import matplotlib.pyplot as plt
     import plotly.graph_objects as go
     from mpl_toolkits.mplot3d import Axes3D
+
+    from braidpy.one_track import Track
 else:
     plt = lazy_module("matplotlib.pyplot")
     go = lazy_module("plotly.graph_objects")
@@ -316,3 +319,103 @@ def closest_approach(
             gaps = np.linalg.norm(here[:, None, :] - there[None, :, :], axis=2)
             nearest = min(nearest, float(gaps.min()))
     return nearest
+
+
+# ------------------------------------------------- a one-track braid, laid
+
+#: How far apart neighbouring slots are laid, in diameters, when
+#: :func:`laid_period` lays a braid: one diameter would have
+#: neighbours that hold their slots touching all along.
+LAID_SPACING = 1.5
+
+#: How far off the axis a crossing strand rides, in diameters: the two of a
+#: crossing pass at twice this, so it is half a diameter and some.
+LAID_AMPLITUDE = 0.75
+
+#: Points sampled along each crossing of a laid braid to measure its
+#: clearance: the measurement converges from above as it grows.
+LAID_SAMPLES = 24
+
+#: How far a segment of a laid braid is stretched, in diameters, before
+#: giving up: past a few, a crossing that still touches does so at one
+#: height, which stretching cannot help.
+LAID_MOST_RISE = 64
+
+#: How close to the touching period :func:`laid_period` comes, as a
+#: fraction of it.
+LAID_TOLERANCE = 1e-3
+
+
+def laid_period(track: Track, diameter: float) -> float:
+    """The shortest period at which a track's braid
+    (:class:`~braidpy.one_track.Track`), laid crossing by crossing
+    (:func:`~braidpy.parametric_strand.strand_paths`, its slots
+    :data:`LAID_SPACING` diameters apart, a crossing strand riding
+    :data:`LAID_AMPLITUDE` off the axis), keeps its strands a diameter
+    apart (:func:`~braidpy.parametric_braid.closest_approach`).
+
+    A measured number where :meth:`~braidpy.one_track.Track.minimum_period` is a bound: the true
+    shortest period lies between the two, the laying here being one way
+    and not the best.
+
+    Args:
+        track: The track, its braid laid.
+        diameter: How thick the strands are, in whatever unit: the
+            period is in it too.
+
+    Returns:
+        The period, found to :data:`LAID_TOLERANCE` of itself.
+
+    Raises:
+        ValueError: If no stretch clears, the strands of a crossing
+            touching at one height.
+    """
+    from braidpy.one_track import _cancelled
+    from braidpy.parametric_strand import strand_paths
+
+    braid = _cancelled(track.braid())
+    paths = strand_paths(
+        braid,
+        spacing=LAID_SPACING * diameter,
+        amplitude=LAID_AMPLITUDE * diameter,
+        layered=True,
+    )
+    segments = paths[0].length
+    samples = LAID_SAMPLES * segments
+
+    def clear(rise: float) -> bool:
+        risen = [_Risen(path, rise) for path in paths]
+        return closest_approach(risen, n_samples=samples, span=0.5) >= diameter
+
+    # Rising a diameter a segment, strands that cross are a diameter
+    # apart at least where they pass; doubling from there finds a period
+    # that clears, and halving the difference the one that just does.
+    low, high = 0.0, diameter
+    while not clear(high):
+        if high > LAID_MOST_RISE * diameter:
+            raise ValueError(
+                "Two strands crossing come nearer than a diameter at one "
+                "height, however far the braid is stretched: the slots "
+                "are too close or the crossing too flat."
+            )
+        low, high = high, 2 * high
+    while high - low > LAID_TOLERANCE * high:
+        middle = (low + high) / 2
+        low, high = (low, middle) if clear(middle) else (middle, high)
+    return high * segments
+
+
+@dataclass(frozen=True)
+class _Risen:
+    """A laid strand stretched along its axis: ``rise`` a segment."""
+
+    path: object
+    rise: float
+
+    @property
+    def length(self) -> float:
+        return self.path.length * self.rise  # type: ignore[attr-defined]
+
+    def position(self, z: float) -> tuple[float, float, float]:
+        x, y, _ = self.path.position(z / self.rise)  # type: ignore[attr-defined]
+        return x, y, z

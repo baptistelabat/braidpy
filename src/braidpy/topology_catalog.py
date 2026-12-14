@@ -5,10 +5,10 @@
 """Braids by their topology, and the ways each is made.
 
 Every other catalogue lists braids by how they are made: as a braid word
-(:mod:`braidpy.braid_catalog`), on a kumihimo disk
-(:mod:`braidpy.mobidai_catalog`), as one of Ashley's solid sinnets
-(:mod:`braidpy.solid_sinnets_catalog`), on a braiding machine
-(:mod:`braidpy.machine_catalog`).  Different ways can make the same braid:
+(:mod:`braidpy.catalogs.braids`), on a kumihimo disk
+(:mod:`braidpy.catalogs.mobidai`), as one of Ashley's solid sinnets
+(:mod:`braidpy.catalogs.solid_sinnets`), on a braiding machine
+(:mod:`braidpy.catalogs.machines`).  Different ways can make the same braid:
 the plait is a braid word, Ashley's #2965 on his stand, and what a
 three-carrier flat braiding machine makes.  This catalogue lists braids by what they are — their
 :func:`~braidpy.similarity.fingerprint` — each pointing to every way of
@@ -38,7 +38,7 @@ from functools import lru_cache
 from typing import Any, Optional
 
 from braidpy.braid import Braid
-from braidpy.catalog import Entry, Link
+from braidpy.catalogs.entry import Entry, Link
 from braidpy.similarity import Fingerprint, distance, fingerprint, same_fingerprint
 
 __all__ = [
@@ -69,10 +69,10 @@ def _defining(source: str) -> tuple:
 
 # The catalogue each source's braids are listed in, by braidpy.web's names.
 _CATALOGS = {
-    "word": "braidpy.braid_catalog",
-    "mobidai": "braidpy.mobidai_catalog",
-    "sinnet": "braidpy.solid_sinnets_catalog",
-    "machine": "braidpy.machine_catalog",
+    "word": "braidpy.catalogs.braids",
+    "mobidai": "braidpy.catalogs.mobidai",
+    "sinnet": "braidpy.catalogs.solid_sinnets",
+    "machine": "braidpy.catalogs.machines",
 }
 
 
@@ -87,7 +87,7 @@ class Method:
         title: What it is called, to show.
         spec: What :func:`braidpy.web.build` makes it from.
         links: Where it comes from and is shown: its catalogue entry's
-            (:class:`braidpy.catalog.Link`).
+            (:class:`braidpy.catalogs.entry.Link`).
     """
 
     source: str
@@ -162,8 +162,8 @@ def methods() -> list[Method]:
     Returns:
         The methods.
     """
-    from braidpy.braid_catalog import CATALOG as WORDS
-    from braidpy.braid_catalog import word_examples
+    from braidpy.catalogs.braids import CATALOG as WORDS
+    from braidpy.catalogs.braids import word_examples
     from braidpy.web import catalog as studio
 
     listed = studio()
@@ -288,7 +288,7 @@ def _topologies() -> tuple[Topology, ...]:
 
 def catalog() -> dict[str, Entry[Topology]]:
     """The catalogue, as every catalogue lists its braids
-    (:mod:`braidpy.catalog`): an entry per topology, by its first
+    (:mod:`braidpy.catalogs.entry`): an entry per topology, by its first
     method's name.  Built the first time it is asked for.
 
     Returns:

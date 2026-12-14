@@ -230,7 +230,7 @@ def test_the_smallest_multiband_braids_two_plaits():
 
 
 def test_the_whole_machine_and_the_smallest_are_in_braid_studio():
-    from braidpy.machine_catalog import CATALOG
+    from braidpy.catalogs.machines import CATALOG
 
     for name in ("twin_plait", "multiband_10_15_10"):
         assert CATALOG[name].make().total_slots() in (12, 86)

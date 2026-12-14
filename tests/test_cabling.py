@@ -7,8 +7,8 @@
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.braid_catalog import double_flat3
 from braidpy.cabling import Cabling, cable, find_cabling, side_by_side, slid_to_end
+from braidpy.catalogs.braids import double_flat3
 
 PLAIT = Braid([1, -2], 3) ** 3
 
@@ -113,7 +113,7 @@ def test_ashleys_double_flat_sinnets_are_one_braid_the_plait_doubled():
 def test_ashleys_duplex_sinnet_is_one_strand_laid_double():
     """#2989, the 6-strand duplex: a braid of five, its middle strand a
     pair laid side by side; found as such, its bundles unlike."""
-    from braidpy.braid_catalog import CATALOG
+    from braidpy.catalogs.braids import CATALOG
 
     found = find_cabling(CATALOG["abok_2989"].make())
     assert found is not None

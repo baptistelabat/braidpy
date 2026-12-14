@@ -164,7 +164,7 @@ def flat_word(
     passed in front: positive when the one arriving from the left passes on
     the near side, the convention
     :func:`~braidpy.symmetric_braid.braid_word` and
-    :meth:`~braidpy.braid.Braid.to_parametric_strands` both use.
+    :func:`~braidpy.parametric_strand.parametric_strands` both use.
 
     This suits a machine whose carriers stay strung out along a line.  On a
     tubular braider the left-to-right order is meaningless — the carriers go
