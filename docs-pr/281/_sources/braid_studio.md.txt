@@ -22,7 +22,7 @@ strand, a pure braid), and by its writhe, its crossings counted with their
 signs (see {mod}`braidpy.similarity` for what each says). Each row says
 what else makes the same braid (the catalogue of braids by topology,
 {mod}`braidpy.topology_catalog`), and where the braid comes from and is
-shown made: the book, videos, pages ({class}`braidpy.catalog.Link`).
+shown made: the book, videos, pages ({class}`braidpy.catalogs.entry.Link`).
 Clicking a braid opens it in the studio, at once.
 
 ```{screenshot} front_page
@@ -405,8 +405,8 @@ The studio has a form and a 3D view.
   (`-3`), and a move from a space left empty makes nothing. Clicking a
   space's curved arrow turns its track the other way. Clicking a cell of the
   shape takes it off, and one beside it, drawn thin, adds it, the cells then
-  listed in **Cells**, the shape's own. The **?** above the
-  drawing lists all a click does. **At each corner** adds
+  listed in **Cells**, the shape's own. The **?** by the
+  drawing's title, **Track plan**, lists all a click does. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

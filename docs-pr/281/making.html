@@ -352,7 +352,7 @@ own gear for ever.</p></li>
 <p>Both are a <a class="reference internal" href="reference.html#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a>, as the
 lace machine now is: a step is the gears and rotors turning, each a slot
 either way. <code class="docutils literal notranslate"><span class="pre">HexagonalMachine(radius,</span> <span class="pre">program,</span> <span class="pre">switches)</span></code> makes one, and
-<code class="docutils literal notranslate"><span class="pre">machine_catalog.HEXAGONAL</span></code> lists the examples, seven gears each:
+<code class="docutils literal notranslate"><span class="pre">catalogs.machines.HEXAGONAL</span></code> lists the examples, seven gears each:
 <code class="docutils literal notranslate"><span class="pre">examples/demo_hexagonal.py</span></code> runs the same programmes on 19 and 37 gears. They
 show the machines working, not braids worth their size.</p>
 <p>The other way, from a braid to a programme, the bobbins are <strong>routed</strong>
@@ -607,7 +607,7 @@ yet.</p>
 and whether the sinnet so made is the book’s braid or only draws its lines,
 its moves made in another order (#3070, #3073 to #3075).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ashley</span><span class="w"> </span><span class="kn">import</span> <span class="n">move_groups</span><span class="p">,</span> <span class="n">shapes_from_moves</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.solid_sinnets_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">abok_3047</span><span class="p">,</span> <span class="n">abok_3073</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.catalogs.solid_sinnets</span><span class="w"> </span><span class="kn">import</span> <span class="n">abok_3047</span><span class="p">,</span> <span class="n">abok_3073</span>
 
 <span class="n">move_groups</span><span class="p">(</span><span class="n">abok_3047</span><span class="o">.</span><span class="n">moves</span><span class="p">)</span><span class="o">.</span><span class="n">family</span>  <span class="c1"># three directions, a third of the moves each</span>
 <span class="n">shapes_from_moves</span><span class="p">(</span><span class="n">abok_3047</span><span class="o">.</span><span class="n">moves</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">name</span>  <span class="c1"># 'triangle, 4 by 2 on the triangle grid'</span>

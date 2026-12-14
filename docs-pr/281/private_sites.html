@@ -129,14 +129,15 @@ where it links are data (<code class="docutils literal notranslate"><span class=
 <code class="docutils literal notranslate"><span class="pre">build.py</span> <span class="pre">--profile</span></code> fills the pages with another (see below).</p></li>
 <li><p><strong>Catalogues from outside</strong> — done. The machines, disk braids and
 sinnets the studio offers come from braidpy’s catalogues
-(<code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code>, <code class="docutils literal notranslate"><span class="pre">mobidai_catalog</span></code>, <code class="docutils literal notranslate"><span class="pre">solid_sinnets_catalog</span></code>), each
+(<code class="docutils literal notranslate"><span class="pre">catalogs.machines</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.mobidai</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.solid_sinnets</span></code>), each
 extended with what installed packages add to it
-(<a class="reference internal" href="reference.html#braidpy.catalog.extended" title="braidpy.catalog.extended"><code class="xref py py-func docutils literal notranslate"><span class="pre">extended()</span></code></a>): a package of the site’s own names,
+(<a class="reference internal" href="reference.html#braidpy.catalogs.entry.extended" title="braidpy.catalogs.entry.extended"><code class="xref py py-func docutils literal notranslate"><span class="pre">extended()</span></code></a>): a package of the site’s own names,
 by <a class="reference external" href="https://packaging.python.org/en/latest/specifications/entry-points/">entry points</a>
-in the group <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs</span></code> (<code class="docutils literal notranslate"><span class="pre">braidpy.catalogues</span></code>, its name before,
-still read for now, with a warning), a dict of
-<a class="reference internal" href="reference.html#braidpy.catalog.Entry" title="braidpy.catalog.Entry"><code class="xref py py-class docutils literal notranslate"><span class="pre">Entry</span></code></a> to add to a catalogue, by its module
-name. The profile’s <code class="docutils literal notranslate"><span class="pre">packages</span></code> name the site’s packages, and the build
+in the group <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs</span></code>, a dict of
+<a class="reference internal" href="reference.html#braidpy.catalogs.entry.Entry" title="braidpy.catalogs.entry.Entry"><code class="xref py py-class docutils literal notranslate"><span class="pre">Entry</span></code></a> to add to a catalogue, named as its
+module in <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs</span></code> (<code class="docutils literal notranslate"><span class="pre">machines</span></code>, <code class="docutils literal notranslate"><span class="pre">mobidai</span></code>, <code class="docutils literal notranslate"><span class="pre">solid_sinnets</span></code>).
+The group’s name before, <code class="docutils literal notranslate"><span class="pre">braidpy.catalogues</span></code>, and a catalogue’s name
+before, as <code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code>, are still read for now, with a warning. The profile’s <code class="docutils literal notranslate"><span class="pre">packages</span></code> name the site’s packages, and the build
 runs braidpy with them, so that the page, the braids made with the site
 and the catalogue of braids by topology all have their braids, and puts
 each package’s wheel beside braidpy’s (<code class="docutils literal notranslate"><span class="pre">wheels/manifest.json</span></code>), for
@@ -225,11 +226,11 @@ braidpy, nor its repository, nor its sponsoring.</p>
 <span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.1"</span>
 
 <span class="k">[project.entry-points.</span><span class="s2">"braidpy.catalogs"</span><span class="k">]</span>
-<span class="n">machine_catalog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"designer_braids:MACHINES"</span>
+<span class="n">machines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"designer_braids:MACHINES"</span>
 </pre></div>
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># designer_braids/__init__.py</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">Entry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.catalogs.entry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Entry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.horn_gear.described</span><span class="w"> </span><span class="kn">import</span> <span class="n">machine_from_graph</span>
 
 <span class="n">MACHINES</span> <span class="o">=</span> <span class="p">{</span>
@@ -239,10 +240,10 @@ braidpy, nor its repository, nor its sponsoring.</p>
 </div>
 <p>with <code class="docutils literal notranslate"><span class="pre">packages</span> <span class="pre">=</span> <span class="pre">[&quot;designer&quot;]</span></code> in the profile. A lace machine is added the
 same way, under the name <code class="docutils literal notranslate"><span class="pre">lace_machines</span></code>, as a dict of <code class="docutils literal notranslate"><span class="pre">Entry</span></code> making a
-<code class="docutils literal notranslate"><span class="pre">braidpy.machine_catalog.LaceRing</span></code>: its gears, its card (a card typed as
+<code class="docutils literal notranslate"><span class="pre">braidpy.catalogs.machines.LaceRing</span></code>: its gears, its card (a card typed as
 Braid Studio takes it is read by <code class="docutils literal notranslate"><span class="pre">braidpy.making.lace.read_card</span></code>) and the
 notches threaded. A hexagonal machine likewise, under the name
-<code class="docutils literal notranslate"><span class="pre">hexagonal_machines</span></code>, making a <code class="docutils literal notranslate"><span class="pre">braidpy.machine_catalog.HexagonalPlan</span></code>: its
+<code class="docutils literal notranslate"><span class="pre">hexagonal_machines</span></code>, making a <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs.machines.HexagonalPlan</span></code>: its
 radius, its programme a line a step
 (<a class="reference internal" href="reference.html#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>), whether it has switches (two-slot rotors),
 and the notches threaded. Its machines are listed after

@@ -333,10 +333,16 @@ already was: <code class="docutils literal notranslate"><span class="pre">Kumihi
 <code class="docutils literal notranslate"><span class="pre">rope_helices</span></code>, <code class="docutils literal notranslate"><span class="pre">tubular_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">tubular_braid_radius</span></code> and their kin)
 are <code class="docutils literal notranslate"><span class="pre">braidpy.tubes</span></code>’; <code class="docutils literal notranslate"><span class="pre">annulus_braid</span></code> keeps the ring’s words;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Track.laid_period(d)</span></code> is <code class="docutils literal notranslate"><span class="pre">parametric_braid.laid_period(track,</span> <span class="pre">d)</span></code>;</p></li>
-<li><p>looking among the catalogue’s braids is <code class="docutils literal notranslate"><span class="pre">braid_catalog.similar</span></code> and
+<li><p>looking among the catalogue’s braids is <code class="docutils literal notranslate"><span class="pre">catalogs.braids.similar</span></code> and
 <code class="docutils literal notranslate"><span class="pre">catalog_braids</span></code>; <code class="docutils literal notranslate"><span class="pre">similarity.nearest</span></code> ranks the braids it is given;</p></li>
 <li><p>Braid Studio’s own ways of making a braid, <code class="docutils literal notranslate"><span class="pre">making.for_page</span></code> and
-<code class="docutils literal notranslate"><span class="pre">sinnet_for_page</span></code>, are <code class="docutils literal notranslate"><span class="pre">web.making</span></code>’s.</p></li>
+<code class="docutils literal notranslate"><span class="pre">sinnet_for_page</span></code>, are <code class="docutils literal notranslate"><span class="pre">web.making</span></code>’s;</p></li>
+<li><p>the catalogues are one package, <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs</span></code>: <code class="docutils literal notranslate"><span class="pre">catalog</span></code> is
+<code class="docutils literal notranslate"><span class="pre">catalogs.entry</span></code>, and <code class="docutils literal notranslate"><span class="pre">braid_catalog</span></code>, <code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mobidai_catalog</span></code> and <code class="docutils literal notranslate"><span class="pre">solid_sinnets_catalog</span></code> are <code class="docutils literal notranslate"><span class="pre">catalogs.braids</span></code>,
+<code class="docutils literal notranslate"><span class="pre">catalogs.machines</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.mobidai</span></code> and <code class="docutils literal notranslate"><span class="pre">catalogs.solid_sinnets</span></code>;
+a package adds to a catalogue under its new name, as <code class="docutils literal notranslate"><span class="pre">machines</span></code>
+(<code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code> is still read, with a warning).</p></li>
 </ul>
 </li>
 <li><p>A horn gear machine’s slots, as a carrier set off from each at step 0
@@ -378,8 +384,8 @@ their width: each sinnet, kumihimo disk braid and shape example that,
 settled on a marudai, came out shorter than it is wide now comes with
 cycles of its own, enough to be half as long again as wide (twelve at
 most for a sinnet or a shape). They are kept with the braids
-(<code class="docutils literal notranslate"><span class="pre">catalog.Entry.cycles</span></code>, <code class="docutils literal notranslate"><span class="pre">solid_sinnets_catalog.CYCLES</span></code>,
-<code class="docutils literal notranslate"><span class="pre">mobidai_catalog.CYCLES</span></code>, a shape example’s <code class="docutils literal notranslate"><span class="pre">cycles</span></code>), offered to the page
+(<code class="docutils literal notranslate"><span class="pre">catalogs.entry.Entry.cycles</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.solid_sinnets.CYCLES</span></code>,
+<code class="docutils literal notranslate"><span class="pre">catalogs.mobidai.CYCLES</span></code>, a shape example’s <code class="docutils literal notranslate"><span class="pre">cycles</span></code>), offered to the page
 as the braid’s own default, and the front page’s pictures show them so.
 Cycles given in a link are made as asked.</p></li>
 <li><p>Braid Studio is built faster. A pull request builds and tries the page
