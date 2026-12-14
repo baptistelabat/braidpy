@@ -332,6 +332,13 @@ large for the shades’ step is given shorter steps, its shades within
 strand in goldenrod, which can be seen on a white page. <code class="docutils literal notranslate"><span class="pre">draw_diagram</span></code>
 takes a colour for each strand (<code class="docutils literal notranslate"><span class="pre">colors</span></code>), and a cable’s bundles get
 their shades from <code class="docutils literal notranslate"><span class="pre">utils.bundle_colors</span></code>.</p></li>
+<li><p>The drawn editor colours each gear and its name green or red as it
+turns: gears that mesh turn opposite ways, so the two colours say at a
+glance which gears mesh with which; each separate machine begun as it
+pleases. A cross where a gear could go takes the colour of the turn a
+gear there would join, and the error’s red where it would mesh gears of
+both turns — a ring of an odd number, that cannot turn (web/gearmodel.js,
+web/gears.js).</p></li>
 <li><p>Comparing braids (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">is_trivial</span></code>) first asks what can only prove
 them different: the strands’ ends, the crossings’ signs, the Burau
 matrix and the Lawrence–Krammer–Bigelow image of a vector, modulo a
@@ -373,6 +380,12 @@ box, as it is when the machine is taller or wider than the box.</p></li>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>A gear added to a machine, drawn, had as many slots as “Slots per gear”
+said, and none where it said nothing: an empty field — as it is until
+braidpy has said what the machine chosen before is — drew the ghost
+crosses without their dashed gear, and a gear added unseen, of no slots.
+The drawn editor reads the empty field as braidpy does, its default of 4
+(web/gears.js).</p></li>
 <li><p>A horn gear machine of your own can be typed in again: every keystroke
 asked braidpy to lay the machine out again (seconds for one of many
 gears, in the page), so typing a long graph queued minutes of asks and

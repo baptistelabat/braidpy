@@ -142,11 +142,15 @@ The studio has a form and a 3D view.
   touches, and stays there: every place is written. A dot marks each
   contact, filled where the gears mesh: click it — in the gap between the
   two rims — to change which parts of a split gear mesh there, or to
-  unmesh two gears; a click on a gear itself is the gear's. Choose a gear
-  by clicking it (or by its name in the row under the drawing, when the
-  machine is too big to click) to give it a slot more or fewer (+ and −
-  too), split it in two parts on one axle or join them again, or remove it
-  (Delete). What
+  unmesh two gears; a click on a gear itself is the gear's. Gears that
+  mesh turn opposite ways: each gear and its name is drawn green or red
+  as it turns, each separate machine begun as it pleases, and a cross
+  takes the colour of the turn a gear there would join — the error's red
+  where it would close a ring of an odd number, that cannot turn. Choose
+  a gear by clicking it (or by its name in the row under the drawing, when
+  the machine is too big to click) to give it a slot more or fewer (+ and
+  − too), split it in two parts on one axle or join them again, or remove
+  it (Delete). What
   cannot be a machine — a ring of an odd number of gears, gears apart — is
   said under the drawing, as braidpy says it.
 
