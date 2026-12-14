@@ -402,7 +402,7 @@ export function attachEditor(source, holder) {
 const SVG = "http://www.w3.org/2000/svg";
 // Margin round the shape, and the radius of a space with one strand, in
 // the drawing's spacings between lines.
-const SHAPE_MARGIN = 0.8;
+const SHAPE_MARGIN = 1.2;
 const SPACE_RADIUS = 0.28;
 // Widths of a line, of the wider line unseen round it that takes a click,
 // and of the outline and the spaces' rims, in spacings.
@@ -431,15 +431,13 @@ const ARROW_STEP = 0.05;
 const CLICK_WIDTH = 0.4;
 const RIM_WIDTH = 0.04;
 // The sinnet made on the drawing, move by move: each bobbin a bead in its
-// space, so far apart along the rim and so far in from its middle (out,
-// below 0), its space's number in, as a share of the space's radius, and
-// its yarn running up to the braid over the
+// space, so far apart along the rim, and its yarn running up to the braid over the
 // shape's middle, faint; a move takes so long, its bobbin going along its
 // line.
 const BEAD = 0.1;
 const BEAD_GAP = 0.22;
-const BEAD_IN = -0.1;
-const NUMBER_IN = 0.5;
+// A space's number, outside the figure: how far beyond its turn's arrow.
+const NUMBER_OUT = 0.3;
 const YARN_WIDTH = 0.03;
 const YARN_OPACITY = 0.35;
 const MOVE_SECONDS = 0.5;
@@ -541,10 +539,10 @@ function beadsOn(shape, drawing, yarns, say) {
     const at = new Map();
     groups.forEach((group, k) => {
       const [cx, cy] = flip(shape.spaces[k]);
-      const { away, along } = ways[k];
+      const { along } = ways[k];
       group.forEach((strand, i) => {
         const slide = (i - (group.length - 1) / 2) * BEAD_GAP;
-        at.set(strand, [cx + along[0] * slide - away[0] * BEAD_IN, cy + along[1] * slide - away[1] * BEAD_IN]);
+        at.set(strand, [cx + along[0] * slide, cy + along[1] * slide]);
       });
     });
     return at;
@@ -841,11 +839,12 @@ export function attachShape(holder) {
           "stroke-width": RIM_WIDTH,
         }),
       );
+      // Outside the figure, beyond the space's turn and its arrow.
       const out = outward(shape, k);
-      const shift = radius * NUMBER_IN;
+      const shift = radius + TURN_GAP + NUMBER_OUT;
       const number = svg("text", {
-        x: x - out[0] * shift,
-        y: y - out[1] * shift,
+        x: x + out[0] * shift,
+        y: y + out[1] * shift,
         "font-size": radius * NUMBER_SIZE,
         "text-anchor": "middle",
         "dominant-baseline": "central",
