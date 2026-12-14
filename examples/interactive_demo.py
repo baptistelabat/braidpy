@@ -3,9 +3,11 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from braidpy import Braid
+from braidpy.braid_diagram import draw_diagram
 
-# This is just a line to avoid cleaning the import which is used only at runtime
+# These are just lines to avoid cleaning the imports, used only at runtime
 Braid(1)
+assert draw_diagram
 
 
 def step(description, code, var_name=None):
@@ -105,6 +107,6 @@ step(
 )
 step(
     description="Step 9: Now plot the resulting braid",
-    code="pure_braid.plot()",
+    code="draw_diagram(pure_braid)",
     var_name="",
 )

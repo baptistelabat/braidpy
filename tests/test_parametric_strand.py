@@ -15,6 +15,7 @@ from braidpy.parametric_strand import (
     ParametricStrand,
     arc_length,
     evaluate_profile,
+    parametric_strands,
     strand_paths,
 )
 
@@ -45,10 +46,10 @@ def test_a_strand_that_holds_its_slot_stays_on_the_axis():
 
 
 def test_the_paths_are_the_ones_braidpy_already_drew():
-    """Not a second geometry beside `to_parametric_strands`, but the same one."""
+    """Not a second geometry beside `parametric_strands`, but the same one."""
     amplitude = 0.2
     mine = strand_paths(FLAT_BRAID, spacing=amplitude, amplitude=amplitude)
-    theirs = FLAT_BRAID.to_parametric_strands(amplitude=amplitude)
+    theirs = parametric_strands(FLAT_BRAID, amplitude=amplitude)
 
     n_segments = len(FLAT_BRAID.generators) + 1  # braidpy adds a trailing idle one
     worst = 0.0
@@ -146,7 +147,7 @@ def test_a_long_word_is_laid_in_a_moment():
     word = [1, 2, -3, 4, -5, 6, 7] * 143
     braid = Braid(word, 8)
     start = time.perf_counter()
-    strands = braid.to_parametric_strands()
+    strands = parametric_strands(braid)
     for strand in strands:
         for k in range(2001):
             strand.func(k / 2000)

@@ -51,8 +51,9 @@ def test_drawing_without_the_viz_extra_says_what_to_install():
     out = _run(
         """
 from braidpy import Braid
+from braidpy.braid_diagram import draw_diagram
 try:
-    Braid([1, 2, -1]).plot()
+    draw_diagram(Braid([1, 2, -1]))
 except ModuleNotFoundError as missing:
     print(missing)
 """

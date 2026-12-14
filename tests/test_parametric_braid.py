@@ -11,12 +11,12 @@ from braidpy import Braid
 from braidpy.parametric_braid import (
     ParametricBraid,
 )
-from braidpy.parametric_strand import ParametricStrand
+from braidpy.parametric_strand import ParametricStrand, parametric_strands
 
 
 def test_conversion():
     b = Braid((1, 0, 0, -2), n_strands=3)
-    strands = b.to_parametric_strands()
+    strands = parametric_strands(b)
     p = ParametricBraid(strands)  # .plot()
     assert p.get_positions_at(0.5) == [
         (0.2, 0.0, 0.5),
@@ -43,7 +43,7 @@ def test_parametric_strand_sampling():
 
 def test_braid_to_parametric_strands():
     b = Braid((1,), n_strands=2)
-    strands = b.to_parametric_strands()
+    strands = parametric_strands(b)
     assert len(strands) == 2
     p0 = strands[0].evaluate(0)
     assert isinstance(p0, tuple)
@@ -61,14 +61,14 @@ def test_a_strand_reaches_the_end_of_its_time_whatever_the_word_length(
     generators, at 0.9999999999999999), and ``evaluate(1.0)`` then raised
     "Time 1.0 is out of bounds for this strand"."""
     word = [(-1) ** k * (1 + k % 3) for k in range(n_generators)]
-    for strand in Braid(word, n_strands=4).to_parametric_strands():
+    for strand in parametric_strands(Braid(word, n_strands=4)):
         assert strand.evaluate(0.0)[2] == 0.0
         assert strand.evaluate(1.0)[2] == 1.0
 
 
 def test_a_five_generator_word_can_be_laid_out():
     """The word the bug was found with, in Braid Studio."""
-    strands = Braid((1, -3, 5, 2, -4), n_strands=6).to_parametric_strands()
+    strands = parametric_strands(Braid((1, -3, 5, 2, -4), n_strands=6))
     assert [strand.evaluate(1.0)[2] for strand in strands] == [1.0] * 6
 
 

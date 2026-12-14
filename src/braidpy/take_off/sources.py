@@ -60,7 +60,7 @@ def braid_word_trajectories(
     The strands stand in a row ``spacing`` apart, and a crossing swaps two
     neighbours, the one going over lifted ``lift * spacing`` to one side and
     the one going under to the other — the drawing of
-    :meth:`~braidpy.braid.Braid.to_parametric_strands`.  Anything that makes
+    :func:`~braidpy.parametric_strand.parametric_strands`.  Anything that makes
     a braid word can therefore be laid, tightened and drawn: a kumihimo
     sequence, a catalogue braid, or a word read off a machine.
 
@@ -79,7 +79,9 @@ def braid_word_trajectories(
 
     if not isinstance(braid, Braid):
         braid = Braid(tuple(braid))
-    strands = braid.to_parametric_strands(amplitude=1.0)
+    from braidpy.parametric_strand import parametric_strands
+
+    strands = parametric_strands(braid, amplitude=1.0)
     n_segments = len(braid.generators) + 1
     traj = parametric_trajectories(
         strands, n_samples=samples_per_crossing * n_segments + 1

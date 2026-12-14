@@ -17,6 +17,7 @@ from braidpy import Braid
 from braidpy.kumihimo import Kumihimo
 from braidpy.mobidai import Mobidai, MobidaiConfig, Move, Strand
 from braidpy.parametric_braid import ParametricBraid
+from braidpy.parametric_strand import parametric_strands
 from braidpy.symmetric_braid import braid_word
 from braidpy.take_off import (
     SAFE_STEP,
@@ -110,7 +111,7 @@ def test_default_take_off_is_the_mean_speed():
 
 
 def test_parametric_braid_is_read_as_it_is_drawn():
-    strands = Braid([1, -2]).to_parametric_strands()
+    strands = parametric_strands(Braid([1, -2]))
     traj = parametric_trajectories(ParametricBraid(strands), n_samples=11)
     assert traj.times == pytest.approx(np.linspace(0, 1, 11))
     for key, strand in enumerate(strands):

@@ -18,6 +18,8 @@ from braidpy.utils import StrictlyPositiveInt
 if TYPE_CHECKING:
     import numpy as np
 
+    from braidpy.braid import Braid
+
 
 # Type alias for an arc of a strand: a time interval and a 3D path function over that interval
 Arc = tuple[float, float, Callable[[float], tuple[float, float, float]]]
@@ -562,3 +564,67 @@ def tube_faces(points, radius: float, n_around: int = 16, stride: int = 1):
         for along in range(len(rings) - 1)
         for step in range(rings.shape[1] - 1)
     ]
+
+
+def parametric_strands(
+    braid: "Braid", amplitude: float = 0.2
+) -> list[ParametricStrand]:
+    """A braid as 3D parametric strand paths, one a strand.
+
+    Args:
+        braid: The braid.
+        amplitude: Height of the sine wave for over/under crossings.
+            Defaults to 0.2.
+
+    Returns:
+        list[ParametricStrand]: List of ParametricStrand objects representing the strands.
+    """
+    # Read once: both are worked out afresh each time they are asked for.
+    generators = braid.generators
+    history = braid.slot_history()
+    n_strands = braid.n_strands or max(abs(g) for g in generators) + 1
+    n_segments = len(generators) + 1
+
+    strand_paths = [[row[strand] for row in history] for strand in range(n_strands)]
+
+    # Generate arc sequences for each strand
+    strand_arc_sequences: list[list[Arc]] = []
+    for strand_id in range(n_strands):
+        arcs: list[Arc] = []
+        path = strand_paths[strand_id]
+
+        for k in range(n_segments - 1):
+            i0 = path[k]
+            i1 = path[k + 1]
+            x0 = i0 * amplitude
+            x1 = i1 * amplitude
+            # As fractions of the whole, not sums of steps: summed, the
+            # last segment can stop short of 1 by a rounding error.
+            t_start = k / n_segments
+            t_end = (k + 1) / n_segments
+            gen = generators[k]
+            if i0 == i1 or gen == 0:
+                arc_func = make_idle_arc(x0, t_start, t_end)
+            else:
+                i = abs(gen) - 1
+                over = (i0 == i and gen > 0) or (i0 == i + 1 and gen < 0)
+                arc_func = make_arc(
+                    x0, x1, t_start, t_end, amplitude if over else -amplitude
+                )
+
+            arcs.append((t_start, t_end, arc_func))
+
+        # Final segment (idle)
+        t_final_start = (n_segments - 1) / n_segments
+        t_final_end = 1.0
+        x_final = path[-1] * amplitude
+        arcs.append(
+            (
+                t_final_start,
+                t_final_end,
+                make_idle_arc(x_final, t_final_start, t_final_end),
+            )
+        )
+        strand_arc_sequences.append(arcs)
+
+    return [ParametricStrand(combine_arcs(strand)) for strand in strand_arc_sequences]

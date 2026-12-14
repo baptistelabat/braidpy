@@ -23,16 +23,10 @@ if TYPE_CHECKING:
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from braidpy._renamed import moved_method
 from braidpy.garside_canonical_form import (
     GarsideCanonicalFactors,
     artin_left_normal_form,
-)
-from braidpy.parametric_strand import (
-    Arc,
-    ParametricStrand,
-    combine_arcs,
-    make_arc,
-    make_idle_arc,
 )
 from braidpy.utils import (
     StrictlyPositiveInt,
@@ -1124,67 +1118,13 @@ class Braid:
 
         return history
 
-    def to_parametric_strands(self, amplitude: float = 0.2) -> list[ParametricStrand]:
-        """Convert a braid into a list of 3D parametric strand paths.
-
-        Args:
-            amplitude: Height of the sine wave for over/under crossings.
-                Defaults to 0.2.
-
-        Returns:
-            list[ParametricStrand]: List of ParametricStrand objects representing the strands.
-        """
-        # Read once: both are worked out afresh each time they are asked for.
-        generators = self.generators
-        history = self.slot_history()
-        n_strands = self.n_strands or max(abs(g) for g in generators) + 1
-        n_segments = len(generators) + 1
-
-        strand_paths = [[row[strand] for row in history] for strand in range(n_strands)]
-
-        # Generate arc sequences for each strand
-        strand_arc_sequences: list[list[Arc]] = []
-        for strand_id in range(n_strands):
-            arcs: list[Arc] = []
-            path = strand_paths[strand_id]
-
-            for k in range(n_segments - 1):
-                i0 = path[k]
-                i1 = path[k + 1]
-                x0 = i0 * amplitude
-                x1 = i1 * amplitude
-                # As fractions of the whole, not sums of steps: summed, the
-                # last segment can stop short of 1 by a rounding error.
-                t_start = k / n_segments
-                t_end = (k + 1) / n_segments
-                gen = generators[k]
-                if i0 == i1 or gen == 0:
-                    arc_func = make_idle_arc(x0, t_start, t_end)
-                else:
-                    i = abs(gen) - 1
-                    over = (i0 == i and gen > 0) or (i0 == i + 1 and gen < 0)
-                    arc_func = make_arc(
-                        x0, x1, t_start, t_end, amplitude if over else -amplitude
-                    )
-
-                arcs.append((t_start, t_end, arc_func))
-
-            # Final segment (idle)
-            t_final_start = (n_segments - 1) / n_segments
-            t_final_end = 1.0
-            x_final = path[-1] * amplitude
-            arcs.append(
-                (
-                    t_final_start,
-                    t_final_end,
-                    make_idle_arc(x_final, t_final_start, t_final_end),
-                )
-            )
-            strand_arc_sequences.append(arcs)
-
-        return [
-            ParametricStrand(combine_arcs(strand)) for strand in strand_arc_sequences
-        ]
+    # Laying and drawing a braid are geometry's and visualization's, above
+    # braidpy's core: the functions are the way in, these answer for a
+    # release, warning.
+    to_parametric_strands = moved_method(
+        "Braid.to_parametric_strands", "braidpy.parametric_strand.parametric_strands"
+    )
+    plot = moved_method("Braid.plot", "braidpy.braid_diagram.draw_diagram", chain=True)
 
     def draw(self) -> "Braid":
         """Draw the braid in the terminal with arrows.
@@ -1196,71 +1136,6 @@ class Braid:
         """
         self.permutations(plot=True)
         # Return self to enable chaining the different steps
-        return self
-
-    def plot(
-        self,
-        n_samples: int = 400,
-        line_width: float = 3.0,
-        gap: float = 0.45,
-        amplitude: float = 0.28,
-        profile=None,
-        color: Optional[str] = None,
-        title: Optional[str] = None,
-        save: Optional[str] = None,
-        ax=None,
-        layered: bool = False,
-    ) -> "Braid":
-        """Draw the braid as a 2D diagram, running down the page.
-
-        The braid hangs downward, the way it is worked, with its word written
-        above it.  Each strand is drawn in the colour :meth:`draw` gives it,
-        and the one passing behind is interrupted where they meet.  The
-        over-and-under is not re-derived: it is read from the curve
-        :func:`~braidpy.parametric_strand.strand_paths` computes.
-
-        This used to be drawn by braid-visualiser, which used its own
-        colours, so a strand was one colour in the console and another in the
-        plot.  The arguments changed with it: "style" is gone, "gap_size"
-        became "gap" as a fraction of the strand spacing, and "save" takes a
-        path rather than a flag.
-
-        Args:
-            n_samples: Points along each strand.
-            line_width: Thickness of a strand.
-            gap: Width of the break where a strand passes behind, as a
-                fraction of the distance between neighbouring strands.
-            amplitude: How far a strand swings out of line as it crosses.
-            profile: How a strand travels sideways; smoothstep by default,
-                :data:`~braidpy.parametric_strand.LINEAR` for straight
-                segments.
-            color: One colour for every strand; each takes its own by default.
-            title: Heading; the braid's word by default, and "" for none.
-            save: Path to write the figure to, if wanted.
-            ax: Axes to draw on; a new figure otherwise.
-            layered: Crossings that touch no strand in common side by side,
-                at one height (:meth:`layers`), as braid-visualiser's
-                compact style drew them.
-
-        Returns:
-            Braid: self, so the call can be chained.
-        """
-        from braidpy.braid_diagram import draw_diagram
-        from braidpy.parametric_strand import SMOOTHSTEP
-
-        draw_diagram(
-            self,
-            n_samples=n_samples,
-            line_width=line_width,
-            gap=gap,
-            amplitude=amplitude,
-            profile=SMOOTHSTEP if profile is None else profile,
-            color=color,
-            title=title,
-            save=save,
-            ax=ax,
-            layered=layered,
-        )
         return self
 
 

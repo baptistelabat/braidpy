@@ -134,9 +134,12 @@ def test_it_draws_and_can_be_saved(tmp_path):
     plt.close("all")
 
 
-def test_plot_returns_the_braid_so_calls_can_be_chained():
+def test_the_old_plot_still_draws_and_returns_the_braid_for_a_release():
+    """Braid.plot is draw_diagram now: the method answers for a release,
+    warning, and gives back the braid as it did, so calls chain."""
     braid = Braid([1, -2], n_strands=3)
-    assert braid.plot() is braid
+    with pytest.warns(DeprecationWarning, match="braid_diagram.draw_diagram"):
+        assert braid.plot() is braid
     plt.close("all")
 
 
