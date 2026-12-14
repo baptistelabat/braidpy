@@ -5,7 +5,7 @@
 """A braid as moves on a kumihimo disk (a mobidai).
 
 A mobidai's move takes one strand from a slot to another, the short way
-round, lifted over every strand it passes (:mod:`braidpy.mobidai`).  The
+round, lifted over every strand it passes (:mod:`braidpy.making.mobidai`).  The
 strands are kept two slots apart — strand ``k`` from slot ``2k + 3`` — so
 that every strand has an empty slot either side of it, and each crossing
 is three moves:
@@ -23,7 +23,7 @@ are, where in crossings of neighbours it is ``2(t - s) - 1`` of them.  The
 braid is made in band letters where that takes fewer — a disk braid, its
 strands carried across the disk: Kongo gumi's 81 crossings, 243 moves so,
 are 43 letters, 129 moves — and as its ring program's crossings of
-neighbours (:mod:`braidpy.ring_program`) where not, as a machine's braid.
+neighbours (:mod:`braidpy.making.ring_program`) where not, as a machine's braid.
 A 32-slot disk takes up to 15 strands this way, a 64-slot one 31.
 
 Kept apart, a crossing of neighbours is three moves, of which only the
@@ -49,7 +49,7 @@ from typing import Any
 
 from braidpy.band_canonical_form import band_letters, band_word
 from braidpy.braid import Braid
-from braidpy.ring_program import from_braid
+from braidpy.making.ring_program import from_braid
 
 __all__ = ["DiskMoves", "disk_braid", "disk_moves"]
 
@@ -72,10 +72,10 @@ class DiskMoves:
         """The disk as braidpy's mobidai describes it.
 
         Returns:
-            A :class:`~braidpy.mobidai.MobidaiConfig`, one cycle being the
+            A :class:`~braidpy.making.mobidai.MobidaiConfig`, one cycle being the
             whole braid.
         """
-        from braidpy.mobidai import MobidaiConfig, Move, Strand
+        from braidpy.making.mobidai import MobidaiConfig, Move, Strand
         from braidpy.utils import PALETTE
 
         return MobidaiConfig(

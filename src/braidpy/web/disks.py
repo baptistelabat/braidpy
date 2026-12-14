@@ -50,7 +50,7 @@ from braidpy.web._types import (
 )
 
 if TYPE_CHECKING:
-    from braidpy.ashley_solid_sinnet import AshleySolidSinnet
+    from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
 
 def _sinnets():
@@ -512,7 +512,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
 
 
 def _from_sinnet(spec: Spec) -> Result:
-    from braidpy.ashley_solid_sinnet import AshleySolidSinnet
+    from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
     sinnets = _sinnets()
     name = Sinnet.name.read(spec)
@@ -538,8 +538,8 @@ def _from_sinnet(spec: Spec) -> Result:
 
 def _sinnet_result(sinnet, spec: Spec, cycles: int, called: str) -> Result:
     """A sinnet made on its disk, so many cycles, called so."""
-    from braidpy.ashley_solid_sinnet import strand_colors
     from braidpy.geometry.take_off import disk_trajectories
+    from braidpy.making.ashley_solid_sinnet import strand_colors
 
     diameter = DISK_YARN.read(spec)
     disk = sinnet.disk(cycles)

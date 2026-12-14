@@ -4,7 +4,7 @@
 
 // The carried tests' cases, run by tests/test_carried_js.py: each makes a
 // braid by its carriers with web/carried.js, from a job braidpy wrote
-// (braidpy.carried.carriers_job), and prints what it made, as JSON.
+// (braidpy.making.carried.carriers_job), and prints what it made, as JSON.
 const path = require("path");
 const fs = require("fs");
 const { rounded } = require("./rounded.js");

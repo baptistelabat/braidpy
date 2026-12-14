@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """How to make a braid, by hand or on a machine: each through a
-:class:`~braidpy.ring_program.RingProgram`, and each checked by reading the
+:class:`~braidpy.making.ring_program.RingProgram`, and each checked by reading the
 braid back off what it made.  See ``docs/source/making.md``.
 
 - :mod:`braidpy.making.lace`: the Jacquard lace machine's punchcard;

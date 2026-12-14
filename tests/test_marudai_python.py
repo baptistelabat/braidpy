@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""braidpy.marudai, the Python port of web/marudai.js, against it.
+"""braidpy.making.marudai, the Python port of web/marudai.js, against it.
 
 Two checks:
 
@@ -76,7 +76,7 @@ def _disk(tmp_path, spec):
 )
 @pytest.mark.slow
 def test_the_port_is_the_same_algorithm_bead_for_bead(tmp_path, monkeypatch, spec):
-    from braidpy import marudai
+    from braidpy.making import marudai
 
     monkeypatch.setattr(marudai, "math", rounded_math())
 
@@ -91,7 +91,7 @@ def test_the_port_is_the_same_algorithm_bead_for_bead(tmp_path, monkeypatch, spe
 @pytest.mark.parametrize("spec", [{**PLAIT, "repeat": 4}, ROPE], ids=["plait", "rope"])
 @pytest.mark.slow
 def test_the_port_makes_the_same_braid(tmp_path, spec):
-    from braidpy.marudai import make
+    from braidpy.making.marudai import make
 
     disk, path = _disk(tmp_path, spec)
     js = _js("marudai", path)

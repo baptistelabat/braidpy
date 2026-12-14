@@ -279,7 +279,7 @@ async function geometry(name) {
 }
 
 // A machine's handle turned by hand, and where a carrier put on it at a
-// later step goes in its loading: see braidpy.horn_gear.handle.
+// later step goes in its loading: see braidpy.making.horn_gear.handle.
 async function turn(message) {
   await machinery();
   pyodide.globals.set("turn_job", JSON.stringify(message));

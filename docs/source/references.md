@@ -262,5 +262,5 @@ https://craftdesignonline.com/braid-3d/
 
 ## Multiband braiding machine
 Circuit drawing of a 3-band 10-15-10 machine, from which
-`braidpy.horn_gear.multiband_10_15_10` is taken:
+`braidpy.making.horn_gear.multiband_10_15_10` is taken:
 https://www.atelierdetressage.paris/wp-content/uploads/2022/05/Dessin-du-circuit-sur-un-3-bandes-10-15-10.png

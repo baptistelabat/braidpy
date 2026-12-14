@@ -220,7 +220,7 @@ Lengths in yarn diameters, times in Node. Seen from above, the yarns of
 the axis on average; the order beads are moved in changes a braid's length
 by a few per cent. It is faster for the reasons above.
 
-**In Python.** `braidpy.marudai` is the same algorithm in Python, step
+**In Python.** `braidpy.making.marudai` is the same algorithm in Python, step
 for step, to read and to check it by; it is pure Python and tens of times
 slower. Given the same numbers from the maths library — cos, sin, atan2 and
 asin rounded to single precision on both sides, and JavaScript's
@@ -338,7 +338,7 @@ in two halves, so it goes round the side braidpy's goes.
 ## Made by its carriers
 
 Made crossing by crossing, the braid is still made from the braid braidpy
-laid. {mod}`braidpy.carried` lays nothing: a machine's carriers, a horn gear
+laid. {mod}`braidpy.making.carried` lays nothing: a machine's carriers, a horn gear
 machine's or a hexagonal one's, go round their tracks, at the machine's real size, and each pulls its yarn, at
 a steady tension, up through a forming ring into the braid, which is taken
 off above at a steady rate. The yarns near the ring are beads, settled with

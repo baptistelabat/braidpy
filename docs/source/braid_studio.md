@@ -128,7 +128,7 @@ The studio has a form and a 3D view.
   whichever way the pairs are written. Every gear may also be placed,
   `A@1.5,-2`, to keep the machine as placed rather than laid out. It starts
   from the machine chosen before, written so. braidpy works out the rest — which way each gear turns, where they
-  meet, how it loads — as {mod}`braidpy.horn_gear.described` says, and
+  meet, how it loads — as {mod}`braidpy.making.horn_gear.described` says, and
   says why a graph cannot be a machine: a ring of an odd number of gears,
   gears in two separate machines.
 
@@ -161,12 +161,12 @@ The studio has a form and a 3D view.
   gears, the contacts between them and every slot, its carriers on them,
   and its tracks, each in a colour of its own: the closed paths its
   carriers follow, as the demo draws them
-  ({func}`~braidpy.horn_gear.visualization.track_curves`). A lace machine,
+  ({func}`~braidpy.making.horn_gear.visualization.track_curves`). A lace machine,
   its gears turned by its card, has none.
   Click a slot to put a carrier on it or take it off, or type them in as
   `gear:slot`; **Its own loading** puts back the machine's. Two carriers on
   the same point are ringed at once. Carriers that meet as the machine turns,
-  or come to one point ({func}`~braidpy.horn_gear.take_off.too_close`),
+  or come to one point ({func}`~braidpy.making.horn_gear.take_off.too_close`),
   stop the braiding there: the braid is what it made until then, the note
   says at which step and where, and the carriers that met are ringed where
   they started. Left as the machine loads itself, the loading is not
@@ -184,11 +184,11 @@ The studio has a form and a 3D view.
   step they met. What is turned is always the loading at step 0 — what the
   machine braids with — so a carrier put on a slot at a later step is loaded
   on the slot at step 0 that brings it there; taken off, the same.
-  braidpy does the turning (`braidpy.horn_gear.handle`) and says where every
+  braidpy does the turning (`braidpy.making.horn_gear.handle`) and says where every
   slot and carrier is through each step: the same places as its plotly
   animation, so the page and Python agree. In Python,
   `Handle(machine).turn(5).figure()` is the same handle, drawn with plotly.
-- A **Jacquard lace machine** (`braidpy.horn_gear.jacquard`) is a ring of
+- A **Jacquard lace machine** (`braidpy.making.horn_gear.jacquard`) is a ring of
   gears driven by a punchcard rather than geared together: a bobbin sits in
   a notch, where two gears overlap, and the card says which gears turn at
   each step, the anticlockwise ones and then the clockwise ones. It is drawn,
@@ -218,7 +218,7 @@ The studio has a form and a 3D view.
   The same card as punched, in the notes.
   ```
 
-- A **hexagonal braiding machine** (`braidpy.horn_gear.hexagonal`) is six-slot
+- A **hexagonal braiding machine** (`braidpy.making.horn_gear.hexagonal`) is six-slot
   gears on a hexagonal grid, driven by a programme, with or without a
   two-slot rotor at each switch, drawn among the gears
   ([hexagonal machines](making.md#hexagonal-braiding-machines)).
@@ -228,7 +228,7 @@ The studio has a form and a 3D view.
 - A machine can braid round a **core**: its own, as soutache braids round
   its cords, or, for a ring of gears — a tubular machine, a lace machine of
   six gears or more — one down the hole the ring encloses
-  ({func}`~braidpy.horn_gear.ring_core`). **Core** chooses: as the machine
+  ({func}`~braidpy.making.horn_gear.ring_core`). **Core** chooses: as the machine
   is built, none, of yarn, held at both ends and giving way between to the
   yarns pressing on it, or rigid, straight. Either way each core keeps its
   own place, where the machine lays it, and no yarn or other core ever
@@ -236,7 +236,7 @@ The studio has a form and a 3D view.
   ring of four lace gears, whose bobbins cross its middle — says so.
   **Axial yarns** says where a horn gear machine's cores are fed: up a
   gear's hollow spindle, `B`, or down the hole of a ring of gears,
-  `A-B-C-D` ({func}`~braidpy.horn_gear.described.read_axials`). Every place
+  `A-B-C-D` ({func}`~braidpy.making.horn_gear.described.read_axials`). Every place
   there is room for one is drawn on the machine as a dashed ring; click one
   to load a spool there, filled grey, or take it off. Left as it is, the
   machine feeds its own. A
@@ -270,7 +270,7 @@ The studio has a form and a 3D view.
   chain of beads, clamped at the fell and fed from a bobbin, the braid
   beaten up until its crossings jam — or made crossing by crossing, with
   friction; or, a machine's, a hexagonal one's too, by its carriers going round, each pulling its
-  yarn up through a forming ring ({mod}`braidpy.carried`, in beta). The
+  yarn up through a forming ring ({mod}`braidpy.making.carried`, in beta). The
   view follows each as it goes. Settled as beads — by physics, crossing by
   crossing, on a marudai or by its carriers — **Beads**, under View, shows
   the beads themselves with the braid, each as thick as the yarn — made on

@@ -15,9 +15,9 @@ import pytest
 
 from braidpy.braid import Braid
 from braidpy.geometry.symmetric_braid import braid_word
-from braidpy.horn_gear import examples as ex
-from braidpy.horn_gear.tracks import simulation_period
-from braidpy.horn_gear.word import (
+from braidpy.making.horn_gear import examples as ex
+from braidpy.making.horn_gear.tracks import simulation_period
+from braidpy.making.horn_gear.word import (
     annular_word,
     deck_center,
     flat_word,
@@ -254,9 +254,9 @@ def test_the_ring_word_is_the_braid_round_a_core_fed_there(name, spot):
     """Read round an axis, its core kept as a strand, the ring word is the
     braid the machine makes round a yarn fed there; the core taken away, the
     braid it makes with nothing there."""
-    from braidpy.horn_gear.layout import axial_spots
-    from braidpy.horn_gear.word import ring_word
-    from braidpy.ring_program import same_braid
+    from braidpy.making.horn_gear.layout import axial_spots
+    from braidpy.making.horn_gear.word import ring_word
+    from braidpy.making.ring_program import same_braid
 
     machine = getattr(ex, name)()
     axis = axial_spots(machine)[spot]
@@ -270,7 +270,7 @@ def test_the_ring_word_is_the_braid_round_a_core_fed_there(name, spot):
 def test_the_default_axis_is_the_core_a_machine_braids_round():
     """A tube's hole; the axial a machine feeds; else a gear near the
     middle."""
-    from braidpy.horn_gear.word import default_axis
+    from braidpy.making.horn_gear.word import default_axis
 
     assert len(default_axis(ex.tubular_braid_8()).anchor) == 4
     assert default_axis(ex.princess_braid()).anchor == ("B",)
@@ -281,7 +281,7 @@ def test_a_tube_read_round_its_hole_goes_round_it_and_shortens():
     """Every strand of a tube goes once round its hole a period, half each
     way, so nothing is left of the turns once moved to the end: the
     shortened word is the n²/2 crossings, the same braid round the core."""
-    from braidpy.horn_gear.word import ring_word
+    from braidpy.making.horn_gear.word import ring_word
 
     word = ring_word(ex.tubular_braid_8())
     shorter = word.shortened()
@@ -295,9 +295,9 @@ def test_a_lace_card_of_a_tube_is_not_a_tube():
     tube's braid it makes the same braid, but a flat one curled up, not the
     tube round its core."""
     from braidpy.catalogs.machines import LACE
-    from braidpy.horn_gear.word import ring_word
+    from braidpy.making.horn_gear.word import ring_word
     from braidpy.making.lace import lace_card
-    from braidpy.ring_program import same_braid
+    from braidpy.making.ring_program import same_braid
 
     tube = ring_word(LACE["lace_tubular_8"].make().machine())
     card = lace_card(tube.braid())
@@ -313,8 +313,8 @@ def test_a_tube_comes_round_long_before_its_cycle(name, per_cycle):
     """The shortest stretch that, made over and over, makes the cycle: its
     braid round the core repeated is the cycle's."""
     from braidpy.annulus_braid import cored_word
-    from braidpy.horn_gear.word import ring_unit, ring_word
-    from braidpy.ring_program import same_braid
+    from braidpy.making.horn_gear.word import ring_unit, ring_word
+    from braidpy.making.ring_program import same_braid
 
     machine = getattr(ex, name)()
     unit, times = ring_unit(machine)

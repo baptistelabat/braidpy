@@ -34,7 +34,7 @@ source offered:
 ``{"source": "sinnet", "name": "abok_3042", "cycles": 4}``
     An Ashley solid sinnet (:mod:`braidpy.catalogs.solid_sinnets`).
 ``{"source": "machine", "name": "tubular_8", "cycles": 3}``
-    A horn gear braiding machine (:mod:`braidpy.horn_gear.examples`).
+    A horn gear braiding machine (:mod:`braidpy.making.horn_gear.examples`).
 
 Every description may also give ``yarn_diameter`` and ``iterations``, the
 tightening steps; 0 lays the yarns without tightening them.

@@ -10,7 +10,7 @@ import pytest
 from braidpy import Braid
 from braidpy.catalogs.braids import CATALOG as BRAIDS
 from braidpy.catalogs.machines import LACE
-from braidpy.horn_gear.jacquard import jacquard_lace_ring
+from braidpy.making.horn_gear.jacquard import jacquard_lace_ring
 from braidpy.making.lace import punchcard_text, ring_braid
 from braidpy.pure_braid import repeating_unit
 from braidpy.web import build, catalog, machine_geometry, machine_turned
@@ -136,7 +136,7 @@ def test_your_own_lace_machine_is_drawn_and_turned_by_hand():
 def test_bobbins_can_be_named_by_their_notch():
     """ "A-B" is the notch gears A and B cut, as the card names it: the same
     bobbin as giving its gear and slot."""
-    from braidpy.horn_gear.jacquard import notch_positions
+    from braidpy.making.horn_gear.jacquard import notch_positions
 
     card = [("1000", "0000"), ("0000", "0100")]
     at = notch_positions(jacquard_lace_ring(4, card))
@@ -204,7 +204,7 @@ def test_a_lace_machine_on_a_marudai_loads_nothing_the_machine_needs():
         "'card': '101010 010101', 'carriers': 'A-B C:0 E:1', 'cycles': 2, "
         "'settle': 'marudai', 'iterations': 0}, tighten=False); "
         "print('networkx' in sys.modules, "
-        "any(m.startswith('braidpy.horn_gear') for m in sys.modules))"
+        "any(m.startswith('braidpy.making.horn_gear') for m in sys.modules))"
     )
     out = subprocess.run(
         [sys.executable, "-c", script], capture_output=True, text=True, check=True

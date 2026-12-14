@@ -143,9 +143,9 @@ def test_a_tube_is_shown_made_as_a_tube():
     machine's, exactly."""
     from braidpy.annulus_braid import cored_word
     from braidpy.catalogs.machines import CATALOG
-    from braidpy.horn_gear.word import ring_word
+    from braidpy.making.horn_gear.word import ring_word
     from braidpy.making.lace import card_program, gear_number, read_card
-    from braidpy.ring_program import RingProgram
+    from braidpy.making.ring_program import RingProgram
 
     info = _info({"source": "machine", "name": "tubular_16", "cycles": 1})
     lace = for_page(info)["lace"]

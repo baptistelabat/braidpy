@@ -304,7 +304,7 @@ class Result(_Result, total=False):
     disk: DiskProgram
     # A sinnet made from a shape, drawn as Ashley draws it.
     ashley_shape: ShapeDrawing
-    # To make it by its carriers: braidpy.carried.carriers_job.
+    # To make it by its carriers: braidpy.making.carried.carriers_job.
     carriers: dict[str, Any]
     # A flat yarn's width, its thickness being yarn_diameter: drawn
     # elliptical, lying as each strand's normals say.
@@ -379,7 +379,7 @@ class Gear(TypedDict):
     slots: int
     direction: int
     # Each slot's angle at step 0, as braidpy draws it
-    # (braidpy.horn_gear.layout.GearAngles).
+    # (braidpy.making.horn_gear.layout.GearAngles).
     angles: list[float]
 
 

@@ -284,7 +284,7 @@ def _same_places(these, those) -> bool:
 
 def _slot_of(angle: float, n_slots: int) -> int:
     """The slot of a mobidai's disk an angle falls on: the inverse of
-    :func:`~braidpy.marudai.slot_angle` for a clockwise disk, a mobidai's,
+    :func:`~braidpy.making.marudai.slot_angle` for a clockwise disk, a mobidai's,
     whose slots go round the way braid3d's angles do."""
     return round(_wrap(angle) % _TURN / _TURN * n_slots) % n_slots + 1
 
@@ -313,7 +313,7 @@ def _fits(angles: Sequence[float], turns, n: int, slot_of=None) -> bool:
 
 def _exact(angles: Sequence[float], n: int) -> bool:
     """Whether every angle falls on a slot of a disk of ``n``."""
-    from braidpy.marudai import slot_angle
+    from braidpy.making.marudai import slot_angle
 
     return all(
         abs(_wrap(angle - slot_angle(_slot_of(angle, n), n, clockwise=True)))

@@ -524,7 +524,7 @@ export function attachShape(holder) {
     }
     // Which way is right, anticlockwise round the stand, at each space: on
     // towards the next space, as the spaces are numbered.  And where in a
-    // space a strand leaves or arrives (braidpy.ashley_solid_sinnet): from
+    // space a strand leaves or arrives (braidpy.making.ashley_solid_sinnet): from
     // an odd space its right-hand strand, from an even one its left-hand;
     // into an odd space at its left, into an even one at its right.  Each
     // at the rim of the space's circle, as large as its strands make it.

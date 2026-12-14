@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from braidpy.geometry.take_off import disk_trajectories
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import MobidaiConfig, Move, Strand
+from braidpy.making.kumihimo import Kumihimo
+from braidpy.making.mobidai import MobidaiConfig, Move, Strand
 from braidpy.visualization.disk_animation import (
     BraidGrowth,
     animate_disk,

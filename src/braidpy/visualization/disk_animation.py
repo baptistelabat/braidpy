@@ -566,7 +566,7 @@ def animate_kumihimo(
     """Animate a kumihimo sequence on its disk, seen from above.
 
     Args:
-        kumihimo: A :class:`~braidpy.kumihimo.Kumihimo`, or a pattern of ``S``
+        kumihimo: A :class:`~braidpy.making.kumihimo.Kumihimo`, or a pattern of ``S``
             and ``R`` for ``n_strands`` strands.
         n_strands: Strands, when given a pattern.
         output_html: If given, write the animation to this HTML file.
@@ -618,7 +618,7 @@ def animate_mobidai(
     """Animate a mobidai's cycles on its disk, seen from above.
 
     Args:
-        mobidai: A :class:`~braidpy.mobidai.Mobidai` or its configuration.
+        mobidai: A :class:`~braidpy.making.mobidai.Mobidai` or its configuration.
         n_cycles: Cycles to animate.
         drift: Slots each cycle's moves are shifted from the one before; read
             off the cycle if None — see :func:`~braidpy.geometry.take_off.mobidai_steps`.
@@ -685,11 +685,11 @@ def animate_sinnet(
 
     Every strand is followed from space to space, lifted over the strands
     it passes, and the strands of a space slide together to make room —
-    see :func:`~braidpy.ashley_solid_sinnet.sinnet_disk`.  Spaces are
+    see :func:`~braidpy.making.ashley_solid_sinnet.sinnet_disk`.  Spaces are
     numbered as the book draws them: anticlockwise from the left.
 
     Args:
-        sinnet: An :class:`~braidpy.ashley_solid_sinnet.AshleySolidSinnet`.
+        sinnet: An :class:`~braidpy.making.ashley_solid_sinnet.AshleySolidSinnet`.
         n_cycles: Times its moves are made.
         output_html: If given, write the animation to this HTML file.
         title: Figure title; says how many strands and spaces if None.
@@ -702,7 +702,7 @@ def animate_sinnet(
     Returns:
         The figure.
     """
-    from braidpy.ashley_solid_sinnet import sinnet_disk, strand_colors
+    from braidpy.making.ashley_solid_sinnet import sinnet_disk, strand_colors
 
     disk = sinnet_disk(sinnet, n_cycles)
     trajectories = disk_trajectories(

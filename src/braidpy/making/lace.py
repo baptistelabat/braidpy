@@ -4,12 +4,12 @@
 
 """A braid as a punchcard for the Jacquard lace machine.
 
-braidpy's lace machine (:func:`~braidpy.horn_gear.jacquard.jacquard_lace_ring`)
+braidpy's lace machine (:func:`~braidpy.making.horn_gear.jacquard.jacquard_lace_ring`)
 is a ring of 2-slot gears.  A bobbin sits in a **notch**, cut where two
 neighbouring gears overlap — notch ``k`` between gears ``k`` and ``k + 1`` —
 and a gear's half turn swaps the bobbins of its two notches: gear ``g``,
 notches ``g - 1`` and ``g``.  The notches are a ring of places, and a half
-turn a swap of neighbours (:class:`~braidpy.ring_program.RingProgram`).
+turn a swap of neighbours (:class:`~braidpy.making.ring_program.RingProgram`).
 
 A gear always turns the same way, and neighbours turn opposite ways, so
 which bobbin passes over is fixed by where the crossing is made: a gear
@@ -21,7 +21,7 @@ notches between and beside them, to two notches whose gear turns the way
 of the crossing's sign, crossing nobody; only those two move, and only if
 they must.  Where both are hemmed in, the strands beside are pushed along
 towards the nearest empty notch.  The strands keep their order and keep off
-the ring's seam, as the strands of a word do (:mod:`braidpy.ring_program`);
+the ring's seam, as the strands of a word do (:mod:`braidpy.making.ring_program`);
 and they end in the notches they began in, since a punchcard is run round
 and round.
 
@@ -48,7 +48,7 @@ used either of its notches, so that moves of strands apart are made at
 once.
 
 :func:`lace_braid` reads the braid back off the machine: the punchcard is
-run (:func:`~braidpy.horn_gear.simulation.simulate`), after each step each
+run (:func:`~braidpy.making.horn_gear.simulation.simulate`), after each step each
 bobbin is found in its notch, and each gear that turned swapped the two —
 the machine's own motion, with each crossing the sign of the gear's turn.
 """
@@ -63,7 +63,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 from braidpy.braid import Braid
-from braidpy.ring_program import RingProgram, Swap, _packed
+from braidpy.making.ring_program import RingProgram, Swap, _packed
 
 Position = tuple[str, int]
 
@@ -183,9 +183,9 @@ class LaceCard:
         """The lace machine, its gears driven by this card.
 
         Returns:
-            A :class:`~braidpy.horn_gear.jacquard.JacquardLaceMachine`.
+            A :class:`~braidpy.making.horn_gear.jacquard.JacquardLaceMachine`.
         """
-        from braidpy.horn_gear.jacquard import jacquard_lace_ring
+        from braidpy.making.horn_gear.jacquard import jacquard_lace_ring
 
         return jacquard_lace_ring(
             self.n_gears, list(self.steps), threaded=self.threaded()
@@ -202,7 +202,7 @@ class LaceCard:
         Returns:
             Strand → (gear, slot) of its notch.
         """
-        from braidpy.horn_gear.jacquard import notch_positions
+        from braidpy.making.horn_gear.jacquard import notch_positions
 
         notches = notch_positions(self.machine())
         return {
@@ -394,7 +394,7 @@ def _read_names(
 
 def punchcard_text(steps: Sequence[tuple[Sequence[bool], Sequence[bool]]]) -> str:
     """A lace machine's card as it is punched and as the machine's animation
-    draws it (:func:`~braidpy.horn_gear.visualization.animate`): a column
+    draws it (:func:`~braidpy.making.horn_gear.visualization.animate`): a column
     per gear, ● punched and ○ not, two lines per step read downwards — the
     anticlockwise line ↺, then the clockwise line ↻, half a punch to its
     right, as it is driven half a step later.
@@ -1149,7 +1149,7 @@ def ring_braid(machine, threading: Optional[Mapping[int, Position]] = None) -> B
 
     Args:
         machine: A lace ring
-            (:func:`~braidpy.horn_gear.jacquard.jacquard_lace_ring`).
+            (:func:`~braidpy.making.horn_gear.jacquard.jacquard_lace_ring`).
         threading: Each bobbin's place at the start, as (gear, slot); the
             machine's own threading if None.  Bobbins are the braid's
             strands, numbered in the order they are given.
@@ -1161,13 +1161,13 @@ def ring_braid(machine, threading: Optional[Mapping[int, Position]] = None) -> B
         RuntimeError: If a bobbin is found anywhere but where the card's
             gears should have taken it.
     """
-    from braidpy.horn_gear.layout import (
+    from braidpy.making.horn_gear.layout import (
         carrier_radius,
         carrier_xy,
         compute_layout,
         slot_angles,
     )
-    from braidpy.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.simulation import simulate
 
     threading = dict(machine.default_carriers() if threading is None else threading)
     strand = {k: number for number, k in enumerate(threading)}
@@ -1222,7 +1222,7 @@ def ring_braid(machine, threading: Optional[Mapping[int, Position]] = None) -> B
 
 
 def _notches(machine) -> list[tuple[str, int]]:
-    from braidpy.horn_gear.jacquard import notch_positions
+    from braidpy.making.horn_gear.jacquard import notch_positions
 
     notches = notch_positions(machine)
     return [notches[k] for k in sorted(notches)]

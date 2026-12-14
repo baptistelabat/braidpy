@@ -23,7 +23,7 @@ import numpy as np
 from braidpy.web._info import _braid_info
 
 if TYPE_CHECKING:
-    from braidpy.horn_gear.jacquard import JacquardLaceMachine
+    from braidpy.making.horn_gear.jacquard import JacquardLaceMachine
 from braidpy.utils import PALETTE
 from braidpy.web._result import (
     _place_cores,
@@ -112,7 +112,7 @@ def _machine(name: str) -> Any:
 
 def _own_lace(spec: Spec) -> Any:
     """A lace machine of your own: its gears, an even number, and its card."""
-    from braidpy.horn_gear.jacquard import jacquard_lace_ring
+    from braidpy.making.horn_gear.jacquard import jacquard_lace_ring
     from braidpy.making.lace import read_card
 
     n_gears = _own_gears(spec)
@@ -122,9 +122,9 @@ def _own_lace(spec: Spec) -> Any:
 def _own_hex(spec: Spec) -> Any:
     """A hexagonal machine of your own: its radius, whether it has switches,
     and its programme, a line a step, or its lines joined by ``/``
-    (:func:`~braidpy.horn_gear.hexagonal.read_program`)."""
-    from braidpy.horn_gear.hexagonal import HexagonalMachine
+    (:func:`~braidpy.making.horn_gear.hexagonal.read_program`)."""
     from braidpy.making.hexagonal import LINES_MARK
+    from braidpy.making.horn_gear.hexagonal import HexagonalMachine
 
     text = Hexagonal.program.read(spec).replace(LINES_MARK, "\n")
     switches = Hexagonal.switches.read(spec) == "yes"
@@ -133,8 +133,8 @@ def _own_hex(spec: Spec) -> Any:
 
 def _own_machine(spec: Spec) -> Any:
     """A horn gear machine of your own: the gears that mesh, and their
-    slots (:func:`~braidpy.horn_gear.described.machine_from_graph`)."""
-    from braidpy.horn_gear.described import machine_from_graph
+    slots (:func:`~braidpy.making.horn_gear.described.machine_from_graph`)."""
+    from braidpy.making.horn_gear.described import machine_from_graph
 
     return machine_from_graph(Machine.graph.read(spec), Machine.n_slots.read(spec))
 
@@ -152,9 +152,9 @@ def _own_gears(spec: Spec) -> int:
 
 def _from_machine(spec: Spec) -> Result:
     from braidpy.catalogs.machines import CATALOG as machines
-    from braidpy.horn_gear import gear_radii
-    from braidpy.horn_gear.tracks import ring_order
-    from braidpy.horn_gear.word import annular_word, flat_word, ring_unit
+    from braidpy.making.horn_gear import gear_radii
+    from braidpy.making.horn_gear.tracks import ring_order
+    from braidpy.making.horn_gear.word import annular_word, flat_word, ring_unit
 
     name = Machine.name.read(spec)
     if name == OWN:
@@ -176,7 +176,7 @@ def _from_machine(spec: Spec) -> Result:
     carriers_at = None if loading is None else dict(enumerate(loading))
     period = None
     if carriers_at is not None:
-        from braidpy.horn_gear.simulation import state_period
+        from braidpy.making.horn_gear.simulation import state_period
 
         period = state_period(machine, carriers_at) or machine.contact_period()
     paths, stopped, n_steps, room = _braided(
@@ -234,7 +234,7 @@ def _from_machine(spec: Spec) -> Result:
     )
     if Machine.settle.read(spec) == Carried.settle:
         if n_steps is None:
-            from braidpy.horn_gear.simulation import state_period
+            from braidpy.making.horn_gear.simulation import state_period
 
             own_period = state_period(machine, machine.default_carriers())
             n_steps = cycles * (own_period or machine.contact_period())
@@ -251,10 +251,10 @@ def _by_carriers(
     stopped: Any,
 ) -> None:
     """What the page needs to make the braid by its carriers going round
-    (:func:`braidpy.carried.carriers_job`), over at most
+    (:func:`braidpy.making.carried.carriers_job`), over at most
     ``Carried.most_steps`` steps: not round cores, which it has none of
     yet, nor once carriers have met."""
-    from braidpy.carried import carriers_job
+    from braidpy.making.carried import carriers_job
 
     if cores or stopped is not None:
         return
@@ -270,10 +270,10 @@ def _by_carriers(
 def _cored(machine: Any, spec: Spec) -> tuple[Any, dict[str, Any], bool]:
     """The machine braiding round the core asked for (``CORE``): its own
     cores — or those fed where ``axials`` says
-    (:func:`~braidpy.horn_gear.described.read_axials`), none if it says
+    (:func:`~braidpy.making.horn_gear.described.read_axials`), none if it says
     ``none`` — none at all, or, for a machine with none that is one ring of
     gears, one down the hole of the ring
-    (:func:`~braidpy.horn_gear.ring_core`).
+    (:func:`~braidpy.making.horn_gear.ring_core`).
 
     The cores run up the braid, each in its own place, where the machine
     lays it; the yarns are drawn in round them.  A rigid core stays straight
@@ -287,7 +287,7 @@ def _cored(machine: Any, spec: Spec) -> tuple[Any, dict[str, Any], bool]:
     Raises:
         ValueError: For a core asked of a machine with nowhere for one.
     """
-    from braidpy.horn_gear import axial_positions, compute_layout, ring_core
+    from braidpy.making.horn_gear import axial_positions, compute_layout, ring_core
 
     if CORE.key in spec:
         asked = CORE.read(spec)
@@ -300,7 +300,7 @@ def _cored(machine: Any, spec: Spec) -> tuple[Any, dict[str, Any], bool]:
     if fed.lower() == Machine.no_axials:
         machine = machine.with_axials([])
     elif fed:
-        from braidpy.horn_gear.described import read_axials
+        from braidpy.making.horn_gear.described import read_axials
 
         machine = machine.with_axials(read_axials(machine, fed))
     layout = compute_layout(machine)
@@ -350,15 +350,19 @@ def _braided(
     Returns:
         The yarn paths, the collision that stopped the machine if one did,
         the steps turned (None for the machine's own cycles), and how close
-        its carriers came (:func:`~braidpy.horn_gear.take_off.clearance`;
+        its carriers came (:func:`~braidpy.making.horn_gear.take_off.clearance`;
         None for fewer than two, or a machine driven by a card).
 
     Raises:
         ValueError: If carriers meet as soon as the machine turns.
     """
-    from braidpy.horn_gear import yarn_paths
-    from braidpy.horn_gear.simulation import CollisionError, simulate, state_period
-    from braidpy.horn_gear.take_off import TooCloseError, clearance
+    from braidpy.making.horn_gear import yarn_paths
+    from braidpy.making.horn_gear.simulation import (
+        CollisionError,
+        simulate,
+        state_period,
+    )
+    from braidpy.making.horn_gear.take_off import TooCloseError, clearance
 
     stopped: Any = None
     n_steps = None
@@ -412,7 +416,7 @@ def _collision(stopped: Any, loading: list[tuple[str, int]]) -> Collision:
 
 
 def _stopped_note(stopped: Any, n_steps: int | None) -> str:
-    from braidpy.horn_gear.take_off import TooCloseError
+    from braidpy.making.horn_gear.take_off import TooCloseError
 
     if isinstance(stopped, TooCloseError):
         what = (
@@ -430,8 +434,8 @@ def _stopped_note(stopped: Any, n_steps: int | None) -> str:
 def _size_note(machine: Any, room: Any, bobbin_mm: float) -> str:
     """How large the machine has to be for its bobbins: drawn so many times
     larger that the two carriers coming closest pass
-    (:meth:`~braidpy.horn_gear.take_off.Clearance.scale_for`)."""
-    from braidpy.horn_gear import compute_layout, gear_radii
+    (:meth:`~braidpy.making.horn_gear.take_off.Clearance.scale_for`)."""
+    from braidpy.making.horn_gear import compute_layout, gear_radii
 
     mm_per_unit = room.scale_for(bobbin_mm)
     layout, radii = compute_layout(machine), gear_radii(machine)
@@ -513,7 +517,7 @@ def _lace_disk(spec: Spec):
     """The card asked for run round its ring, ``cycles`` passes, as a disk
     program for the page's marudai; and one pass, as a ring program."""
     from braidpy.making.lace import card_program
-    from braidpy.ring_program import RingProgram
+    from braidpy.making.ring_program import RingProgram
     from braidpy.web.words import place_program
 
     title, n_gears, steps, threaded = _lace_card(spec)
@@ -593,7 +597,7 @@ def _from_lace(spec: Spec) -> Result:
     if Lace.settle.read(spec) == "marudai":
         return _lace_on_disk(spec)
     from braidpy.catalogs.machines import LACE
-    from braidpy.horn_gear import gear_radii
+    from braidpy.making.horn_gear import gear_radii
     from braidpy.making.lace import punchcard_text, ring_braid
 
     name = Lace.name.read(spec)
@@ -672,11 +676,11 @@ def _from_lace(spec: Spec) -> Result:
 def _from_hex(spec: Spec) -> Result:
     """A hexagonal machine's braid: its programme run so many passes, read
     off the machine looking along the deck's ``y`` axis
-    (:func:`~braidpy.horn_gear.word.flat_word`) over a pass of the
+    (:func:`~braidpy.making.horn_gear.word.flat_word`) over a pass of the
     programme, or as many as bring its gears back square."""
     from braidpy.catalogs.machines import HEXAGONAL
-    from braidpy.horn_gear import gear_radii
-    from braidpy.horn_gear.word import flat_word
+    from braidpy.making.horn_gear import gear_radii
+    from braidpy.making.horn_gear.word import flat_word
 
     name = Hexagonal.name.read(spec)
     if name == OWN:
@@ -740,9 +744,9 @@ def _from_hex(spec: Spec) -> Result:
 
 def _loading(text: Any, machine: Any) -> list[tuple[str, int]] | None:
     """Carriers given as ``gear:slot``, each once
-    (:func:`~braidpy.horn_gear.described.read_loading`); None if not given."""
-    from braidpy.horn_gear.described import read_loading
-    from braidpy.horn_gear.jacquard import JacquardLaceMachine, notch_positions
+    (:func:`~braidpy.making.horn_gear.described.read_loading`); None if not given."""
+    from braidpy.making.horn_gear.described import read_loading
+    from braidpy.making.horn_gear.jacquard import JacquardLaceMachine, notch_positions
 
     if text is None or not str(text).strip():
         return None
@@ -766,12 +770,12 @@ def machine_geometry(name: str) -> MachineGeometry:
     """A machine as the page draws it from above, to load it by hand: its
     gears — where, how big, the circle their carriers ride, their slots, the
     way they turn and where each slot is at step 0, drawn as braidpy draws it
-    (:class:`~braidpy.horn_gear.layout.GearAngles`) — the contacts between
+    (:class:`~braidpy.making.horn_gear.layout.GearAngles`) — the contacts between
     them, the machine's own loading, every place it could feed an axial
-    yarn (:func:`~braidpy.horn_gear.layout.axial_spots`), those it does, in
+    yarn (:func:`~braidpy.making.horn_gear.layout.axial_spots`), those it does, in
     the colour cores are drawn in, and, for a machine of gears geared
     together, the machine written as the gears that mesh
-    (:func:`~braidpy.horn_gear.described.graph_of`), for your own to start
+    (:func:`~braidpy.making.horn_gear.described.graph_of`), for your own to start
     from.
 
     The page asks again as it loads a machine by hand, and each ask would
@@ -785,8 +789,8 @@ def machine_geometry(name: str) -> MachineGeometry:
 @lru_cache(maxsize=4)
 def _geometry(name: str) -> MachineGeometry:
     """A machine as the page draws it, made once."""
-    from braidpy.horn_gear.described import axial_text
-    from braidpy.horn_gear.layout import (
+    from braidpy.making.horn_gear.described import axial_text
+    from braidpy.making.horn_gear.layout import (
         axial_position,
         axial_spots,
         carrier_radius,
@@ -852,7 +856,7 @@ def _geometry(name: str) -> MachineGeometry:
 def _graph(machine: Any) -> dict[str, Any]:
     """A machine as the fields of your own: the gears that mesh, and the
     slots most of its gears have."""
-    from braidpy.horn_gear.described import graph_of
+    from braidpy.making.horn_gear.described import graph_of
 
     graph, n_slots = graph_of(machine)
     return {"graph": graph, "n_slots": n_slots}
@@ -860,7 +864,7 @@ def _graph(machine: Any) -> dict[str, Any]:
 
 def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any]]:
     """A machine's carrier tracks, seen from above as the demo draws them
-    (:func:`~braidpy.horn_gear.visualization.coloured_tracks`), each in its
+    (:func:`~braidpy.making.horn_gear.visualization.coloured_tracks`), each in its
     colour, with fewer points: none for a machine driven by a programme.
 
     Args:
@@ -871,8 +875,8 @@ def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any]]:
         Per track, its colour and its points, shape ``(n, 2)``, in the
         layout's plane — the carriers' too.
     """
-    from braidpy.horn_gear.layout import compute_layout
-    from braidpy.horn_gear.visualization import colored_tracks
+    from braidpy.making.horn_gear.layout import compute_layout
+    from braidpy.making.horn_gear.visualization import colored_tracks
 
     if layout is None:
         layout = compute_layout(machine)
@@ -888,7 +892,7 @@ def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any]]:
 @lru_cache(maxsize=4)
 def _worked(name: str) -> tuple[Any, Any]:
     """A machine to turn by hand, and its drawing: made once."""
-    from braidpy.horn_gear.handle import drawing
+    from braidpy.making.horn_gear.handle import drawing
 
     machine = _machine(name)
     return machine, drawing(machine)
@@ -898,7 +902,7 @@ def machine_turned(
     name: str, loading: list[list[Any]], time: int, frames: int = 8
 ) -> MachineTurned:
     """A machine's handle turned ``time`` steps by hand, as the page shows
-    it (see :mod:`braidpy.horn_gear.handle`): stopped where carriers meet,
+    it (see :mod:`braidpy.making.horn_gear.handle`): stopped where carriers meet,
     and drawn through the next step, for the page to turn it smoothly.
 
     Args:
@@ -913,7 +917,7 @@ def machine_turned(
         slot gear by gear; and ``frames``, the slots' and carriers' places
         through the next step, the first at the step reached.
     """
-    from braidpy.horn_gear.handle import sweep, turn
+    from braidpy.making.horn_gear.handle import sweep, turn
 
     machine, drawn = _worked(name)
     turned = turn(machine, [(str(g), int(s)) for g, s in loading], int(time))
@@ -946,7 +950,7 @@ def machine_origin(name: str, place: list[Any], time: int) -> list[Any] | None:
     Returns:
         (gear, slot) at step 0; None if no slot leads there.
     """
-    from braidpy.horn_gear.handle import origin
+    from braidpy.making.horn_gear.handle import origin
 
     machine, _ = _worked(name)
     found = origin(machine, (str(place[0]), int(place[1])), int(time))

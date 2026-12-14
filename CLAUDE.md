@@ -18,10 +18,10 @@ mistake before:
 | Alexander polynomial, Burau matrix | `properties`, `braid.reduced_burau_generator` |
 | Compare braids, find similar ones | `similarity`; among the catalogue's, `catalogs.braids.similar` |
 | Braids by topology, and every way of making each | `topology_catalog` |
-| A braid as neighbours swapping places round a ring: the step to other ways of making it | `ring_program` |
+| A braid as neighbours swapping places round a ring: the step to other ways of making it | `making.ring_program` |
 | A braid as a punchcard for the Jacquard lace machine | `making.lace` |
-| A hexagonal machine: six-slot gears on a grid, a programme, with or without two-slot rotors as switches | `horn_gear.hexagonal`; its grid and programmes, light, `making.hexagonal` |
-| A machine driven gear by gear from a programme, bobbins in shared notches | `horn_gear.jacquard.ProgrammedMachine` |
+| A hexagonal machine: six-slot gears on a grid, a programme, with or without two-slot rotors as switches | `making.horn_gear.hexagonal`; its grid and programmes, light, `making.hexagonal` |
+| A machine driven gear by gear from a programme, bobbins in shared notches | `making.horn_gear.jacquard.ProgrammedMachine` |
 | A braid as moves on a kumihimo disk | `making.disk` |
 | A braid as a sinnet on Ashley's stand, found by searching | `making.ashley` |
 | A sinnet from the shape it takes, as Ashley draws it | `making.ashley.sinnet_from_shape` |
@@ -29,9 +29,9 @@ mistake before:
 | From a sinnet's moves back to its shape | `making.ashley.move_groups`, `shapes_from_moves` |
 | Which of the book's sinnets a shape draws | `catalogs.solid_sinnets.DRAWN` |
 | A word's repeating unit | `pure_braid.repeating_unit` |
-| Uniform braids, braids of one track, searched for, the shortest period they allow | `one_track`; a machine's tracks, `horn_gear.tracks.tracks` |
+| Uniform braids, braids of one track, searched for, the shortest period they allow | `one_track`; a machine's tracks, `making.horn_gear.tracks.tracks` |
 | A braid of braids: strands made bundles, a braid inside each, and found again | `cabling` (`cable`, `cable_each`, `slid_to_end`, `find_cabling`); in the studio, `web.cables` |
-| Yarn physics, a marudai, in Python | `geometry.rope`, `geometry.form`, `marudai` (ports of `web/*.js`) |
+| Yarn physics, a marudai, in Python | `geometry.rope`, `geometry.form`, `making.marudai` (ports of `web/*.js`) |
 | Colours, Plotly play/pause controls | `utils.PALETTE`, `utils.play_controls` |
 | A catalogue of braids | `catalogs.entry.Entry`, each catalogue's `CATALOG` |
 | Your own horn gear machine drawn: snap places, meshing, the graph written | `web/gearmodel.js` (drawn by `web/gears.js`) |
@@ -53,7 +53,7 @@ mistake before:
   the Python is the reference and a test runs both and compares them
   (`tests/test_tighten_js.py`). Where the JavaScript came first, a Python
   port step for step is checked the same way, bead for bead with the maths
-  library rounded alike (`tests/js_maths.py`; `braidpy.marudai`,
+  library rounded alike (`tests/js_maths.py`; `braidpy.making.marudai`,
   `braidpy.geometry.rope`, `braidpy.geometry.form`): change one, change the other. JavaScript test cases run only what is
   JavaScript's: geometry going in and checks coming out are done in Python,
   with braidpy (`tests/test_rope.py`).
@@ -63,7 +63,7 @@ mistake before:
   (`web/_settings.py`, the `CATALOG`s), not literals inside functions.
 - **No magic numbers.** A number that means something (a size, a margin, a
   factor) gets a name and a comment saying what it is, once, beside its
-  kin (`REACH`, `THICK`, `CLEAR` in `marudai`), and is written as that
+  kin (`REACH`, `THICK`, `CLEAR` in `making.marudai`), and is written as that
   name, or derived from it, wherever it is used: `CLEAR * THICK`, never
   `2.2`.
 - **A unit in the name, unless SI.** A quantity in another unit carries it
