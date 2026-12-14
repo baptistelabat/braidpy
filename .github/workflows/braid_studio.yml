@@ -206,6 +206,8 @@ jobs:
             web/.snapshots
           key: braid-studio-kept-${{ github.run_id }}
 
+      # Kept for days, not GitHub's 90: a build's are looked at soon after
+      # it, or never, and every build adds its own to the account's storage.
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -213,13 +215,16 @@ jobs:
           name: braid-studio-screenshots
           path: web/screenshots
           if-no-files-found: ignore
+          retention-days: 7
 
+      # Handed to the publishing job, in this same run: a day is enough.
       - name: Keep the site
         uses: actions/upload-artifact@v4
         with:
           name: braid-studio-site
           path: web/site
           include-hidden-files: true
+          retention-days: 1
 
   publish:
     needs: build
