@@ -204,6 +204,14 @@ given, a field's help behind a ?.
   hosted one, a registry's runner. `braidpy-mcp` alone serves them over
   stdio, as before. A test drives the server as a client does
   (`tests/test_mcp_server.py`).
+- Thirty kumihimo disk patterns of mojikou.sakura.ne.jp join the disk
+  braids' catalogue, Braid Studio's among them: from yatsuse and Yedo
+  yatsu gumi to 24-Yoshiwara tsunagi and 28-mitake, read from the
+  patterns' file (`catalogs/data/kumihimo_disk_patterns.csv`,
+  `catalogs.mobidai.mojikou`). Those that run on a disk as the file gives
+  them are offered: their threads' slots given, each cycle of moves made
+  into empty slots and coming round to where it began. Kongo's, which
+  swap threads, and those the file leaves to their diagrams, wait.
 
 ### Changed
 

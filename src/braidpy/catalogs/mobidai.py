@@ -7,8 +7,10 @@ braidpy.catalogs.mobidai
 ========================
 
 Kumihimo braids transcribed from *Bracelets Kumihimo, technique des bracelets
-japonais* by Agnès Delage-Calvet, and braids shared by Richard Buenger in the
-Kumihimo group on Facebook (each entry says which).
+japonais* by Agnès Delage-Calvet, braids shared by Richard Buenger in the
+Kumihimo group on Facebook, and the disk patterns of mojikou.sakura.ne.jp,
+read from ``data/kumihimo_disk_patterns.csv`` (:func:`mojikou`) (each entry
+says which).
 
 Each entry carries everything a :class:`~braidpy.mobidai.Mobidai` needs: how
 many slots the disk has, which colour starts in which slot, the moves of one
@@ -19,9 +21,13 @@ them, as every catalogue does (:mod:`braidpy.catalogs.entry`).
 
 from __future__ import annotations
 
+import csv
+import re
 from dataclasses import dataclass
+from importlib.resources import files
 
 from braidpy.catalogs.entry import Entry, Link, extended
+from braidpy.utils import PALETTE
 
 __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 
@@ -382,15 +388,115 @@ CYCLES: dict[str, int] = {
 }
 
 
-def _entry(braid: CatalogedMobidai, name: str) -> Entry[CatalogedMobidai]:
+def _entry(
+    braid: CatalogedMobidai, name: str, link: Link | None = None
+) -> Entry[CatalogedMobidai]:
+    """A braid's entry: its source a book or a post, unless its link is given."""
     return Entry(
         title=braid.name[0].upper() + braid.name[1:],
         make=lambda: braid,
         links=(
-            Link(braid.source, "book" if braid.source == DELAGE_CALVET else "post"),
+            link
+            or Link(braid.source, "book" if braid.source == DELAGE_CALVET else "post"),
         ),
         cycles=CYCLES.get(name),
     )
+
+
+# The disk patterns of mojikou.sakura.ne.jp, as data: where they come from,
+# the file, and how it writes a pattern's threads, its moves (``a-b``, the
+# thread in slot a to slot b, in steps ``1: … ; 2: …``, notes in brackets
+# and after a ``|``), a step's repeats, and a colour's slots.
+MOJIKOU = "https://mojikou.sakura.ne.jp/kumihimoFile.htm"
+MOJIKOU_FILE = "kumihimo_disk_patterns.csv"
+_THREADS = re.compile(r"threads in slots ([\d,]+)")
+_MOVE = re.compile(r"\b(\d{1,2})-(\d{1,2})\b")
+_REPEAT = re.compile(r"Repeat (\d+) times\W*(\d+) and (\d+)", re.IGNORECASE)
+_COLOR = re.compile(r"([^:;]+):\s*([\d,]+)")
+
+
+def _mojikou_cycle(text: str) -> tuple[tuple[int, int], ...]:
+    """A pattern's moves, as the file writes them, made one cycle: each
+    step's in turn, a step saying ``Repeat n times a and b`` followed by
+    steps a to b again till they are made n times."""
+    steps: dict[str, list[tuple[int, int]]] = {}
+    cycle: list[tuple[int, int]] = []
+    for part in text.split("|")[0].split(";"):
+        label, _, moves = part.rpartition(":")
+        label = label.strip()
+        repeat = _REPEAT.search(moves)
+        steps[label] = [
+            (int(a), int(b)) for a, b in _MOVE.findall(re.sub(r"\([^)]*\)", "", moves))
+        ]
+        cycle += steps[label]
+        if repeat:
+            times, first, last = (int(n) for n in repeat.groups())
+            again = [m for k in range(first, last + 1) for m in steps.get(str(k), [])]
+            cycle += again * (times - 1)
+    return tuple(cycle)
+
+
+def _comes_round(
+    slots: list[int], moves: tuple[tuple[int, int], ...], n_slots: int
+) -> bool:
+    """Whether a cycle of moves can be made, each from a thread's slot to an
+    empty one, and leaves the threads where they began, or turned round the
+    disk so many slots, as a creeping braid's."""
+    held = set(slots)
+    for source, target in moves:
+        if source not in held or target in held:
+            return False
+        held = (held - {source}) | {target}
+    return any(
+        held == {(slot - 1 + turn) % n_slots + 1 for slot in slots}
+        for turn in range(n_slots)
+    )
+
+
+def mojikou() -> dict[str, Entry[CatalogedMobidai]]:
+    """The disk patterns of mojikou.sakura.ne.jp that run on a mobidai as the
+    file gives them: those whose threads' slots it gives, each cycle of
+    moves made from a thread's slot to an empty one and coming round to
+    where it began.  A pattern whose moves swap threads, as kongo's, or that
+    the file leaves to its diagram, is not among them, nor one the same as
+    one before but for its colours, which the file gives for one only
+    (Rikyu-arare's): the others' threads take :data:`~braidpy.utils.PALETTE`
+    in turn.  Threads that never move, which the file leaves to the
+    diagram, are not threaded.
+
+    Returns:
+        Each pattern's entry, by a name made from its own.
+    """
+    found: dict[str, Entry[CatalogedMobidai]] = {}
+    made: set[tuple] = set()
+    text = (
+        files("braidpy.catalogs").joinpath("data", MOJIKOU_FILE).read_text("utf-8-sig")
+    )
+    for row in csv.DictReader(text.splitlines()):
+        threads = _THREADS.search(row["initial_position"])
+        if not threads:
+            continue
+        slots = [int(slot) for slot in threads.group(1).split(",")]
+        n_slots = int(row["slots"])
+        moves = _mojikou_cycle(row["moves"])
+        colors = {
+            int(slot): color.strip()
+            for color, listed in _COLOR.findall(row["colors"])
+            for slot in listed.split(",")
+        }
+        initial = tuple(
+            (slot, colors.get(slot, PALETTE[k % len(PALETTE)]))
+            for k, slot in enumerate(slots)
+        )
+        if (initial, moves) in made or not _comes_round(slots, moves, n_slots):
+            continue
+        made.add((initial, moves))
+        number = row["pattern_id"].strip()
+        source = f"mojikou.sakura.ne.jp, {number or row['name']}"
+        braid = CatalogedMobidai(row["name"], n_slots, initial, moves, source=source)
+        name = "MOJIKOU_" + re.sub(r"\W+", "_", row["name"]).strip("_").upper()
+        found[name] = _entry(braid, name, Link(source, "page", MOJIKOU))
+    return found
 
 
 CATALOG: dict[str, Entry[CatalogedMobidai]] = {
@@ -403,8 +509,9 @@ CATALOG: dict[str, Entry[CatalogedMobidai]] = {
     "HIRA_NAIKI": _entry(HIRA_NAIKI, "HIRA_NAIKI"),
     "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI, "UNERI_MARU_GENJI"),
 }
-# Then the braids installed packages add (braidpy.catalogs.entry.extended).
-CATALOG = extended("mobidai", CATALOG)
+# Then mojikou.sakura.ne.jp's, and the braids installed packages add
+# (braidpy.catalogs.entry.extended).
+CATALOG = extended("mobidai", {**CATALOG, **mojikou()})
 
 
 # The classes' names as 0.3.0 shipped them, kept working.
