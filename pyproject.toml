@@ -91,7 +91,8 @@ dev = [
 # (``make layers``).  Within an area, modules import one another freely.
 #
 # - applications: what people use braidpy through, Braid Studio and the
-#   MCP server;
+#   MCP server, and the catalogue of braids by topology, made from Studio's
+#   own ways of making them;
 # - catalogs: the braids, machines and sinnets braidpy knows, as data;
 # - visualization: braids drawn, in 2D and 3D;
 # - manufacturing: the ways of making a braid, by hand or on a machine,
@@ -109,8 +110,8 @@ root_package = "braidpy"
 name = "braidpy's areas"
 type = "layers"
 layers = [
-    "braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d",
-    "braidpy.catalog : braidpy.catalogue : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog : braidpy.topology_catalog",
+    "braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
+    "braidpy.catalog : braidpy.catalogue : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
     "braidpy.braid_diagram : braidpy.disk_animation",
     "braidpy.horn_gear : braidpy.making : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
     "braidpy.take_off : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
@@ -124,14 +125,10 @@ ignore_imports = [
     "braidpy.braid -> braidpy.parametric_strand",
     "braidpy.cabling -> braidpy.braid_catalog",
     "braidpy.kumihimo -> braidpy.disk_animation",
-    "braidpy.making -> braidpy.topology_catalog",
-    "braidpy.making -> braidpy.web._settings",
     "braidpy.one_track -> braidpy.parametric_braid",
     "braidpy.one_track -> braidpy.parametric_strand",
     "braidpy.similarity -> braidpy.braid_catalog",
     "braidpy.take_off.sources -> braidpy.mobidai",
-    "braidpy.topology_catalog -> braidpy.web",
-    "braidpy.topology_catalog -> braidpy.web._settings",
 ]
 # An exception no longer needed is reported, to be taken out.
 unmatched_ignore_imports_alerting = "error"

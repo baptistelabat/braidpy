@@ -15,7 +15,7 @@ from __future__ import annotations
 import functools
 import sys
 import warnings
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Optional, TypeVar
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -109,6 +109,31 @@ def renamed_globals(module: str, old_to_new: Mapping[str, str]) -> Callable:
             new = old_to_new[name]
             _warn(f"{module}.{name}", f"{module}.{new}")
             return getattr(sys.modules[module], new)
+        raise AttributeError(f"module {module!r} has no attribute {name!r}")
+
+    return __getattr__
+
+
+def moved_globals(module: str, to: str, names: Sequence[str]) -> Callable:
+    """A module's ``__getattr__`` answering names moved to another module.
+
+    The other module is imported only when an old name is asked for, by
+    its name: a module moved up braidpy's areas is not imported from below.
+
+    Args:
+        module: The module's name, ``__name__``.
+        to: The module the names are now in.
+        names: The names moved.
+
+    Returns:
+        The ``__getattr__``, for the module to hold.
+    """
+    from importlib import import_module
+
+    def __getattr__(name: str) -> Any:
+        if name in names:
+            _warn(f"{module}.{name}", f"{to}.{name}")
+            return getattr(import_module(to), name)
         raise AttributeError(f"module {module!r} has no attribute {name!r}")
 
     return __getattr__
