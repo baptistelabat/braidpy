@@ -12,7 +12,7 @@ import { attachGears } from "./gears.js";
 import { $ } from "./page.js";
 import { submit } from "./workers.js";
 
-// The core a braid is made round (braidpy.web._settings.CORE).
+// The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
   name: "core",
   label: "Core",
@@ -26,7 +26,7 @@ const CORE = {
   hint: "A core goes down the hole a ring of gears encloses, unless the machine has cores of its own.",
 };
 
-// A disk's core, down its middle (braidpy.web._settings.DISK_CORE).
+// A disk's core, down its middle (braidpy.apps.web._settings.DISK_CORE).
 const DISK_CORE = {
   name: "core",
   label: "Core",
@@ -74,7 +74,7 @@ const FIELDS = {
       when: { settle: ["physics", "crossing"] },
     },
   ],
-  // A braid of braids (braidpy.web.cables): every strand of a braid word a
+  // A braid of braids (braidpy.apps.web.cables): every strand of a braid word a
   // bundle, laid, twisted or braided inside.
   cabled: [
     { name: "n_strands", label: "Number of bundles", kind: "number", min: 2, max: 16 },

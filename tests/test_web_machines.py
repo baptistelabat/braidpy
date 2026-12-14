@@ -8,8 +8,8 @@ import json
 
 import pytest
 
+from braidpy.apps.web import build
 from braidpy.catalogs.machines import CATALOG as MACHINES
-from braidpy.web import build
 
 
 def test_a_machine_braids_its_cores_in_as_yarns():
@@ -184,8 +184,8 @@ def test_a_braid_says_how_many_repeats_were_made(spec, made):
 
 def test_a_machine_is_drawn_for_the_page_to_load_by_hand():
     """Its gears, where their slots are, and its own loading."""
-    from braidpy.web import machine_geometry
-    from braidpy.web.machines import _machines
+    from braidpy.apps.web import machine_geometry
+    from braidpy.apps.web.machines import _machines
 
     shape = machine_geometry("tubular_8")
     json.dumps(shape)
@@ -201,7 +201,7 @@ def test_a_machine_drawn_once_is_drawn_from_what_it_said():
     """The page asks again as it loads a machine by hand, and each ask of
     the same machine is answered from the first: a machine of many gears
     takes seconds to make from its graph, and typing it in asks often."""
-    from braidpy.web import machine_geometry
+    from braidpy.apps.web import machine_geometry
 
     drawn = machine_geometry("twin_plait")
     assert machine_geometry("twin_plait") is drawn
@@ -211,7 +211,7 @@ def test_a_machine_drawn_once_is_drawn_from_what_it_said():
 def test_a_machine_loaded_by_hand():
     """Its carriers given as gear:slot: its own loading is the same braid; a
     carrier fewer, a yarn fewer."""
-    from braidpy.web import machine_geometry
+    from braidpy.apps.web import machine_geometry
 
     loading = machine_geometry("flat_9")["loading"]
     text = " ".join(f"{g}:{s}" for g, s in loading)
@@ -226,7 +226,7 @@ def test_a_machine_loaded_by_hand():
 def test_carriers_that_meet_stop_the_braiding():
     """Two carriers meeting stops the machine: the braid is made up to there,
     and the note says where."""
-    from braidpy.web import machine_geometry
+    from braidpy.apps.web import machine_geometry
 
     loading = machine_geometry("flat_9")["loading"]
     # One carrier more, on A:1, meets another four steps on.
@@ -279,8 +279,8 @@ def test_a_track_is_drawn_round_its_loop_once(name):
     import math
     from itertools import pairwise
 
+    from braidpy.apps.web.machines import tracks
     from braidpy.making.horn_gear.layout import gear_radii
-    from braidpy.web.machines import tracks
 
     machine = MACHINES[name].make()
     smallest = min(gear_radii(machine).values())

@@ -9,7 +9,7 @@ for Pyodide to install in the browser.  Pyodide itself is loaded from
 its CDN, or from wherever ``?pyodide=`` says.  With them, what braidpy
 would otherwise say in every browser, said here once: what the page can
 make, so that its form is filled before Python has started, and the
-catalog of braids by topology (:mod:`braidpy.topology_catalog`), some ten
+catalog of braids by topology (:mod:`braidpy.apps.topology_catalog`), some ten
 seconds here, minutes there.
 
 Run from the repository root, after ``npm install`` in ``web/``::
@@ -275,9 +275,9 @@ def _braidpy(script: str, packages: Sequence[str] = ()) -> subprocess.CompletedP
 
 def _premade(site: Path, packages: Sequence[str] = ()) -> None:
     """Every braid the page offers as it comes, made once here
-    (``braidpy.web.premade``): a visitor choosing one sees it at once,
+    (``braidpy.apps.web.premade``): a visitor choosing one sees it at once,
     without waiting for Python — the biggest sinnets took minutes."""
-    script = f"from braidpy import web; web.premade({str(site / 'made')!r})"
+    script = f"from braidpy.apps import web; web.premade({str(site / 'made')!r})"
     _braidpy(script, packages)
 
 
@@ -358,8 +358,8 @@ def _data(site: Path, packages: Sequence[str] = ()) -> None:
     page lists (``braids.json``).  Made by braidpy with all it
     needs, in the project's own environment."""
     script = (
-        "import json, sys; from braidpy import web; "
-        "from braidpy.topology_catalog import export; "
+        "import json, sys; from braidpy.apps import web; "
+        "from braidpy.apps.topology_catalog import export; "
         "topologies = export(); "
         "json.dump({'catalog': web.catalog(), 'topologies': topologies, "
         "'braids': web.braids(topologies)}, sys.stdout)"

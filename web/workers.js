@@ -104,7 +104,7 @@ function fromBraidpy({ data }) {
 const AT_ONCE = "Made with the site: shown at once.";
 let shownAtOnce = 0;
 
-// A braid's kind (braidpy.web.classify), worked out after it was drawn,
+// A braid's kind (braidpy.apps.web.classify), worked out after it was drawn,
 // kept by its description as its kin are, and put into its info when it is
 // shown again.
 const kindOf = new Map();
@@ -242,7 +242,7 @@ function offer(sources) {
   });
 }
 
-// The braids made with the site (web/build.py, braidpy.web.premade): each
+// The braids made with the site (web/build.py, braidpy.apps.web.premade): each
 // catalogued braid and braid word example as it comes, laid as braidpy lays
 // it.  One asked for is shown from there at once, Python or not.
 const premadeIndex = fetch("made/index.json")

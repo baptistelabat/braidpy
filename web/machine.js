@@ -26,7 +26,7 @@ export const machineShapes = new Map();
 export let machineWanted = null;
 
 // Your own horn gear machine, by name: its slots and the gears that mesh
-// (braidpy.web.machines.OWN_GEARS).
+// (braidpy.apps.web.machines.OWN_GEARS).
 export function ownGearsName(graph, nSlots) {
   return `gears:${nSlots}:${graph.trim().split(/\s+/).join(" ")}`;
 }
@@ -124,7 +124,7 @@ export function attachMachine(holder) {
   let standing = null; // {name, slots}: where the slots were last drawn
   let running = false;
   // A lace machine with a card of your own goes by its gears and card
-  // (braidpy.web.machines.OWN_LACE), a horn gear machine of your own by its
+  // (braidpy.apps.web.machines.OWN_LACE), a horn gear machine of your own by its
   // slots and the gears that mesh (OWN_GEARS).
   const gears = holder.querySelector("[name=n_gears]");
   const card = holder.querySelector("[name=card]");
@@ -234,7 +234,7 @@ export function attachMachine(holder) {
     draw();
   };
   // Your own machine starts from the one drawn before, written as the gears
-  // that mesh (braidpy.web.machines.machine_geometry's graph).
+  // that mesh (braidpy.apps.web.machines.machine_geometry's graph).
   let drawnBefore = names.value;
   names.addEventListener("change", () => {
     if (names.value !== "custom") drawnBefore = names.value;

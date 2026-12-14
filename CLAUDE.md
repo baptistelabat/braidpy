@@ -17,7 +17,7 @@ mistake before:
 | Linking numbers, from a word or from yarns | `linking` |
 | Alexander polynomial, Burau matrix | `properties`, `braid.reduced_burau_generator` |
 | Compare braids, find similar ones | `similarity`; among the catalogue's, `catalogs.braids.similar` |
-| Braids by topology, and every way of making each | `topology_catalog` |
+| Braids by topology, and every way of making each | `apps.topology_catalog` |
 | A braid as neighbours swapping places round a ring: the step to other ways of making it | `making.ring_program` |
 | A braid as a punchcard for the Jacquard lace machine | `making.lace` |
 | A hexagonal machine: six-slot gears on a grid, a programme, with or without two-slot rotors as switches | `making.horn_gear.hexagonal`; its grid and programmes, light, `making.hexagonal` |
@@ -30,12 +30,12 @@ mistake before:
 | Which of the book's sinnets a shape draws | `catalogs.solid_sinnets.DRAWN` |
 | A word's repeating unit | `pure_braid.repeating_unit` |
 | Uniform braids, braids of one track, searched for, the shortest period they allow | `one_track`; a machine's tracks, `making.horn_gear.tracks.tracks` |
-| A braid of braids: strands made bundles, a braid inside each, and found again | `cabling` (`cable`, `cable_each`, `slid_to_end`, `find_cabling`); in the studio, `web.cables` |
+| A braid of braids: strands made bundles, a braid inside each, and found again | `cabling` (`cable`, `cable_each`, `slid_to_end`, `find_cabling`); in the studio, `apps.web.cables` |
 | Yarn physics, a marudai, in Python | `geometry.rope`, `geometry.form`, `making.marudai` (ports of `web/*.js`) |
 | Colours, Plotly play/pause controls | `utils.PALETTE`, `utils.play_controls` |
 | A catalogue of braids | `catalogs.entry.Entry`, each catalogue's `CATALOG` |
 | Your own horn gear machine drawn: snap places, meshing, the graph written | `web/gearmodel.js` (drawn by `web/gears.js`) |
-| Defaults and limits for the web page | `web/_settings.py` |
+| Defaults and limits for the web page | `apps/web/_settings.py` |
 | The page in another language: a text by its English | `web/i18n.js`, `web/locales/` |
 
 ## Rules
@@ -60,7 +60,7 @@ mistake before:
 - **Documentation links, it does not restate.** If a method is described on
   one page, other pages link to it and say only what differs.
 - **Data apart from code.** Defaults, limits, titles and catalogues are data
-  (`web/_settings.py`, the `CATALOG`s), not literals inside functions.
+  (`apps/web/_settings.py`, the `CATALOG`s), not literals inside functions.
 - **No magic numbers.** A number that means something (a size, a margin, a
   factor) gets a name and a comment saying what it is, once, beside its
   kin (`REACH`, `THICK`, `CLEAR` in `making.marudai`), and is written as that
@@ -75,7 +75,7 @@ mistake before:
   another default, as `limit: int | None = 10000`, None for no limit), a
   return, an attribute and an element type are `X | None`.
 - **Refactoring keeps results.** Check outputs are the same before and after
-  (for `braidpy.web`, the same JSON for every build); say so in the PR, and
+  (for `braidpy.apps.web`, the same JSON for every build); say so in the PR, and
   say what changes when something does.
 - **The page's words are English, their French beside them.** A sentence
   added to or changed on Braid Studio, in Python or in JavaScript, gets

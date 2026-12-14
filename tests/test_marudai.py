@@ -33,7 +33,7 @@ def test_a_sinnet_made_on_a_marudai_matches_braid3dmin(tmp_path):
     makes it 7.27 diameters long, its yarns half way up about 1.5 diameters
     from its axis: so does marudai.js, within what the order beads are
     moved in changes; and no two yarns come much closer than a diameter."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build({"source": "sinnet", "name": "abok_3044", "cycles": 4}, tighten=False)[
         "disk"
@@ -55,7 +55,7 @@ def test_a_sinnet_of_more_yarns_than_the_method_was_made_for_is_made_tight(tmp_p
     through each other.  Tied round two rings, one under the other, and
     turned on each yarn's whole way out to its carrier, it is a few
     diameters long, its yarns clear of each other."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build({"source": "sinnet", "name": "abok_3081", "cycles": 1}, tighten=False)[
         "disk"
@@ -72,7 +72,7 @@ def test_a_plait_is_made_on_a_marudai_from_its_word(tmp_path):
     """The plait, its word rolled onto a ring of three bobbins and made move
     by move, each crossing a swap of neighbours: a braid forms, a few
     diameters long, its yarns clear of each other."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build(
         {"source": "word", "word": "1 -2", "n_strands": 3, "repeat": 6}, tighten=False
@@ -92,7 +92,7 @@ def test_a_braids_own_word_typed_in_makes_the_same_braid(tmp_path, name, key, la
     """The word braidpy gives a sinnet — its braid word, or its ring word —
     typed in as a braid word and made on a marudai is the sinnet again: as
     thick, near enough as long, its yarns clear of each other."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     def made(spec):
         disk = build(spec, tighten=False)["disk"]
@@ -120,7 +120,7 @@ def test_a_braids_own_word_typed_in_makes_the_same_braid(tmp_path, name, key, la
 def test_a_braid_made_on_from_where_it_was_left_is_the_same_braid(tmp_path):
     """Braid Studio makes more of a braid from where it left it: made in two
     goes, it is the braid made at once."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build({"source": "sinnet", "name": "abok_3042", "cycles": 2}, tighten=False)[
         "disk"
@@ -136,7 +136,7 @@ def test_a_braid_made_on_from_where_it_was_left_is_the_same_braid(tmp_path):
 def test_a_braid_held_is_as_tight_as_one_hanging_free(tmp_path):
     """Held, so that it never turns to balance, a sinnet is drawn as tight as
     hanging free: no slack.  (Braid Studio's "kept".)"""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build({"source": "sinnet", "name": "abok_3042", "cycles": 4}, tighten=False)[
         "disk"
@@ -154,7 +154,7 @@ def test_a_rope_hanging_free_untwists(tmp_path):
     """The same bobbins turned round a braid left free to turn: it turns
     along with them, and nothing is twisted in — no rope.  (Braid Studio's
     "untwisted".)"""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build(
         {"source": "word", "layout": "ring", "word": "4", "n_strands": 3, "repeat": 12},
@@ -170,7 +170,7 @@ def test_a_rope_is_made_on_a_marudai_with_no_core(tmp_path):
     """Three bobbins turned round the held braid, a place at a time: a
     three-strand rope, each yarn as far from its axis as the others — not
     two twisted round the third, left straight as a core."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build(
         {"source": "word", "layout": "ring", "word": "4", "n_strands": 3, "repeat": 36},
@@ -194,7 +194,7 @@ def test_a_word_made_on_a_marudai_keeps_its_hand(tmp_path, word, n_strands, repe
     linking integrand over pairs of yarns, which a mirror flips, has the
     same sign.  ``1 2 3`` is made by turning the bobbins round the held
     braid, a rope's twist."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     result = build(
         {"source": "word", "word": word, "n_strands": n_strands, "repeat": repeat}
@@ -221,7 +221,7 @@ def test_a_disk_braid_is_made_round_its_core(tmp_path, source, core):
     """The core rises up the braid's axis, after the yarns; each move passes
     beside it, so all the way up the yarns stand all round it, none through
     it.  A rigid core stays on the axis; one of yarn gives way a little."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build({"source": source, "core": core}, tighten=False)["disk"]
     assert disk["core"] == core

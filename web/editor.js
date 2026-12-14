@@ -375,7 +375,7 @@ export function attachEditor(source, holder) {
 }
 
 // A sinnet made from a shape, drawn as Ashley draws it once braidpy has
-// made it (braidpy.web's ashley_shape): its grid's cells, its lines,
+// made it (braidpy.apps.web's ashley_shape): its grid's cells, its lines,
 // coloured by track, each with an arrow the way its move goes, and its
 // spaces, numbered, sized by the strands they start with.  As chosen,
 // clicking a track reverses it; clicking a space gives it a strand

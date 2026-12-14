@@ -58,7 +58,7 @@ def test_the_reference_is_the_first_link():
 @pytest.mark.slow
 def test_the_links_go_with_the_topologies_they_make():
     """Exported with the topology catalogue, and read back alike."""
-    from braidpy.topology_catalog import export, load
+    from braidpy.apps.topology_catalog import export, load
 
     data = export()
     linked = [m for t in data for m in t["methods"] if m["links"]]

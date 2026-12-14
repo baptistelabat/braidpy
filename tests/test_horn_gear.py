@@ -1814,9 +1814,9 @@ def test_a_machine_lays_its_braid_finely_enough_to_tighten(name):
     levels that tightening could let another through it unseen: carriers
     jumping as they were handed on did, and the three-band machine's bands
     came apart."""
+    from braidpy.apps.web._settings import Machine
     from braidpy.geometry.take_off import SAFE_STEP, longest_step
     from braidpy.making.horn_gear.take_off import yarn_paths
-    from braidpy.web._settings import Machine
 
     m = MACHINES[name].make()
     radii = gear_radii(m)

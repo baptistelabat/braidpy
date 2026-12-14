@@ -9,8 +9,8 @@ import math
 import pytest
 from web_checks import check
 
-from braidpy.web import build, catalog
-from braidpy.web._settings import Sinnet
+from braidpy.apps.web import build, catalog
+from braidpy.apps.web._settings import Sinnet
 
 
 def test_a_kumihimo_pattern():
@@ -224,7 +224,7 @@ def test_a_disk_braids_round_a_core_down_its_middle(source, core):
     and the marudai is told of the core, after the yarns."""
     import numpy as np
 
-    from braidpy.web._settings import CORE_COLOR
+    from braidpy.apps.web._settings import CORE_COLOR
 
     plain = build({"source": source})
     result = build({"source": source, "core": core})
@@ -250,7 +250,7 @@ def test_a_lace_braid_made_on_a_marudai_can_have_a_core(name):
     """Made from its card on a marudai, any lace braid can be made round a
     core, even one of four gears, which has no room for one on the machine:
     the core comes after its bobbins, grey, and the marudai is told of it."""
-    from braidpy.web._settings import CORE_COLOR
+    from braidpy.apps.web._settings import CORE_COLOR
 
     spec = {"source": "lace", "name": name, "settle": "marudai"}
     plain = build(spec)
@@ -379,7 +379,7 @@ def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
 def test_a_shape_is_drawn_without_its_braid():
     """The drawing Braid Studio shows at once, before the yarns are laid,
     is the one the whole braid comes with."""
-    from braidpy.web import shape_drawing
+    from braidpy.apps.web import shape_drawing
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
     whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)

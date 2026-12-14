@@ -134,8 +134,8 @@ def test_graph_of_writes_a_gear_with_other_slots_with_its_own():
 
 
 def test_braid_studio_makes_a_machine_of_your_own():
-    from braidpy import web
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps import web
+    from braidpy.apps.web.machines import machine_geometry
 
     spec = {"source": "machine", "name": "custom", "graph": "A-B B-C C-D D-A"}
     made = web.build({**spec, "n_slots": 4, "cycles": 1}, tighten=False)
@@ -149,8 +149,8 @@ def test_braid_studio_makes_a_machine_of_your_own():
 
 def test_braid_studio_draws_each_geared_machine_with_its_graph():
     """Your own starts from the machine drawn before, written as its graph."""
-    from braidpy import web
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps import web
+    from braidpy.apps.web.machines import machine_geometry
 
     entries = {e["name"]: e for e in web.catalog()["machine"]["entries"]}
     assert entries["custom"]["title"] == "Your own machine…"
@@ -190,7 +190,7 @@ def test_a_gear_split_in_three_braids_three_plaits_round_it():
     neighbour runs close by the next part's horn coming round to that
     contact, but not to it: the machine has to be large for its bobbins,
     and says how large."""
-    from braidpy import web
+    from braidpy.apps import web
     from braidpy.making.horn_gear.take_off import MEET, clearance
 
     graph = "H1-A H2-B H3-C H1+H2+H3"
@@ -447,8 +447,8 @@ def test_a_machine_starts_with_the_carriers_it_is_given():
 
 
 def test_braid_studio_shows_where_axials_go_and_braids_round_those_loaded():
-    from braidpy import web
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps import web
+    from braidpy.apps.web.machines import machine_geometry
 
     drawn = machine_geometry("tubular_8")
     assert [s["at"] for s in drawn["axials"]] == [*"ABCD", "A-B-C-D"]

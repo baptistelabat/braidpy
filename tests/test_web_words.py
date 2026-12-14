@@ -7,7 +7,7 @@
 import pytest
 from web_checks import check
 
-from braidpy.web import build, parse_word
+from braidpy.apps.web import build, parse_word
 
 
 def test_a_word():
@@ -43,8 +43,8 @@ def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
     into a turn of the bobbins, which on a disk crosses nothing: read back
     round the ring, it is the word, its twist and all."""
     from braidpy.annulus_braid import solid_word
+    from braidpy.apps.web.words import _ring_program, _ring_steps
     from braidpy.geometry.take_off import disk_annular_word
-    from braidpy.web.words import _ring_program, _ring_steps
 
     flat = parse_word(word) * 3
     program = _ring_program(flat, n_strands, False)
@@ -209,7 +209,7 @@ def test_a_braid_says_which_of_periodic_reducible_or_pseudo_anosov_it_is(
 def test_a_kind_too_long_to_tell_is_left_unsaid(monkeypatch):
     """Told of braids of few strands and crossings, the super summit set
     looked through so far only: past that, the card says it cannot tell."""
-    from braidpy.web import _info
+    from braidpy.apps.web import _info
 
     assert _info._braid_info(parse_word("1 2 -3"), 4)["nielsen_thurston"] == (
         "pseudo-Anosov"
@@ -231,7 +231,7 @@ def test_a_long_word_is_cut_short_in_the_title():
 def test_the_card_says_a_braid_splits_and_into_which_strands():
     """σ₁σ₃ is two braids side by side: the card says so, by strand, from 1;
     a braid of one piece says nothing."""
-    from braidpy.web import _info
+    from braidpy.apps.web import _info
 
     assert _info._braid_info(parse_word("1 3"), 4)["split"] == [[1, 2], [3, 4]]
     assert "split" not in _info._braid_info(parse_word("1 2 3"), 4)

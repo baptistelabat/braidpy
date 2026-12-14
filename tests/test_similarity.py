@@ -105,7 +105,7 @@ def test_a_long_sinnet_is_fingerprinted_quickly():
     """ABOK #3048: 17 strands, its 85-crossing unit repeated 60 times
     before every strand is home — the Alexander polynomial sampled, not
     expanded."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     info = build({"source": "sinnet", "name": "abok_3048", "cycles": 1}, tighten=False)[
         "info"

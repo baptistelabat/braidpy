@@ -94,7 +94,7 @@ class DiskMoves:
 
     def spec(self) -> dict[str, Any]:
         """The disk as Braid Studio makes your own disk braid
-        (:func:`braidpy.web.build`), once through."""
+        (:func:`braidpy.apps.web.build`), once through."""
         return {
             "source": "mobidai",
             "name": "custom",

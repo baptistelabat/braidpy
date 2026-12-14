@@ -5,7 +5,7 @@
 // A horn gear machine as the drawn editor holds it (gears.js): its axles,
 // each a gear or the parts of a split gear, where they stand, and which
 // parts mesh.  Read from what braidpy says of a machine
-// (braidpy.web.machines.machine_geometry), and written as the gears that
+// (braidpy.apps.web.machines.machine_geometry), and written as the gears that
 // mesh (braidpy.making.horn_gear.described), places and all where they are kept.
 // Nothing here draws.
 //

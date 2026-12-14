@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from braidpy.web import build
+from braidpy.apps.web import build
 
 
 def _node_tighten(job):

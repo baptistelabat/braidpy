@@ -75,7 +75,7 @@ Using it:
 
 - [x] Braid Studio: all of the above on a web page, braidpy running in the
       browser
-- [x] For AI assistants: a short front door (`braidpy.tools`) and an MCP
+- [x] For AI assistants: a short front door (`braidpy.apps.tools`) and an MCP
       server
 
 Not yet:
@@ -218,7 +218,7 @@ compares braids by their topology, and says how to make one by hand or on a
 machine:
 
 ```python
-from braidpy import tools
+from braidpy.apps import tools
 
 tools.compare_braids("1 -2", "-2 1")  # {'same_braid': True, 'distance': 0.0}
 ways = tools.ways_to_make("1 -2")  # a kumihimo disk's moves, a lace punchcard,
@@ -231,7 +231,7 @@ explain how.
 
 ## For AI assistants
 
-`braidpy.tools` answers the common questions in plain data, and
+`braidpy.apps.tools` answers the common questions in plain data, and
 `braidpy-mcp` offers it to an assistant such as Claude as an MCP server:
 
 ```sh

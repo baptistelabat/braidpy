@@ -3,15 +3,15 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """What Braid Studio shows of the braid made other ways:
-braidpy.web.making.for_page and sinnet_for_page."""
+braidpy.apps.web.making.for_page and sinnet_for_page."""
 
 import pytest
 
 from braidpy import Braid
+from braidpy.apps.web import build
+from braidpy.apps.web.making import for_page, sinnet_for_page
 from braidpy.braid_pattern import alike
 from braidpy.making.disk import DiskMoves, disk_braid
-from braidpy.web import build
-from braidpy.web.making import for_page, sinnet_for_page
 
 
 def _info(spec):
@@ -120,8 +120,8 @@ def test_a_link_asks_for_no_more_passes_than_its_source_takes():
     rather than asking fourteen and being refused when it is followed.  The
     disk and the lace machine take fourteen, so those are left alone.
     """
+    from braidpy.apps.web._settings import Sinnet
     from braidpy.catalogs.braids import RECTANGULAR_14
-    from braidpy.web._settings import Sinnet
 
     spec = {"source": "word", "word": RECTANGULAR_14, "n_strands": 14, "repeat": 14}
     info = _info(spec)
@@ -224,11 +224,13 @@ def test_braid_studio_makes_the_hexagonal_programme_it_shows(spec):
 
 
 def test_the_page_functions_moved_from_making_still_answer_there():
-    """Moved to braidpy.web.making, Braid Studio's own: the old names answer
+    """Moved to braidpy.apps.web.making, Braid Studio's own: the old names answer
     for a release, warning."""
+    import braidpy.apps.web.making
     import braidpy.making
-    import braidpy.web.making
 
     for name in ("for_page", "sinnet_for_page", "TUBE_CORE"):
-        with pytest.warns(DeprecationWarning, match=f"braidpy.web.making.{name}"):
-            assert getattr(braidpy.making, name) is getattr(braidpy.web.making, name)
+        with pytest.warns(DeprecationWarning, match=f"braidpy.apps.web.making.{name}"):
+            assert getattr(braidpy.making, name) is getattr(
+                braidpy.apps.web.making, name
+            )

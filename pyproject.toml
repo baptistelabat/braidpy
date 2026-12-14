@@ -61,11 +61,11 @@ viz = [
     "plotly>=6.1.2",
     "imageio>=2.37.2",
 ]
-# braidpy as an MCP server, for AI assistants (braidpy.mcp_server).
+# braidpy as an MCP server, for AI assistants (braidpy.apps.mcp_server).
 mcp = ["mcp>=2"]
 
 [project.scripts]
-braidpy-mcp = "braidpy.mcp_server:main"
+braidpy-mcp = "braidpy.apps.mcp_server:main"
 
 [dependency-groups]
 dev = [
@@ -109,7 +109,7 @@ root_package = "braidpy"
 name = "braidpy's areas"
 type = "layers"
 layers = [
-    "braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
+    "braidpy.apps : braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
     "braidpy.catalogs : braidpy.catalogue : braidpy.catalog : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
     "braidpy.visualization : braidpy.braid_diagram : braidpy.disk_animation",
     "braidpy.making : braidpy.horn_gear : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",

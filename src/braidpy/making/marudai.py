@@ -827,7 +827,7 @@ def make(job: dict[str, Any]) -> dict[str, Any]:
     """A disk braid made move by move: ``web/marudai.js``'s ``make``.
 
     Args:
-        job: A disk program, as :mod:`braidpy.web` gives it: ``n_slots``,
+        job: A disk program, as :mod:`braidpy.apps.web` gives it: ``n_slots``,
             ``start`` (each yarn's slot, from 1), ``steps`` (per step,
             ``[yarn, slots moved]``), ``clockwise``; and optionally
             ``split``, ``held``, ``twists``, ``from``, ``turning`` and
@@ -847,7 +847,7 @@ def make(job: dict[str, Any]) -> dict[str, Any]:
 def slot_angle(slot: float, n_slots: int, clockwise: bool = False) -> float:
     """The angle a disk's slot is at, as braid3dmin turns its angles: the
     other way round from ours, slot 1 at 0 (``slotAngle`` in
-    ``web/marudai.js``; :mod:`braidpy.b3d` reads them so)."""
+    ``web/marudai.js``; :mod:`braidpy.apps.b3d` reads them so)."""
     sense = -1 if clockwise else 1
     return -(sense * 2 * math.pi * (slot - 1)) / n_slots
 

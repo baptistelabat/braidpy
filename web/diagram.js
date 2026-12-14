@@ -8,7 +8,7 @@ import { PALETTE, strandColor } from "./colours.js";
 // ring.
 
 
-// braidpy.web.parse_word, in JavaScript: 1 -2, s1 s2^-1 or aB.
+// braidpy.apps.web.parse_word, in JavaScript: 1 -2, s1 s2^-1 or aB.
 function parseWord(text) {
   text = text.trim();
   if (!text) return [];

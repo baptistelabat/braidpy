@@ -7,11 +7,11 @@ them: on the machine to load, and in the view of it turning."""
 
 import numpy as np
 
-from braidpy import web
+from braidpy.apps import web
+from braidpy.apps.web.machines import machine_geometry
 from braidpy.catalogs.machines import CATALOG
 from braidpy.making.horn_gear.layout import compute_layout
 from braidpy.making.horn_gear.visualization import track_curves
-from braidpy.web.machines import machine_geometry
 
 
 def test_a_tubular_braid_has_a_track_each_way_round_and_a_plait_one():
