@@ -1,8 +1,9 @@
 # braidpy
 
-> A Python library for working with braids, from braid theory to the braids
-> people make: by hand on a kumihimo disk, a marudai or Ashley's stand, or on
-> a braiding or lace machine.
+> An open-source Python library for the design, simulation and manufacturing
+> of braids: from braid theory to the braids people make, by hand on a
+> kumihimo disk, a marudai or Ashley's stand, or on a braiding or lace
+> machine.
 
 A braid is a braid word in Artin's generators. braidpy reads and writes the
 common notations, works with braids (product, inverse, normal forms,
