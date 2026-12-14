@@ -124,7 +124,7 @@ def test_long_sequences_are_sampled_within_the_budget():
 def test_kumihimo_animation(tmp_path):
     kumihimo = Kumihimo(8).move("SR")
     out = tmp_path / "kumihimo.html"
-    fig = kumihimo.animate(output_html=str(out), samples_per_step=4)
+    fig = animate_kumihimo(kumihimo, output_html=str(out), samples_per_step=4)
     assert out.exists()
     # A swap is three disk steps and a turn one: 4 steps of 4 samples, + 1.
     assert len(fig.frames) == 17

@@ -45,7 +45,7 @@ from typing import TYPE_CHECKING, Optional, cast
 
 import numpy as np
 
-from braidpy._renamed import renamed_globals
+from braidpy._renamed import moved_method, renamed_globals
 from braidpy.annulus_braid import solid_word
 from braidpy.take_off import disk_annular_word, disk_braid
 from braidpy.utils import lazy_module
@@ -136,12 +136,10 @@ class AshleySolidSinnet:
         :func:`sinnet_to_mobidai`."""
         return sinnet_to_mobidai(self)
 
-    def animate(self, n_cycles: int = 1, **kwargs):
-        """Animate it on its disk, seen from above — see
-        :func:`~braidpy.disk_animation.animate_sinnet`."""
-        from braidpy.disk_animation import animate_sinnet
-
-        return animate_sinnet(self, n_cycles=n_cycles, **kwargs)
+    # Drawn by braidpy.disk_animation, above it among braidpy's areas.
+    animate = moved_method(
+        "AshleySolidSinnet.animate", "braidpy.disk_animation.animate_sinnet"
+    )
 
     def braid_3d(self, yarn_diameter: float = 0.12, n_cycles: int = 4, **kwargs):
         """The braid it makes, laid and tightened — see

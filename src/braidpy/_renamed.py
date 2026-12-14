@@ -137,3 +137,30 @@ def moved_globals(module: str, to: str, names: Sequence[str]) -> Callable:
         raise AttributeError(f"module {module!r} has no attribute {name!r}")
 
     return __getattr__
+
+
+def moved_method(old: str, new: str) -> Callable:
+    """A method moved out of its class to a function of another module, the
+    object its first argument: answering under its old name, warning.
+
+    The function's module is imported only when the method is called, by
+    its name: a function moved up braidpy's areas is not imported from below.
+
+    Args:
+        old: The method's old name, as ``Kumihimo.animate``.
+        new: The function, by its full name, as
+            ``braidpy.disk_animation.animate_kumihimo``.
+
+    Returns:
+        The method, for the class to hold under its old name.
+    """
+    from importlib import import_module
+
+    module, name = new.rsplit(".", 1)
+
+    def method(self: Any, *args: Any, **kwargs: Any) -> Any:
+        _warn(old, new)
+        return getattr(import_module(module), name)(self, *args, **kwargs)
+
+    method.__doc__ = f"Now :func:`{new}`; kept for a release, warning."
+    return method

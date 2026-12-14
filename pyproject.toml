@@ -120,10 +120,8 @@ layers = [
 ]
 ignore_imports = [
     "braidpy.annulus_braid -> braidpy.parametric_braid",
-    "braidpy.ashley_solid_sinnet -> braidpy.disk_animation",
     "braidpy.braid -> braidpy.braid_diagram",
     "braidpy.braid -> braidpy.parametric_strand",
-    "braidpy.kumihimo -> braidpy.disk_animation",
     "braidpy.one_track -> braidpy.parametric_braid",
     "braidpy.one_track -> braidpy.parametric_strand",
     "braidpy.take_off.sources -> braidpy.mobidai",
