@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "braidpy"
 version = "0.4.0"
-description = "Python library for working with braids"
+description = "An open-source Python library for the design, simulation and manufacturing of braids"
 keywords = [
     "braid",
     "braiding",
