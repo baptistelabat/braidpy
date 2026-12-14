@@ -132,3 +132,29 @@ greedy search over which crossing to drop) cannot bring the strands home. On
 this machine's word, scissors move entanglement around; they do not remove it.
 The one-partner-per-visit structure has to be built into the carrier tracks
 (gate timing and phases), not cut out of the word afterwards.
+
+## 7. Sign flip: the same word with over/under switched on one crossing of each wrap
+
+The better reading of "suppressing a crossing": keep both passes of every wrap
+but switch one of them from over/under to under/over, so &#963;&#963; becomes
+&#963;&#963;&#8315;&#185; &#8212; the two strands touch and come back instead of winding round
+each other. Flipping the second crossing of each of the 28 same-sign doubles
+does exactly this, and since a sign flip moves no strand:
+
+- the word keeps its length (476) and stays pure &#8212; the machine pattern still
+  repeats;
+- every one of the 56 partner pairs now meets twice with algebraic sum 0: the
+  local interlacing at the junction is gone;
+- yet the fabric is still one piece: the Artin left normal form is
+  &#916;&#8315;&#8310; &#183; 12 permutation factors, the first spanning all 28 strands, so the
+  closure is not split &#8212; the bundles are held together by clasps (zero
+  linking number, like a Whitehead link) rather than by wraps.
+
+![flipped period word](7_flipped_merge.png)
+
+Caveat: in the horn-gear machine both passes of a wrap happen at the same gate,
+where the depth order of the two carriers is fixed by the layout, so the
+machine as drawn cannot produce the flip by itself &#8212; the second pass would
+need a different depth (a bridge, an eyelet, or a re-routed track). As a braid
+design, though, this is the de-interlaced merge: 476 crossings, pure, held
+together only by the clasps.
