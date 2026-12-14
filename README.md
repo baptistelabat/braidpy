@@ -93,3 +93,42 @@ of the seven offsets lands on it. Breaking that mirror symmetry (moving the
 two-gate structure — but a layout that both relieves the seam crowding and
 keeps the handovers aligned is still to be found. Fourteen carriers per ring do
 not fit on 112 slots at all: that needs a longer ring (~224 slots).
+
+## 6. Word surgery: suppressing one crossing of each wrap
+
+The other approach tried on the 16-gear merge machine: read the braid word along
+the long axis (the default view angle is already the long-axis projection, 476
+crossings per 14-step period), find the 28 place-pairs whose two crossings have
+the same sign (the wraps: go round the partner and come back), and delete the
+second crossing of each.
+
+![original period word](6_original_merge.png)
+
+![thinned period word](6_thinned_merge.png)
+
+What it achieves, measured on the rebuilt word (448 crossings):
+
+- every one of the 28 wrapped pairs now crosses its partner exactly once;
+- the braid is still inseparable (Artin left normal form &#916;&#8315;&#8310; &#183; 11
+  permutation factors, first factor spanning all 28 strands).
+
+What it costs:
+
+- the braid is no longer pure: after one period no strand is home. The
+  permutation is two 12-strand cycles chaining the two bundles plus two
+  2-strand cycles &#8212; the surgery splices the two braids into one fabric, strand
+  by strand. Repeated as a machine pattern, strands keep trading bundles.
+- the displacement cascades: four of the 28 balanced pairs (which should have
+  been untouched) now wander &#8212; one pair meets 13 times, spread over the whole
+  period, and single strands end up crossing up to 27 different partners once
+  each;
+- inter-bundle crossings rise from 112 to 215 per period. The junction
+  concentration is not reduced, it is smeared along the braid.
+
+Why: a deleted crossing is a swap that no longer happens, so its two strands
+stay on the wrong side, and every wrap has other strands passing between its
+two crossings (28 of 28), so even deleting *both* crossings of a wrap (or a
+greedy search over which crossing to drop) cannot bring the strands home. On
+this machine's word, scissors move entanglement around; they do not remove it.
+The one-partner-per-visit structure has to be built into the carrier tracks
+(gate timing and phases), not cut out of the word afterwards.
