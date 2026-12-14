@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { inTime } from "./page.js?v=74df60816f";
+import { inTime } from "./page.js?v=024cc72b7a";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -428,17 +428,15 @@ const ARROW_TO = 0.8;
 const ARROW_STEP = 0.05;
 const CLICK_WIDTH = 0.4;
 const RIM_WIDTH = 0.04;
-// The sinnet made on the drawing, move by move: each bobbin a bead in its
-// space, so far apart along the rim, and its yarn running up to the braid over the
-// shape's middle, faint; a move takes so long, its bobbin going along its
-// line.
+// The sinnet made on the drawing, move by move: each bobbin a bead, so far
+// apart on its space's turn; a move takes so long, its bobbin going along
+// the track, round a turn in so many straight steps at most.
 const BEAD = 0.1;
 const BEAD_GAP = 0.22;
+const MOVE_SECONDS = 0.5;
+const TURN_STEPS = 16;
 // A space's number, outside the figure: how far beyond its turn's arrow.
 const NUMBER_OUT = 0.3;
-const YARN_WIDTH = 0.03;
-const YARN_OPACITY = 0.35;
-const MOVE_SECONDS = 0.5;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
@@ -481,30 +479,37 @@ function shares() {
 // Drawn with y up, as the book draws it.
 const flip = ([x, y]) => [x, -y];
 
-// Which way is out of a shape's space k (from 0), on the drawing: away from
-// the lines that come in and go out there; and which way along its rim its
-// strands lie, the one leaving an odd space at the end towards the line
-// going out, an even one's at the other.
-function spaceWays(shape, k) {
-  const at = flip(shape.spaces[k]);
-  const toward = (p) => {
-    const [dx, dy] = [p[0] - at[0], p[1] - at[1]];
-    const d = Math.hypot(dx, dy) || 1;
-    return [dx / d, dy / d];
-  };
+// How a shape's track turns at its space k (from 0), on the drawing: from
+// where the line coming in ends, round the space's middle on its outer side,
+// to where the line going out starts.  ``away`` is the way out of the turn;
+// ``sweep`` the way round (1 anticlockwise in the drawing's angles, -1 the
+// other); ``at`` the point a share of the way along the turn; ``arrow`` the
+// arc of the curved arrow beside it, TURN_SPAN centred on ``away``, just
+// outside the bobbins.
+function turnOf(shape, k) {
+  const [cx, cy] = flip(shape.spaces[k]);
   const out = shape.lines.find((line) => line.source === k + 1);
   const into = shape.lines.find((line) => line.target === k + 1);
-  const goes = out ? toward(flip(out.end)) : [0, 0];
-  const comes = into ? toward(flip(into.start)) : [0, 0];
-  let away = [-(goes[0] + comes[0]), -(goes[1] + comes[1])];
-  const d = Math.hypot(...away);
-  away = d ? [away[0] / d, away[1] / d] : [0, -1];
-  let along = [-away[1], away[0]];
-  if ((along[0] * goes[0] + along[1] * goes[1] > 0) !== ((k + 1) % 2 === 1)) along = [-along[0], -along[1]];
-  return { away, along };
+  if (!out || !into) return null;
+  const polar = ([x, y]) => [Math.hypot(x - cx, y - cy), Math.atan2(y - cy, x - cx)];
+  const [r0, from] = polar(flip(into.end));
+  const [r1, to] = polar(flip(out.start));
+  const [, far0] = polar(flip(into.start));
+  const [, far1] = polar(flip(out.end));
+  const away = Math.atan2(-(Math.sin(far0) + Math.sin(far1)), -(Math.cos(far0) + Math.cos(far1)));
+  const turn = (x) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  // Round the outside: the way from the line in to the line out that
+  // passes the way out of the turn.
+  const sweep = turn(away - from) < turn(to - from) ? 1 : -1;
+  const span = sweep > 0 ? turn(to - from) : turn(from - to);
+  const at = (share) => {
+    const t = from + sweep * span * share;
+    const r = r0 + (r1 - r0) * share;
+    return [cx + r * Math.cos(t), cy + r * Math.sin(t)];
+  };
+  const arrow = Math.max(r0, r1) + BEAD + TURN_GAP;
+  return { cx, cy, away: [Math.cos(away), Math.sin(away)], awayAngle: away, sweep, at, arrow };
 }
-
-const outward = (shape, k) => spaceWays(shape, k).away;
 
 // The most strands any space of a shape's sinnet holds, over a round.
 function mostInSpace(shape) {
@@ -517,38 +522,43 @@ function mostInSpace(shape) {
   return most;
 }
 
-// The sinnet made on a shape's drawing: each bobbin a bead in its space,
-// its yarn up to the braid over the shape's middle, and, between two
-// moves, everything on its way, the bobbin moved along its line.  Returns
-// what draws it after so many moves, a fraction of the next one made.
-function beadsOn(shape, drawing, yarns, say) {
+// The sinnet made on a shape's drawing, as a track plan's bobbins go: each
+// waits on its space's turn, the earliest at the end the strands leave by
+// (an odd space's last, an even one's first: sinnetMoved), and a move takes
+// it on round that turn, along its line and round the next space's turn to
+// its place there, the others sliding along their turns to theirs.  Returns
+// what draws it after so many moves, a share of the next one made.
+function beadsOn(shape, drawing, radius, say) {
   const layer = svg("g", { "pointer-events": "none" });
   drawing.append(layer);
   const moves = shape.lines.map((line) => [line.source, line.target]);
   const n = moves.length;
   const total = shape.counts.reduce((a, b) => a + b, 0);
-  const ways = shape.spaces.map((_, k) => spaceWays(shape, k));
-  const middle = shape.spaces
-    .map(flip)
-    .reduce(([x, y], [px, py]) => [x + px / shape.spaces.length, y + py / shape.spaces.length], [0, 0]);
+  const turns = shape.spaces.map((_, k) => turnOf(shape, k));
   const after = (k) => sinnetMoved(shape.counts, Array.from({ length: k }, (_, i) => moves[i % n])).groups;
-  // Where each strand is, once so many moves are made.
+  // How far along its space's turn, from the way in to the way out, the
+  // i-th of so many strands waits.
+  const share = (k, i, many) => {
+    const from = (i + 0.5) / many;
+    return (k + 1) % 2 ? from : 1 - from;
+  };
+  // Where each strand is, once so many moves are made: its space and share.
   const places = (groups) => {
     const at = new Map();
-    groups.forEach((group, k) => {
-      const [cx, cy] = flip(shape.spaces[k]);
-      const { along } = ways[k];
-      group.forEach((strand, i) => {
-        const slide = (i - (group.length - 1) / 2) * BEAD_GAP;
-        at.set(strand, [cx + along[0] * slide, cy + along[1] * slide]);
-      });
-    });
+    groups.forEach((group, k) => group.forEach((strand, i) => at.set(strand, [k, share(k, i, group.length)])));
     return at;
   };
+  const point = ([k, t]) => (turns[k] ? turns[k].at(t) : flip(shape.spaces[k]));
+  // Points along a turn, between two shares of it, for a path to follow.
+  const round = (k, t0, t1) => {
+    if (!turns[k]) return [flip(shape.spaces[k])];
+    const steps = Math.max(1, Math.ceil(Math.abs(t1 - t0) * TURN_STEPS));
+    return Array.from({ length: steps + 1 }, (_, i) => turns[k].at(t0 + ((t1 - t0) * i) / steps));
+  };
   // A point a share of the way along a path of points.
-  const along = (path, share) => {
+  const along = (path, part) => {
     const lengths = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
-    let left = share * lengths.reduce((a, b) => a + b, 0);
+    let left = part * lengths.reduce((a, b) => a + b, 0);
     for (const [i, length] of lengths.entries()) {
       if (left <= length && length > 0) {
         const t = left / length;
@@ -561,37 +571,36 @@ function beadsOn(shape, drawing, yarns, say) {
   return (shown) => {
     if (!n) return;
     const k = Math.floor(shown);
-    const share = shown - k;
+    const part = shown - k;
     const now = after(k);
     const from = places(now);
-    const to = share > 0 ? places(after(k + 1)) : from;
-    const [source, target] = moves[k % n];
+    const to = part > 0 ? places(after(k + 1)) : from;
+    const [source] = moves[k % n];
     const leaving = now[source - 1];
-    const mover = share > 0 && leaving.length ? (source % 2 ? leaving[leaving.length - 1] : leaving[0]) : null;
+    const mover = part > 0 && leaving.length ? (source % 2 ? leaving[leaving.length - 1] : leaving[0]) : null;
     const line = shape.lines[k % n];
     layer.replaceChildren();
-    yarns.replaceChildren();
     for (let strand = 0; strand < total; strand++) {
       const [p, q] = [from.get(strand), to.get(strand)];
       if (!p || !q) continue;
-      const at =
-        strand === mover
-          ? along([p, flip(line.start), flip(line.end), q], share)
-          : [p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share];
-      const color = hue(strand, total);
-      yarns.append(
-        svg("line", {
-          x1: at[0],
-          y1: at[1],
-          x2: middle[0],
-          y2: middle[1],
-          stroke: color,
-          "stroke-width": YARN_WIDTH,
-          "stroke-opacity": YARN_OPACITY,
-        }),
-      );
+      let at;
+      if (strand === mover) {
+        // On round its turn, along its line, round the next turn to its place.
+        const path = [...round(p[0], p[1], 1), flip(line.start), flip(line.end), ...round(q[0], 0, q[1])];
+        at = along(path, part);
+      } else {
+        // Along its own turn, to where it now waits.
+        at = point([p[0], p[1] + (q[1] - p[1]) * part]);
+      }
       layer.append(
-        svg("circle", { cx: at[0], cy: at[1], r: BEAD, fill: color, stroke: "currentColor", "stroke-width": RIM_WIDTH / 2 }),
+        svg("circle", {
+          cx: at[0],
+          cy: at[1],
+          r: BEAD,
+          fill: hue(strand, total),
+          stroke: "currentColor",
+          "stroke-width": RIM_WIDTH / 2,
+        }),
       );
     }
     const done = Math.round(shown);
@@ -759,10 +768,6 @@ export function attachShape(holder) {
         }),
       );
     }
-    // At each space, the far ends of the line coming in and of the line
-    // going out: the ways the track comes from and goes on to.
-    const arrives = {};
-    const leaves = {};
     const turning = {};
     const segments = shape.lines.map((line) => [flip(line.start), flip(line.end)]);
     // What an arrow along a line keeps clear of: where lines cross, the
@@ -780,8 +785,6 @@ export function attachShape(holder) {
     for (const [i, line] of shape.lines.entries()) {
       const color = hue(line.track - 1, shape.tracks);
       const [a, b] = segments[i];
-      leaves[line.source] = b;
-      arrives[line.target] = a;
       turning[line.source] = color;
       const group = svg("g", clicking === "tracks" ? { cursor: "pointer" } : { "pointer-events": "none" });
       const title = svg("title");
@@ -817,9 +820,6 @@ export function attachShape(holder) {
       if (clicking === "tracks") group.addEventListener("click", () => toggle(line.track));
       drawing.append(group);
     }
-    // The yarns, under the spaces, from each bobbin up to the braid.
-    const yarns = svg("g", { "pointer-events": "none" });
-    drawing.append(yarns);
     shape.spaces.forEach((point, k) => {
       const [x, y] = flip(point);
       const strands = shape.counts[k];
@@ -830,8 +830,9 @@ export function attachShape(holder) {
       // Unseen, it takes a click.
       group.append(title, svg("circle", { cx: x, cy: y, r: radius, fill: "transparent" }));
       // Outside the figure, beyond the space's turn and its arrow.
-      const out = outward(shape, k);
-      const shift = radius + TURN_GAP + NUMBER_OUT;
+      const way = turnOf(shape, k);
+      const out = way?.away ?? [0, 1];
+      const shift = (way ? way.arrow : radius) + NUMBER_OUT;
       const number = svg("text", {
         x: x + out[0] * shift,
         y: y + out[1] * shift,
@@ -849,27 +850,31 @@ export function attachShape(holder) {
     // Claudia Wollny's book draws it: a curved arrow round the space,
     // outside the turn, from the line coming in to the line going out.
     shape.spaces.forEach((point, k) => {
-      const [into, out] = [arrives[k + 1], leaves[k + 1]];
-      if (!into || !out) return;
-      const [cx, cy] = flip(point);
-      const r = radius + TURN_GAP;
-      const angle = ([x, y]) => Math.atan2(y - cy, x - cx);
-      const [from, to] = [angle(into), angle(out)];
-      // Outside the turn: away from where the two lines go.
-      const away = Math.atan2(
-        -(Math.sin(from) + Math.sin(to)),
-        -(Math.cos(from) + Math.cos(to)),
+      const way = turnOf(shape, k);
+      if (!way) return;
+      const color = turning[k + 1];
+      // The turn itself, part of the track, in its colour: the bobbins wait
+      // on it.
+      const steps = Array.from({ length: TURN_STEPS + 1 }, (_, i) => way.at(i / TURN_STEPS));
+      drawing.append(
+        svg("polyline", {
+          points: steps.map((p) => p.join(",")).join(" "),
+          fill: "none",
+          stroke: color,
+          "stroke-width": LINE_WIDTH,
+          "pointer-events": "none",
+        }),
       );
-      const turn = (x) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      const sweep = turn(away - from) < turn(to - from) ? 1 : -1;
-      const [start, end] = [away - (sweep * TURN_SPAN) / 2, away + (sweep * TURN_SPAN) / 2];
+      const { cx, cy, sweep } = way;
+      const r = way.arrow;
+      const start = way.awayAngle - (sweep * TURN_SPAN) / 2;
+      const end = start + sweep * TURN_SPAN;
       const at = (t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)];
       // The arc stops where the head starts, the head on round to its tip.
       const tail = end - (sweep * TURN_HEAD) / r;
       const [p0, p1, tip] = [at(start), at(tail), at(end)];
       const [tx, ty] = [-Math.sin(tail) * sweep, Math.cos(tail) * sweep];
       const wide = [-ty * TURN_HEAD * TURN_HEAD_WIDTH, tx * TURN_HEAD * TURN_HEAD_WIDTH];
-      const color = turning[k + 1];
       const group = svg("g", { "pointer-events": "none", "fill-opacity": TURN_OPACITY, "stroke-opacity": TURN_OPACITY });
       group.append(
         svg("path", {
@@ -888,7 +893,7 @@ export function attachShape(holder) {
       );
       drawing.append(group);
     });
-    beads = beadsOn(shape, drawing, yarns, (text) => (reading.textContent = text));
+    beads = beadsOn(shape, drawing, radius, (text) => (reading.textContent = text));
     beads(shownAt);
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
   }
