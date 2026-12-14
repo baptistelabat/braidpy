@@ -390,12 +390,29 @@ The studio has a form and a 3D view.
   and found among the others by topology: the book's triangles, flat oblong, squares on a corner and #3078, a
   hexagon, a square, #3078 larger and longer, an L, a U and hollow squares. The shape is its grid's cells,
   squares or triangles, and is drawn once made: its cells, its lines,
-  coloured by track, each with an arrow the way its move goes, and its
-  spaces, numbered, larger with more strands. As the list above the
-  drawing says, clicking a track makes its moves the other way round;
-  clicking a space gives it a strand more from the start, shift-clicking
-  takes one off; clicking a cell adds it to the shape, or takes it off, the
-  cells then listed in **Cells**, the shape's own. **At each corner** adds
+  coloured by track, each with an arrow the way its strands go, put clear
+  of the others, and its spaces, numbered outside the figure, each with a curved arrow round
+  it in its track's colour, the way the track turns there, as the cover of
+  Claudia Wollny's book draws a track plan. Each track turns round the
+  outside of each of its spaces, a loop, and each bobbin waits on its
+  space's turn; the buttons under the drawing make the moves a step at a
+  time, or play them round after round, each bobbin going smoothly along
+  its track. As a horn gear machine's core
+  is offered, an empty bobbin, dashed and of no colour, just outside each space's
+  turn gives it a strand more from the start, and clicking a bobbin takes
+  it off, the braid then your own: one of the shape's own taken off is
+  written in **Strands more or less in spaces** as the space with a minus
+  (`-3`), and a move from a space left empty makes nothing. Clicking a
+  space's curved arrow turns its track the other way. Clicking cells marks
+  them, in the shape to take off and beside it, drawn thin, to add;
+  **Change the shape** then makes the braid once for them all, the cells
+  listed in **Cells**, the shape's own. A cell that can't change alone,
+  darker in the shape or dashed beside it, the cells then meeting at a
+  point only, changes with another marked with it: the middle of a
+  triangle, its cells pointing down, comes out with a cell beside each.
+  Cells braidpy can't make a shape of are left as they were, still
+  marked. The **?** by the
+  drawing's title, **Track plan**, lists all a click does. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

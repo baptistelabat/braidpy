@@ -307,6 +307,21 @@ def test_a_shape_s_track_turned_round_and_strands_added():
     assert more["ashley_shape"]["counts"][0] == turned["counts"][0] + 2
 
 
+def test_a_shape_s_own_strands_taken_off():
+    """A space named with a minus holds a strand less: one of the shape's
+    own taken off, down to none, the moves from it then making nothing."""
+    spec = {"source": "shape", "cycles": 1, "iterations": 0}
+    plain = build(spec)
+    less = build({**spec, "extra": "-3"})
+    assert less["ashley_shape"]["counts"][2] == plain["ashley_shape"]["counts"][2] - 1
+    assert len(less["strands"]) == len(plain["strands"]) - 1
+    # A strand given and one taken off the same space leave it as it was.
+    assert (
+        build({**spec, "extra": "2 -2"})["ashley_shape"]["counts"]
+        == plain["ashley_shape"]["counts"]
+    )
+
+
 @pytest.mark.parametrize(
     "spec, message",
     [
@@ -316,6 +331,7 @@ def test_a_shape_s_track_turned_round_and_strands_added():
         ({"grid": "hexagonal"}, "No grid"),
         ({"turned": "9"}, "No track"),
         ({"extra": "99"}, "numbered 1 to"),
+        ({"extra": "-3 -3 -3"}, "no strand left"),
     ],
 )
 def test_a_sinnet_from_a_shape_is_checked(spec, message):
@@ -356,6 +372,33 @@ def test_a_shape_s_cells_are_its_own():
     assert sum(c["in"] for c in drawn["cells"]) == 3
     assert "1,1" in [c["name"] for c in drawn["cells"] if not c["in"]]
     assert len(drawn["outline"]) == 6
+
+
+def test_a_shape_s_cell_is_clickable_only_if_the_shape_stays_one():
+    """A cell a click would take off, or add, leaving cells that meet at a
+    point only is not offered: in a triangle, its middle cells pointing
+    down; each other cell is, and toggling it makes a shape."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    cells = shape_drawing(spec)["cells"]
+    taken = [c["name"] for c in cells if c["in"]]
+    assert sorted(c["name"] for c in cells if not c["clickable"]) == [
+        "0,0v",
+        "0,1v",
+        "1,0v",
+    ]
+    for cell in cells:
+        now = (
+            [n for n in taken if n != cell["name"]]
+            if cell["in"]
+            else [*taken, cell["name"]]
+        )
+        if cell["clickable"]:
+            shape_drawing({**spec, "cells": " ".join(now)})
+        else:
+            with pytest.raises(ValueError, match="point only"):
+                shape_drawing({**spec, "cells": " ".join(now)})
 
 
 def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
