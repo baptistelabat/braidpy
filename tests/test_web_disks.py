@@ -307,6 +307,21 @@ def test_a_shape_s_track_turned_round_and_strands_added():
     assert more["ashley_shape"]["counts"][0] == turned["counts"][0] + 2
 
 
+def test_a_shape_s_own_strands_taken_off():
+    """A space named with a minus holds a strand less: one of the shape's
+    own taken off, down to none, the moves from it then making nothing."""
+    spec = {"source": "shape", "cycles": 1, "iterations": 0}
+    plain = build(spec)
+    less = build({**spec, "extra": "-3"})
+    assert less["ashley_shape"]["counts"][2] == plain["ashley_shape"]["counts"][2] - 1
+    assert len(less["strands"]) == len(plain["strands"]) - 1
+    # A strand given and one taken off the same space leave it as it was.
+    assert (
+        build({**spec, "extra": "2 -2"})["ashley_shape"]["counts"]
+        == plain["ashley_shape"]["counts"]
+    )
+
+
 @pytest.mark.parametrize(
     "spec, message",
     [
@@ -316,6 +331,7 @@ def test_a_shape_s_track_turned_round_and_strands_added():
         ({"grid": "hexagonal"}, "No grid"),
         ({"turned": "9"}, "No track"),
         ({"extra": "99"}, "numbered 1 to"),
+        ({"extra": "-3 -3 -3"}, "no strand left"),
     ],
 )
 def test_a_sinnet_from_a_shape_is_checked(spec, message):

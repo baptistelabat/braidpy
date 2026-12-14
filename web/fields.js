@@ -213,9 +213,9 @@ const FIELDS = {
     },
     {
       name: "extra",
-      label: "A strand more in spaces",
+      label: "Strands more or less in spaces",
       kind: "text",
-      hint: "Each space named holds a strand more from the start, twice named two.",
+      hint: "Each space named holds a strand more from the start, twice named two; named with a minus, as -3, a strand less.",
     },
     {
       name: "size",
