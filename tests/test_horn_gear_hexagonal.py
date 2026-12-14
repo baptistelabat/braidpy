@@ -10,6 +10,7 @@ import math
 import pytest
 
 from braidpy import Braid
+from braidpy.catalogs.machines import HEXAGONAL
 from braidpy.horn_gear.hexagonal import (
     HexagonalMachine,
     hexagonal_grid,
@@ -20,7 +21,6 @@ from braidpy.horn_gear.jacquard import JacquardProgramError
 from braidpy.horn_gear.layout import gear_radii
 from braidpy.horn_gear.simulation import simulate
 from braidpy.horn_gear.word import flat_word
-from braidpy.machine_catalog import HEXAGONAL
 from braidpy.making.hexagonal import (
     DIRECTIONS,
     HEX_SLOTS,
@@ -276,8 +276,8 @@ def test_the_rectangular_braids_routed_make_their_pattern(name):
     one ring of carriers: routed on 19 and on 37 gears, the machine makes
     their pattern, as the ways of making a braid check it."""
     from braidpy import Braid
-    from braidpy.braid_catalog import CATALOG
     from braidpy.braid_pattern import alike
+    from braidpy.catalogs.braids import CATALOG
     from braidpy.horn_gear import hexagonal_routed
     from braidpy.horn_gear.simulation import simulate
     from braidpy.horn_gear.word import flat_word

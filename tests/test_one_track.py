@@ -8,7 +8,7 @@ import pytest
 
 from braidpy import parametric_braid
 from braidpy.braid import Braid
-from braidpy.braid_catalog import catalog_braids
+from braidpy.catalogs.braids import catalog_braids
 from braidpy.one_track import (
     Track,
     _joined,

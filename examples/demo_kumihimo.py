@@ -3,8 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from braidpy import Braid
-from braidpy.braid_catalog import square4
 from braidpy.braidword import braidword_alpha_to_numeric
+from braidpy.catalogs.braids import square4
 from braidpy.handles_reduction import dehornoy_reduce_core
 
 # We started from a kuhimino like braid

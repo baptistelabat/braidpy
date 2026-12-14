@@ -70,7 +70,7 @@ class Word:
     laid = Text("laid", "ring")
     lays = ("ring", "line")
     # What the page starts from; the words it offers are
-    # braidpy.braid_catalog.word_examples().
+    # braidpy.catalogs.braids.word_examples().
     starts: ClassVar[dict[str, Default]] = {"word": "1 -2", "n_strands": 3, "repeat": 6}
 
 

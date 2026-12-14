@@ -8,10 +8,10 @@ import pytest
 
 from braidpy.annulus_braid import solid_word
 from braidpy.braid import Braid
+from braidpy.catalogs.machines import CATALOG
 from braidpy.horn_gear import BraidingMachine
 from braidpy.horn_gear.described import graph_of, machine_from_graph
 from braidpy.horn_gear.word import annular_word, flat_word
-from braidpy.machine_catalog import CATALOG
 from braidpy.similarity import fingerprint, same_fingerprint
 
 # Every machine of the catalog but the lace machines, whose gears a card

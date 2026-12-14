@@ -113,12 +113,12 @@ Whether braids are alike, and the braids braidpy knows.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.catalog
+.. automodule:: braidpy.catalogs.entry
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.braid_catalog
+.. automodule:: braidpy.catalogs.braids
    :members:
    :undoc-members:
    :show-inheritance:
@@ -139,7 +139,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.mobidai_catalog
+.. automodule:: braidpy.catalogs.mobidai
    :members:
    :undoc-members:
    :show-inheritance:
@@ -154,7 +154,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.solid_sinnets_catalog
+.. automodule:: braidpy.catalogs.solid_sinnets
    :members:
    :undoc-members:
    :show-inheritance:
@@ -238,7 +238,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.machine_catalog
+.. automodule:: braidpy.catalogs.machines
    :members:
    :undoc-members:
    :show-inheritance:

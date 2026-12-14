@@ -42,11 +42,11 @@ in the pages and the build, the files both sides change most.
    sinnets the studio offers come from braidpy's catalogues
    (`machine_catalog`, `mobidai_catalog`, `solid_sinnets_catalog`), each
    extended with what installed packages add to it
-   ({func}`~braidpy.catalog.extended`): a package of the site's own names,
+   ({func}`~braidpy.catalogs.entry.extended`): a package of the site's own names,
    by [entry points](https://packaging.python.org/en/latest/specifications/entry-points/)
    in the group `braidpy.catalogs` (`braidpy.catalogues`, its name before,
    still read for now, with a warning), a dict of
-   {class}`~braidpy.catalog.Entry` to add to a catalogue, by its module
+   {class}`~braidpy.catalogs.entry.Entry` to add to a catalogue, by its module
    name. The profile's `packages` name the site's packages, and the build
    runs braidpy with them, so that the page, the braids made with the site
    and the catalogue of braids by topology all have their braids, and puts
@@ -118,7 +118,7 @@ machine_catalog = "designer_braids:MACHINES"
 
 ```python
 # designer_braids/__init__.py
-from braidpy.catalog import Entry
+from braidpy.catalogs.entry import Entry
 from braidpy.horn_gear.described import machine_from_graph
 
 MACHINES = {
@@ -128,10 +128,10 @@ MACHINES = {
 
 with `packages = ["designer"]` in the profile. A lace machine is added the
 same way, under the name `lace_machines`, as a dict of `Entry` making a
-`braidpy.machine_catalog.LaceRing`: its gears, its card (a card typed as
+`braidpy.catalogs.machines.LaceRing`: its gears, its card (a card typed as
 Braid Studio takes it is read by `braidpy.making.lace.read_card`) and the
 notches threaded. A hexagonal machine likewise, under the name
-`hexagonal_machines`, making a `braidpy.machine_catalog.HexagonalPlan`: its
+`hexagonal_machines`, making a `braidpy.catalogs.machines.HexagonalPlan`: its
 radius, its programme a line a step
 ({mod}`braidpy.horn_gear.hexagonal`), whether it has switches (two-slot rotors),
 and the notches threaded. Its machines are listed after

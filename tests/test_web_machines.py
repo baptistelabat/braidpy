@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from braidpy.machine_catalog import CATALOG as MACHINES
+from braidpy.catalogs.machines import CATALOG as MACHINES
 from braidpy.web import build
 
 

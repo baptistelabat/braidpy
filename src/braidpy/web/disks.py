@@ -54,13 +54,13 @@ if TYPE_CHECKING:
 
 
 def _sinnets():
-    from braidpy.solid_sinnets_catalog import CATALOG
+    from braidpy.catalogs.solid_sinnets import CATALOG
 
     return CATALOG
 
 
 def _mobidais():
-    from braidpy.mobidai_catalog import CATALOG
+    from braidpy.catalogs.mobidai import CATALOG
 
     return CATALOG
 
@@ -218,7 +218,7 @@ def _from_kumihimo(spec: Spec) -> Result:
 
 
 def _from_mobidai(spec: Spec) -> Result:
-    from braidpy.mobidai_catalog import CatalogedMobidai
+    from braidpy.catalogs.mobidai import CatalogedMobidai
     from braidpy.take_off import mobidai_steps, mobidai_trajectories
 
     mobidais = _mobidais()
@@ -690,9 +690,9 @@ def _shape_entry() -> Source:
 
 def _shape_examples() -> list[Example]:
     """The braids a sinnet from a shape offers: the book's that a shape
-    draws (:data:`braidpy.solid_sinnets_catalog.DRAWN`), named as the
+    draws (:data:`braidpy.catalogs.solid_sinnets.DRAWN`), named as the
     catalogue names them, then braidpy's own (``Shape.examples``)."""
-    from braidpy.solid_sinnets_catalog import DRAWN
+    from braidpy.catalogs.solid_sinnets import DRAWN
 
     sinnets = _sinnets()
     book: dict[tuple, Example] = {}

@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from braidpy.carried import CLEAR, RADIUS, braid_by_carriers, carriers_job, figure
-from braidpy.machine_catalog import CATALOG
+from braidpy.catalogs.machines import CATALOG
 
 # Steps of the flat plait, enough for its first crossings to be taken off.
 STEPS = 8

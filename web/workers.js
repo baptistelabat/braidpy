@@ -304,7 +304,7 @@ async function premade(spec) {
   const laid = await fetched(entry.file);
   return laid ? { laid } : null;
 }
-window.braidpy.catalog.then(offer);
+window.braidpy.catalogs.entry.then(offer);
 
 // What braidpy said while the page loaded, then the rest as it comes.
 worker.onmessage = fromBraidpy;

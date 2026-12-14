@@ -181,7 +181,7 @@ space.
 
 ```python
 from braidpy.disk_animation import animate_sinnet
-from braidpy.solid_sinnets_catalog import abok_3042
+from braidpy.catalogs.solid_sinnets import abok_3042
 
 abok_3042.braid()  # the braid word one cycle makes
 abok_3042.to_mobidai()  # the same, as a kumihimo disk pattern

@@ -9,7 +9,7 @@ import time
 import pytest
 
 from braidpy import Braid
-from braidpy.braid_catalog import similar
+from braidpy.catalogs.braids import similar
 from braidpy.similarity import distance, fingerprint, same_fingerprint
 
 PLAIT = [1, -2]
@@ -144,17 +144,18 @@ def test_two_long_words_of_one_braid_have_one_fingerprint():
 
 def test_looking_among_the_catalog_moved_to_it_and_still_answers():
     """similar and catalog_braids are the catalogue's, in
-    braidpy.braid_catalog: asked of braidpy.similarity, they answer for a
+    braidpy.catalogs.braids: asked of braidpy.similarity, they answer for a
     release, warning."""
-    import braidpy.braid_catalog
+    import braidpy.catalogs.braids
     import braidpy.similarity
 
     for name in ("similar", "catalog_braids"):
-        with pytest.warns(DeprecationWarning, match=f"braidpy.braid_catalog.{name}"):
+        with pytest.warns(DeprecationWarning, match=f"braidpy.catalogs.braids.{name}"):
             assert getattr(braidpy.similarity, name) is getattr(
-                braidpy.braid_catalog, name
+                braidpy.catalogs.braids, name
             )
     with pytest.warns(DeprecationWarning):
         assert (
-            braidpy.similarity.catalogue_braids is braidpy.braid_catalog.catalog_braids
+            braidpy.similarity.catalogue_braids
+            is braidpy.catalogs.braids.catalog_braids
         )

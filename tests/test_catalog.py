@@ -8,13 +8,13 @@ import importlib
 
 import pytest
 
-from braidpy.catalog import Entry
+from braidpy.catalogs.entry import Entry
 
 CATALOGS = {
-    "braidpy.braid_catalog": "braidpy.braid.Braid",
-    "braidpy.mobidai_catalog": "braidpy.mobidai_catalog.CatalogedMobidai",
-    "braidpy.solid_sinnets_catalog": "braidpy.ashley_solid_sinnet.AshleySolidSinnet",
-    "braidpy.machine_catalog": "braidpy.horn_gear.model.BraidingMachine",
+    "braidpy.catalogs.braids": "braidpy.braid.Braid",
+    "braidpy.catalogs.mobidai": "braidpy.catalogs.mobidai.CatalogedMobidai",
+    "braidpy.catalogs.solid_sinnets": "braidpy.ashley_solid_sinnet.AshleySolidSinnet",
+    "braidpy.catalogs.machines": "braidpy.horn_gear.model.BraidingMachine",
 }
 
 
@@ -42,7 +42,7 @@ def test_a_catalog_names_titles_and_makes_each_braid(module, kind, monkeypatch):
 
 
 def test_the_mobidai_braid_keeps_its_old_name():
-    from braidpy.mobidai_catalog import CataloguedBraid, CataloguedMobidai
+    from braidpy.catalogs.mobidai import CataloguedBraid, CataloguedMobidai
 
     assert CataloguedBraid is CataloguedMobidai
 
@@ -53,7 +53,7 @@ def test_a_package_under_the_group_s_old_name_is_read_and_warned_of(monkeypatch)
     same, with a warning to use braidpy.catalogs."""
     import importlib.metadata
 
-    from braidpy.catalog import GROUP, OLD_GROUP, Entry, extended
+    from braidpy.catalogs.entry import GROUP, OLD_GROUP, Entry, extended
 
     added = {"theirs": Entry("Their braid", lambda: None)}
 
@@ -71,3 +71,21 @@ def test_a_package_under_the_group_s_old_name_is_read_and_warned_of(monkeypatch)
     with pytest.warns(DeprecationWarning, match=GROUP):
         merged = extended("machine_catalog", {"ours": Entry("Our braid", lambda: None)})
     assert list(merged) == ["ours", "theirs"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("braidpy.catalog", "braidpy.catalogs.entry"),
+        ("braidpy.braid_catalog", "braidpy.catalogs.braids"),
+        ("braidpy.machine_catalog", "braidpy.catalogs.machines"),
+        ("braidpy.mobidai_catalog", "braidpy.catalogs.mobidai"),
+        ("braidpy.solid_sinnets_catalog", "braidpy.catalogs.solid_sinnets"),
+    ],
+)
+def test_a_catalog_s_old_path_still_answers_with_a_warning(old, new):
+    old_module = importlib.import_module(old)
+    name = "Entry" if new.endswith("entry") else "CATALOG"
+    with pytest.warns(DeprecationWarning, match=new):
+        moved = getattr(old_module, name)
+    assert moved is getattr(importlib.import_module(new), name)

@@ -10,6 +10,7 @@ import math
 import numpy as np
 import pytest
 
+from braidpy.catalogs.machines import CATALOG as MACHINES
 from braidpy.horn_gear.examples import (
     diamond_braid,
     flat_braid_3,
@@ -59,7 +60,6 @@ from braidpy.horn_gear.tracks import (
     walk,
 )
 from braidpy.horn_gear.visualization import animate, visualize_machine
-from braidpy.machine_catalog import CATALOG as MACHINES
 
 # ── Model ─────────────────────────────────────────────────────────────────────
 
