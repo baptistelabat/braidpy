@@ -240,8 +240,8 @@ mistake before:</p>
 applications (Studio, MCP), catalogs, visualization, manufacturing,
 geometry, core, foundation; the modules of each are listed in
 <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">[tool.importlinter]</span></code>, and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">layers</span></code> checks them.
-A new module goes in its area’s list; an import going up is mended, not
-added to <code class="docutils literal notranslate"><span class="pre">ignore_imports</span></code>.</p></li>
+A new module goes in its area’s list; an import going up is mended, never
+let through.</p></li>
 <li><p><strong>One implementation.</strong> Do not copy code between modules, nor between
 Python and JavaScript. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">duplicates</span></code> checks both and runs in CI.</p></li>
 <li><p><strong>JavaScript only where the browser needs speed.</strong> When a Python algorithm
