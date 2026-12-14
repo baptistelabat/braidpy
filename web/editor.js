@@ -447,12 +447,13 @@ const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
 const CELL_OPACITY = 0.12;
-// A space's number's size, in spacings; its − and + as far either side
-// of it, each a button of so much radius, faint when it does nothing.
+// A space's number's size, in spacings.  Its − and + are by its bobbins,
+// not its number, which they would seem to count: at either end of its
+// turn's curved arrow, so far on round (radians), each a bobbin's size,
+// + an empty bobbin to fill, − only where a strand given can be taken off.
 const NUMBER_SIZE = 0.32;
-const PLUS_GAP = 0.34;
-const PLUS_RADIUS = 0.13;
-const PLUS_FAINT = 0.3;
+const PLUS_BEYOND = 0.45;
+const PLUS_SIGN = 0.22;
 // How far the rim must lean sideways, as a share, for − and + to stand left
 // and right of a number rather than below and above it.
 const SIDEWAYS = 0.5;
@@ -841,26 +842,32 @@ export function attachShape(holder) {
       number.textContent = String(k + 1);
       group.append(number);
       drawing.append(group);
-      // Its − and +, either side of its number, along the rim: − only takes
-      // off a strand given here, the shape's own staying.
+      // Its − and +, by its bobbins, at either end of its turn's arrow: −
+      // only takes off a strand given here, the shape's own staying.
       const given = listed(extra).includes(k + 1);
-      // − to the left of the number, or below it where the rim runs up and
-      // down, + the other side: the same way round at every space.
+      // − to the left, or below where the rim runs up and down, + the other
+      // side: the same way round at every space.
       let along = [-out[1], out[0]];
       if (Math.abs(along[0]) > SIDEWAYS ? along[0] < 0 : along[1] > 0) along = [-along[0], -along[1]];
       for (const [sign, text, more] of [
         [-1, "−", false],
         [1, "+", true],
       ]) {
-        const [bx, by] = [nx + along[0] * PLUS_GAP * sign, ny + along[1] * PLUS_GAP * sign];
-        const works = more || given;
-        const plus = svg("g", works ? { cursor: "pointer" } : { "pointer-events": "none", opacity: PLUS_FAINT });
+        // The end of the arrow on the side − or + goes, as along says.
+        const r = way ? way.arrow : radius + TURN_GAP;
+        const base = Math.atan2(out[1], out[0]);
+        const side = Math.sign(along[0] * -out[1] + along[1] * out[0]) || 1;
+        const turnBy = side * sign * (TURN_SPAN / 2 + PLUS_BEYOND);
+        const [bx, by] = [x + r * Math.cos(base + turnBy), y + r * Math.sin(base + turnBy)];
+        // − only where there is a strand given to take off.
+        if (!more && !given) continue;
+        const plus = svg("g", { cursor: "pointer" });
         const tip = svg("title");
         tip.textContent = more ? `A strand more in space ${k + 1}` : `A strand less in space ${k + 1}`;
         const label = svg("text", {
           x: bx,
           y: by,
-          "font-size": NUMBER_SIZE,
+          "font-size": PLUS_SIGN,
           "text-anchor": "middle",
           "dominant-baseline": "central",
           fill: "currentColor",
@@ -871,14 +878,15 @@ export function attachShape(holder) {
           svg("circle", {
             cx: bx,
             cy: by,
-            r: PLUS_RADIUS,
+            r: BEAD,
             style: "fill: var(--panel)",
             stroke: "currentColor",
             "stroke-width": RIM_WIDTH / 2,
+            "stroke-dasharray": more ? `${RIM_WIDTH} ${RIM_WIDTH}` : "",
           }),
           label,
         );
-        if (works) plus.addEventListener("click", () => give(k + 1, more));
+        plus.addEventListener("click", () => give(k + 1, more));
         drawing.append(plus);
       }
     });
