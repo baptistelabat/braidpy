@@ -113,7 +113,8 @@ for reading the code — which of them is exact and which is a search.</p>
 <p><span class="caption-text">A rope of three strands in Braid Studio: three helices, no crossing. <a class="studio-link reference external" href="../../studio-beta/make.html#source=word&amp;word=1+2&amp;n_strands=3&amp;repeat=6">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>Everything here lives in <a class="reference internal" href="reference.html#module-braidpy.annulus_braid" title="braidpy.annulus_braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.annulus_braid</span></code></a>.</p>
+<p>The shapes here live in <a class="reference internal" href="reference.html#module-braidpy.tubes" title="braidpy.tubes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.tubes</span></code></a>, the ring’s moves in
+<a class="reference internal" href="reference.html#module-braidpy.annulus_braid" title="braidpy.annulus_braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.annulus_braid</span></code></a>.</p>
 <section id="a-rope-has-no-crossings">
 <h2>A rope has no crossings<a class="headerlink" href="#a-rope-has-no-crossings" title="Link to this heading"></a></h2>
 <p>On a ring of slots there are two kinds of move. A <strong>crossing</strong> puts two
@@ -162,7 +163,7 @@ the other. Call that <span class="math notranslate nohighlight">\(w\)</span>. Th
 <p>The first term is the chord across the circle between two points whose angles
 differ by <span class="math notranslate nohighlight">\(2\pi w/\lambda\)</span>; the second is what remains of the axial offset
 after sliding by <span class="math notranslate nohighlight">\(w\)</span>. Their clearance is this minimised over <span class="math notranslate nohighlight">\(w\)</span> — one
-variable, no surface to search. <a class="reference internal" href="reference.html#braidpy.annulus_braid.helix_clearance" title="braidpy.annulus_braid.helix_clearance"><code class="xref py py-func docutils literal notranslate"><span class="pre">helix_clearance()</span></code></a>
+variable, no surface to search. <a class="reference internal" href="reference.html#braidpy.tubes.helix_clearance" title="braidpy.tubes.helix_clearance"><code class="xref py py-func docutils literal notranslate"><span class="pre">helix_clearance()</span></code></a>
 scans it and then refines by golden section.</p>
 <p><img alt="D(w) for a three-strand rope" src="_images/rope_clearance.svg" /></p>
 <p>Two points on that curve have names, and the figure’s point is that <strong>neither
@@ -177,15 +178,15 @@ of them is the answer</strong>:</p>
 <tbody>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(w = k\lambda/n\)</span></p></td>
 <td><p>the chord between neighbours at equal height</p></td>
-<td><p><a class="reference internal" href="reference.html#braidpy.annulus_braid.packing_radius" title="braidpy.annulus_braid.packing_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">packing_radius()</span></code></a></p></td>
+<td><p><a class="reference internal" href="reference.html#braidpy.tubes.packing_radius" title="braidpy.tubes.packing_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">packing_radius()</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(w = 0\)</span></p></td>
 <td><p>the pure axial offset <span class="math notranslate nohighlight">\(\lambda/n\)</span></p></td>
-<td><p><a class="reference internal" href="reference.html#braidpy.annulus_braid.minimum_lay" title="braidpy.annulus_braid.minimum_lay"><code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_lay()</span></code></a></p></td>
+<td><p><a class="reference internal" href="reference.html#braidpy.tubes.minimum_lay" title="braidpy.tubes.minimum_lay"><code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_lay()</span></code></a></p></td>
 </tr>
 <tr class="row-even"><td><p>in between</p></td>
 <td><p>the actual nearest approach</p></td>
-<td><p><a class="reference internal" href="reference.html#braidpy.annulus_braid.lay_radius" title="braidpy.annulus_braid.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a></p></td>
+<td><p><a class="reference internal" href="reference.html#braidpy.tubes.lay_radius" title="braidpy.tubes.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -194,7 +195,7 @@ the neighbour’s <em>other</em> turn.</p>
 </section>
 <section id="the-two-bounds">
 <h2>The two bounds<a class="headerlink" href="#the-two-bounds" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="reference.html#braidpy.annulus_braid.packing_radius" title="braidpy.annulus_braid.packing_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">packing_radius()</span></code></a> is the familiar
+<p><a class="reference internal" href="reference.html#braidpy.tubes.packing_radius" title="braidpy.tubes.packing_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">packing_radius()</span></code></a> is the familiar
 cross-section answer, <span class="math notranslate nohighlight">\(R = d / (2\sin(\pi/n))\)</span>: evenly spaced round a circle,
 neighbours touch when the chord between them is one diameter. It is exact —
 for strands that run straight. Give the rope any lay at all and the strands
@@ -202,7 +203,7 @@ come closer than it says, because winding brings a strand nearer to its
 neighbour’s other turns. At the tightest lay they can be made at,
 three strands at the packing radius clear 0.76 of a diameter, and the
 shortfall barely eases with more strands — 0.71 at twelve.</p>
-<p><a class="reference internal" href="reference.html#braidpy.annulus_braid.minimum_lay" title="braidpy.annulus_braid.minimum_lay"><code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_lay()</span></code></a> is the other bound,</p>
+<p><a class="reference internal" href="reference.html#braidpy.tubes.minimum_lay" title="braidpy.tubes.minimum_lay"><code class="xref py py-func docutils literal notranslate"><span class="pre">minimum_lay()</span></code></a> is the other bound,</p>
 <div class="math notranslate nohighlight">
 \[\lambda \ge n\,d\]</div>
 <p>and it follows directly from the repeat. Take a point on one strand and the
@@ -218,14 +219,14 @@ that it is cheap and exact.</p>
 </section>
 <section id="where-the-rope-settles">
 <h2>Where the rope settles<a class="headerlink" href="#where-the-rope-settles" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="reference.html#braidpy.annulus_braid.lay_radius" title="braidpy.annulus_braid.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> puts the two together. The
+<p><a class="reference internal" href="reference.html#braidpy.tubes.lay_radius" title="braidpy.tubes.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> puts the two together. The
 clearance rises with the radius, so bisection finds where it equals a
 diameter, bracketed below by the packing radius.</p>
 <p><img alt="Settling radius against lay length" src="_images/rope_settling_radius.svg" /></p>
 <p>The curve is the whole story: at a long lay the rope approaches the packing
 radius from above, and as the lay tightens towards <span class="math notranslate nohighlight">\(n d\)</span> the radius runs away
 to infinity. A tighter rope is a fatter one.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.annulus_braid</span><span class="w"> </span><span class="kn">import</span> <span class="n">lay_radius</span><span class="p">,</span> <span class="n">packing_radius</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.tubes</span><span class="w"> </span><span class="kn">import</span> <span class="n">lay_radius</span><span class="p">,</span> <span class="n">packing_radius</span>
 
 <span class="n">packing_radius</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>  <span class="c1"># 0.231 — the zero-lay limit</span>
 <span class="n">lay_radius</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="n">lay</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># 0.259 — where it actually settles</span>
@@ -250,8 +251,8 @@ neighbouring strands reads</p>
     = 2\left(\frac{\lambda}{n} - w\right)\]</div>
 <p>— a transcendental equation, with <span class="math notranslate nohighlight">\(w\)</span> inside a sine on one side and linear on
 the other. It has no closed-form root, which is why
-<a class="reference internal" href="reference.html#braidpy.annulus_braid.lay_radius" title="braidpy.annulus_braid.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> bisects.</p>
-<p>So <a class="reference internal" href="reference.html#braidpy.annulus_braid.lay_radius" title="braidpy.annulus_braid.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> bisects. The problem is
+<a class="reference internal" href="reference.html#braidpy.tubes.lay_radius" title="braidpy.tubes.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> bisects.</p>
+<p>So <a class="reference internal" href="reference.html#braidpy.tubes.lay_radius" title="braidpy.tubes.lay_radius"><code class="xref py py-func docutils literal notranslate"><span class="pre">lay_radius()</span></code></a> bisects. The problem is
 well-posed and the answer is exact to tolerance; it simply is not a formula.
 The general version of this argument is in
 <a class="reference internal" href="why_no_closed_form.html"><span class="std std-doc">Why a braid’s shape has no closed form</span></a>.</p>
@@ -261,7 +262,7 @@ The general version of this argument is in
 <ul class="simple">
 <li><p><a class="reference internal" href="braided_tube.html"><span class="std std-doc">The shape of a braided tube</span></a> — the same questions where
 there <em>are</em> crossings, and where the radius does come out in closed form.</p></li>
-<li><p><a class="reference internal" href="reference.html#braidpy.annulus_braid.rope_helices" title="braidpy.annulus_braid.rope_helices"><code class="xref py py-func docutils literal notranslate"><span class="pre">rope_helices()</span></code></a> builds the curves themselves.</p></li>
+<li><p><a class="reference internal" href="reference.html#braidpy.tubes.rope_helices" title="braidpy.tubes.rope_helices"><code class="xref py py-func docutils literal notranslate"><span class="pre">rope_helices()</span></code></a> builds the curves themselves.</p></li>
 <li><p><a class="reference internal" href="reference.html#braidpy.parametric_braid.closest_approach" title="braidpy.parametric_braid.closest_approach"><code class="xref py py-func docutils literal notranslate"><span class="pre">closest_approach()</span></code></a> measures the clearance
 of any set of strands numerically, which is how the formulas above are
 checked in the tests.</p></li>
