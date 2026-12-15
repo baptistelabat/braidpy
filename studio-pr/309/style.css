@@ -369,6 +369,22 @@ button:disabled {
   flex: 1;
 }
 
+/* How many times the braid is made, by the button: "Braid 6 times". */
+.actions-row .times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.actions-row .times[hidden] {
+  display: none;
+}
+
+.actions-row .times input {
+  width: 4.5em;
+}
+
 #build {
   background: var(--accent);
   color: var(--accent-ink);

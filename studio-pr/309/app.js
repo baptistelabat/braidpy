@@ -26,17 +26,17 @@
 //
 // Each sets itself up as it loads, in this order.
 
-import "./elsewhere.js?v=6f293f838f";
-import "./i18n.js?v=6f293f838f";
-import "./fields.js?v=6f293f838f";
-import "./diagram.js?v=6f293f838f";
-import "./machine.js?v=6f293f838f";
-import "./editor.js?v=6f293f838f";
-import "./spec.js?v=6f293f838f";
-import "./workers.js?v=6f293f838f";
-import "./defaults.js?v=6f293f838f";
-import "./scene.js?v=6f293f838f";
-import "./insets.js?v=6f293f838f";
-import "./info.js?v=6f293f838f";
-import "./colours.js?v=6f293f838f";
-import "./controls.js?v=6f293f838f";
+import "./elsewhere.js?v=8d4bcf359d";
+import "./i18n.js?v=8d4bcf359d";
+import "./fields.js?v=8d4bcf359d";
+import "./diagram.js?v=8d4bcf359d";
+import "./machine.js?v=8d4bcf359d";
+import "./editor.js?v=8d4bcf359d";
+import "./spec.js?v=8d4bcf359d";
+import "./workers.js?v=8d4bcf359d";
+import "./defaults.js?v=8d4bcf359d";
+import "./scene.js?v=8d4bcf359d";
+import "./insets.js?v=8d4bcf359d";
+import "./info.js?v=8d4bcf359d";
+import "./colours.js?v=8d4bcf359d";
+import "./controls.js?v=8d4bcf359d";
