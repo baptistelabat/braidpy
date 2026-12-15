@@ -13,6 +13,14 @@ What changed in each release of braidpy.
   several crossings at once, written in parentheses, `(1 3) -2`, which
   the page now reads as braidpy does (`braidword.parse_process`).
 
+- A braid word in a row rewritten in place on Braid Studio, by buttons
+  under its diagram, the braid made again: its mirror image across its
+  length or across its width, turned around (`Braid.turn_around`, half a
+  turn about its length), without its handles, in its normal form,
+  written out until pure, or cut to its smallest repeating unit
+  (`apps.web.rewritten`). The normal form's word is
+  `garside_canonical_form.normal_form_word`.
+
 ### Fixed
 
 - A braid word the page cannot read is no longer drawn as the word before

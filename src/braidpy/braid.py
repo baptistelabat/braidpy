@@ -526,6 +526,25 @@ class Braid:
         """
         return Braid(self.process, n_strands)
 
+    def turn_around(self) -> "Braid":
+        """The braid turned half a turn about its length, as seen from
+        behind: each crossing at the same height, between the strands
+        counted from the other side, the same way round (σᵢ becomes σₙ₋ᵢ).
+        It is the braid conjugated by the half twist Δ, so the same braid
+        once closed.
+
+        Example:
+            >>> Braid([1, -2], 4).turn_around().generators
+            [3, -2]
+
+        Returns:
+            Braid: The braid turned around.
+        """
+        return Braid(
+            [int(np.sign(g)) * (self.n_strands - abs(g)) for g in self.generators],
+            self.n_strands,
+        )
+
     def flip(self) -> "Braid":
         """
         Flip the braid
