@@ -293,7 +293,8 @@ class ShapeDrawing(TypedDict):
     each a move, its bights, space 1 first, and the strands each starts
     with, the symmetries its grid allows
     (:data:`braidpy.making.ashley.GRID_SYMMETRIES`), to keep it by, and
-    the centre they are about."""
+    the centre they are about; and the sinnet as your own on Ashley's
+    stand, to make there (:func:`braidpy.making.ashley.sinnet_spec`)."""
 
     outline: list[Point]
     holes: list[list[Point]]
@@ -304,6 +305,7 @@ class ShapeDrawing(TypedDict):
     cells: list[GridCell]
     symmetries: list[str]
     center: Point
+    stand: dict[str, Any]
 
 
 class _Result(TypedDict):
