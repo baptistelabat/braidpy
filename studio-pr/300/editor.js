@@ -9,9 +9,9 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=b15db0f2e9";
-import { writeSpec } from "./spec.js?v=b15db0f2e9";
-import { submit } from "./workers.js?v=b15db0f2e9";
+import { helpButton, inTime } from "./page.js?v=90882faabb";
+import { writeSpec } from "./spec.js?v=90882faabb";
+import { submit } from "./workers.js?v=90882faabb";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
