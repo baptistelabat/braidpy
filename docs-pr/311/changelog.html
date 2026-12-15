@@ -126,7 +126,10 @@ a track runs round, the way its carriers go there, in the panel and the
 view from above. One drawing for both (<code class="docutils literal notranslate"><span class="pre">web/trackmarks.js</span></code>), and the arcs
 a track runs round its gears given by braidpy
 (<code class="docutils literal notranslate"><span class="pre">making.horn_gear.visualization.track_arcs</span></code>, which <code class="docutils literal notranslate"><span class="pre">track_curves</span></code> now
-draws from).</p></li>
+draws from). A lace or hexagonal machine, driven by its card, has no
+tracks: round each gear, in grey, the circle its bobbins may go round,
+at their radius, with a curved arrow each way the card turns it
+(<code class="docutils literal notranslate"><span class="pre">possible_tracks</span></code>, <code class="docutils literal notranslate"><span class="pre">ProgrammedMachine.turning_ways</span></code>).</p></li>
 <li><p>A shape’s sinnet opened on Ashley’s stand at once, by <strong>On Ashley’s
 stand</strong> under its track plan: the same braid as your own sinnet, its
 moves to make and change, with no searching for it. The shape’s drawing
@@ -178,6 +181,12 @@ written out until pure, or cut to its smallest repeating unit
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>A braid of a few strands made on a marudai round a core — a lace
+machine’s card, or a disk’s moves — is laid on a ring wide enough for
+the core (<code class="docutils literal notranslate"><span class="pre">ring_trajectories(core_diameter=...)</span></code>). Three strands passed
+inside almost over the axis, so the braid was blown up tenfold to clear
+the core and laid in steps of three diameters, too long for tightening
+to keep its yarns apart.</p></li>
 <li><p>A braid word the page cannot read is no longer drawn as the word before
 it was.</p></li>
 </ul>
