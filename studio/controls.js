@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=02d83071af";
-import { drawSection, section, top } from "./insets.js?v=02d83071af";
-import { $ } from "./page.js?v=02d83071af";
+import { copyText } from "./info.js?v=312216872f";
+import { drawSection, section, top } from "./insets.js?v=312216872f";
+import { $ } from "./page.js?v=312216872f";
 import {
   awake,
   braid,
@@ -28,8 +28,8 @@ import {
   scene,
   showTubes,
   showWireframe,
-} from "./scene.js?v=02d83071af";
-import { b3dOf, worker } from "./workers.js?v=02d83071af";
+} from "./scene.js?v=312216872f";
+import { b3dOf, worker } from "./workers.js?v=312216872f";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -115,7 +115,7 @@ function download(name, href) {
 }
 
 // A design saved by braid3d or braid3dmin, whatever the source shown: read by
-// braidpy (braidpy.web.from_b3d) as your own disk braid, the form filled
+// braidpy (braidpy.apps.web.from_b3d) as your own disk braid, the form filled
 // with it and made.  The file is no part of a link.
 $("import-b3d").addEventListener("click", () => $("import-b3d-file").click());
 $("import-b3d-file").addEventListener("change", async (event) => {

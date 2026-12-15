@@ -18,7 +18,7 @@
 // And asked {type: "b3d", id, result, twist, d}, the braid made on the
 // marudai as braid3dmin saves it (b3d.js): {type: "b3d", id, text}.
 
-importScripts("tighten.js?v=02d83071af", "rope.js?v=02d83071af", "form.js?v=02d83071af", "carried.js?v=02d83071af", "marudai.js?v=02d83071af", "b3d.js?v=02d83071af");
+importScripts("tighten.js?v=312216872f", "rope.js?v=312216872f", "form.js?v=312216872f", "carried.js?v=312216872f", "marudai.js?v=312216872f", "b3d.js?v=312216872f");
 
 function status(text) {
   self.postMessage({ type: "status", text });
@@ -249,7 +249,7 @@ const UNBRAIDED =
 // into it; then the whole settled by its own physics (rope.js), as above,
 // from that start rather than from the braid as laid.
 // The braid made by its carriers going round (carried.js), from what
-// braidpy worked out for it (braidpy.carried.carriers_job): the braid
+// braidpy worked out for it (braidpy.making.carried.carriers_job): the braid
 // formed over the forming ring, the yarns at their heights there, shown as
 // it grows.
 function byCarriers(id, result, job) {
@@ -285,6 +285,12 @@ function byCarriers(id, result, job) {
   const out = onLevels(laid, fromFell(made.yarns), d);
   const last = result.carriers.eyes[result.carriers.eyes.length - 1];
   out.beads = carriedView({ ...made, eyes: last }, result.carriers, d);
+  // The yarns' middles at their nearest, where two cores pressed into each
+  // other: the deeper, the nearer they came to passing through each other.
+  if (made.deepest > 0) {
+    const core = 1 - result.carriers.settings.shell;
+    out.info.closest_approach = round((core - made.deepest) * d);
+  }
   // The making as it went, moment by moment, for the slider: when (in steps
   // of the machine), and its beads, how many made, and the carriers' eyes.
   out.beads.moments = made.frames.map((frame) => ({

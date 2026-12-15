@@ -715,7 +715,7 @@
   }
 
   // The angle a disk's slot is at, as braid3dmin turns its angles: the
-  // other way round from ours, slot 1 at 0.  braidpy.marudai.slot_angle is
+  // other way round from ours, slot 1 at 0.  braidpy.making.marudai.slot_angle is
   // this; web/b3d.js writes its angles with it.
   function slotAngle(slot, nSlots, clockwise) {
     const sense = clockwise ? -1 : 1;

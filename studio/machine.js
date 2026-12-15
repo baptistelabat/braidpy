@@ -6,17 +6,17 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=02d83071af";
-import { drawTracks } from "./insets.js?v=02d83071af";
-import { inTime } from "./page.js?v=02d83071af";
-import { worker } from "./workers.js?v=02d83071af";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=312216872f";
+import { drawTracks } from "./insets.js?v=312216872f";
+import { inTime } from "./page.js?v=312216872f";
+import { worker } from "./workers.js?v=312216872f";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
 // puts a carrier on it or takes it off; two carriers on the same point are
 // ringed at once, and where carriers met when it was made, too.
 //
-// Its handle turns it (braidpy.horn_gear.handle): what is turned is always
+// Its handle turns it (braidpy.making.horn_gear.handle): what is turned is always
 // the loading at step 0 — the carriers the machine braids with — so going
 // back is turning one step fewer, and a carrier put on a slot at a later
 // step is loaded where it would have come from.  braidpy says where every
@@ -24,6 +24,12 @@ import { worker } from "./workers.js?v=02d83071af";
 // a step is seen to turn.
 export const machineShapes = new Map();
 export let machineWanted = null;
+
+// Your own horn gear machine, by name: its slots and the gears that mesh
+// (braidpy.apps.web.machines.OWN_GEARS).
+export function ownGearsName(graph, nSlots) {
+  return `gears:${nSlots}:${graph.trim().split(/\s+/).join(" ")}`;
+}
 
 function askMachine(name) {
   machineWanted = name;
@@ -43,7 +49,7 @@ function readLoading(text) {
     .map((m) => [m[1], Number(m[2])]);
 }
 
-// Where axial yarns are fed, as written (braidpy.horn_gear.described
+// Where axial yarns are fed, as written (braidpy.making.horn_gear.described
 // .read_axials): a gear, or a ring of gears in any order.
 function readAxials(text) {
   return String(text)
@@ -63,6 +69,10 @@ const AXIAL_REACH = 1.2;
 // between steps.
 const SWEEP_MS = 360;
 const RUN_PAUSE_MS = 60;
+// How long a pause in typing asks for another machine: long enough that a
+// word typed in a breath is one ask, short enough that the machine seems
+// to follow at once.
+const ASK_AFTER_MS = 400;
 
 export function attachMachine(holder) {
   const names = holder.querySelector("select[name=name]");
@@ -114,17 +124,29 @@ export function attachMachine(holder) {
   let standing = null; // {name, slots}: where the slots were last drawn
   let running = false;
   // A lace machine with a card of your own goes by its gears and card
-  // (braidpy.web.machines.OWN_LACE), a horn gear machine of your own by its
+  // (braidpy.apps.web.machines.OWN_LACE), a horn gear machine of your own by its
   // slots and the gears that mesh (OWN_GEARS).
   const gears = holder.querySelector("[name=n_gears]");
   const card = holder.querySelector("[name=card]");
   const graph = holder.querySelector("[name=graph]");
   const slots = holder.querySelector("[name=n_slots]");
+  // A hexagonal machine of your own by its radius, switches and programme
+  // (OWN_HEX), its lines joined by "/".
+  const radius = holder.querySelector("[name=radius]");
+  const switches = holder.querySelector("[name=switches]");
+  const program = holder.querySelector("[name=program]");
   const words = (input) => input.value.trim().split(/\s+/).join(" ");
+  const lines = (input) =>
+    input.value
+      .split(/[\n/]/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join("/");
   const machineName = () => {
     if (names.value !== "custom") return names.value;
     if (gears && card) return `lace:${gears.value}:${words(card)}`;
-    if (graph && slots) return `gears:${slots.value}:${words(graph)}`;
+    if (radius && program) return `hex:${radius.value}:${switches?.value === "yes" ? 1 : 0}:${lines(program)}`;
+    if (graph && slots) return ownGearsName(graph.value, slots.value);
     return names.value;
   };
   const shape = () => machineShapes.get(machineName());
@@ -212,7 +234,7 @@ export function attachMachine(holder) {
     draw();
   };
   // Your own machine starts from the one drawn before, written as the gears
-  // that mesh (braidpy.web.machines.machine_geometry's graph).
+  // that mesh (braidpy.apps.web.machines.machine_geometry's graph).
   let drawnBefore = names.value;
   names.addEventListener("change", () => {
     if (names.value !== "custom") drawnBefore = names.value;
@@ -227,7 +249,17 @@ export function attachMachine(holder) {
   });
   // Your own card or gears: another machine with every change to them —
   // once the list has turned to "Your own…", as it does on the same change.
-  for (const input of [gears, card, graph, slots]) input?.addEventListener("input", () => queueMicrotask(another));
+  // Asked once the typing stops: every ask has braidpy lay the machine out
+  // again, seconds for a machine of many gears, so one ask a keystroke
+  // queued minutes of them and the machine seemed deaf to what was typed.
+  let askedAnother = null;
+  const anotherSoon = () => {
+    clearTimeout(askedAnother);
+    askedAnother = setTimeout(another, ASK_AFTER_MS);
+  };
+  for (const input of [gears, card, graph, slots, radius, switches, program]) {
+    input?.addEventListener("input", anotherSoon);
+  }
   document.addEventListener("machine-shape", () => {
     if (canvas.isConnected) fill();
   });

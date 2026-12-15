@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=02d83071af";
-import { englishText, tr } from "./i18n.js?v=02d83071af";
-import { $, round } from "./page.js?v=02d83071af";
-import { lastResult } from "./scene.js?v=02d83071af";
-import { widestAcross } from "./section.js?v=02d83071af";
-import { writeSpec } from "./spec.js?v=02d83071af";
-import { pending, submit, worker } from "./workers.js?v=02d83071af";
+import { catalog } from "./fields.js?v=312216872f";
+import { englishText, tr } from "./i18n.js?v=312216872f";
+import { $, round } from "./page.js?v=312216872f";
+import { lastResult } from "./scene.js?v=312216872f";
+import { widestAcross } from "./section.js?v=312216872f";
+import { writeSpec } from "./spec.js?v=312216872f";
+import { pending, submit, worker } from "./workers.js?v=312216872f";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -40,6 +40,17 @@ export function describe(result, seconds) {
     // Pure, and trivial with any one strand out, as the Borromean rings.
     ["Brunnian", info.brunnian === undefined ? undefined : info.brunnian ? "yes" : "no"],
     [
+      // Every strand doing what its neighbour did a fraction of a period
+      // before: one curve at even phases, which no period shorter than a
+      // yarn per strand can hold (braidpy.one_track).
+      "Uniform",
+      info.uniform === undefined
+        ? undefined
+        : info.uniform
+          ? `yes: period at least ${info.n_strands} yarns`
+          : "no",
+    ],
+    [
       // Which of periodic, reducible or pseudo-Anosov it is
       // (Nielsen–Thurston); null when the search was too long.
       "Kind",
@@ -55,13 +66,13 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
+    // Braids side by side, on strands that never cross: a split braid.
     [
-      "Closed up",
-      info.components === undefined
-        ? undefined
-        : info.components === 1
-          ? "a knot"
-          : `a link of ${info.components} pieces`,
+      "Splits",
+      info.split &&
+        `into ${info.split.length} parts that never cross: strands ${info.split
+          .map((group) => group.join(" "))
+          .join(" | ")}`,
     ],
     [
       "Normal form",
@@ -69,6 +80,17 @@ export function describe(result, seconds) {
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
     ["Full twists", info.garside && info.garside.full_twists],
+    // Each strand of another braid made a bundle (braidpy.cabling): the
+    // braid of the bundles, to make on its own, and what runs inside each.
+    ["Cabled", info.cabled && cabledText(info.cabled)],
+    ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
+    // Its bundles together only read from another point of the braid: the
+    // crossings to start after (braidpy.cabling.Cabling.start).
+    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    [
+      "Inner braids",
+      info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
+    ],
     ["Word", info.word, { layout: "row" }],
     ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
@@ -97,7 +119,7 @@ export function describe(result, seconds) {
       element.textContent = text;
       element.title = text;
       detail.append(element);
-      if (code.layout) detail.append(wordActions(text, code.layout, info.n_strands));
+      if (code.layout) detail.append(wordActions(text, code.layout, code.strands ?? info.n_strands));
     } else {
       detail.textContent = value;
     }
@@ -113,7 +135,7 @@ export function describe(result, seconds) {
   );
 }
 
-// The braid's kind, worked out after it was drawn (braidpy.web.classify):
+// The braid's kind, worked out after it was drawn (braidpy.apps.web.classify):
 // the card described again with it.
 export function showKind(kind) {
   if (!described || !kind) return;
@@ -122,7 +144,7 @@ export function showKind(kind) {
   describe(described.result, described.seconds);
 }
 
-// The braid's kin (braidpy.topology_catalog.for_page): every other way of
+// The braid's kin (braidpy.apps.topology_catalog.for_page): every other way of
 // making the same braid, and the braids nearest it, each a button to make
 // it.  None: nothing known yet, nothing shown.
 export function showKin(kin) {
@@ -172,9 +194,10 @@ export function showKin(kin) {
 }
 
 // The braid made other ways (braidpy.making): its repeating unit as a
-// kumihimo disk's moves, to make here; as a lace machine's punchcard, to
-// make here, copy or download; and, when asked, as a sinnet on Ashley's stand, which
-// is searched for.  None: nothing shown.
+// kumihimo disk's moves, to make here; as a lace machine's punchcard and as
+// a hexagonal machine's programme, to make here, copy or download; and,
+// when asked, as a sinnet on Ashley's stand, which is searched for.  None:
+// nothing shown.
 export function showMaking(making) {
   const box = $("making");
   box.replaceChildren();
@@ -221,6 +244,24 @@ export function showMaking(making) {
       link("Kumihimo disk", making.disk.spec),
       muted(` ${making.disk.spec.n_slots} slots, ${moves} moves a repeat `),
       small("Copy moves", (button) => copyText(making.disk.moves, button)),
+    );
+  }
+
+  // A cable of bundles laid side by side: its outer braid, each bobbin
+  // wound with its bundle's yarns together (braidpy.making._bundled).
+  if (making.bundled) {
+    const bundled = making.bundled;
+    const moves = bundled.moves.split(", ").length;
+    const yarns = bundled.yarns;
+    const alike = yarns.every((k) => k === yarns[0]);
+    item(
+      link("Kumihimo disk, yarns wound together", bundled.spec),
+      muted(
+        alike
+          ? ` ${yarns.length} bobbins, each wound with ${yarns[0]} yarns, ${moves} moves a repeat `
+          : ` ${yarns.length} bobbins, wound with ${yarns.join(" ")} yarns, ${moves} moves a repeat `,
+      ),
+      small("Copy moves", (button) => copyText(bundled.moves, button)),
     );
   }
 
@@ -279,11 +320,46 @@ export function showMaking(making) {
       URL.revokeObjectURL(a.href);
     }),
   );
+
+  // A hexagonal machine with switches, its bobbins routed across the grid,
+  // one to a gear (braidpy.making.hexagonal.routed_program): to make here,
+  // copy or download.
+  const hexagonal = making.hexagonal;
+  if (hexagonal) {
+    const program =
+      `Hexagonal machine of ${hexagonal.gears} gears, with switches; bobbins at ${hexagonal.threading}.\n` +
+      "A line a step: + a gear turning anticlockwise, - clockwise, . not; after |, each rotor, the same.\n" +
+      hexagonal.program +
+      "\n";
+    item(
+      link("Hexagonal machine", hexagonal.spec),
+      muted(` ${hexagonal.gears} gears, ${hexagonal.steps} steps a repeat, a bobbin a gear `),
+      small("Copy programme", (button) => copyText(program, button)),
+      small("Download", () => {
+        const file = new Blob([program], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file);
+        a.download = "hexagonal-programme.txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }),
+    );
+  }
   box.append(title, list);
 }
 
 // A braid's own word, to make again as a braid word — the same braid — or
 // to copy.
+// A cable in words: its outer braid's strands, each made of how many,
+// side by side or braided inside.
+function cabledText({ n, sizes, laid, inside }) {
+  const alike = sizes.every((k) => k === sizes[0]);
+  const how = { laid: "side by side", twisted: "twisted", braided: "braided" }[inside ?? (laid ? "laid" : "braided")];
+  return alike
+    ? `${n} strands, each made of ${sizes[0]} ${how}`
+    : `${n} strands, made of ${sizes.join(" ")} ${how}`;
+}
+
 function wordActions(word, layout, strands) {
   const actions = document.createElement("span");
   actions.className = "actions";
