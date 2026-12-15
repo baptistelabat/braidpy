@@ -2,14 +2,6 @@
 
 What is known and left for later, each with enough said to pick it up.
 
-## Before or around a release
-
-- **Two Braid Studio braids are laid too coarsely to tighten reliably**:
-  a two-strand word settled by physics (yarns move 3.7 diameters sideways
-  between two levels) and a lace braid made on a marudai round a rigid core
-  (3.0). Tightening warns of it (`take_off.SAFE_STEP`); lay them in more
-  samples.
-
 ## Later
 
 - **A machine's tracks drawn as Ashley's track plan is**: the carriers'
