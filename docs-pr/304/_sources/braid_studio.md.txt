@@ -67,7 +67,8 @@ The studio has a form and a 3D view.
 
 - A braid word is drawn as it is typed, as a 2D diagram — strands running
   down, the one passing behind broken where they cross — before the braid
-  is made. It is drawn on a grid, a row for each step of the word and a
+  is made, under the title **Braid diagram**, its **?** saying how its
+  grid is clicked. It is drawn on a grid, a row for each step of the word and a
   column between each two neighbouring strands (round a ring, one across
   the seam too), each row's σs written in front of it. Clicking a cell
   crosses its two strands there, σᵢ; again, the other way, σᵢ⁻¹; again,
