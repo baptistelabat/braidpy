@@ -185,10 +185,15 @@ class Clock(TypedDict):
 
 class Track(TypedDict):
     """A carrier track, seen from above: the closed curve the carriers on it
-    follow, and the colour braidpy draws it in."""
+    follow, the colour braidpy draws it in, and the arcs it runs round the
+    gears, in the order the carriers go, each ``[cx, cy, radius, start,
+    end]``, its angles going the way the gear turns, and each one's colour,
+    none if each is the track's."""
 
     colour: str
     points: list[Point]
+    turns: list[list[float]]
+    turn_colours: list[str]
 
 
 class _Timeline(TypedDict):
@@ -204,10 +209,12 @@ class _Timeline(TypedDict):
 class Timeline(_Timeline, total=False):
     """What made the braid, seen from above, over time: each carrier's path,
     the outlines under them and the slots, named; for a disk, how far its
-    braid turns with it; for a machine of fixed tracks, its tracks."""
+    braid turns with it; for a machine, its tracks, and whether they are
+    only the paths its carriers may take, for one driven by a programme."""
 
     turn: list[float]
     tracks: list[Track]
+    tracks_possible: bool
 
 
 class Tightening(TypedDict):
@@ -444,5 +451,7 @@ class MachineGeometry(TypedDict):
     # The gears that mesh, and the slots most have; None for a machine of
     # split gears, or a lace machine.
     graph: dict[str, Any] | None
-    # The carriers' tracks; none for a machine driven by a programme.
+    # The carriers' tracks; for a machine driven by a programme, the paths
+    # they may take, round each gear (tracks_possible).
     tracks: list[Track]
+    tracks_possible: bool

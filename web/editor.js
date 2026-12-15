@@ -12,6 +12,15 @@
 import { helpButton, inTime } from "./page.js";
 import { writeSpec } from "./spec.js";
 import { submit } from "./workers.js";
+import {
+  ARROW,
+  TRACK_WIDTH,
+  TURN_GAP,
+  TURN_OPACITY,
+  TURN_WIDTH,
+  lineArrow,
+  turnArrow,
+} from "./trackmarks.js";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -404,30 +413,15 @@ export function attachEditor(source, holder) {
 const SVG = "http://www.w3.org/2000/svg";
 // Margin round the shape, in the drawing's spacings between lines.
 const SHAPE_MARGIN = 1.1;
-// Widths of a line, of the wider line unseen round it that takes a click,
-// and of the outline and the spaces' rims, in spacings.
-const LINE_WIDTH = 0.08;
-// The way a track turns at each space, in its colour, as a curved arrow
-// round the space, outside the turn, the way from the line coming in to
-// the line going out: how far out from the space's rim, how wide, its
-// head's length and width (a share of the length), its length along its
-// arc, in spacings, centred on the way out of the turn, and how faint.
-const TURN_GAP = 0.1;
-const TURN_WIDTH = 0.06;
-const TURN_HEAD = 0.2;
-const TURN_HEAD_WIDTH = 0.7;
-const TURN_LENGTH = 0.75;
-const TURN_OPACITY = 0.8;
-// The width round a curved arrow that takes a click, in spacings: wider
-// than the arrow, which is thin.
+// A track's width, its curved arrow the way it turns round each space,
+// outside the turn, centred on the way out of it, and its arrow along each
+// line, the way its strands go, are a track's wherever it is drawn
+// (trackmarks.js), in spacings.  The width round a curved arrow that takes
+// a click, in spacings: wider than the arrow, which is thin.
 const TURN_CLICK_WIDTH = 0.25;
-// An arrow along each line, the way its strands go: its length and width
-// (a share of the length), in spacings, and the shares of the line it may
-// stand between, tried a step at a time from the middle out, each line's
-// put where it is farthest from the crossings of lines, the spaces, and
-// the arrows already put.
-const ARROW = 0.3;
-const ARROW_WIDTH = 0.6;
+// The shares of a line its arrow may stand between, tried a step at a
+// time from the middle out, each line's put where it is farthest from the
+// crossings of lines, the spaces, and the arrows already put.
 const ARROW_FROM = 0.2;
 const ARROW_TO = 0.8;
 const ARROW_STEP = 0.05;
@@ -514,7 +508,7 @@ const flip = ([x, y]) => [x, -y];
 // to where the line going out starts.  ``away`` is the way out of the turn;
 // ``sweep`` the way round (1 anticlockwise in the drawing's angles, -1 the
 // other); ``at`` the point a share of the way along the turn; ``arrow`` the
-// arc of the curved arrow beside it, TURN_LENGTH long centred on ``away``, just
+// arc of the curved arrow beside it, TURN_LENGTH (trackmarks.js) long centred on ``away``, just
 // outside the bobbins.
 function turnOf(shape, k) {
   const [cx, cy] = flip(shape.spaces[k]);
@@ -1062,7 +1056,7 @@ export function attachShape(holder) {
       trackFrom[line.source] = line.track;
       // Not clicked: a click goes through to the cell beneath.
       const group = svg("g", { "pointer-events": "none" });
-      group.append(svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, "stroke-width": LINE_WIDTH }));
+      group.append(svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, "stroke-width": TRACK_WIDTH }));
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (length > 0) {
         const [ux, uy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
@@ -1072,12 +1066,9 @@ export function attachShape(holder) {
           if (clearance(kept, at(t)) > clearance(kept, best)) best = at(t);
         }
         kept.push({ at: best, r: ARROW / 2 });
-        const tip = [best[0] + (ux * ARROW) / 2, best[1] + (uy * ARROW) / 2];
-        const back = [best[0] - (ux * ARROW) / 2, best[1] - (uy * ARROW) / 2];
-        const side = [-uy * ARROW * ARROW_WIDTH, ux * ARROW * ARROW_WIDTH];
         group.append(
           svg("polygon", {
-            points: [tip, [back[0] + side[0], back[1] + side[1]], [back[0] - side[0], back[1] - side[1]]]
+            points: lineArrow(best, [ux, uy])
               .map((p) => p.join(","))
               .join(" "),
             fill: color,
@@ -1142,21 +1133,13 @@ export function attachShape(holder) {
           points: steps.map((p) => p.join(",")).join(" "),
           fill: "none",
           stroke: color,
-          "stroke-width": LINE_WIDTH,
+          "stroke-width": TRACK_WIDTH,
           "pointer-events": "none",
         }),
       );
-      const { cx, cy, sweep } = way;
-      const r = way.arrow;
-      const span = TURN_LENGTH / r;
-      const start = way.awayAngle - (sweep * span) / 2;
-      const end = start + sweep * span;
-      const at = (t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)];
       // The arc stops where the head starts, the head on round to its tip.
-      const tail = end - (sweep * TURN_HEAD) / r;
-      const [p0, p1, tip] = [at(start), at(tail), at(end)];
-      const [tx, ty] = [-Math.sin(tail) * sweep, Math.cos(tail) * sweep];
-      const wide = [-ty * TURN_HEAD * TURN_HEAD_WIDTH, tx * TURN_HEAD * TURN_HEAD_WIDTH];
+      const { arc, head } = turnArrow(way.cx, way.cy, way.arrow, way.awayAngle, way.sweep);
+      const along = arc.map((p) => p.join(",")).join(" ");
       // A click on it turns its track the other way.
       const track = trackFrom[k + 1];
       const group = svg("g", { "fill-opacity": TURN_OPACITY, "stroke-opacity": TURN_OPACITY });
@@ -1164,26 +1147,23 @@ export function attachShape(holder) {
       const title = svg("title");
       title.textContent = `Click to turn track ${track} the other way`;
       group.addEventListener("click", () => toggle(track));
-      const arc = `M ${p0[0]} ${p0[1]} A ${r} ${r} 0 0 ${sweep > 0 ? 1 : 0} ${p1[0]} ${p1[1]}`;
       group.append(
         title,
-        svg("path", {
-          d: arc,
+        svg("polyline", {
+          points: along,
           fill: "none",
           stroke: "transparent",
           "stroke-width": TURN_CLICK_WIDTH,
         }),
-        svg("path", {
-          d: arc,
+        svg("polyline", {
+          points: along,
           fill: "none",
           stroke: color,
           "stroke-width": TURN_WIDTH,
           "stroke-linecap": "round",
         }),
         svg("polygon", {
-          points: [tip, [p1[0] + wide[0], p1[1] + wide[1]], [p1[0] - wide[0], p1[1] - wide[1]]]
-            .map((p) => p.join(","))
-            .join(" "),
+          points: head.map((p) => p.join(",")).join(" "),
           fill: color,
         }),
       );
