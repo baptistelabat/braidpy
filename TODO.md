@@ -57,6 +57,15 @@ What is known and left for later, each with enough said to pick it up.
   lines of one direction, which never cross) made at the same time, as
   the user chooses.
 
+- **A shape's symmetry kept while it is changed**: on the track plan, a
+  choice to keep the shape symmetric, so that a cell added or taken off
+  is added or taken off with its images too: across its mirror, or round
+  its centre in every rotation the shape is invariant under (a triangle's
+  three, a square's four, a hexagon's six), as many as its symmetries. The
+  marked cells (*Change the shape*) would mark their images with them, and
+  a cell whose image falls outside the grid's cells, or on itself, counts
+  once.
+
 - **Ashley's method, from a shape**: what the book does that it does not.
   - The order of the moves of a square or an oblong on a corner (#3070,
     #3073 to #3075): the shape draws the book's lines, the book makes the
