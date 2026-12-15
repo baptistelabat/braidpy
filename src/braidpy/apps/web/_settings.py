@@ -68,6 +68,10 @@ class Word:
     # taken away, in its normal form, repeated until pure, cut to its
     # smallest repeating unit.
     rewrites = ("mirror", "flip", "turn", "handles", "normal", "pure", "unit")
+    # The most braids, of a super summit set and of the roots to try, the
+    # smallest repeating unit is looked for among (conjugacy.largest_root):
+    # past them, the word's own unit is taken.
+    root_search: ClassVar[int] = 10000
     # What the page starts from; the words it offers are
     # braidpy.catalogs.braids.word_examples().
     starts: ClassVar[dict[str, Default]] = {"word": "1 -2", "n_strands": 3, "repeat": 6}

@@ -297,8 +297,10 @@ def rewritten(spec: Spec, how: str) -> Spec:
             ``"pure"``, written out as many times as it takes for every
             strand to come home, the repeats kept
             (:func:`~braidpy.pure_braid.closing_repeats`); ``"unit"``, cut to
-            the unit it repeats (:func:`~braidpy.pure_braid.repeating_unit`),
-            repeated as many times more.
+            the unit it repeats, repeated as many times more: the word's own
+            (:func:`~braidpy.pure_braid.repeating_unit`), or the braid's root
+            repeated most (:func:`~braidpy.conjugacy.largest_root`), however
+            the word is written, if that is repeated more.
 
     Returns:
         The description, its ``word``, ``n_strands`` and ``repeat`` those of
@@ -310,6 +312,7 @@ def rewritten(spec: Spec, how: str) -> Spec:
             it is pure already.
     """
     from braidpy.braid import Braid
+    from braidpy.conjugacy import SuperSummitSetTooLarge, largest_root
     from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
     from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
     from braidpy.pure_braid import closing_repeats, repeating_unit
@@ -350,8 +353,18 @@ def rewritten(spec: Spec, how: str) -> Spec:
             raise ValueError("It is pure already: every strand comes home.")
         new = word * times
     else:
+        # The unit as the word repeats it, or else the braid's own root
+        # repeated more times (conjugacy.largest_root), however the word
+        # is written: a normal form, handles and all.
         new = repeating_unit(list(word))
-        repeat *= len(word) // len(new)
+        times = len(word) // len(new)
+        try:
+            root, most = largest_root(braid, limit=Word.root_search)
+        except SuperSummitSetTooLarge:
+            root, most = braid, 1
+        if most > times:
+            new, times = [int(g) for g in root.generators], most
+        repeat *= times
     if not new:
         raise ValueError("Nothing is left of the word: it is the trivial braid.")
     if not 1 <= repeat <= Word.repeat.high:

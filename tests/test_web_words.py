@@ -302,6 +302,21 @@ def test_a_braid_word_repeated_until_pure_or_cut_to_its_unit():
     assert rewritten(twice, "unit") == {**twice, "word": "1 -2", "repeat": 4}
 
 
+def test_a_braid_word_s_unit_is_found_in_its_normal_form():
+    """The plait made three times, written in its normal form, hides its
+    unit from the word; the braid's root finds it, three times over."""
+    from braidpy.apps.web import rewritten
+    from braidpy.braid import Braid
+
+    spec = {"source": "word", "word": "1 -2 1 -2 1 -2", "n_strands": 3, "repeat": 2}
+    normal = rewritten(spec, "normal")
+    assert len(normal["word"].split()) > 6
+    unit = rewritten(normal, "unit")
+    assert unit["repeat"] == 6
+    root = Braid([int(g) for g in unit["word"].split()], 3)
+    assert root**3 == Braid([1, -2] * 3, 3)
+
+
 @pytest.mark.parametrize(
     "spec, how, message",
     [
