@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { PALETTE, strandColor } from "./colours.js";
+import { helpButton } from "./page.js";
 import { parseSteps, writeSteps } from "./word.js";
 import { rewrite } from "./workers.js";
 
@@ -13,12 +14,20 @@ import { rewrite } from "./workers.js";
 // braid word's crossings, n crosses the last strand and the first, across
 // the seam, and n + 1 turns every strand one place round.
 const WORD_HINTS = {
-  row: ["Braid word", "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB. Drawn below on a grid: a row a step, a column between each two neighbouring strands, each row's σs in front of it. Click a cell to cross its two strands there, again to cross them the other way, again for no crossing; the empty row at the bottom adds a crossing after the last. A row may hold several crossings, none sharing a strand, made at once and written in parentheses: (1 3) -2."],
+  row: ["Braid word", "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB."],
   ring: [
     "Ring word",
-    "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn below on a cylinder cut at the seam, on a grid as a braid word is, the seam's column half at each edge: click a cell to cross its strands, again the other way, again for none.",
+    "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn on a cylinder cut at the seam.",
   ],
 };
+
+// How the drawing's grid is clicked, behind the "?" by its title.
+const GRID_HELP = [
+  "A row for each step of the word, its σs in front of it, and a column between each two neighbouring strands; round a ring, one more across the seam, half at each edge.",
+  "Click a cell to cross its two strands there; again, to cross them the other way; again, for no crossing. The word follows.",
+  "The empty row at the bottom adds a crossing after the last.",
+  "A row may hold several crossings made at once, none sharing a strand, written in parentheses: (1 3) -2.",
+];
 
 // The drawing's sizes, in the page's pixels.  Rows and columns no smaller
 // than can be read, and clicked: a long word, or many strands, scrolls
@@ -75,7 +84,19 @@ export function attachDiagram(holder) {
   const canvas = document.createElement("canvas");
   scroller.append(canvas);
   const caption = document.createElement("small");
-  figure.append(scroller, caption);
+  // Its title, as a field's name, and how its grid is clicked behind a "?".
+  const title = document.createElement("span");
+  title.className = "diagram-title";
+  title.textContent = "Braid diagram";
+  const help = document.createElement("ul");
+  help.className = "hint shape-actions";
+  for (const line of GRID_HELP) {
+    const item = document.createElement("li");
+    item.textContent = line;
+    help.append(item);
+  }
+  title.append(helpButton(help, "How the diagram is clicked"));
+  figure.append(title, help, scroller, caption);
   wordField.closest("label").after(figure);
   // The word rewritten in place, as braidpy rewrites it, and made again:
   // a braid word in a row only.

@@ -138,9 +138,15 @@ form {
   display: none;
 }
 
-.field > span {
+.field > span,
+.diagram-title {
   font-weight: 600;
   font-size: 13px;
+}
+
+.diagram-title {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .field small {
