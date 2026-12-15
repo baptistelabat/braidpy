@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Braids woven over a mesh: braidpy.weave, checked as
+"""Braids woven over a mesh: braidpy.geometry.weave, checked as
 docs/source/mesh_braids.md says to know it worked."""
 
 import itertools
@@ -13,8 +13,8 @@ from weave_ring_word import tube_ring_word
 
 from braidpy import Braid
 from braidpy.annulus_braid import cored_word
-from braidpy.weave import Mesh, trace, weave
-from braidpy.weave.examples import (
+from braidpy.geometry.weave import Mesh, trace, weave
+from braidpy.geometry.weave.examples import (
     CUBE_SHAPES,
     SURFACES,
     cube,
@@ -22,7 +22,7 @@ from braidpy.weave.examples import (
     quad_cylinder,
     tetrahedron,
 )
-from braidpy.weave.geometry import strand_points
+from braidpy.geometry.weave.geometry import strand_points
 
 MESHES = {
     "tetrahedron": tetrahedron(),
@@ -127,7 +127,7 @@ def test_cubes_stacked_into_any_shape_are_woven_over():
     """The surface of stacked cubes, every face seen from outside: each shape
     offered weaves closed strands only, every edge crossed once over and once
     under; two cubes touching along an edge only are refused, naming them."""
-    from braidpy.weave.examples import CUBE_SHAPES, cubes
+    from braidpy.geometry.weave.examples import CUBE_SHAPES, cubes
 
     for name, (_, cells) in CUBE_SHAPES.items():
         mesh = cubes(cells)
@@ -223,7 +223,7 @@ def test_a_woven_tube_read_up_is_its_ring_word_read_down():
     the ring is cut open — a check of the reading against the ring's, made
     independently."""
     from braidpy.conjugacy import are_conjugate
-    from braidpy.weave.reading import woven_word
+    from braidpy.geometry.weave.reading import woven_word
 
     mesh = quad_cylinder(3, 3)
     moves, n = tube_ring_word(mesh)
@@ -240,8 +240,8 @@ def test_a_forked_tube_is_a_braid_sharing_its_strands_between_its_legs(legs):
     one leg, as many into each; and the word read is the same braid seen a
     little more from one side or the other — the same permutation and
     exponent sum — so it belongs to the shape, not to the view."""
-    from braidpy.weave import reading
-    from braidpy.weave.examples import forked_tube
+    from braidpy.geometry.weave import reading
+    from braidpy.geometry.weave.examples import forked_tube
 
     mesh = forked_tube(legs)
     word, n_strands = reading.woven_word(mesh)
@@ -282,8 +282,8 @@ def test_only_a_weave_that_runs_rim_to_rim_is_read_as_a_braid():
     """A closed shape's strands close, a mat's run across it: neither is a
     braid up z, and says why; the page gives a braid word only where there
     is one."""
-    from braidpy.weave.examples import mat
-    from braidpy.weave.reading import woven_word
+    from braidpy.geometry.weave.examples import mat
+    from braidpy.geometry.weave.reading import woven_word
     from braidpy.web import build
 
     with pytest.raises(ValueError, match="closes"):
@@ -347,8 +347,8 @@ def test_snug_strands_lie_on_the_surface_and_touch_where_they_cross(name):
     crossing touch, their centres a diameter apart, where the loose draw
     holds them a diameter over 0.9 apart; and no two strands come closer
     than a diameter anywhere."""
-    from braidpy.weave.geometry import smoothed
-    from braidpy.weave.snug import snug_strand
+    from braidpy.geometry.weave.geometry import smoothed
+    from braidpy.geometry.weave.snug import snug_strand
 
     shape = SNUG_SHAPES[name]
     mesh = Mesh(shape.vertices / shape.mean_edge_length(), shape.faces)
@@ -388,7 +388,7 @@ def test_a_snug_strand_runs_straight_across_each_face():
     """Taut over a flat face, a strand is a straight line: seen from above
     the face, every point of its run there on the line between the middles
     of the two edges it crosses — the face's geodesic."""
-    from braidpy.weave.snug import snug_strand
+    from braidpy.geometry.weave.snug import snug_strand
 
     mesh = cube()
     for s in trace(mesh):
@@ -408,7 +408,7 @@ def test_a_snug_strand_runs_straight_across_each_face():
 def test_a_snug_tube_still_runs_rim_to_rim_and_the_page_draws_either_way():
     """Open strands drawn snug still end at the rims, the two ending at each
     rim edge side by side; Braid Studio draws snug, or loose to compare."""
-    from braidpy.weave.snug import snug_weave
+    from braidpy.geometry.weave.snug import snug_weave
     from braidpy.web import build
 
     mesh = quad_cylinder(4, 2)

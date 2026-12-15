@@ -120,7 +120,7 @@ def build(spec: Spec, tighten: bool = True, kind_now: bool = True) -> Result:
             tighten them itself — as Braid Studio does, in JavaScript
             (``web/tighten.js``), many times faster than numpy in the
             browser: the samples' ``xy``, yarn after yarn, and
-            :func:`~braidpy.take_off.tighten_yarns`'s settings; with
+            :func:`~braidpy.geometry.take_off.tighten_yarns`'s settings; with
             ``chosen``, which of them the strands' points are, and
             ``centre``, what was taken off them.
         kind_now: Say which of periodic, reducible or pseudo-Anosov the

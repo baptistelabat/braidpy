@@ -116,7 +116,7 @@ def place_program(program: RingProgram, slots: int = 12) -> DiskProgram:
 
 def _ring_steps(program: DiskProgram):
     """A ring program (:func:`_ring_program`) as a disk's start and steps,
-    as :func:`braidpy.take_off.disk_crossing_steps` takes them: strands by
+    as :func:`braidpy.geometry.take_off.disk_crossing_steps` takes them: strands by
     index, a turn of every bobbin one step, other moves one at a time."""
     start = dict(enumerate(program["start"]))
     n = len(start)
@@ -139,7 +139,7 @@ def _word_round_ring(
 
     Returns:
         The braid, and its timeline, the ring seen from above."""
-    from braidpy.take_off import disk_trajectories
+    from braidpy.geometry.take_off import disk_trajectories
 
     program = _ring_program(word, n_strands, False)
     start, steps = _ring_steps(program)
@@ -175,8 +175,8 @@ def _from_word(spec: Spec) -> Result:
     from braidpy.band_canonical_form import artin_from_band
     from braidpy.braid import Braid
     from braidpy.braidword import parse_band_word
+    from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
     from braidpy.pure_braid import repeating_unit
-    from braidpy.take_off import braid_word_trajectories, lay_yarns
 
     layout = Word.layout.read(spec)
     if layout not in Word.layouts:

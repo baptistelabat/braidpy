@@ -6,8 +6,8 @@ braidpy. They need its `viz` extra: `pip install "braidpy[viz]"`.
 ```python
 from braidpy import Braid
 from braidpy.visualization.diagram import draw_diagram
-from braidpy.parametric_braid import ParametricBraid
-from braidpy.parametric_strand import parametric_strands
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
 
 b = Braid((1, -2), n_strands=3)
 

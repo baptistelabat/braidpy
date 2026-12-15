@@ -39,7 +39,7 @@ On a line there is no such move.  On a ring it is what a rope is.  Index
 All of it is bookkeeping — which strand is where, and which passed outside
 which — and is exact combinatorics, checkable against a drawing of the
 braid.  The shape a laid rope and a braided tube take, in closed form, is
-:mod:`braidpy.tubes`'.
+:mod:`braidpy.geometry.tubes`'.
 """
 
 from __future__ import annotations
@@ -418,12 +418,12 @@ def tubular_paths(moves: Sequence[int], n_strands: int) -> list[TubularStrandPat
 
 
 # The shapes of laid ropes and braided tubes, geometry, moved to
-# braidpy.tubes: answered there, warning.
+# braidpy.geometry.tubes: answered there, warning.
 from braidpy._renamed import moved_globals
 
 __getattr__ = moved_globals(
     __name__,
-    "braidpy.tubes",
+    "braidpy.geometry.tubes",
     [
         "packing_radius",
         "minimum_lay",

@@ -8,8 +8,8 @@ import math
 
 import pytest
 
-from braidpy.parametric_braid import closest_approach
-from braidpy.symmetric_braid import (
+from braidpy.geometry.parametric_braid import closest_approach
+from braidpy.geometry.symmetric_braid import (
     FigureEightStrand,
     _pair_distance_squared,
     braid_word,
@@ -182,7 +182,7 @@ def test_the_distance_formula_agrees_with_measuring_it(
     amplitude, height, period, n_strands
 ):
     """Two variables in closed form, against a grid over two sampled curves."""
-    from braidpy.parametric_braid import closest_approach
+    from braidpy.geometry.parametric_braid import closest_approach
 
     strands = figure_eight_strands(amplitude, height, period, n_strands)
     assert figure_eight_clearance(

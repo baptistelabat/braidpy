@@ -103,7 +103,7 @@ import pytest
 
 from braidpy import Braid
 from braidpy.ashley_solid_sinnet import AshleySolidSinnet, sinnet_disk
-from braidpy.take_off import (
+from braidpy.geometry.take_off import (
     disk_annular_word,
     disk_crossing_steps,
     mobidai_steps,

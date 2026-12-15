@@ -283,17 +283,17 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
 Laying braids in 3D, drawing them, and settling their yarns.
 
 ```{eval-rst}
-.. automodule:: braidpy.parametric_strand
+.. automodule:: braidpy.geometry.parametric_strand
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.parametric_braid
+.. automodule:: braidpy.geometry.parametric_braid
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.crossing_strands
+.. automodule:: braidpy.geometry.crossing_strands
    :members:
    :undoc-members:
    :show-inheritance:
@@ -308,12 +308,12 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.tubes
+.. automodule:: braidpy.geometry.tubes
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.symmetric_braid
+.. automodule:: braidpy.geometry.symmetric_braid
    :members:
    :undoc-members:
    :show-inheritance:
@@ -323,21 +323,21 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.take_off
+.. automodule:: braidpy.geometry.take_off
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. autodata:: braidpy.take_off.tighten.SAFE_STEP
+.. autodata:: braidpy.geometry.take_off.tighten.SAFE_STEP
 
-.. autodata:: braidpy.take_off.tighten.LONGEST_STEP
+.. autodata:: braidpy.geometry.take_off.tighten.LONGEST_STEP
 
-.. automodule:: braidpy.rope
+.. automodule:: braidpy.geometry.rope
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.form
+.. automodule:: braidpy.geometry.form
    :members:
    :undoc-members:
    :show-inheritance:
@@ -347,34 +347,34 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.weave
+.. automodule:: braidpy.geometry.weave
 
-.. automodule:: braidpy.weave.mesh
+.. automodule:: braidpy.geometry.weave.mesh
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.weave.strands
+.. automodule:: braidpy.geometry.weave.strands
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.weave.geometry
+.. automodule:: braidpy.geometry.weave.geometry
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.weave.reading
+.. automodule:: braidpy.geometry.weave.reading
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.weave.snug
+.. automodule:: braidpy.geometry.weave.snug
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.weave.examples
+.. automodule:: braidpy.geometry.weave.examples
    :members:
    :undoc-members:
    :show-inheritance:

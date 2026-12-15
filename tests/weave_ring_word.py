@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """A woven tube read as a braid: its ring word, round the z axis — for the
-check that braidpy.weave's rule weaves the diamond braid over a tube
+check that braidpy.geometry.weave's rule weaves the diamond braid over a tube
 (tests/test_weave.py), the strongest of the specification's checks.  It
 reads tubes round z only, which always weave the diamond braid, so it is
 kept here rather than offered by braidpy.
@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import math
 
-from braidpy.weave import Edge, Mesh, Strand, trace
+from braidpy.geometry.weave import Edge, Mesh, Strand, trace
 
 #: Heights this close are one level of crossings, in the drawing's units.
 LEVEL_TOLERANCE = 1e-9
@@ -33,7 +33,7 @@ def tube_ring_word(mesh: Mesh) -> tuple[list[int], int]:
 
     Args:
         mesh: A tube round the z axis, as
-            :func:`~braidpy.weave.examples.quad_cylinder` makes, its
+            :func:`~braidpy.geometry.weave.examples.quad_cylinder` makes, its
             normals pointing out.
 
     Returns:

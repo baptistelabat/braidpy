@@ -117,8 +117,8 @@ from braidpy.visualization.diagram import draw_diagram
 draw_diagram(result)
 
 # Convert to parametric braid before plotting in 3D.
-from braidpy.parametric_braid import ParametricBraid
-from braidpy.parametric_strand import parametric_strands
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
 
 strands = parametric_strands(result)
 
@@ -196,7 +196,7 @@ reason is not want of effort.
 
 ```python
 import math
-from braidpy.tubes import lay_radius, packing_radius, tubular_braid_radius
+from braidpy.geometry.tubes import lay_radius, packing_radius, tubular_braid_radius
 
 packing_radius(3, 0.4)  # 0.231 — the zero-lay limit
 lay_radius(3, 0.4, lay=2.0)  # 0.259 — where it really settles

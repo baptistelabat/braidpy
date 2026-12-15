@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from typing import ClassVar
 
+from braidpy.geometry.weave.geometry import LIFT
 from braidpy.making.hexagonal import MOST_RADIUS
 from braidpy.utils import SHADE_STEP
-from braidpy.weave.geometry import LIFT
 from braidpy.web._spec import Colors, Count, Number, Text
 from braidpy.web._types import Default
 
@@ -221,7 +221,7 @@ class Mobidai:
 
 
 class Weave:
-    """A braid woven over cubes stacked into a shape (braidpy.weave): one of
+    """A braid woven over cubes stacked into a shape (braidpy.geometry.weave): one of
     the shapes offered, or your own cubes."""
 
     name = Text("name", "jack")
@@ -233,7 +233,7 @@ class Weave:
     thickness = 0.9
     # The yarn's diameter, in cube edges: given, the strands pass that far
     # apart where they cross, over a share ``thickness`` of it; by default
-    # as thick as passing braidpy.weave's LIFT off the surface allows.
+    # as thick as passing braidpy.geometry.weave's LIFT off the surface allows.
     yarn_diameter = Number(
         "yarn_diameter", round(2 * thickness * LIFT, 3), low=0.02, high=0.45
     )
@@ -241,8 +241,8 @@ class Weave:
     # for a round yarn.
     width_ratio = Number("width_ratio", 3.0, low=1.0, high=8.0)
     # How the strands are drawn: snug, on the surface and touching where they
-    # cross (braidpy.weave.snug), or loose, smoothed through the crossings
-    # (braidpy.weave.geometry), kept to compare.
+    # cross (braidpy.geometry.weave.snug), or loose, smoothed through the crossings
+    # (braidpy.geometry.weave.geometry), kept to compare.
     drawn = Text("drawn", "snug")
     DRAWN = ("snug", "loose")
     shown = (name, width_ratio, drawn)

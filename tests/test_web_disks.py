@@ -43,7 +43,7 @@ def test_what_cannot_be_made_is_explained(spec, message):
 
 def test_a_disk_braid_is_made_in_step_with_its_crossings():
     from braidpy.catalogs.mobidai import KONGO_8
-    from braidpy.take_off import disk_crossing_steps, mobidai_steps
+    from braidpy.geometry.take_off import disk_crossing_steps, mobidai_steps
 
     result = build(
         {"source": "mobidai", "name": "KONGO_8", "cycles": 2, "iterations": 5}

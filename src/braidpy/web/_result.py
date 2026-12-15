@@ -48,7 +48,7 @@ def _tightened(
 ):
     """The yarns pulled taut — or, for a page that does it itself, as laid,
     with what it needs to do so noted for :func:`_result`."""
-    from braidpy.take_off import Periodic, tighten_yarns, warn_if_too_coarse
+    from braidpy.geometry.take_off import Periodic, tighten_yarns, warn_if_too_coarse
 
     if iterations == 0:
         return paths

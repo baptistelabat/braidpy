@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.parametric_strand import LINEAR, SMOOTHSTEP, strand_paths
+from braidpy.geometry.parametric_strand import LINEAR, SMOOTHSTEP, strand_paths
 from braidpy.utils import terminal_colors
 from braidpy.visualization.diagram import (
     DIAGRAM_COLORS,

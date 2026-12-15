@@ -33,7 +33,7 @@ static files, published with the documentation.
   braidpy lays the yarns, the page shows them at once, and the settle
   worker, `web/settle.js`, settles them: sideways (`web/tighten.js`), on a
   marudai (`web/marudai.js`), or by physics (`web/rope.js`, `web/form.js`).
-- `web/tighten.js` is `braidpy.take_off.tighten_yarns`, step for step, in
+- `web/tighten.js` is `braidpy.geometry.take_off.tighten_yarns`, step for step, in
   JavaScript. Tightening is the one slow part of making a braid: its inner
   loop runs over a hundred thousand pairs of samples hundreds of times, and
   as numpy calls in WebAssembly each pass pays a price that compiled

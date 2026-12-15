@@ -16,8 +16,8 @@ from braidpy.annulus_braid import (
     turn,
     wrap_crossing,
 )
-from braidpy.parametric_braid import closest_approach
-from braidpy.tubes import (
+from braidpy.geometry.parametric_braid import closest_approach
+from braidpy.geometry.tubes import (
     TubularBraidStrand,
     cover_factor,
     crossing_binds_above,

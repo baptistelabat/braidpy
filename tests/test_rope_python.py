@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""braidpy.rope and braidpy.form, the Python ports of web/rope.js and
+"""braidpy.geometry.rope and braidpy.geometry.form, the Python ports of web/rope.js and
 web/form.js, against them.
 
 Two checks:
@@ -86,20 +86,20 @@ def _node(script, tmp_path, job):
 
 
 def _settled_in_python(yarns, options):
-    from braidpy.rope import relay, settle
+    from braidpy.geometry.rope import relay, settle
 
     return settle([relay(y, 0.5) for y in yarns], **options)
 
 
 def _made_in_python(yarns, options):
-    from braidpy.form import form
+    from braidpy.geometry.form import form
 
     return form(yarns, **{_PYTHON.get(k, k): v for k, v in options.items()})
 
 
 @pytest.mark.parametrize("options", [HELD, FED], ids=["held", "fed"])
 def test_rope_is_the_same_algorithm_bead_for_bead(tmp_path, monkeypatch, options):
-    from braidpy import rope
+    from braidpy.geometry import rope
 
     monkeypatch.setattr(rope, "math", rounded_math())
     yarns = _word_yarns(PLAIT, 3)
@@ -113,7 +113,7 @@ def test_rope_is_the_same_algorithm_bead_for_bead(tmp_path, monkeypatch, options
 
 
 def test_form_is_the_same_algorithm_bead_for_bead(tmp_path, monkeypatch):
-    from braidpy import form, rope
+    from braidpy.geometry import form, rope
 
     monkeypatch.setattr(rope, "math", rounded_math())
     monkeypatch.setattr(form, "math", rounded_math())

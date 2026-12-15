@@ -43,7 +43,7 @@ def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
     into a turn of the bobbins, which on a disk crosses nothing: read back
     round the ring, it is the word, its twist and all."""
     from braidpy.annulus_braid import solid_word
-    from braidpy.take_off import disk_annular_word
+    from braidpy.geometry.take_off import disk_annular_word
     from braidpy.web.words import _ring_program, _ring_steps
 
     flat = parse_word(word) * 3

@@ -14,11 +14,11 @@ wherever you look at it.
 
 The braid runs **down** the page, the way a braid hangs and the way a braider
 works, with the word written above it.  Strands swing across on the
-smoothstep profile of :mod:`~braidpy.parametric_strand`, so a crossing is a
+smoothstep profile of :mod:`~braidpy.geometry.parametric_strand`, so a crossing is a
 curve rather than a corner; pass ``profile=LINEAR`` for straight segments.
 
 Nothing about the braid is re-derived here.
-:func:`~braidpy.parametric_strand.strand_paths` gives each strand as a curve
+:func:`~braidpy.geometry.parametric_strand.strand_paths` gives each strand as a curve
 in three coordinates — *across* the braid, *depth* (positive where a strand
 passes in front), and *along* — so the diagram is that curve seen from the
 front, with the strand passing behind interrupted where the two meet.
@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING, Optional, cast
 
 import numpy as np
 
-from braidpy.parametric_strand import LINEAR, SMOOTHSTEP, Profile, strand_paths
+from braidpy.geometry.parametric_strand import LINEAR, SMOOTHSTEP, Profile, strand_paths
 from braidpy.utils import lazy_module, terminal_colors
 
 if TYPE_CHECKING:
@@ -76,7 +76,7 @@ def strand_color(index: int) -> str:
 def sample_period(path, n_samples: int) -> np.ndarray:
     """One period of a strand, without the wrap at the end.
 
-    :meth:`~braidpy.parametric_strand.StrandPath.position` takes ``z`` modulo
+    :meth:`~braidpy.geometry.parametric_strand.StrandPath.position` takes ``z`` modulo
     the period, so that a closed braid can be followed round and round.  Asked
     for the very last point of one period it therefore answers with the
     *first*, and a diagram drawn from that has every strand jumping back to
@@ -84,7 +84,7 @@ def sample_period(path, n_samples: int) -> np.ndarray:
     strand genuinely ends in.
 
     Args:
-        path: A :class:`~braidpy.parametric_strand.StrandPath`.
+        path: A :class:`~braidpy.geometry.parametric_strand.StrandPath`.
         n_samples: Points to take.
 
     Returns:
@@ -109,8 +109,8 @@ def diagram_segments(
     rather than as a tangle.
 
     Args:
-        paths: :class:`~braidpy.parametric_strand.StrandPath` objects, as
-            :func:`~braidpy.parametric_strand.strand_paths` returns.
+        paths: :class:`~braidpy.geometry.parametric_strand.StrandPath` objects, as
+            :func:`~braidpy.geometry.parametric_strand.strand_paths` returns.
         n_samples: Points along each strand.  A crossing narrower than the
             spacing between samples would be drawn unbroken.
         gap: How wide the break is, as a fraction of the distance between

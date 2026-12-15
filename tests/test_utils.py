@@ -80,11 +80,11 @@ def test_braids_are_made_without_loading_what_draws_them():
     code = (
         "import sys\n"
         "from braidpy.braid import Braid\n"
-        "from braidpy.take_off import braid_word_trajectories, lay_yarns,"
+        "from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns,"
         " kumihimo_braid, tighten_yarns\n"
         "from braidpy.catalogs.solid_sinnets import abok_3042\n"
         "from braidpy.ashley_solid_sinnet import sinnet_to_mobidai\n"
-        "from braidpy.take_off import mobidai_braid\n"
+        "from braidpy.geometry.take_off import mobidai_braid\n"
         "from braidpy.horn_gear.examples import tubular_braid_8\n"
         "from braidpy.horn_gear.take_off import yarn_paths\n"
         "paths = lay_yarns(braid_word_trajectories(Braid([1, -2], 3)),"

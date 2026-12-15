@@ -85,7 +85,7 @@ def test_the_page_tightens_as_braidpy_does(spec):
     """
     import numpy as np
 
-    from braidpy.take_off import tighten_yarns
+    from braidpy.geometry.take_off import tighten_yarns
 
     core = spec.pop("core_radius", None) if "core_radius" in spec else None
     ties = spec.pop("ties", False)
@@ -134,7 +134,7 @@ def _laid_paths(spec):
     """The laid yarns ``build`` tightens, captured on their way."""
     from unittest import mock
 
-    from braidpy import take_off
+    from braidpy.geometry import take_off
 
     captured = {}
     real = take_off.tighten_yarns
@@ -157,7 +157,7 @@ def test_the_page_parts_coincident_samples_as_braidpy_does():
     axis."""
     import numpy as np
 
-    from braidpy.take_off import StrandTrajectories, YarnPaths, tighten_yarns
+    from braidpy.geometry.take_off import StrandTrajectories, YarnPaths, tighten_yarns
 
     d, n = 0.15, 40
     times = np.arange(float(n))
@@ -215,7 +215,7 @@ def test_the_page_tightens_endless_as_braidpy_does(spec):
     and as clear after many steps."""
     import numpy as np
 
-    from braidpy.take_off import Periodic, tighten_yarns
+    from braidpy.geometry.take_off import Periodic, tighten_yarns
 
     handed = build({**spec, "iterations": 20}, tighten=False)
     job = {**handed["tighten"], "periodic": True}

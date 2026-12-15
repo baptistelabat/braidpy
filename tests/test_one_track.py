@@ -6,9 +6,11 @@
 
 import pytest
 
-from braidpy import parametric_braid
 from braidpy.braid import Braid
 from braidpy.catalogs.braids import catalog_braids
+from braidpy.geometry import parametric_braid
+from braidpy.geometry.parametric_braid import laid_period
+from braidpy.geometry.symmetric_braid import minimum_period
 from braidpy.one_track import (
     Track,
     _joined,
@@ -21,9 +23,7 @@ from braidpy.one_track import (
     uniform_root,
     uniform_track,
 )
-from braidpy.parametric_braid import laid_period
 from braidpy.pure_braid import cycles, is_pure
-from braidpy.symmetric_braid import minimum_period
 
 
 @pytest.mark.parametrize(
@@ -237,7 +237,7 @@ def test_a_laying_whose_crossings_touch_never_clears(monkeypatch):
 
 
 def test_laid_period_moved_to_the_geometry_still_answers_on_the_track():
-    """Track.laid_period is braidpy.parametric_braid.laid_period now: the
+    """Track.laid_period is braidpy.geometry.parametric_braid.laid_period now: the
     method answers for a release, warning, the same period."""
     plait = uniform_track(Braid((1, -2), 3))
     with pytest.warns(DeprecationWarning, match="parametric_braid.laid_period"):

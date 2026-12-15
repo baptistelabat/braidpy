@@ -37,8 +37,8 @@ following one curve pass the same point of it, the second later by the
 phases between them, so the nearest two on one track of ``m`` phases, ``g``
 apart, need ``g·P/m`` of height there to keep a diameter ``d`` apart, and
 ``P ≥ m·d/g`` (:meth:`Track.minimum_period`).  Uniform, ``g = 1`` and ``m =
-n``: ``P ≥ n·d``, as :func:`braidpy.symmetric_braid.minimum_period` says for
-the plait.  The bound is never reached; :func:`braidpy.parametric_braid.laid_period` measures
+n``: ``P ≥ n·d``, as :func:`braidpy.geometry.symmetric_braid.minimum_period` says for
+the plait.  The bound is never reached; :func:`braidpy.geometry.parametric_braid.laid_period` measures
 the period one way of laying the braid needs, which brackets the true one
 from above.
 
@@ -179,7 +179,7 @@ class Track:
 
     # Measured by laying the braid, geometry, above it among braidpy's areas.
     laid_period = moved_method(
-        "Track.laid_period", "braidpy.parametric_braid.laid_period"
+        "Track.laid_period", "braidpy.geometry.parametric_braid.laid_period"
     )
 
 

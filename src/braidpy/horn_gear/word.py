@@ -37,7 +37,7 @@ the machine at each instant by
 geometry.  A crossing is therefore found wherever two carriers exchange order,
 with no dependence on how finely a shape was drawn.
 
-:func:`~braidpy.symmetric_braid.braid_word` reads a word off drawn curves
+:func:`~braidpy.geometry.symmetric_braid.braid_word` reads a word off drawn curves
 instead, and the two should agree for a flat machine.  The tests check that
 they do, which is worth more than either on its own: one works from the
 machine's motion, the other from the shape that motion lays down.
@@ -163,8 +163,8 @@ def flat_word(
     recorded whenever two neighbours exchange places.  Its sign says which
     passed in front: positive when the one arriving from the left passes on
     the near side, the convention
-    :func:`~braidpy.symmetric_braid.braid_word` and
-    :func:`~braidpy.parametric_strand.parametric_strands` both use.
+    :func:`~braidpy.geometry.symmetric_braid.braid_word` and
+    :func:`~braidpy.geometry.parametric_strand.parametric_strands` both use.
 
     This suits a machine whose carriers stay strung out along a line.  On a
     tubular braider the left-to-right order is meaningless — the carriers go
@@ -693,7 +693,7 @@ def _made(
 
 
 def strands_for_checking(machine: BraidingMachine, **kwargs) -> Sequence:
-    """The machine's yarns, shaped for :func:`~braidpy.symmetric_braid.braid_word`.
+    """The machine's yarns, shaped for :func:`~braidpy.geometry.symmetric_braid.braid_word`.
 
     A convenience for the cross-check: it reads a word off *drawn curves*,
     where :func:`flat_word` reads one off the machine's own motion.  Agreement
