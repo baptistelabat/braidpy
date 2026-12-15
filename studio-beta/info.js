@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=241b362b67";
-import { englishText, tr } from "./i18n.js?v=241b362b67";
-import { $, round } from "./page.js?v=241b362b67";
-import { lastResult } from "./scene.js?v=241b362b67";
-import { widestAcross } from "./section.js?v=241b362b67";
-import { writeSpec } from "./spec.js?v=241b362b67";
-import { pending, submit, worker } from "./workers.js?v=241b362b67";
+import { catalog } from "./fields.js?v=706e6627c7";
+import { englishText, tr } from "./i18n.js?v=706e6627c7";
+import { $, round } from "./page.js?v=706e6627c7";
+import { lastResult } from "./scene.js?v=706e6627c7";
+import { widestAcross } from "./section.js?v=706e6627c7";
+import { writeSpec } from "./spec.js?v=706e6627c7";
+import { pending, submit, worker } from "./workers.js?v=706e6627c7";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -135,7 +135,7 @@ export function describe(result, seconds) {
   );
 }
 
-// The braid's kind, worked out after it was drawn (braidpy.web.classify):
+// The braid's kind, worked out after it was drawn (braidpy.apps.web.classify):
 // the card described again with it.
 export function showKind(kind) {
   if (!described || !kind) return;
@@ -144,7 +144,7 @@ export function showKind(kind) {
   describe(described.result, described.seconds);
 }
 
-// The braid's kin (braidpy.topology_catalog.for_page): every other way of
+// The braid's kin (braidpy.apps.topology_catalog.for_page): every other way of
 // making the same braid, and the braids nearest it, each a button to make
 // it.  None: nothing known yet, nothing shown.
 export function showKin(kin) {

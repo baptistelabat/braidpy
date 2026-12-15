@@ -27,11 +27,11 @@
 //                {type: "kind", id, kind}
 //                {type: "making", id, making}
 //                  the braid made other ways: a kumihimo disk's moves and a
-//                  lace machine's punchcard (braidpy.web.making.for_page)
+//                  lace machine's punchcard (braidpy.apps.web.making.for_page)
 //                {type: "sinnet", id, sinnet}
 //                  a sinnet on Ashley's stand, searched for when asked
 //                  the braid's other ways of being made, and the braids
-//                  nearest it (braidpy.topology_catalog.for_page)
+//                  nearest it (braidpy.apps.topology_catalog.for_page)
 //                {type: "geometry", name, shape}
 //                {type: "b3d", spec}
 //                  the design read, as a description to make
@@ -103,7 +103,7 @@ async function init(pyodideUrl) {
 import warnings
 warnings.filterwarnings("ignore", category=SyntaxWarning)
 import json
-from braidpy import web
+from braidpy.apps import web
 `);
   const catalog = JSON.parse(
     await pyodide.runPythonAsync("json.dumps(web.catalog())"),
@@ -113,7 +113,7 @@ from braidpy import web
     if (found?.ok) {
       pyodide.globals.set("topologies_json", await found.text());
       await pyodide.runPythonAsync(`
-from braidpy import topology_catalog
+from braidpy.apps import topology_catalog
 topologies = topology_catalog.load(json.loads(topologies_json))
 del topologies_json
 `);
@@ -214,7 +214,7 @@ async function making(id, info) {
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(`
-from braidpy.web import making as _making
+from braidpy.apps.web import making as _making
 json.dumps(_making.for_page(json.loads(info_json)))
 `);
     self.postMessage({ type: "making", id, making: JSON.parse(text) });
@@ -230,7 +230,7 @@ async function sinnet(id) {
   try {
     found = JSON.parse(
       await pyodide.runPythonAsync(`
-from braidpy.web import making as _making
+from braidpy.apps.web import making as _making
 json.dumps(_making.sinnet_for_page(json.loads(info_json)))
 `),
     );
@@ -279,7 +279,7 @@ async function geometry(name) {
 }
 
 // A machine's handle turned by hand, and where a carrier put on it at a
-// later step goes in its loading: see braidpy.horn_gear.handle.
+// later step goes in its loading: see braidpy.making.horn_gear.handle.
 async function turn(message) {
   await machinery();
   pyodide.globals.set("turn_job", JSON.stringify(message));
@@ -299,7 +299,7 @@ json.dumps(web.machine_turned(job["name"], job["loading"], job["time"]))
   self.postMessage({ type: "turned", id: message.id, turned });
 }
 
-// A design saved by braid3d, as your own mobidai braid (braidpy.web.from_b3d).
+// A design saved by braid3d, as your own mobidai braid (braidpy.apps.web.from_b3d).
 async function b3d(text) {
   pyodide.globals.set("b3d_text", text);
   const spec = JSON.parse(await pyodide.runPythonAsync("json.dumps(web.from_b3d(b3d_text))"));

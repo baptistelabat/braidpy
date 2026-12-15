@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=241b362b67";
+import { helpButton, inTime } from "./page.js?v=706e6627c7";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -32,7 +32,7 @@ function spans(text) {
 }
 
 // Who is in each space of a sinnet once these moves are made, as
-// braidpy.ashley_solid_sinnet moves them: each space's strands, numbered
+// braidpy.making.ashley_solid_sinnet moves them: each space's strands, numbered
 // from 0 in the order the spaces start with them, the earliest at a
 // space's clockwise end; a move takes an odd space's last strand or an even
 // one's first, and puts it first in an odd space or last in an even one.
@@ -393,7 +393,7 @@ export function attachEditor(source, holder) {
 }
 
 // A sinnet made from a shape, drawn as Ashley draws it once braidpy has
-// made it (braidpy.web's ashley_shape): its grid's cells, its lines,
+// made it (braidpy.apps.web's ashley_shape): its grid's cells, its lines,
 // coloured by track, each with an arrow the way its strands go, an arrow
 // round each space the way its track turns there, and its spaces, numbered.
 // Clicking a cell adds it to the shape or takes it off, a bobbin takes its

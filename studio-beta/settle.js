@@ -18,7 +18,7 @@
 // And asked {type: "b3d", id, result, twist, d}, the braid made on the
 // marudai as braid3dmin saves it (b3d.js): {type: "b3d", id, text}.
 
-importScripts("tighten.js?v=241b362b67", "rope.js?v=241b362b67", "form.js?v=241b362b67", "carried.js?v=241b362b67", "marudai.js?v=241b362b67", "b3d.js?v=241b362b67");
+importScripts("tighten.js?v=706e6627c7", "rope.js?v=706e6627c7", "form.js?v=706e6627c7", "carried.js?v=706e6627c7", "marudai.js?v=706e6627c7", "b3d.js?v=706e6627c7");
 
 function status(text) {
   self.postMessage({ type: "status", text });
@@ -249,7 +249,7 @@ const UNBRAIDED =
 // into it; then the whole settled by its own physics (rope.js), as above,
 // from that start rather than from the braid as laid.
 // The braid made by its carriers going round (carried.js), from what
-// braidpy worked out for it (braidpy.carried.carriers_job): the braid
+// braidpy worked out for it (braidpy.making.carried.carriers_job): the braid
 // formed over the forming ring, the yarns at their heights there, shown as
 // it grows.
 function byCarriers(id, result, job) {

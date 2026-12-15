@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=241b362b67";
-import { showKin, showKind, showMaking } from "./info.js?v=241b362b67";
+import { onChosen, rebase } from "./colours.js?v=706e6627c7";
+import { showKin, showKind, showMaking } from "./info.js?v=706e6627c7";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=241b362b67";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=241b362b67";
-import { unpack } from "./frames.js?v=241b362b67";
-import { machineShapes, machineWanted } from "./machine.js?v=241b362b67";
-import { $ } from "./page.js?v=241b362b67";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=241b362b67";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=241b362b67";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=706e6627c7";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=706e6627c7";
+import { unpack } from "./frames.js?v=706e6627c7";
+import { machineShapes, machineWanted } from "./machine.js?v=706e6627c7";
+import { $ } from "./page.js?v=706e6627c7";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=706e6627c7";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=706e6627c7";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=241b362b67");
+  settler = new Worker("settle.js?v=706e6627c7");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -104,7 +104,7 @@ function fromBraidpy({ data }) {
 const AT_ONCE = "Made with the site: shown at once.";
 let shownAtOnce = 0;
 
-// A braid's kind (braidpy.web.classify), worked out after it was drawn,
+// A braid's kind (braidpy.apps.web.classify), worked out after it was drawn,
 // kept by its description as its kin are, and put into its info when it is
 // shown again.
 const kindOf = new Map();
@@ -244,7 +244,7 @@ function offer(sources) {
   });
 }
 
-// The braids made with the site (web/build.py, braidpy.web.premade): each
+// The braids made with the site (web/build.py, braidpy.apps.web.premade): each
 // catalogued braid and braid word example as it comes, laid as braidpy lays
 // it.  One asked for is shown from there at once, Python or not.
 const premadeIndex = fetch("made/index.json")

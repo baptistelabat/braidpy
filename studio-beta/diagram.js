@@ -2,13 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=241b362b67";
+import { PALETTE, strandColor } from "./colours.js?v=706e6627c7";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.
 
 
-// braidpy.web.parse_word, in JavaScript: 1 -2, s1 s2^-1 or aB.
+// braidpy.apps.web.parse_word, in JavaScript: 1 -2, s1 s2^-1 or aB.
 function parseWord(text) {
   text = text.trim();
   if (!text) return [];

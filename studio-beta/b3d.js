@@ -19,7 +19,7 @@
 // is written as two steps, each less than half a turn the same way round,
 // breaking between two slots: kumihimo's strands across the disk.
 //
-// braidpy.b3d reads such a file back.  braid3dmin moves the yarn it finds
+// braidpy.apps.b3d reads such a file back.  braid3dmin moves the yarn it finds
 // at a move's angle, and a repeat step plays its steps again from where it
 // puts the yarns back to.  A braid
 // whose cycle comes round exactly — the same moves at the same angles, the
@@ -34,7 +34,7 @@
   // The angle of a slot, as marudai.js turns it (loaded before this in the
   // page, required beside it in Node).
   const slotAngle =
-    typeof module !== "undefined" && module.exports ? require("./marudai.js?v=241b362b67").slotAngle : root.slotAngleOnMarudai;
+    typeof module !== "undefined" && module.exports ? require("./marudai.js?v=706e6627c7").slotAngle : root.slotAngleOnMarudai;
 
   const wrap = (a) => a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
   const colorNumber = (color) => (/^#[0-9a-f]{6}$/i.test(color ?? "") ? parseInt(color.slice(1), 16) : 0xcccccc);

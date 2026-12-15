@@ -5,14 +5,14 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=241b362b67";
-import { attachEditor, attachShape } from "./editor.js?v=241b362b67";
-import { attachMachine } from "./machine.js?v=241b362b67";
-import { attachGears } from "./gears.js?v=241b362b67";
-import { $, helpButton } from "./page.js?v=241b362b67";
-import { submit } from "./workers.js?v=241b362b67";
+import { attachDiagram } from "./diagram.js?v=706e6627c7";
+import { attachEditor, attachShape } from "./editor.js?v=706e6627c7";
+import { attachMachine } from "./machine.js?v=706e6627c7";
+import { attachGears } from "./gears.js?v=706e6627c7";
+import { $, helpButton } from "./page.js?v=706e6627c7";
+import { submit } from "./workers.js?v=706e6627c7";
 
-// The core a braid is made round (braidpy.web._settings.CORE).
+// The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
   name: "core",
   label: "Core",
@@ -26,7 +26,7 @@ const CORE = {
   hint: "A core goes down the hole a ring of gears encloses, unless the machine has cores of its own.",
 };
 
-// A disk's core, down its middle (braidpy.web._settings.DISK_CORE).
+// A disk's core, down its middle (braidpy.apps.web._settings.DISK_CORE).
 const DISK_CORE = {
   name: "core",
   label: "Core",
@@ -62,19 +62,8 @@ const FIELDS = {
       hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
     },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
-    {
-      name: "laid",
-      label: "Laid out",
-      kind: "choice",
-      choices: [
-        ["ring", "Round a ring, as from a disk: for a round braid"],
-        ["line", "In a line, as from a flat machine: for a flat braid"],
-      ],
-      hint: "Where the strands start before physics settles them.",
-      when: { settle: ["physics", "crossing"] },
-    },
   ],
-  // A braid of braids (braidpy.web.cables): every strand of a braid word a
+  // A braid of braids (braidpy.apps.web.cables): every strand of a braid word a
   // bundle, laid, twisted or braided inside.
   cabled: [
     { name: "n_strands", label: "Number of bundles", kind: "number", min: 2, max: 16 },
@@ -465,19 +454,17 @@ export function renderFields(source, values = {}) {
     }
   }
   // A field shown only while others have the values it is for, as a twisted
-  // bundle's half turns: hidden, it means nothing to the braid.  The others
-  // are the source's own fields, or the page's, as how it is settled.
-  const whenField = (name) => holder.querySelector(`[name=${name}]`) ?? $(name);
+  // bundle's half turns: hidden, it means nothing to the braid.
   const showWhen = () => {
     for (const [label, when] of shownWhen) {
       label.hidden = !Object.entries(when).every(([name, values]) =>
-        values.includes(whenField(name)?.value),
+        values.includes(holder.querySelector(`[name=${name}]`)?.value),
       );
     }
     fitRows(holder);
   };
   for (const name of new Set(shownWhen.flatMap(([, when]) => Object.keys(when)))) {
-    whenField(name)?.addEventListener("change", showWhen);
+    holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
   }
   showWhen();
   attachHelp(document);
