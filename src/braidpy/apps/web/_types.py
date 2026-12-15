@@ -300,6 +300,8 @@ class ShapeDrawing(TypedDict):
     spaces: list[Point]
     counts: list[int]
     tracks: int
+    # Each track's colour, by number from 1 (making.track_plan.track_color).
+    track_colors: list[str]
     cells: list[GridCell]
     symmetries: list[str]
     center: Point
