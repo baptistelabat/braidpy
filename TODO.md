@@ -4,13 +4,17 @@ What is known and left for later, each with enough said to pick it up.
 
 ## Later
 
-- **An Ashley sinnet made by its bobbins, at the pace of its moves**:
-  made by its bobbins going round the track plan (#312,
-  `making.track_plan.bobbins_job`), a move takes a step, whatever it is.
-  Left: the braid taken off at a speed that varies with the moves, or the
-  moves of one group (`making.ashley.move_groups`, the lines of one
-  direction, which never cross) made at the same time, as the user
-  chooses.
+- **An Ashley sinnet made by its bobbins, lifted over the crown**: a
+  shape is seen from above as its track plan (#312,
+  `making.track_plan`), but its braid is laid from the sinnet's moves:
+  its bobbins going round on the deck do not make it, a moving strand
+  going over the crown on Ashley's stand, over all the others. To make it
+  by its bobbins (`track_plan.bobbins_job`, `carried.eyes_job`), the
+  moving bobbin's eye rises over the crown and the forming ring, and
+  comes down at its new space: eyes in 3D, in `carried` and
+  `web/carried.js`. Then, as the user chooses, the braid taken off at a
+  speed that varies with the moves, or the moves of one group
+  (`making.ashley.move_groups`) made at the same time.
 - **Ashley's method, from a shape**: what the book does that it does not.
   - The order of the moves of a square or an oblong on a corner (#3070,
     #3073 to #3075): the shape draws the book's lines, the book makes the
