@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- From Ashley's moves back to the shape on Braid Studio: a sinnet made
+  from a shape has **From its shape** above its drawing, which opens the
+  shape — the book's that a shape draws, by the catalogue
+  (`catalogs.solid_sinnets.DRAWN`), or moves of your own that a shape on
+  a grid makes, with strands more or less in its spaces as they have
+  (`making.ashley.shapes_from_moves`), kept only if that shape's sinnet
+  is the same, move for move.
+
 - A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
   stand** under its track plan: the same braid as your own sinnet, its
   moves to make and change, with no searching for it. The shape's drawing
