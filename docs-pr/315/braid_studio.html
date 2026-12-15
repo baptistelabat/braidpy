@@ -182,21 +182,28 @@ sharing a strand, written in parentheses: <code class="docutils literal notransl
 </figcaption>
 </figure>
 </li>
-<li><p>Under the diagram, a braid word in a row is rewritten in place, and the
-braid made again: <strong>Mirror</strong>, its mirror image across its length, the
+<li><p>Choosing another layout for a word already typed writes the same braid
+in it, rather than reading the text anew: a braid word in a row becomes
+a ring word letter for letter, or a band word in Birman, Ko and Lee’s
+letters, never longer; a ring word laid in a row fills its hole
+(<code class="docutils literal notranslate"><span class="pre">braidpy.annulus_braid.solid_word</span></code>); a band word is written in Artin’s
+letters again.</p></li>
+<li><p>Under the diagram, a word is rewritten in place, in its own layout, and
+the braid made again: <strong>Mirror</strong>, its mirror image across its length, the
 word read backwards with each crossing the other way; <strong>Flip</strong>, across
 its width, the strands taken right to left; <strong>Turn around</strong>, half a turn
 about its length, seen from behind, σᵢ becoming σₙ₋ᵢ, the same braid
 once closed; <strong>No handles</strong>, its handles taken away, Dehornoy’s
-reduction; <strong>Band word</strong>, the braid in
-band letters, any two strands crossing in front of those between,
-written as a band word; <strong>Normal form</strong>, its left normal form written out; <strong>Repeat
-until pure</strong>, the word written out as many times as bring every strand
-home, the repeats kept; <strong>Smallest repeating unit</strong>, the braid cut to the
-unit it repeats, made as many times more: found however the word is
-written — in normal form, with handles — as the braid’s root repeated
-most (<code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy.largest_root</span></code>). No handles, Normal form and
-Smallest repeating unit make the same braid
+reduction; <strong>Normal form</strong>, its left normal form written out, Garside’s
+for a braid word in a row, Birman, Ko and Lee’s for a band word, none for
+a ring word; <strong>Repeat until pure</strong>, the word written out as many times as
+bring every strand home, the repeats kept; <strong>Smallest repeating unit</strong>,
+the braid cut to the unit it repeats, made as many times more: found
+however the word is written — in normal form, with handles — as the
+braid’s root repeated most (<code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy.largest_root</span></code>). No
+handles, Normal form and Smallest repeating unit make the same braid.
+Each is worked on the braid and written back in the word’s layout; which
+layouts each is offered for is <code class="docutils literal notranslate"><span class="pre">Word.rewrites</span></code>
 (<code class="docutils literal notranslate"><span class="pre">braidpy.apps.web.rewritten</span></code>).</p></li>
 <li><p>A disk braid’s or a sinnet’s <strong>moves</strong> are typed, or clicked on a drawing
 of the disk or of Ashley’s spaces. The drawing shows the strands with the
@@ -236,9 +243,7 @@ into a rope, each as far from its axis as the others.</p>
 </li>
 <li><p>Or a <strong>band word</strong>, its strands round a circle, any two crossing in front
 of those between: <code class="docutils literal notranslate"><span class="pre">4:1</span></code> crosses strands 4 and 1, <code class="docutils literal notranslate"><span class="pre">1:4</span></code> the other way
-(<a class="reference internal" href="braid_representations.html#in-band-generators"><span class="std std-ref">in band generators</span></a>).
-<strong>Braid word</strong> writes it back in Artin’s letters, a braid word in a row,
-as <strong>Band word</strong> by a braid word writes it in band letters.</p>
+(<a class="reference internal" href="braid_representations.html#in-band-generators"><span class="std std-ref">in band generators</span></a>).</p>
 <figure class="align-default" id="id8">
 <a class="reference external image-reference" href="../../studio-beta/make.html#source=word&amp;layout=band&amp;word=4%3A1+2%3A3&amp;n_strands=4&amp;repeat=4"><img alt="A band word on four strands, 4:1 2:3, any two strands crossing in front of those between them." src="_images/band_word.webp" style="width: 531px;" />
 </a>
