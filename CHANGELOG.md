@@ -6,6 +6,33 @@ What changed in each release of braidpy.
 
 ### New
 
+- A braiding machine's tracks drawn on Braid Studio as a shape's track
+  plan draws its tracks: as thick, with a curved arrow outside each gear
+  a track runs round, the way its carriers go there, in the panel and the
+  view from above. One drawing for both (`web/trackmarks.js`), and the arcs
+  a track runs round its gears given by braidpy
+  (`making.horn_gear.visualization.track_arcs`, which `track_curves` now
+  draws from). A lace or hexagonal machine, driven by its card, has no
+  tracks: inside each of its intersecting gears, thin and dashed in grey,
+  the circle its bobbins may go round, at their radius, with a curved
+  arrow each way the card turns it
+  (`possible_tracks`, `ProgrammedMachine.turning_ways`).
+
+- A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
+  stand** under its track plan: the same braid as your own sinnet, its
+  moves to make and change, with no searching for it. The shape's drawing
+  carries it (`stand`, `making.ashley.sinnet_spec`). On the card, *Make
+  it as…* gives that sinnet too, as it does a sinnet made on the stand,
+  rather than searching for one.
+
+- Ashley's method, from a shape, on Braid Studio: the **Braid** list
+  gives the braids grid by grid, each grid's first a single cell (the
+  book's #3070 on squares, #3045 on triangles) to draw your own from;
+  the braid chosen sets the **Grid** and **Shape**, said as plain text
+  till another is chosen. A slanted L, U and hollow rhomb join the skewed grid's
+  braids, so that every shape has one (`Shape.one_cell`,
+  `Shape.grouped_by`).
+
 - Braid Studio's **Braid** button says how many times the braid is made,
   the number beside it: "Braid 6 times". It takes the place of each way
   of making's own field — Repeat, Cycles, Passes of the card or of the
@@ -45,6 +72,13 @@ What changed in each release of braidpy.
   `garside_canonical_form.normal_form_word`.
 
 ### Fixed
+
+- A braid of a few strands made on a marudai round a core — a lace
+  machine's card, or a disk's moves — is laid on a ring wide enough for
+  the core (`ring_trajectories(core_diameter=...)`). Three strands passed
+  inside almost over the axis, so the braid was blown up tenfold to clear
+  the core and laid in steps of three diameters, too long for tightening
+  to keep its yarns apart.
 
 - A braid word the page cannot read is no longer drawn as the word before
   it was.

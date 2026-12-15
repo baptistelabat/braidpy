@@ -255,6 +255,7 @@ def ring_trajectories(
     clockwise: bool = True,
     label: str = "Strand ",
     rows: Optional[Sequence[int]] = None,
+    core_diameter: float = 0.0,
 ) -> StrandTrajectories:
     """Strands standing evenly round a ring, swapping neighbours as they cross.
 
@@ -279,6 +280,10 @@ def ring_trajectories(
         clockwise: Whether the order runs clockwise, seen from above.
         label: Prefix naming a strand in a drawing.
         rows: The row of each crossing; :func:`crossing_rows` if None.
+        core_diameter: The thickness of a core down the ring's middle, in
+            the units of ``diameter``; 0 for none.  The ring is made wide
+            enough that a strand passing inside comes no nearer the core
+            than touching it.
 
     Returns:
         The trajectories, one unit of time per row.
@@ -300,6 +305,10 @@ def ring_trajectories(
 
     # Even round a ring a little looser than the strands' own width.
     radius = n * diameter / (2 * np.pi) / 0.8
+    # Round a core, wide enough for a strand passing inside, half a diameter
+    # in, to touch the core at most.
+    if core_diameter > 0:
+        radius = max(radius, core_diameter / 2 + diameter)
     turn = 1 if clockwise else -1
     # Each strand's place round the ring, in units of one place; it is not
     # wrapped, so a strand that goes round keeps going round.

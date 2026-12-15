@@ -285,6 +285,38 @@ def _rewritten_word(browser, base: str, query: str) -> bool:
     return ok
 
 
+def _shape_on_stand(browser, base: str, query: str) -> bool:
+    """A shape's sinnet opened on Ashley's stand from its track plan: the
+    sinnet as your own (source "sinnet"), its moves the shape's, and made."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 3}
+    made = "() => document.getElementById('status').textContent.startsWith('Made')"
+    try:
+        page.goto(base + "make.html" + query + "#" + urlencode(spec))
+        page.wait_for_function(made, timeout=300000)
+        page.click('button:text-is("On Ashley\'s stand")')
+        page.wait_for_function(
+            "() => document.getElementById('source').value === 'sinnet'"
+            " && document.querySelector('[name=moves]')?.value",
+            timeout=120000,
+        )
+        page.wait_for_function(made, timeout=300000)
+        ok = not errors
+    except PlaywrightTimeout as error:
+        ok = False
+        errors.append(str(error).splitlines()[0])
+    print(
+        f"{'ok  ' if ok else 'FAIL'} shape on the stand: its sinnet opened as your own, and made"
+        + (f"  errors: {errors}" if errors else "")
+    )
+    page.close()
+    return ok
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pyodide", help="Where Pyodide is; its CDN if not given.")
@@ -468,6 +500,7 @@ def main() -> int:
             page.close()
         failures += not _typed_gears(browser, base, query)
         failures += not _rewritten_word(browser, base, query)
+        failures += not _shape_on_stand(browser, base, query)
         browser.close()
     server.shutdown()
     return 1 if failures else 0

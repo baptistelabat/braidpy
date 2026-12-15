@@ -129,8 +129,16 @@ def _disk_in_step(
     if not crossings:
         raise ValueError("These moves cross no strands: there is no braid.")
     rows = crossing_rows(order, crossings, in_turn=True)
-    ring = ring_trajectories(order, crossings, diameter, clockwise=clockwise, rows=rows)
     cores = [] if core == "none" else [CORE_NAME]
+    # The core a yarn as thick as the others.
+    ring = ring_trajectories(
+        order,
+        crossings,
+        diameter,
+        clockwise=clockwise,
+        rows=rows,
+        core_diameter=diameter if cores else 0.0,
+    )
     laid = _with_core(ring, CORE_NAME) if cores else ring
     paths = lay_yarns(laid, take_off=1.5 * diameter, yarn_diameter=diameter)
     paths = _place_cores(paths, cores)
@@ -438,6 +446,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         shape_diagram,
         shape_tracks,
         sinnet_from_shape,
+        sinnet_spec,
     )
 
     grid = Shape.grid.read(spec)
@@ -511,6 +520,8 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         "spaces": [list(bight) for bight in bights],
         "counts": list(sinnet.initial_counts_per_space),
         "tracks": len(set(track_of.values())),
+        # The same sinnet as your own on Ashley's stand, as many cycles.
+        "stand": sinnet_spec(sinnet, cycles=Shape.cycles.read(spec)),
         "cells": [
             {
                 "name": _cell_text(grid, cell),
@@ -716,13 +727,17 @@ def _shape_entry() -> Source:
         "shapes": {grid: dict(shapes) for grid, shapes in Shape.shapes.items()},
         "orders": dict(Shape.orders),
         "examples": _shape_examples(),
+        "grouped_by": Shape.grouped_by,
     }
 
 
 def _shape_examples() -> list[Example]:
-    """The braids a sinnet from a shape offers: the book's that a shape
-    draws (:data:`braidpy.catalogs.solid_sinnets.DRAWN`), named as the
-    catalogue names them, then braidpy's own (``Shape.examples``)."""
+    """The braids a sinnet from a shape offers, grid by grid
+    (``Shape.grids``): on each, first, a single cell (``Shape.one_cell``),
+    then the book's that a shape draws
+    (:data:`braidpy.catalogs.solid_sinnets.DRAWN`), named as the catalogue
+    names them, then braidpy's own (``Shape.examples``).  A braid of the
+    book's drawing a single cell is that grid's first, as it is."""
     from braidpy.catalogs.solid_sinnets import DRAWN
 
     sinnets = _sinnets()
@@ -740,7 +755,23 @@ def _shape_examples() -> list[Example]:
             Example,
             {"title": title if drawn["makes"] else f"The lines of {title}", **made},
         )
-    return list(book.values()) + cast(list[Example], Shape.examples)
+    offered = list(book.values()) + cast(list[Example], Shape.examples)
+    grouped: list[Example] = []
+    for grid in Shape.grids:
+        on_grid = [e for e in offered if e["grid"] == grid]
+        one = cast(Example, {"grid": grid, **Shape.one_cell[grid]})
+        single = _cells_in(one)
+        same = [e for e in on_grid if _cells_in(e) == single]
+        grouped += same[:1] or [one]
+        grouped += [e for e in on_grid if e not in same[:1]]
+    return grouped
+
+
+def _cells_in(example: Example) -> set[str]:
+    """The cells a braid offered draws, by name."""
+    shown = {k: v for k, v in example.items() if k not in ("title", "cycles")}
+    spec = cast(Spec, {"source": "shape", **shown})
+    return {c["name"] for c in shape_drawing(spec)["cells"] if c["in"]}
 
 
 # Each source: its catalogue entry, and what builds it.

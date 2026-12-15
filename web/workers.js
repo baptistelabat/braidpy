@@ -353,7 +353,8 @@ export function submit() {
       // Shown settled at once; braidpy, when it is ready, finds its kin
       // and other ways from what is known of it.
       heard({ type: "result", id, result: made.settled, seconds: 0, premade: true });
-      worker.postMessage({ type: "build", id, spec, info: made.settled.info });
+      const stand = made.settled.ashley_shape?.stand;
+      worker.postMessage({ type: "build", id, spec, info: made.settled.info, stand });
     } else if (made?.laid) {
       worker.postMessage({ type: "build", id, spec, premade: made.laid });
     } else {

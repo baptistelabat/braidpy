@@ -184,8 +184,15 @@ The studio has a form and a 3D view.
   gears, the contacts between them and every slot, its carriers on them,
   and its tracks, each in a colour of its own: the closed paths its
   carriers follow, as the demo draws them
-  ({func}`~braidpy.making.horn_gear.visualization.track_curves`). A lace machine,
-  its gears turned by its card, has none.
+  ({func}`~braidpy.making.horn_gear.visualization.track_curves`), drawn as a
+  shape's track plan draws its tracks: as thick, with a curved arrow outside
+  each gear a track runs round, the way its carriers go there
+  ({func}`~braidpy.making.horn_gear.visualization.track_arcs`). A lace
+  machine, its gears turned by its card, or a hexagonal one by its
+  programme, has none: inside each of its intersecting gears, thin and
+  dashed in grey, the circle its bobbins may go round, at their radius,
+  with a curved arrow each way the card turns it
+  ({func}`~braidpy.making.horn_gear.visualization.possible_tracks`).
   Click a slot to put a carrier on it or take it off, or type them in as
   `gear:slot`; **Its own loading** puts back the machine's. Two carriers on
   the same point are ringed at once. Carriers that meet as the machine turns,
@@ -399,20 +406,25 @@ The studio has a form and a 3D view.
 
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
-  [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,
+  [Making](making.md#from-the-shape-it-is-to-take)). Its **Braid** list
+  gives the braids grid by grid, each grid's first a single cell to draw
+  your own from; the braid chosen sets the **Grid** and the **Shape**,
+  said as text, not fields, till another is chosen, and the shape then changes by its cells,
+  on the drawing. The grid is
   square (lines at 0° and 90°), diamond (the same lines, the sides free to
   run at 45°), triangular (lines at 0°, 60° and 120°) or skewed (lines at
   0° and 120°, and at 60° between their crossings, as in #3078: see
-  [Making](making.md#from-the-shape-it-is-to-take)), then a **Shape**
+  [Making](making.md#from-the-shape-it-is-to-take)), the shape one
   that grid offers: an oblong,
   an L, a U or a hollow square on squares, or skewed (an oblong a
   parallelogram); a square or an oblong on a
   corner on the diamond grid; a triangle or a hexagon on triangles, so many
   lines along a side (an oblong's width and height, an L's or a U's width
-  and arms, a hollow square's width and sides). Or one of the braids its
-  **Braid** list offers on that grid and of that shape, made with the site
-  and found among the others by topology: the book's triangles, flat oblong, squares on a corner and #3078, a
-  hexagon, a square, #3078 larger and longer, an L, a U and hollow squares. The shape is its grid's cells,
+  and arms, a hollow square's width and sides). The braids are those
+  made with the site and found among the others by topology: the book's
+  triangles, flat oblong, squares on a corner and #3078, a hexagon, a
+  square, #3078 larger and longer, an L, a U and hollow squares, upright
+  and slanted. The shape is its grid's cells,
   squares or triangles, and is drawn once made: its cells, its lines,
   coloured by track, each with an arrow the way its strands go, put clear
   of the others, and its spaces, numbered outside the figure, each with a curved arrow round
@@ -445,7 +457,10 @@ The studio has a form and a 3D view.
   axis dashed through its centre, a turn as an arc round it, outside. A
   symmetry taking no cell onto another about the shape's centre is greyed: the
   diagonal mirrors of an oblong on the square grid, which the diagonal
-  grid, turned by 45°, allows. **At each corner** adds
+  grid, turned by 45°, allows. **On Ashley's stand**, under the drawing,
+  opens the shape's sinnet as your own on Ashley's stand at once, its
+  moves to make and change there: the same braid, with no searching for
+  it (*Make it as…*). **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of
@@ -515,7 +530,9 @@ The studio has a form and a 3D view.
   together, far fewer bobbins and moves; a hexagonal machine's programme,
   its bobbins routed across the grid a bobbin a gear
   ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
-  download; and, when asked, a sinnet on Ashley's stand, to make. The
+  download; and, when asked, a sinnet on Ashley's stand, searched for, to
+  make. A braid made as a sinnet, from a shape or on the stand, is not
+  searched for: it is that sinnet, its spaces and moves. The
   braid is drawn in the middle of what the card leaves free.
 
   ```{screenshot} card_info

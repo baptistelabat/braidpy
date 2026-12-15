@@ -425,8 +425,28 @@ def test_a_shape_is_drawn_without_its_braid():
     from braidpy.apps.web import shape_drawing
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
-    whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)
+    spec = {**spec, "cycles": 1, "iterations": 0}
+    whole = build(spec, tighten=False)
     assert shape_drawing(spec) == whole["ashley_shape"]
+
+
+def test_a_shape_s_sinnet_on_ashley_s_stand_is_the_same_braid():
+    """The drawing carries the shape's sinnet as your own on Ashley's stand:
+    made there, as many cycles, it is the shape's braid."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {
+        "source": "shape",
+        "grid": "square",
+        "shape": "oblong",
+        "size": 3,
+        "height": 4,
+    }
+    stand = shape_drawing(spec)["stand"]
+    assert (stand["source"], stand["name"]) == ("sinnet", "custom")
+    shaped = build({**spec, "cycles": stand["cycles"]}, tighten=False)["info"]
+    made = build(stand, tighten=False)["info"]
+    assert (made["word"], made["n_strands"]) == (shaped["word"], shaped["n_strands"])
 
 
 def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
@@ -462,3 +482,23 @@ def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
     corner = next(cell for cell in oblong["cells"] if cell["name"] == "0,0")["images"]
     assert sorted(corner) == ["mirror 0", "mirror 90", "turn 180"]
     assert len(set(corner.values())) == 3
+
+
+def test_a_shapes_braids_are_listed_grid_by_grid_from_a_single_cell():
+    """The grid and the shape are set by the braid chosen, locked: so the
+    braids come grid by grid, each grid's first a single cell, and every
+    shape a grid offers has one."""
+    from braidpy.apps.web._settings import Shape
+    from braidpy.apps.web.disks import _cells_in
+
+    about = catalog()["shape"]
+    examples = about["examples"]
+    assert about["grouped_by"] == "grid"
+    grids = [e["grid"] for e in examples]
+    assert list(dict.fromkeys(grids)) == list(Shape.grids)
+    assert grids == sorted(grids, key=list(Shape.grids).index)
+    for grid in Shape.grids:
+        first = next(e for e in examples if e["grid"] == grid)
+        assert len(_cells_in(first)) == 1
+    offered = {(e["grid"], e["shape"]) for e in examples}
+    assert offered == {(g, s) for g, shapes in Shape.shapes.items() for s in shapes}

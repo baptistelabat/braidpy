@@ -180,6 +180,9 @@ class Cabled:
 CORE = Text("core", "own")
 CORE_KINDS = ("own", "none", "yarn", "rigid")
 CORE_COLOR = "#8a857c"
+# A machine driven by a programme has no tracks, only the circles its
+# bobbins may go round, each gear's, drawn in a grey of their own.
+POSSIBLE_TRACK_COLOR = "#a8a39a"
 # Links made before: the stiffness, yarn or rigid, of a machine's own cores.
 OLD_CORES = Text("cores", "yarn")
 # A disk has no core of its own: none, or one down its middle.
@@ -380,7 +383,44 @@ class Shape:
             "height": 3,
             "cycles": 8,
         },
+        {
+            "title": "Slanted L, 4 lines, its arms 2 thick",
+            "grid": "skew",
+            "shape": "L",
+            "size": 4,
+            "height": 2,
+        },
+        {
+            "title": "Slanted U, 5 lines, its arms 2 thick",
+            "grid": "skew",
+            "shape": "U",
+            "size": 5,
+            "height": 2,
+        },
+        {
+            "title": "Hollow rhomb, 5 lines, its sides 2 thick",
+            "grid": "skew",
+            "shape": "frame",
+            "size": 5,
+            "height": 2,
+        },
     ]
+    # The braids of each grid are offered together, the grid and the shape
+    # set by the braid chosen; first on each, the smallest shape, a single
+    # cell, to draw your own from: a shape of the fewest lines, or on the
+    # diamond grid, whose smallest square holds eight, a cell by its name
+    # (as making.ashley names it).
+    grouped_by = "grid"
+    one_cell: ClassVar[dict[str, dict[str, Default]]] = {
+        "square": {"title": "One square", "shape": "oblong", "size": 2, "height": 2},
+        "diagonal": {
+            "title": "A quarter of a square",
+            "shape": "square",
+            "cells": "0,0b",
+        },
+        "triangle": {"title": "One triangle", "shape": "triangle", "size": 2},
+        "skew": {"title": "One rhomb", "shape": "oblong", "size": 2, "height": 2},
+    }
 
 
 # ------------------------------------------------------------------ machines
