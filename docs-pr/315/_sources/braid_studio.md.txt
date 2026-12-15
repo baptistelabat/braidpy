@@ -125,6 +125,8 @@ The studio has a form and a 3D view.
 - Or a **band word**, its strands round a circle, any two crossing in front
   of those between: `4:1` crosses strands 4 and 1, `1:4` the other way
   ([in band generators](braid_representations.md#in-band-generators)).
+  **Braid word** writes it back in Artin's letters, a braid word in a row,
+  as **Band word** by a braid word writes it in band letters.
 
   ```{screenshot} band_word
   A band word: any two strands crossing in front of those between.
