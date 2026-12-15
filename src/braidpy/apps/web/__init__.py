@@ -87,12 +87,13 @@ __all__ = [
 ]
 
 # What can be made, in the order the page offers it: each source's
-# catalogue entry, and what builds it.
+# catalogue entry, and what builds it.  A braid of braids comes late, just
+# before weaving one over a shape.
 _SOURCES = {
     **words.SOURCES,
-    **cables.SOURCES,
     **disks.SOURCES,
     **machines.SOURCES,
+    **cables.SOURCES,
     **weaves.SOURCES,
 }
 
