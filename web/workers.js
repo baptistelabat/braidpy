@@ -173,6 +173,10 @@ function heard(data) {
       fit();
     }
     topAtFrame(data.frame);
+  } else if (data.type === "shape_of") {
+    if (data.id !== pending) return;
+    // The shape a sinnet is made from, offered beside the form at once.
+    document.dispatchEvent(new CustomEvent("braid-shape-of", { detail: data.shape }));
   } else if (data.type === "shape") {
     if (data.id !== pending) return;
     // A sinnet's shape, drawn beside the form before its yarns are laid.
