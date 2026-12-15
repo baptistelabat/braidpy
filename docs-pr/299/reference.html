@@ -1220,6 +1220,29 @@ Both order and signs are reversed.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.turn_around">
+<span class="sig-name descname"><span class="pre">turn_around</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.turn_around" title="Link to this definition"></a></dt>
+<dd><p>The braid turned half a turn about its length, as seen from
+behind: each crossing at the same height, between the strands
+counted from the other side, the same way round (σᵢ becomes σₙ₋ᵢ).
+It is the braid conjugated by the half twist Δ, so the same braid
+once closed.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Braid</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">turn_around</span><span class="p">()</span><span class="o">.</span><span class="n">generators</span>
+<span class="go">[3, -2]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The braid turned around.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid">Braid</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="braidpy.braid.Braid.flip">
 <span class="sig-name descname"><span class="pre">flip</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.flip" title="Link to this definition"></a></dt>
 <dd><p>Flip the braid
@@ -17313,11 +17336,14 @@ takes it.</p></li>
 image across its length (the word read backwards, each crossing
 the other way: <a class="reference internal" href="#braidpy.braid.Braid.inverse" title="braidpy.braid.Braid.inverse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">inverse()</span></code></a>);
 <code class="docutils literal notranslate"><span class="pre">&quot;flip&quot;</span></code>, across its width, the strands taken right to left
-(<a class="reference internal" href="#braidpy.braid.Braid.flip" title="braidpy.braid.Braid.flip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flip()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;handles&quot;</span></code>, its handles
+(<a class="reference internal" href="#braidpy.braid.Braid.flip" title="braidpy.braid.Braid.flip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flip()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;turn&quot;</span></code>, turned half a
+turn about its length, seen from behind
+(<a class="reference internal" href="#braidpy.braid.Braid.turn_around" title="braidpy.braid.Braid.turn_around"><code class="xref py py-meth docutils literal notranslate"><span class="pre">turn_around()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;handles&quot;</span></code>, its handles
 taken away (<a class="reference internal" href="#braidpy.handles_reduction.dehornoy_reduce_core" title="braidpy.handles_reduction.dehornoy_reduce_core"><code class="xref py py-func docutils literal notranslate"><span class="pre">dehornoy_reduce_core()</span></code></a>);
 <code class="docutils literal notranslate"><span class="pre">&quot;normal&quot;</span></code>, its left normal form, written out
 (<a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word" title="braidpy.garside_canonical_form.normal_form_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a>);
-<code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, repeated until every strand comes home
+<code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, written out as many times as it takes for every
+strand to come home, the repeats kept
 (<a class="reference internal" href="#braidpy.pure_braid.closing_repeats" title="braidpy.pure_braid.closing_repeats"><code class="xref py py-func docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code>, cut to
 the unit it repeats (<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>),
 repeated as many times more.</p></li>
@@ -17329,7 +17355,8 @@ the rewritten braid.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If it is not a braid word in a row, or nothing is left
-    of it, or it would be repeated more than the page allows.</p>
+    of it, or it would be repeated more than the page allows, or
+    it is pure already.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -17572,11 +17599,14 @@ takes it.</p></li>
 image across its length (the word read backwards, each crossing
 the other way: <a class="reference internal" href="#braidpy.braid.Braid.inverse" title="braidpy.braid.Braid.inverse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">inverse()</span></code></a>);
 <code class="docutils literal notranslate"><span class="pre">&quot;flip&quot;</span></code>, across its width, the strands taken right to left
-(<a class="reference internal" href="#braidpy.braid.Braid.flip" title="braidpy.braid.Braid.flip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flip()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;handles&quot;</span></code>, its handles
+(<a class="reference internal" href="#braidpy.braid.Braid.flip" title="braidpy.braid.Braid.flip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flip()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;turn&quot;</span></code>, turned half a
+turn about its length, seen from behind
+(<a class="reference internal" href="#braidpy.braid.Braid.turn_around" title="braidpy.braid.Braid.turn_around"><code class="xref py py-meth docutils literal notranslate"><span class="pre">turn_around()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;handles&quot;</span></code>, its handles
 taken away (<a class="reference internal" href="#braidpy.handles_reduction.dehornoy_reduce_core" title="braidpy.handles_reduction.dehornoy_reduce_core"><code class="xref py py-func docutils literal notranslate"><span class="pre">dehornoy_reduce_core()</span></code></a>);
 <code class="docutils literal notranslate"><span class="pre">&quot;normal&quot;</span></code>, its left normal form, written out
 (<a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word" title="braidpy.garside_canonical_form.normal_form_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a>);
-<code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, repeated until every strand comes home
+<code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, written out as many times as it takes for every
+strand to come home, the repeats kept
 (<a class="reference internal" href="#braidpy.pure_braid.closing_repeats" title="braidpy.pure_braid.closing_repeats"><code class="xref py py-func docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code>, cut to
 the unit it repeats (<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>),
 repeated as many times more.</p></li>
@@ -17588,7 +17618,8 @@ the rewritten braid.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If it is not a braid word in a row, or nothing is left
-    of it, or it would be repeated more than the page allows.</p>
+    of it, or it would be repeated more than the page allows, or
+    it is pure already.</p>
 </dd>
 </dl>
 </dd></dl>
