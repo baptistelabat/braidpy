@@ -749,6 +749,14 @@
 "U, 6 lines, its arms 2 thick" = "U, 6 lignes, ses bras épais de 2"
 "Hollow square, 6 lines, its sides 2 thick" = "Carré creux, 6 lignes, ses côtés épais de 2"
 "Hollow square, 7 lines, its sides 3 thick" = "Carré creux, 7 lignes, ses côtés épais de 3"
+"Slanted L, 4 lines, its arms 2 thick" = "L penché, 4 lignes, ses bras épais de 2"
+"Slanted U, 5 lines, its arms 2 thick" = "U penché, 5 lignes, ses bras épais de 2"
+"Hollow rhomb, 5 lines, its sides 2 thick" = "Losange creux, 5 lignes, ses côtés épais de 2"
+"One square" = "Un carré"
+"A quarter of a square" = "Un quart de carré"
+"One triangle" = "Un triangle"
+"One rhomb" = "Un losange"
+"Set by the braid chosen: choose another to change it" = "Fixé par la tresse choisie : choisissez-en une autre pour le changer"
 
 # Braiding machines.
 "Flat braid, {#} carriers" = "Tresse plate, {} fuseaux"

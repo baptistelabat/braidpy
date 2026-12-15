@@ -187,6 +187,14 @@ form {
   background: var(--field);
 }
 
+/* A field set by the braid chosen, said as plain text on its name's line,
+ * not to be changed. */
+.field.locked {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .field small.hint[hidden],
 .shape-actions[hidden] {
   display: none;
