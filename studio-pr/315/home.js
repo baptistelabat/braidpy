@@ -7,8 +7,8 @@
 // (braids.json, braidpy.apps.web.braids); this only shows it.  Each braid opens
 // in the studio (make.html), made with the site, so shown at once.
 
-import "./elsewhere.js?v=85531feaf4";
-import { tr } from "./i18n.js?v=85531feaf4";
+import "./elsewhere.js?v=c8919f7c89";
+import { tr } from "./i18n.js?v=c8919f7c89";
 
 const $ = (id) => document.getElementById(id);
 
