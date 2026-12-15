@@ -204,11 +204,16 @@ class Kumihimo:
     """Kumihimo's own moves, S and R, repeated."""
 
     pattern = Text("pattern", "SR")
-    # Its moves take the strands in fours: top, bottom, left and right.
+    # The disk worked on: the shops' 32 slots, or 64 for more strands.  A
+    # description without it takes the smallest of the two that holds the
+    # strands.
+    slots = Count("slots", 32, low=32, high=64)
+    # Its moves take the strands in fours: top, bottom, left and right; at
+    # most half the disk's slots, for a swap to pass.
     n_strands = Count("n_strands", 8, low=4, high=32)
     repeat = Count("repeat", 8, low=1, high=50)
     core = DISK_CORE
-    shown = (pattern, n_strands, repeat, core)
+    shown = (pattern, slots, n_strands, repeat, core)
 
 
 class Mobidai:

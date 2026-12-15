@@ -365,7 +365,9 @@ def mobidai_trajectories(
 
 
 def kumihimo_steps(
-    kumihimo, n_strands: Optional[int] = None
+    kumihimo,
+    n_strands: Optional[int] = None,
+    n_slots: Optional[int] = None,
 ) -> tuple[int, dict[Hashable, int], list[dict[Hashable, int]]]:
     """A kumihimo sequence, as the disk and steps :func:`disk_trajectories` takes.
 
@@ -373,10 +375,14 @@ def kumihimo_steps(
     ``S`` and ``R`` moves it has recorded — or a pattern string such as
     ``"SRSR"`` for ``n_strands`` strands, without running anything.
 
-    The disk is given twice as many slots as there are strands, so that a
-    swap has somewhere to pass: position ``p`` is slot ``2p + 1``.  A swap of
-    the top and bottom strands is then the move
-    :meth:`~braidpy.making.kumihimo.Kumihimo.swap_top_bottom` writes down — the top
+    The disk is given twice as many slots as there are strands — or
+    ``n_slots`` of them — so that a swap has somewhere to pass: the strands
+    sit a strand's share of the rim apart, position ``p`` in slot
+    ``1 + round(p · n_slots / n_strands)``.  Twice as many slots as strands
+    puts them in the odd slots, ``2p + 1``; more slots puts them further
+    apart, evenly when the strands halve the slots, as evenly as the rim
+    allows when they do not.  A swap of the top and bottom strands is then
+    the move :meth:`~braidpy.making.kumihimo.Kumihimo.swap_top_bottom` writes down — the top
     strand goes over every strand on its way to just past the bottom one, the
     bottom one comes back over the others to the top, and the first settles
     into its place.  A rotation turns the whole disk, a quarter turn
@@ -385,13 +391,16 @@ def kumihimo_steps(
     Args:
         kumihimo: A ``Kumihimo``, or a pattern of ``S`` and ``R``.
         n_strands: Strands, when given a pattern.
+        n_slots: Slots round the disk, a multiple of four and at least twice
+            the strands; twice the strands if not given.
 
     Returns:
         The number of slots, each strand's starting slot, and the steps.
 
     Raises:
-        ValueError: If the pattern is empty or has other moves, or the
-            strands are not a multiple of four.
+        ValueError: If the pattern is empty or has other moves, the strands
+            are not a multiple of four, or the slots are not a multiple of
+            four or do not hold the strands.
     """
     if isinstance(kumihimo, str):
         if n_strands is None:
@@ -407,24 +416,37 @@ def kumihimo_steps(
         start_order = list(kumihimo.frames[0])
     if n % 4:
         raise ValueError("A kumihimo disk takes a multiple of four strands.")
+    if n_slots is None:
+        n_slots = 2 * n
+    elif n_slots % 4:
+        raise ValueError(
+            "A kumihimo disk's slots are a multiple of four, for its quarter turns."
+        )
+    if n_slots < 2 * n:
+        raise ValueError(f"A {n_slots}-slot disk takes at most {n_slots // 2} strands.")
+
+    def slot(p: int) -> int:
+        """The slot position ``p`` sits in: its share of the rim."""
+        return 1 + round(p * n_slots / n)
 
     position: dict[Hashable, int] = {s: p for p, s in enumerate(start_order)}
-    start: dict[Hashable, int] = {s: 2 * p + 1 for s, p in position.items()}
+    start: dict[Hashable, int] = {s: slot(p) for s, p in position.items()}
     steps: list[dict[Hashable, int]] = []
     for move in moves:
         if move == "S":
             at = {p: strand for strand, p in position.items()}
             top, bottom = at[0], at[n // 2]
-            steps += [{top: n + 1}, {bottom: -n}, {top: -1}]
+            across = slot(n // 2)
+            steps += [{top: across}, {bottom: 1 - across}, {top: -1}]
             position[top], position[bottom] = n // 2, 0
         elif move.startswith("R"):
             turns = int(move.split("**")[1]) if "**" in move else 1
-            shift = (n // 4) * turns
-            steps.append({strand: -2 * shift for strand in position})
+            shift = n // 4
+            steps.append({strand: -(n_slots // 4) * turns for strand in position})
             position = {s: (p - shift) % n for s, p in position.items()}
         else:
             raise ValueError(f"Unknown kumihimo move {move!r}.")
-    return 2 * n, start, steps
+    return n_slots, start, steps
 
 
 def kumihimo_trajectories(
@@ -433,6 +455,7 @@ def kumihimo_trajectories(
     radius: float = 1.0,
     lift: float = 0.15,
     samples_per_step: int = 12,
+    n_slots: Optional[int] = None,
 ) -> StrandTrajectories:
     """A kumihimo sequence worked on its disk, as trajectories to lay.
 
@@ -445,11 +468,14 @@ def kumihimo_trajectories(
         radius: The disk's radius.
         lift: How far in a moving strand travels, as a fraction of the radius.
         samples_per_step: Samples per step.
+        n_slots: Slots round the disk, a multiple of four and at least twice
+            the strands; twice the strands if not given.
 
     Returns:
         The trajectories, one unit of time per step.
     """
-    n_slots, start, steps = kumihimo_steps(kumihimo, n_strands)
+    n = n_strands if isinstance(kumihimo, str) else kumihimo.n
+    n_slots, start, steps = kumihimo_steps(kumihimo, n_strands, n_slots)
     return disk_trajectories(
         start,
         steps,
@@ -458,7 +484,8 @@ def kumihimo_trajectories(
         lift=lift,
         samples_per_step=samples_per_step,
         clockwise=False,
-        # Kumihimo's positions are the odd slots; the even ones are only
-        # somewhere for a swap to pass.
-        slot_names={2 * p + 1: str(p) for p in range(n_slots // 2)},
+        # Kumihimo's positions are the slots the strands sit in, a strand's
+        # share of the rim apart; the others are only somewhere for a swap
+        # to pass.
+        slot_names={1 + round(p * n_slots / n): str(p) for p in range(n)},
     )

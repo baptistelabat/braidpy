@@ -121,6 +121,16 @@ const FIELDS = {
   ],
   kumihimo: [
     {
+      name: "slots",
+      label: "Disk slots",
+      kind: "choice",
+      choices: [
+        [32, "32: the usual disk"],
+        [64, "64: for more strands"],
+      ],
+      hint: "The disk worked on: at most half its slots hold strands, as far apart as they go.",
+    },
+    {
       name: "pattern",
       label: "Moves",
       kind: "text",

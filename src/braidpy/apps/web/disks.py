@@ -30,6 +30,7 @@ from braidpy.apps.web._settings import (
     DISK_CORE,
     DISK_CORE_KINDS,
     DISK_ITERATIONS,
+    DISK_SLOTS,
     DISK_YARN,
     OWN,
     Kumihimo,
@@ -179,12 +180,12 @@ def _cored(result: Result, core: str, keys: Sequence[Hashable], program) -> Resu
     return result
 
 
-def _kumihimo_cycles(pattern: str, n_strands: int):
+def _kumihimo_cycles(pattern: str, n_strands: int, n_slots: int):
     """A kumihimo pattern's disk: where its strands start, its steps and how
     many slots it has, in the order :func:`_disk_unit` takes them."""
     from braidpy.geometry.take_off import kumihimo_steps
 
-    n_slots, start, steps = kumihimo_steps(pattern, n_strands)
+    n_slots, start, steps = kumihimo_steps(pattern, n_strands, n_slots)
     return start, steps, n_slots
 
 
@@ -196,9 +197,20 @@ def _from_kumihimo(spec: Spec) -> Result:
     pattern = re.sub(r"\s+", "", Kumihimo.pattern.read(spec)).upper()
     n_strands = Kumihimo.n_strands.read(spec)
     repeat = Kumihimo.repeat.read(spec)
+    # The disk worked on: 32 or 64 slots — the smallest that holds the
+    # strands, for a description from before the choice.
+    given = spec.get(Kumihimo.slots.key)
+    if given in (None, ""):
+        slots = next(s for s in DISK_SLOTS if 2 * n_strands <= s)
+    else:
+        slots = Kumihimo.slots.read(spec)
+        if slots not in DISK_SLOTS:
+            raise ValueError("A kumihimo disk has 32 or 64 slots.")
+        if 2 * n_strands > slots:
+            raise ValueError(f"A {slots}-slot disk takes at most {slots // 2} strands.")
     diameter = DISK_YARN.read(spec)
     core = _disk_core(spec)
-    n_slots, start, steps = kumihimo_steps(pattern * repeat, n_strands)
+    n_slots, start, steps = kumihimo_steps(pattern * repeat, n_strands, slots)
     paths, clock, ring = _disk_in_step(
         start,
         steps,
@@ -212,13 +224,13 @@ def _from_kumihimo(spec: Spec) -> Result:
     if core != "none":
         disk = _with_core(disk, CORE_NAME)
     result = _result(
-        f"Kumihimo {pattern} × {repeat}, {n_strands} strands",
+        f"Kumihimo {pattern} × {repeat}, {n_strands} strands on {n_slots} slots",
         paths,
         diameter,
         colors=_hues(n_strands),
         info=_disk_unit(
             _disk_info(start, steps, n_slots, clockwise=False),
-            lambda k: _kumihimo_cycles(pattern * k, n_strands),
+            lambda k: _kumihimo_cycles(pattern * k, n_strands, slots),
             False,
             "repeat",
         ),
