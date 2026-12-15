@@ -81,7 +81,10 @@ def test_a_root_s_summit_is_the_braid_s_divided():
     rng = random.Random(1)
     for _ in range(150):
         n = rng.randint(2, 5)
-        word = [rng.choice([-1, 1]) * rng.randint(1, n - 1) for _ in range(rng.randint(1, 6))]
+        word = [
+            rng.choice([-1, 1]) * rng.randint(1, n - 1)
+            for _ in range(rng.randint(1, 6))
+        ]
         root = _in_summit(_normal_form(Braid(word, n)))[0]
         for k in range(2, 5):
             power = _in_summit(_normal_form(Braid(word * k, n)))[0]
@@ -97,7 +100,10 @@ def test_random_braids_repeated_are_found_again():
     for _ in range(40):
         n = rng.randint(2, 4)
         k = rng.randint(2, 3)
-        unit = [rng.choice([-1, 1]) * rng.randint(1, n - 1) for _ in range(rng.randint(1, 4))]
+        unit = [
+            rng.choice([-1, 1]) * rng.randint(1, n - 1)
+            for _ in range(rng.randint(1, 4))
+        ]
         braid = _in_normal_form(unit * k, n)
         if braid.is_trivial():
             continue

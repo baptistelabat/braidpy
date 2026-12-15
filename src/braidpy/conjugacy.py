@@ -411,9 +411,7 @@ def braid_root(braid: Braid, k: int, limit: int | None = 10000) -> Braid | None:
     # The crossings the factors hold together, each between one and a half
     # twist less one.
     length = total // k - inf_c * half_twist
-    factors = [
-        p for p in permutations(range(n)) if 0 < _crossings(p) < half_twist
-    ]
+    factors = [p for p in permutations(range(n)) if 0 < _crossings(p) < half_twist]
     size = {p: _crossings(p) for p in factors}
     tried = 0
     for form in _forms(inf_c, sup_c - inf_c, length, factors, size):
