@@ -253,7 +253,7 @@ button:focus-visible {
   background: var(--field);
 }
 
-.editor.gears .chips button[aria-pressed="true"] {
+.editor .chips button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
 }

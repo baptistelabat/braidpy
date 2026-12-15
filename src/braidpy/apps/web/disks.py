@@ -426,6 +426,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
     import dataclasses
 
     from braidpy.making.ashley import (
+        GRID_SYMMETRIES,
         cell_images,
         cell_outline,
         corner_spaces,
@@ -515,7 +516,10 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
                 "points": [list(p) for p in cell_outline(grid, cell)],
                 "in": taken,
                 "clickable": _clickable(grid, cells, cell),
-                "images": [_cell_text(grid, image) for image in images[cell]],
+                "images": {
+                    name: _cell_text(grid, image)
+                    for name, image in images[cell].items()
+                },
             }
             for taken, group in (
                 (True, sorted(set(cells))),
@@ -523,6 +527,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
             )
             for cell in group
         ],
+        "symmetries": list(GRID_SYMMETRIES[grid]),
     }
     # Called as the shape started from, or the shape's own cells.
     own = bool(Shape.cells.read(spec).strip())

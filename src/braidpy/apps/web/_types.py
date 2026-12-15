@@ -268,8 +268,9 @@ class DrawnLine(TypedDict):
 # A cell of the grid a shape is drawn on: its name, as a link gives it, its
 # corners, whether it is in the shape or beside it, to add, and whether a
 # click may take it off or add it, the shape left in one piece, and the
-# cells it is taken onto by the shape's symmetries (making.ashley.cell_images),
-# by name ("in" is a keyword: hence the functional form).
+# cell it is taken onto by each of the grid's symmetries about the shape's
+# centre (making.ashley.cell_images), by name ("in" is a keyword: hence
+# the functional form).
 GridCell = TypedDict(
     "GridCell",
     {
@@ -277,7 +278,7 @@ GridCell = TypedDict(
         "points": list[Point],
         "in": bool,
         "clickable": bool,
-        "images": list[str],
+        "images": dict[str, str],
     },
 )
 
@@ -287,7 +288,8 @@ class ShapeDrawing(TypedDict):
     (:func:`braidpy.making.ashley.shape_diagram`): its outline and its
     holes', its lines,
     each a move, its bights, space 1 first, and the strands each starts
-    with."""
+    with, and the symmetries its grid allows
+    (:data:`braidpy.making.ashley.GRID_SYMMETRIES`), to keep it by."""
 
     outline: list[Point]
     holes: list[list[Point]]
@@ -296,6 +298,7 @@ class ShapeDrawing(TypedDict):
     counts: list[int]
     tracks: int
     cells: list[GridCell]
+    symmetries: list[str]
 
 
 class _Result(TypedDict):

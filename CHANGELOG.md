@@ -6,10 +6,13 @@ What changed in each release of braidpy.
 
 ### New
 
-- A shape kept symmetric while it is changed: with **Keep it symmetric**
-  ticked on its track plan, a cell is marked with its images under the
-  shape's symmetries, the turns about its centre and the mirrors through
-  it that take its cells onto themselves (`making.ashley.cell_images`).
+- A shape kept symmetric while it is changed: under **Keep it symmetric**
+  on its track plan, the symmetries its grid allows — the square grid's
+  quarter and half turns and mirrors across, up and on the diagonals, the
+  triangular grid's sixths of a turn and mirrors every twelfth — chosen
+  one by one; a cell is marked with its images under them, about the
+  shape's centre, and under all they make together
+  (`making.ashley.GRID_SYMMETRIES`, `cell_images`).
 
 ## 0.5.0 — 2026-12-15
 

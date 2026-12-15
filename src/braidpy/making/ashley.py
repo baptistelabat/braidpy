@@ -59,6 +59,7 @@ from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
 __all__ = [
     "CELL_PARTS",
+    "GRID_SYMMETRIES",
     "AshleySearch",
     "FoundShape",
     "MoveGroups",
@@ -1204,30 +1205,75 @@ def cell_outline(grid: str, cell: Cell) -> list[tuple[float, float]]:
     return [_point(_grid_point(grid, node)) for node in _cell_points(grid, cell)]
 
 
-# The turns tried for a shape's symmetries: every rotation by a multiple
-# of this angle, and every mirror whose axis is at a multiple of it — the
-# triangular grid's sixths and twelfths of a turn, the square grid's eighths,
-# all among them.
-SYMMETRY_STEP = math.pi / 12
+# The symmetries a grid allows: what takes its cells onto its cells, about
+# a point of it: a turn by so many degrees, anticlockwise, or a mirror whose
+# axis is at so many degrees from across.  The square grid's quarter turns
+# and its mirrors across, up and on the diagonals, as the diagonal grid's;
+# the triangular grid's sixths of a turn and mirrors every twelfth; and the
+# skewed grid's half turn and the mirrors between its rhombs' sides.
+GRID_SYMMETRIES: dict[str, tuple[str, ...]] = {
+    "square": (
+        "turn 90",
+        "turn 180",
+        "mirror 0",
+        "mirror 45",
+        "mirror 90",
+        "mirror 135",
+    ),
+    "diagonal": (
+        "turn 90",
+        "turn 180",
+        "mirror 0",
+        "mirror 45",
+        "mirror 90",
+        "mirror 135",
+    ),
+    "triangle": (
+        "turn 60",
+        "turn 120",
+        "turn 180",
+        "mirror 0",
+        "mirror 30",
+        "mirror 60",
+        "mirror 90",
+        "mirror 120",
+        "mirror 150",
+    ),
+    "skew": ("turn 180", "mirror 60", "mirror 150"),
+}
 # Two cell centres this close, in spacings, are one.
 SAME_CENTER = 1e-6
 
 
+def _symmetry(name: str) -> tuple[tuple[float, float], tuple[float, float]]:
+    """A symmetry of ``GRID_SYMMETRIES``, as the matrix taking a point, from
+    the centre, to its image."""
+    kind, degrees = name.split()
+    t = math.radians(float(degrees))
+    if kind == "turn":
+        return ((math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t)))
+    return ((math.cos(2 * t), math.sin(2 * t)), (math.sin(2 * t), -math.cos(2 * t)))
+
+
 def cell_images(
     grid: str, cells: Sequence[Cell], among: Sequence[Cell]
-) -> dict[Cell, list[Cell]]:
-    """Each cell's images under a shape's symmetries: the rotations about its
-    centre, and the mirrors through it, that take its cells onto themselves.
+) -> dict[Cell, dict[str, Cell]]:
+    """Each cell's image under each symmetry the grid allows
+    (``GRID_SYMMETRIES``), about a shape's centre: a turn round it, a mirror
+    through it.  Symmetries chosen together take a cell onto its images
+    under each, and theirs, again and again: a shape kept as symmetric as
+    they make it.
 
     Args:
         grid: One of ``GRIDS``.
-        cells: The shape's cells, whose symmetries these are.
+        cells: The shape's cells, whose centre the symmetries are about.
         among: The cells whose images are wanted, the shape's and those
             beside it; an image is one of them, or none.
 
     Returns:
-        For each cell of ``among``, the others of ``among`` it is taken
-        onto, each once, in the order the symmetries are tried.
+        For each cell of ``among``, by symmetry, the other cell of ``among``
+        it is taken onto; a symmetry taking it onto itself, or off them, is
+        left out.
     """
     center_of = {
         cell: tuple(sum(c) / len(c) for c in zip(*cell_outline(grid, cell)))
@@ -1245,27 +1291,14 @@ def cell_images(
         (a, b), (c, d) = transform
         return (center[0] + a * x + b * y, center[1] + c * x + d * y)
 
-    steps = round(2 * math.pi / SYMMETRY_STEP)
-    transforms = []
-    for k in range(1, steps):
-        t = k * SYMMETRY_STEP
-        transforms.append(((math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t))))
-    for k in range(steps // 2):
-        t = 2 * k * SYMMETRY_STEP
-        transforms.append(((math.cos(t), math.sin(t)), (math.sin(t), -math.cos(t))))
-    shape = {key(center_of[cell]) for cell in cells}
-    kept = [
-        transform
-        for transform in transforms
-        if {key(turned(transform, center_of[cell])) for cell in cells} == shape
-    ]
     by_key = {key(center_of[cell]): cell for cell in among}
-    images: dict[Cell, list[Cell]] = {}
-    for cell in among:
-        found = [by_key.get(key(turned(t, center_of[cell]))) for t in kept]
-        images[cell] = list(
-            dict.fromkeys(c for c in found if c is not None and c != cell)
-        )
+    images: dict[Cell, dict[str, Cell]] = {cell: {} for cell in among}
+    for name in GRID_SYMMETRIES[grid]:
+        transform = _symmetry(name)
+        for cell in among:
+            image = by_key.get(key(turned(transform, center_of[cell])))
+            if image is not None and image != cell:
+                images[cell][name] = image
     return images
 
 
