@@ -46,7 +46,7 @@ export function showDefaults(used) {
 // otherwise, it stays chosen.
 export const CHOICES = {
   settle: {
-    guess: (source) => (source === "machine" ? "sideways" : "marudai"),
+    guess: (source) => (source === "machine" || source === "hexagonal" ? "sideways" : "marudai"),
     used: (u) => u.settle,
   },
   twist: {
@@ -60,18 +60,29 @@ export const CHOICES = {
 // braid word any — a word to settle by physics is laid round a ring, as
 // from a disk; a machine's braid, laid on its fell ring, sideways or by
 // physics, but not on a marudai, which makes only disk moves — but for a
-// lace machine, whose bobbins move round a ring of notches as on a disk.  Those it
-// cannot have are not offered.
+// lace machine, whose bobbins move round a ring of notches as on a disk.  A
+// hexagonal machine's, as a machine's.  Those it cannot have are not offered.
 const SETTLES = {
   machine: ["sideways", "endless", "physics", "crossing", "carriers"],
   // A lace machine is a ring of notches: its card runs on a marudai as
   // well, each gear's turn its two notches swapping bobbins.
   lace: ["marudai", "sideways", "endless", "physics", "crossing", "carriers"],
+  // A hexagonal machine's bobbins cross a whole grid, not a ring: no
+  // marudai makes that.  Its carriers pull their yarns up through a forming
+  // ring as a horn gear machine's do.
+  hexagonal: ["sideways", "endless", "physics", "crossing", "carriers"],
+  // Woven over a surface, the braid has the shape the surface gives it:
+  // nothing to tighten or settle, only its yarn's diameter to choose.
+  weave: [],
 };
+
+// Whether the braid's yarns can be tightened and settled at all.
+const settles = () => SETTLES[$("source").value]?.length !== 0;
 
 function fitSettle() {
   const settle = $("settle");
   const can = SETTLES[$("source").value];
+  for (const id of ["iterations", "settle"]) $(id).closest("label").hidden = !settles();
   for (const option of settle.options) option.hidden = option.disabled = can ? !can.includes(option.value) : false;
   if (settle.selectedOptions[0]?.disabled) {
     settle.dataset.chosen = "";
@@ -89,7 +100,8 @@ function fitTwist() {
   const settle = $("settle").value;
   const twist = $("twist");
   // Made by its carriers, the braid takes the twist they give it.
-  twist.closest("label").hidden = settle === "sideways" || settle === "endless" || settle === "carriers";
+  twist.closest("label").hidden =
+    !settles() || settle === "sideways" || settle === "endless" || settle === "carriers";
   const turns = twist.querySelector("option[value=turns]");
   turns.hidden = turns.disabled = settle !== "marudai";
   if (settle !== "marudai" && twist.dataset.default === "turns") {

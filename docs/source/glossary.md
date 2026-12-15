@@ -26,8 +26,18 @@ braid below it made.
 **fingerprint** — the few numbers braidpy compares braids by, the same
 however a braid is written. See {doc}`comparing_braids`.
 
+**geometric braid** — a braid as strands in space: curves from *n* points
+on a top plane to *n* points on a bottom one, never turning back nor
+meeting, the same braid however they are moved without cutting, the ends
+held. With the ends in a row, the same on top and bottom, the braids make
+the braid group. See [braids in space](geometric_braids.md).
+
 **Grow** — Braid Studio's replay of a braid being made. See
 [Braid Studio](braid_studio.md).
+
+**hexagonal braiding machine** — horn gears of six slots on a hexagonal
+grid, driven one by one by a programme, with or without a **switch** between
+each two neighbours. See [hexagonal machines](making.md#hexagonal-braiding-machines).
 
 **horn gear (maypole) machine** — a braiding machine whose carriers ride
 round a ring of turning gears, half one way, half the other.
@@ -44,13 +54,17 @@ tightened.
 **marudai** — the round Japanese braiding stand: yarns hang on bobbins over a
 polished mirror, the braid forming below its hole. See {doc}`marudai`.
 
-**notch** — on a lace machine, where two neighbouring gears overlap: a
-bobbin's place between turns. The patents call it where two **race-circles**
+**notch** — on a lace or hexagonal machine, where two neighbouring gears
+meet: a bobbin's place between turns. The patents call it where two **race-circles**
 intersect. See [the lace machine](making.md#the-jacquard-lace-machine).
 
 **pattern bar** — in the lace machine patents, the bar, set by the pattern,
 that clutches the **quoits** to be turned at a step: a line of braidpy's
 punchcard.
+
+**parametric braid** — a geometric braid as braidpy holds it: each strand a
+curve of its height, laid from a word or given as points along a yarn. See
+[braids in space](geometric_braids.md).
 
 **permutation** — where a braid takes each strand: the strand starting in
 place `i` ends in place `perm()[i - 1]`.
@@ -73,5 +87,15 @@ on a marudai, or by physics. See {doc}`rope_physics`.
 **sinnet** — a braid of several strands; **Ashley's solid sinnets** are those
 of *The Ashley Book of Knots* worked on his stand, a disk with spaces.
 
+**split** — a braid that is braids side by side: its strands fall in groups
+that never cross each other, σ₁σ₃ being strands 1–2 beside strands 3–4. Its
+closure is then a split link, its pieces pulled apart without cutting.
+(`Braid.strand_groups`, `Braid.is_split`.)
+
 **strand**, **yarn** — strand in the mathematics, yarn in the braid made: a
 yarn has a thickness.
+**switch** — on a hexagonal machine, a **rotor**: a horn gear of two slots
+between two neighbouring gears, or on a slot of the edge, its circle
+cutting theirs. A half turn takes a bobbin from one gear to the other. See
+[hexagonal machines](making.md#hexagonal-braiding-machines).
+

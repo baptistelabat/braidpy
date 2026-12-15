@@ -221,12 +221,17 @@ export function show(result, seconds, keepView = false) {
       const along = curve.getUtoTmapping(i / segments) * (points.length - 1);
       segmentTimes[i] = sample(pointTimes, along);
     }
+    const geometry = new THREE.TubeGeometry(curve, segments, radius, radial, false);
+    if (strand.normals && result.yarn_width) {
+      flatten(geometry, curve, strand.normals, radius, result.yarn_width / 2);
+    }
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, segments, radius, radial, false),
+      geometry,
       new THREE.MeshStandardMaterial({
         color: strand.colour,
         roughness: 0.55,
         metalness: 0.05,
+        wireframe: $("wireframe").checked,
       }),
     );
     tube.name = strand.name;
@@ -310,6 +315,22 @@ export function show(result, seconds, keepView = false) {
   braid.aligned = seam !== null && Boolean(result.disk) && !sideways;
   if (braid.aligned) turner.rotation.z = alignment();
   braid.box = new THREE.Box3().setFromObject(turner);
+  // Settled as beads: the beads themselves, to show in place of the braid
+  // (Beads), beside it and not moved by Grow, nor framed with it.
+  if (result.beads) {
+    // A bead's time is its height's, as the tubes' points have it.
+    const heights = result.strands[0].points.map((p) => p[2]);
+    const up = heights[0] > heights[heights.length - 1];
+    const zs = up ? [...heights].reverse() : heights;
+    const ts = up ? [...times].reverse() : times;
+    braid.beads = beadsShown(result.beads, braid.colours, result.yarn_diameter, (z) => interpolate(zs, ts, z));
+    group.add(braid.beads.group);
+    stand.add(braid.beads.whole);
+    // Made on a marudai: the yarns' beads out over the mirror too, as each
+    // moment of the making shows them.
+    if (result.marudai) braid.beads.end.add(frameBeads({ yarns: result.marudai.tails.map((t) => t.flat()) }, braid.colours));
+  }
+  $("beads-check").hidden = !result.beads;
   showTubes($("tubes").checked);
   $("topview").hidden = !timeline || !$("showtop").checked;
   $("section").hidden = !$("showsection").checked;
@@ -324,6 +345,46 @@ export function show(result, seconds, keepView = false) {
 }
 
 // A marudai's mirror, seen through: a ring from its hole to its edge.
+// A flat yarn, as a basket's splint: its tube's every ring made an ellipse,
+// ``thick`` across the way ``normals`` give (one per point the curve was
+// drawn through) and ``wide`` across that, lying on what it covers.  The
+// rings keep their vertices and order, so the tube grows as before.
+function flatten(geometry, curve, normals, thick, wide) {
+  const position = geometry.attributes.position;
+  const normal = geometry.attributes.normal;
+  const radial = geometry.parameters.radialSegments;
+  const segments = geometry.parameters.tubularSegments;
+  const last = normals.length - 1;
+  const up = new THREE.Vector3();
+  const next = new THREE.Vector3();
+  const across = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    const center = curve.getPointAt(u);
+    const tangent = curve.getTangentAt(u);
+    const along = curve.getUtoTmapping(u) * last;
+    const k = Math.min(Math.floor(along), last - 1);
+    up.fromArray(normals[k]).lerp(next.fromArray(normals[k + 1]), along - k);
+    // Square to the yarn, however the normals were rounded.
+    up.addScaledVector(tangent, -up.dot(tangent)).normalize();
+    across.crossVectors(tangent, up);
+    for (let j = 0; j <= radial; j++) {
+      // As TubeGeometry goes round, so the faces keep facing out.
+      const angle = (j / radial) * Math.PI * 2;
+      const c = -Math.cos(angle);
+      const s = Math.sin(angle);
+      const at = i * (radial + 1) + j;
+      v.copy(center).addScaledVector(up, c * thick).addScaledVector(across, s * wide);
+      position.setXYZ(at, v.x, v.y, v.z);
+      v.set(0, 0, 0).addScaledVector(up, c / thick).addScaledVector(across, s / wide).normalize();
+      normal.setXYZ(at, v.x, v.y, v.z);
+    }
+  }
+  position.needsUpdate = normal.needsUpdate = true;
+  geometry.computeBoundingSphere();
+}
+
 function mirrorMesh({ z, radius, hole }) {
   const mirror = new THREE.Mesh(
     new THREE.RingGeometry(hole, radius, 128),
@@ -359,7 +420,12 @@ export function showFrame(frame, disk, colors) {
       tubes
         ? new THREE.Mesh(
             new THREE.TubeGeometry(curve, segments, braid.radius, 8, false),
-            new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.55, metalness: 0.05 }),
+            new THREE.MeshStandardMaterial({
+              color: colors[i],
+              roughness: 0.55,
+              metalness: 0.05,
+              wireframe: $("wireframe").checked,
+            }),
           )
         : new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(curve.getSpacedPoints(segments)),
@@ -367,6 +433,8 @@ export function showFrame(frame, disk, colors) {
           ),
     );
   });
+  // Beads asked for: this moment's own, every yarn's, as thick as the yarn.
+  if (beadsOn()) shown.add(frameBeads(frame, colors));
   if (disk) shown.add(mirrorMesh(disk));
   for (const child of braid.group.children) child.visible = false;
   braid.group.add(shown);
@@ -374,6 +442,30 @@ export function showFrame(frame, disk, colors) {
   braid.group.position.z = 0;
   // The braid's own turning is in the moment already.
   braid.turner.rotation.z = braid.aligned ? alignment() : 0;
+}
+
+// A moment's beads, one sphere drawn as many times as there are beads,
+// each yarn's in its colour.
+function frameBeads(frame, colors) {
+  const count = frame.yarns.reduce((sum, flat) => sum + flat.length / 3, 0);
+  const beads = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(BEAD * braid.radius, 12, 8),
+    new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+    Math.max(1, count),
+  );
+  const at = new THREE.Matrix4();
+  let n = 0;
+  frame.yarns.forEach((flat, i) => {
+    const color = new THREE.Color(colors[i]);
+    for (let k = 0; k < flat.length; k += 3) {
+      beads.setMatrixAt(n, at.makeTranslation(flat[k], flat[k + 1], flat[k + 2]));
+      beads.setColorAt(n, color);
+      n++;
+    }
+  });
+  beads.count = n;
+  beads.userData.beads = true;
+  return beads;
 }
 
 function clearFrame() {
@@ -392,6 +484,191 @@ export function showTubes(tubes) {
     yarn.line.visible = !tubes;
   }
   made(Number($("made").value));
+}
+
+// The tubes drawn as wireframes, or solid: wireframes let the beads be
+// seen inside them.
+export function showWireframe(wireframe) {
+  wake();
+  if (!braid) return;
+  for (const yarn of [...braid.yarns, ...braid.tails]) yarn.tube.material.wireframe = wireframe;
+  braid.frame?.traverse((child) => {
+    if (child.isMesh && !child.userData.beads) child.material.wireframe = wireframe;
+  });
+}
+
+// Whether the beads are shown, with the braid.
+export function beadsOn() {
+  return Boolean(braid?.beads) && $("showbeads").checked;
+}
+
+// How big a bead is drawn, of a yarn's diameter: as thick as the yarn, as
+// the physics has it, so that it fills the tube drawn through it.
+const BEAD = 1;
+// A carrier drawn as a ball so many yarns across: the deck is hundreds.
+const CARRIER = 3;
+// A made bead's colour, drawn so much of the way to grey: the braid, as
+// against the yarns still settling under it (made by its carriers).
+const MADE_GRAY = 0.55;
+// The straight runs drawn dashed, a dash and a gap so many yarns long.
+const DASH = 2;
+const GAP = 1;
+// The beads a braid was settled as, as settle.js gives them (onLevels):
+// each yarn's, joined up.  Made by its carriers (carriedView), more: the
+// made beads greyed, each yarn's straight run dashed down to its carrier,
+// the carriers, the deck's gears and the forming ring.
+function beadsShown(view, colours, d, timeOf) {
+  // What the braid is: its beads, revealed with its tubes as it is made,
+  // and moved with them (braid.group).  What only the making has stays
+  // put (whole): the deck and the ring always; the beads still settling
+  // under the fell, the runs and the carriers, at the end as the making
+  // ended, and before, as the moment the slider is at had them.
+  const group = new THREE.Group();
+  const whole = new THREE.Group();
+  const bead = new THREE.SphereGeometry((BEAD * d) / 2, 12, 8);
+  const gray = new THREE.Color(0x9a9a9a);
+  // Every bead, the braid's, when it was made and where.
+  const braidBeads = [];
+  const lines = [];
+  view.yarns.forEach((flat, k) => {
+    const color = new THREE.Color(colours[k]);
+    const madeColor = color.clone().lerp(gray, MADE_GRAY);
+    const braided = [];
+    for (let i = 0; i < flat.length; i += 3) {
+      const p = new THREE.Vector3(flat[i], flat[i + 1], flat[i + 2]);
+      // Without a made part, every bead is free.
+      const free = !view.made || i / 3 >= view.made[k];
+      if (p.z >= 0) {
+        const time = timeOf(p.z);
+        braidBeads.push({ p, time, color: free ? color : madeColor });
+        braided.push({ p, time });
+      }
+    }
+    // The yarn joined up through its braid's beads, in the order they were
+    // made, to be drawn as far as made.
+    braided.sort((a, b) => a.time - b.time);
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(braided.map((b) => b.p)),
+      new THREE.LineBasicMaterial({ color }),
+    );
+    lines.push({ line, times: braided.map((b) => b.time) });
+    group.add(line);
+  });
+  // One mesh for every bead of the braid, one sphere drawn many times, in
+  // the order they were made: as many drawn as are made.
+  braidBeads.sort((a, b) => a.time - b.time);
+  const beads = new THREE.InstancedMesh(bead, new THREE.MeshStandardMaterial({ roughness: 0.6 }), Math.max(1, braidBeads.length));
+  const at = new THREE.Matrix4();
+  braidBeads.forEach(({ p, color }, n) => {
+    beads.setMatrixAt(n, at.makeTranslation(p.x, p.y, p.z));
+    beads.setColorAt(n, color);
+  });
+  beads.count = braidBeads.length;
+  group.add(beads);
+  const around = new THREE.LineBasicMaterial({ color: 0x9a9a9a });
+  for (const [x, y, r] of view.gears || []) {
+    whole.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle(x, y, r, view.deck)), around));
+  }
+  if (view.ring) {
+    const { radius, wire } = view.ring;
+    whole.add(
+      new THREE.Mesh(
+        new THREE.TorusGeometry(radius, wire, 12, 96),
+        new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 0.4, transparent: true, opacity: 0.5 }),
+      ),
+    );
+  }
+  // The end of the making, under the fell.
+  const end = makingAt(view, colours, d, true);
+  whole.add(end);
+  return { group, whole, end, beads, lines, times: braidBeads.map((b) => b.time), moments: view.moments, d };
+}
+
+// The making by carriers at a moment, as settle.js's carriedMoment gives
+// it: the beads, the made ones greyed, each yarn joined up; each yarn's
+// straight run dashed down to its carrier; the carriers.  Only the beads
+// under the fell, ``under``, where the braid's are drawn as well.
+function makingAt(view, colours, d, under = false) {
+  const group = new THREE.Group();
+  const gray = new THREE.Color(0x9a9a9a);
+  const shown = [];
+  view.yarns.forEach((flat, k) => {
+    const color = new THREE.Color(colours[k]);
+    const madeColor = color.clone().lerp(gray, MADE_GRAY);
+    const points = [];
+    for (let i = 0; i < flat.length; i += 3) {
+      const p = new THREE.Vector3(flat[i], flat[i + 1], flat[i + 2]);
+      points.push(p);
+      if (!under || p.z < 0) {
+        const free = !view.made || i / 3 >= view.made[k];
+        shown.push({ p, color: free ? color : madeColor });
+      }
+    }
+    const joined = under ? points.filter((p) => p.z < 0) : points;
+    if (joined.length) {
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(joined), new THREE.LineBasicMaterial({ color })));
+    }
+    if (!view.eyes || !points.length) return;
+    const eye = new THREE.Vector3(...view.eyes[k]);
+    const run = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([points[points.length - 1], eye]),
+      new THREE.LineDashedMaterial({ color, dashSize: DASH * d, gapSize: GAP * d }),
+    );
+    run.computeLineDistances();
+    const carrier = new THREE.Mesh(
+      new THREE.SphereGeometry((CARRIER * d) / 2, 12, 8),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.5 }),
+    );
+    carrier.position.copy(eye);
+    group.add(run, carrier);
+  });
+  if (shown.length) {
+    const beads = new THREE.InstancedMesh(
+      new THREE.SphereGeometry((BEAD * d) / 2, 12, 8),
+      new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+      shown.length,
+    );
+    const at = new THREE.Matrix4();
+    shown.forEach(({ p, color }, n) => {
+      beads.setMatrixAt(n, at.makeTranslation(p.x, p.y, p.z));
+      beads.setColorAt(n, color);
+    });
+    group.add(beads);
+  }
+  return group;
+}
+
+// The moment of a making by carriers the slider is at, drawn in place of
+// the end's: its beads, runs and carriers; none, at the end.
+function showMoment(now, atEnd) {
+  const kept = braid.beads.moments;
+  let index = null;
+  if (kept?.length && !atEnd) {
+    index = Math.max(0, countUpTo(kept.map((m) => m.step), now) - 1);
+  }
+  if (braid.beads.momentIndex === index) return;
+  if (braid.beads.moment) {
+    braid.beads.whole.remove(braid.beads.moment);
+    dispose(braid.beads.moment);
+    braid.beads.moment = null;
+  }
+  braid.beads.momentIndex = index;
+  if (index === null) return;
+  braid.beads.moment = makingAt(kept[index], braid.colours, braid.beads.d);
+  braid.beads.whole.add(braid.beads.moment);
+}
+
+// Points a gear's rim is drawn through.
+const GEAR_POINTS = 64;
+
+// A gear's rim on the deck, as points round it.
+function circle(x, y, r, z) {
+  const points = [];
+  for (let i = 0; i < GEAR_POINTS; i++) {
+    const a = (2 * Math.PI * i) / GEAR_POINTS;
+    points.push(new THREE.Vector3(x + r * Math.cos(a), y + r * Math.sin(a), z));
+  }
+  return points;
 }
 
 // Show the braid as it was ``value`` thousandths of the way through its
@@ -424,6 +701,21 @@ export function made(value) {
     const shown = Math.max(1, countUpTo(yarn.segmentTimes, laid + 1e-9) - 1);
     yarn.tube.geometry.setDrawRange(0, shown * yarn.radial * 6);
     yarn.line.geometry.setDrawRange(0, shown + 1);
+  }
+  // The beads, made as far as the tubes, by the same clock; made by
+  // carriers, the moment of the making itself, the ring and the deck.
+  if (braid.beads) {
+    const beads = beadsOn();
+    const atEnd = fraction > 0.999;
+    if (beads) showMoment(now, atEnd);
+    const moment = Boolean(braid.beads.moment);
+    braid.beads.group.visible = beads && !moment;
+    braid.beads.whole.visible = beads && (atEnd || moment || !braid.beads.moments);
+    braid.beads.end.visible = atEnd;
+    braid.beads.beads.count = countUpTo(braid.beads.times, laid + 1e-9);
+    for (const { line, times } of braid.beads.lines) {
+      line.geometry.setDrawRange(0, countUpTo(times, laid + 1e-9));
+    }
   }
   const heights = braid.heights;
   const newest = interpolate(braid.times, heights, laid);

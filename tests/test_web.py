@@ -11,8 +11,8 @@ import sys
 
 import pytest
 
-from braidpy.web import build, catalog
-from braidpy.web._settings import COLORS
+from braidpy.apps.web import build, catalog
+from braidpy.apps.web._settings import COLORS
 
 
 @pytest.mark.parametrize(
@@ -20,7 +20,7 @@ from braidpy.web._settings import COLORS
     ["1>15, 17>31", "1->15; 17->31", "(1, 15) (17, 31)", "1 15\n17 31", "1→15 17→31"],
 )
 def test_moves_are_read_however_they_are_written(text):
-    from braidpy.web import parse_moves
+    from braidpy.apps.web import parse_moves
 
     assert parse_moves(text) == [(1, 15), (17, 31)]
 
@@ -29,7 +29,7 @@ def test_moves_are_read_however_they_are_written(text):
     "text, message", [("", "at least one"), ("1>2, 3", "each move")]
 )
 def test_moves_that_cannot_be_read_say_so(text, message):
-    from braidpy.web import parse_moves
+    from braidpy.apps.web import parse_moves
 
     with pytest.raises(ValueError, match=f"(?i){message}"):
         parse_moves(text)
@@ -78,7 +78,7 @@ def test_nothing_heavy_is_loaded_to_build_a_braid():
     """No drawing library: in a browser they would be tens of megabytes; nor
     sympy, seconds to import there."""
     code = (
-        "import sys; from braidpy.web import build, catalog\n"
+        "import sys; from braidpy.apps.web import build, catalog\n"
         "for source, about in catalog().items():\n"
         "    build({'source': source, **about['defaults'], 'iterations': 1,"
         " 'cycles': 1})\n"
@@ -95,7 +95,7 @@ def test_the_catalog_is_listed_before_any_machine_is_loaded():
     """The page lists the catalog as soon as braidpy is in, and only loads
     networkx, for the machines, once one is asked for."""
     code = (
-        "import json, sys; from braidpy.web import catalog\n"
+        "import json, sys; from braidpy.apps.web import catalog\n"
         "json.dumps(catalog())\n"
         "print('networkx' in sys.modules)"
     )
@@ -105,7 +105,12 @@ def test_the_catalog_is_listed_before_any_machine_is_loaded():
     assert out.stdout.strip() == "False"
 
 
-@pytest.mark.parametrize("source", sorted(catalog()))
+# Woven over a shape, a braid has nothing that made it to show beside it:
+# no carriers, no disk, no word laid out; the page then shows the braid alone.
+_MADE_BY_NOTHING = {"weave"}
+
+
+@pytest.mark.parametrize("source", sorted(set(catalog()) - _MADE_BY_NOTHING))
 def test_what_made_the_braid_comes_with_it_in_step(source):
     about = catalog()[source]
     result = build(
@@ -241,7 +246,7 @@ def test_every_kind_of_braid_can_be_recolored(source):
 def test_every_braid_offered_as_it_comes_is_made_with_the_site():
     """Each cataloged braid and each example, a braid word's or a shape's,
     nothing of your own."""
-    from braidpy.web import premade_specs
+    from braidpy.apps.web import premade_specs
 
     specs = premade_specs()
     listed = catalog()
@@ -262,7 +267,7 @@ def test_a_braid_made_with_the_site_is_the_braid_made_for_the_page(
 ):
     """Written as build lays it for a page to tighten, and said in the
     index; the same every time it is made."""
-    from braidpy import web
+    from braidpy.apps import web
 
     specs = [
         {"source": "word", "word": "1 -2", "n_strands": 3, "repeat": 6},
@@ -283,3 +288,19 @@ def test_a_braid_made_with_the_site_is_the_braid_made_for_the_page(
         assert (tmp_path / "again" / entry["file"]).read_text() == (
             tmp_path / entry["file"]
         ).read_text()
+
+
+def test_a_page_has_the_braid_first_and_its_kind_after():
+    """Built for a page that draws the braid first, its kind (Nielsen–Thurston)
+    is left for later — seconds natively for this braid of 60 crossings, a
+    minute in a browser — and classify says what build would have said."""
+    from braidpy.apps import web
+
+    spec = {"source": "word", "word": "1 -2 1 -2", "n_strands": 3, "repeat": 3}
+    now = web.build(spec)["info"]
+    later = web.build(spec, tighten=False, kind_now=False)["info"]
+    assert "nielsen_thurston" not in later
+    assert later["kind_later"] == 3
+    assert web.classify(later) == {"nielsen_thurston": now["nielsen_thurston"]}
+    # Nothing to classify, nothing said.
+    assert web.classify(now) == {}

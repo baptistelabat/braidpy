@@ -12,12 +12,12 @@ A few questions answered in plain data, and the same offered to AI assistants.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.tools
+.. automodule:: braidpy.apps.tools
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.mcp_server
+.. automodule:: braidpy.apps.mcp_server
    :members:
    :undoc-members:
    :show-inheritance:
@@ -51,6 +51,10 @@ Braid words, their notations, operations and properties.
 .. automodule:: braidpy.pure_braid
    :members:
    :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.cabling
+   :members:
    :show-inheritance:
 
 .. automodule:: braidpy.band_canonical_form
@@ -104,17 +108,17 @@ Whether braids are alike, and the braids braidpy knows.
    :members:
    :show-inheritance:
 
-.. automodule:: braidpy.topology_catalog
+.. automodule:: braidpy.apps.topology_catalog
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.catalog
+.. automodule:: braidpy.catalogs.entry
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.braid_catalog
+.. automodule:: braidpy.catalogs.braids
    :members:
    :undoc-members:
    :show-inheritance:
@@ -125,116 +129,121 @@ Whether braids are alike, and the braids braidpy knows.
 Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given braid on each.
 
 ```{eval-rst}
-.. automodule:: braidpy.kumihimo
+.. automodule:: braidpy.making.kumihimo
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.mobidai
+.. automodule:: braidpy.making.mobidai
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.mobidai_catalog
+.. automodule:: braidpy.catalogs.mobidai
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.disk_animation
+.. automodule:: braidpy.visualization.disk_animation
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.ashley_solid_sinnet
+.. automodule:: braidpy.making.ashley_solid_sinnet
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.solid_sinnets_catalog
+.. automodule:: braidpy.catalogs.solid_sinnets
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.marudai
+.. automodule:: braidpy.making.marudai
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear
+.. automodule:: braidpy.making.horn_gear
    :no-members:
 
-.. automodule:: braidpy.horn_gear.model
+.. automodule:: braidpy.making.horn_gear.model
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.described
+.. automodule:: braidpy.making.horn_gear.described
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.layout
+.. automodule:: braidpy.making.horn_gear.layout
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.tracks
+.. automodule:: braidpy.making.horn_gear.tracks
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.loading
+.. automodule:: braidpy.making.horn_gear.loading
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.simulation
+.. automodule:: braidpy.making.horn_gear.simulation
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.word
+.. automodule:: braidpy.making.horn_gear.word
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.jacquard
+.. automodule:: braidpy.making.horn_gear.jacquard
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.handle
+.. automodule:: braidpy.making.horn_gear.hexagonal
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.multiband
+.. automodule:: braidpy.making.horn_gear.handle
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.take_off
+.. automodule:: braidpy.making.horn_gear.multiband
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.making.horn_gear.take_off
    :members:
    :undoc-members:
    :show-inheritance:
    :exclude-members: YarnPaths
 
-.. automodule:: braidpy.horn_gear.visualization
+.. automodule:: braidpy.making.horn_gear.visualization
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.examples
+.. automodule:: braidpy.making.horn_gear.examples
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.machine_catalog
+.. automodule:: braidpy.catalogs.machines
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.ring_program
+.. automodule:: braidpy.making.ring_program
    :members:
    :undoc-members:
    :show-inheritance:
@@ -254,12 +263,17 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.making.hexagonal
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.making.ashley
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.b3d
+.. automodule:: braidpy.apps.b3d
    :members:
    :show-inheritance:
 ```
@@ -269,17 +283,22 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
 Laying braids in 3D, drawing them, and settling their yarns.
 
 ```{eval-rst}
-.. automodule:: braidpy.parametric_strand
+.. automodule:: braidpy.geometry.parametric_strand
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.parametric_braid
+.. automodule:: braidpy.geometry.parametric_braid
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.braid_diagram
+.. automodule:: braidpy.geometry.crossing_strands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.visualization.diagram
    :members:
    :undoc-members:
    :show-inheritance:
@@ -289,29 +308,73 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.symmetric_braid
+.. automodule:: braidpy.geometry.tubes
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.take_off
+.. automodule:: braidpy.geometry.symmetric_braid
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. autodata:: braidpy.take_off.tighten.SAFE_STEP
-
-.. automodule:: braidpy.rope
+.. automodule:: braidpy.one_track
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.form
+.. automodule:: braidpy.geometry.take_off
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.carried
+.. autodata:: braidpy.geometry.take_off.tighten.SAFE_STEP
+
+.. autodata:: braidpy.geometry.take_off.tighten.LONGEST_STEP
+
+.. automodule:: braidpy.geometry.rope
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.form
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.making.carried
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.weave
+
+.. automodule:: braidpy.geometry.weave.mesh
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.weave.strands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.weave.geometry
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.weave.reading
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.weave.snug
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.geometry.weave.examples
    :members:
    :undoc-members:
    :show-inheritance:
@@ -323,22 +386,27 @@ Laying braids in 3D, drawing them, and settling their yarns.
 What the web page asks of braidpy.
 
 ```{eval-rst}
-.. automodule:: braidpy.web
+.. automodule:: braidpy.apps.web
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.disks
+.. automodule:: braidpy.apps.web.disks
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.machines
+.. automodule:: braidpy.apps.web.machines
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.words
+.. automodule:: braidpy.apps.web.making
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.apps.web.words
    :members:
    :undoc-members:
    :show-inheritance:

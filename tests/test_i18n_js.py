@@ -41,9 +41,10 @@ def shown(texts, language="fr", tmp_path=None, chosen=None):
 
 def test_a_text_is_found_whole_its_spaces_run_together_and_kept(tmp_path):
     out, missing = shown(
-        ["Strands", "  Top\n   view ", " 12 moves a repeat "], tmp_path=tmp_path
+        ["Strands", "  Top\n   view ", " 64 slots, 12 moves a repeat "],
+        tmp_path=tmp_path,
     )
-    assert out == ["Brins", "  Vue de dessus ", " 12 mouvements par motif "]
+    assert out == ["Brins", "  Vue de dessus ", " 64 fentes, 12 mouvements par motif "]
     assert not missing
 
 
@@ -137,7 +138,7 @@ def test_the_pages_are_all_in_french(page, tmp_path):
 
 
 def test_every_braid_the_studio_offers_is_named_in_french(tmp_path):
-    from braidpy import web
+    from braidpy.apps import web
 
     texts = []
 

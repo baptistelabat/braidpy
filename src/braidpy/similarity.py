@@ -7,7 +7,7 @@
 The same braid can be written many ways: from another starting point, with
 far crossings swapped, made of more or fewer repeats.  What does not change
 is its *topology*, and a few numbers measure it.  A braid's
-:func:`fingerprint` holds them; :func:`similar` ranks other braids by how
+:func:`fingerprint` holds them; :func:`nearest` ranks other braids by how
 far their fingerprints are from it — to suggest, for a braid of your own,
 the braids it is most like.
 
@@ -56,7 +56,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Optional
 
 from braidpy.braid import Braid
 
@@ -66,8 +65,8 @@ __all__ = [
     "exact_part",
     "fingerprint",
     "home",
+    "nearest",
     "same_fingerprint",
-    "similar",
 ]
 
 # Where the Alexander polynomial is sampled: e^{iθ}, θ not a rational
@@ -245,32 +244,25 @@ def exact_part(mark: Fingerprint) -> tuple:
     return (mark.n_strands, mark.loops, mark.writhe, mark.linking, mark.burau_mod)
 
 
-def catalog_braids() -> dict[str, Braid]:
-    """The braids of :mod:`braidpy.braid_catalog`, by name."""
-    from braidpy.braid_catalog import CATALOG
-
-    return {name: entry.make() for name, entry in CATALOG.items()}
-
-
-def similar(
+def nearest(
     braid: Braid,
-    candidates: Optional[Mapping[str, Braid]] = None,
+    candidates: Mapping[str, Braid],
     count: int = 5,
 ) -> list[Match]:
-    """The braids most like this one, nearest first.
+    """The braids most like this one among those given, nearest first.
+
+    The braids of :mod:`braidpy.catalogs.braids` are looked among by
+    :func:`braidpy.catalogs.braids.similar`.
 
     Args:
         braid: The braid — your own, say.
-        candidates: The braids to look among, by name; by default those of
-            :mod:`braidpy.braid_catalog`.
+        candidates: The braids to look among, by name.
         count: How many to give.
 
     Returns:
         Up to ``count`` matches, by :func:`distance`; ``same_fingerprint``
         where nothing measured tells the two apart.
     """
-    if candidates is None:
-        candidates = catalog_braids()
     mine = braid.pattern()
     found = []
     for name, other in candidates.items():
@@ -286,7 +278,16 @@ def similar(
     return found[:count]
 
 
-# The function's name as 0.3.0 shipped it, kept working.
-from braidpy._renamed import renamed_globals
+# Looking among the catalogue's braids is the catalogue's, moved to
+# braidpy.catalogs.braids, answered there, warning; and the name 0.3.0 shipped
+# for one of them, kept working.
+from braidpy._renamed import moved_globals, renamed_globals
 
-__getattr__ = renamed_globals(__name__, {"catalogue_braids": "catalog_braids"})
+_moved = moved_globals(
+    __name__, "braidpy.catalogs.braids", ["similar", "catalog_braids"]
+)
+_renamed = renamed_globals(__name__, {"catalogue_braids": "catalog_braids"})
+
+
+def __getattr__(name: str):
+    return _renamed(name) if name == "catalogue_braids" else _moved(name)

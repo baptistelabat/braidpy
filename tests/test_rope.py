@@ -22,7 +22,11 @@ def _word_yarns(word, n_strands):
     1.5 apart, a crossing strand riding 0.7 off the row, 3 of rise a
     crossing."""
     from braidpy.braid import Braid
-    from braidpy.parametric_strand import SMOOTHSTEP, sample_strands, strand_paths
+    from braidpy.geometry.parametric_strand import (
+        SMOOTHSTEP,
+        sample_strands,
+        strand_paths,
+    )
 
     paths = strand_paths(
         Braid(tuple(word), n_strands), spacing=1.5, amplitude=0.7, profile=SMOOTHSTEP
@@ -32,8 +36,8 @@ def _word_yarns(word, n_strands):
 
 def _read_word(yarns):
     """The braid word read back off yarns, as braidpy reads a drawn one."""
-    from braidpy.parametric_strand import SampledStrand
-    from braidpy.symmetric_braid import braid_word
+    from braidpy.geometry.parametric_strand import SampledStrand
+    from braidpy.geometry.symmetric_braid import braid_word
 
     return braid_word([SampledStrand(y) for y in yarns], n_samples=2000)
 
@@ -156,7 +160,7 @@ def test_a_sinnet_beaten_up_is_the_same_braid(tmp_path):
     """ABOK #3044, laid by braidpy and beaten up as the page beats it up:
     far shorter, and no yarn has passed through another — its closure's
     loops link each other as they did."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     spec = {"source": "sinnet", "name": "abok_3044", "cycles": 2, "settle": "physics"}
     job = tmp_path / "job.json"
@@ -180,7 +184,7 @@ def test_a_sinnet_made_crossing_by_crossing_is_the_same_braid(tmp_path):
     """ABOK #3044, made row by row with friction as the page makes it, then
     settled: far shorter at each stage, and its closure's loops link each
     other as the laid braid's did."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     spec = {"source": "sinnet", "name": "abok_3044", "cycles": 2, "settle": "crossing"}
     job = tmp_path / "job.json"
@@ -207,7 +211,7 @@ def test_a_machine_braid_on_its_fell_ring_settles_as_the_same_braid(
     far shorter, no yarn has passed through another — its closure's loops
     link each other as they did.  Soutache's cores, of yarn, settle as
     yarns."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     spec = {"source": "machine", "name": name, "cycles": 2, "settle": "physics"}
     job = tmp_path / "job.json"

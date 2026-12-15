@@ -53,12 +53,91 @@ def braidword_alpha_to_numeric(braidword: str) -> list[int]:
     return numeric_word
 
 
+#: Subscript and superscript digits, as Braid.format writes σ₁ and σ₂⁻¹.
+_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+_SUPERSCRIPT_INVERSE = "⁻¹"
+
+#: One token of a word: a group's parenthesis, a signed index, or a named
+#: generator, ``s1``, ``σ1`` or ``σ₁``, inverse as ``^-1``, ``^(-1)``,
+#: ``-1`` after a caret, or ``⁻¹``.
+_TOKEN = re.compile(
+    r"(?P<open>\()|(?P<close>\))"
+    r"|(?P<named>[sσ](?P<index>\d+|[₀-₉]+)(?P<inverse>\^\(?-1\)?|⁻¹)?)"
+    r"|(?P<plain>[+-]?\d+)"
+    r"|(?P<space>[\s,;.]+)"
+)
+
+
+def parse_process(text: str) -> list[int | tuple[int, ...]]:
+    """A braid word as signed generator indices, crossings in parentheses
+    kept together as one step: ``(σ₁σ₃) σ₂`` is ``[(1, 3), 2]``, as
+    :class:`~braidpy.braid.Braid` takes a braid's steps and
+    :meth:`~braidpy.braid.Braid.format` writes them (``layered=True``).
+
+    Reads what :func:`parse_word` reads, and parentheses round a step's
+    crossings, one level deep.
+
+    Args:
+        text: The word.
+
+    Returns:
+        The steps: a generator, or a tuple of them taken at once.
+
+    Raises:
+        ValueError: If the text is none of these, or its parentheses do not
+            pair.
+    """
+    text = text.strip()
+    if not text:
+        return []
+    if re.fullmatch(r"[A-Za-z]+", text) and not re.search(r"[sσ]\d", text):
+        return list(braidword_alpha_to_numeric(text))
+    steps: list[int | tuple[int, ...]] = []
+    group: list[int] | None = None
+    at = 0
+    while at < len(text):
+        match = _TOKEN.match(text, at)
+        if match is None:
+            raise ValueError(f"Cannot read {text[at:]!r} as a generator.")
+        at = match.end()
+        if match.group("space"):
+            continue
+        if match.group("open"):
+            if group is not None:
+                raise ValueError("Steps are grouped one level deep.")
+            group = []
+            continue
+        if match.group("close"):
+            if group is None:
+                raise ValueError("A parenthesis closes no group.")
+            steps.append(tuple(group))
+            group = None
+            continue
+        if match.group("named"):
+            index = int(match.group("index").translate(_SUBSCRIPTS))
+            g = -index if match.group("inverse") else index
+        else:
+            g = int(match.group("plain"))
+        if g == 0:
+            raise ValueError("Generators are numbered from 1.")
+        if group is None:
+            steps.append(g)
+        else:
+            group.append(g)
+    if group is not None:
+        raise ValueError("A group is left open.")
+    return steps
+
+
 def parse_word(text: str) -> list[int]:
     """A braid word, as signed generator indices.
 
-    Reads ``1 -2 1`` (or with commas), ``s1 s2^-1 s1`` (``σ`` too), and
+    Reads ``1 -2 1`` (or with commas), ``s1 s2^-1 s1`` (``σ`` too, and as
+    :meth:`~braidpy.braid.Braid.format` writes it, ``σ₁σ₂⁻¹σ₁``), and
     letters, ``aBa``: ``a`` is σ₁, ``b`` σ₂ and so on, a capital the inverse
-    (:func:`braidword_alpha_to_numeric`).
+    (:func:`braidword_alpha_to_numeric`). Crossings in parentheses, a step
+    taken at once, are read in their order (:func:`parse_process` keeps the
+    steps).
 
     Args:
         text: The word.
@@ -69,27 +148,9 @@ def parse_word(text: str) -> list[int]:
     Raises:
         ValueError: If the text is none of these.
     """
-    text = text.strip()
-    if not text:
-        return []
-    if re.fullmatch(r"[A-Za-z]+", text) and not re.search(r"[sσ]\d", text):
-        return braidword_alpha_to_numeric(text)
     word: list[int] = []
-    for token in re.split(r"[\s,;.]+", text):
-        if not token:
-            continue
-        plain = re.fullmatch(r"[+-]?\d+", token)
-        if plain:
-            word.append(int(token))
-            continue
-        named = re.fullmatch(r"[sσ](\d+)(\^?\(?(-?1)\)?)?", token)
-        if named:
-            index = int(named.group(1))
-            word.append(-index if named.group(3) == "-1" else index)
-            continue
-        raise ValueError(f"Cannot read {token!r} as a generator.")
-    if any(g == 0 for g in word):
-        raise ValueError("Generators are numbered from 1.")
+    for step in parse_process(text):
+        word.extend(step if isinstance(step, tuple) else (step,))
     return word
 
 

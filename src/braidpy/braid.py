@@ -23,16 +23,10 @@ if TYPE_CHECKING:
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from braidpy._renamed import moved_method
 from braidpy.garside_canonical_form import (
     GarsideCanonicalFactors,
     artin_left_normal_form,
-)
-from braidpy.parametric_strand import (
-    Arc,
-    ParametricStrand,
-    combine_arcs,
-    make_arc,
-    make_idle_arc,
 )
 from braidpy.utils import (
     StrictlyPositiveInt,
@@ -81,6 +75,41 @@ def reduced_burau_generator(generator: int, n_strands: int, t, one, zero) -> lis
 # How long handle reduction is given to say whether a braid is trivial,
 # before its Garside normal form decides instead (Braid.is_trivial).
 HANDLE_REDUCTION_S = 5.0
+
+# The longest word handle reduction is tried on, in crossings, to say
+# whether it is trivial (Braid.is_trivial); a longer one goes to its Garside
+# normal form at once.  Measured on random words of 4 to 16 strands, handle
+# reduction is the quicker only on short words of many strands, by a few
+# milliseconds; from 500 crossings it is several times slower, at 1000 up to
+# forty, and at 4000 it had not finished in two minutes where the normal
+# form took seconds.
+HANDLE_REDUCTION_MOST_CROSSINGS = 200
+
+
+def _surely_not_trivial(braid: "Braid") -> bool:
+    """Whether the braid's image under a representation, modulo a prime,
+    proves it is not trivial: its Burau matrix not the identity, or its
+    Lawrence–Krammer–Bigelow matrix moving a fixed vector.  Both are
+    homomorphisms, so a trivial braid passes both, always; and the second is
+    faithful, so a braid that is not trivial almost never does."""
+    import numpy as np
+
+    from braidpy.properties import (
+        LKB_Q,
+        LKB_T,
+        PRIME,
+        burau_matrix_mod,
+        lkb_image_mod,
+    )
+
+    n = braid.n_strands
+    if not np.array_equal(
+        burau_matrix_mod(braid, LKB_Q), np.eye(n - 1, dtype=np.int64)
+    ):
+        return True
+    vector = np.random.default_rng(n).integers(0, PRIME, n * (n - 1) // 2)
+    return not np.array_equal(lkb_image_mod(braid, vector, LKB_Q, LKB_T), vector)
+
 
 # Define a type alias for clarity
 SignedCrossingIndex = int
@@ -230,6 +259,7 @@ class Braid:
         inverse_generator_symbols: Optional[list[str]] = None,
         zero_symbol: str = "e",
         separator: str = "",
+        layered: bool = False,
     ) -> str:
         """
         Allow to format the braid word following different formats.
@@ -243,6 +273,10 @@ class Braid:
             inverse_generator_symbols(Optional(list[str])): Default to ["σ₁⁻¹", ...]
             zero_symbol (Optional(str)): Default to "e
             separator(Optional(str)): Default to ""
+            layered: Write the word in its layers (:meth:`layers`), the
+                crossings of a layer of several in parentheses:
+                ``(σ₁σ₃)σ₂(σ₁σ₃)``, as :func:`~braidpy.braidword.parse_process`
+                reads it back.
 
         Returns:
             str: the formatted braid word
@@ -257,17 +291,62 @@ class Braid:
                 for i in range(self.n_strands)
             ]
 
-        word = ""
-        for i, gen in enumerate(self.generators):
+        def symbol(gen: int) -> str:
             if gen > 0:
-                word = word + generator_symbols[gen - 1]
-            elif gen < 0:
-                word = word + inverse_generator_symbols[-gen - 1]
-            else:
-                word = word + zero_symbol
-            if i < len(self.generators) - 1:
-                word += separator
-        return f"{word}"
+                return generator_symbols[gen - 1]
+            if gen < 0:
+                return inverse_generator_symbols[-gen - 1]
+            return zero_symbol
+
+        if layered:
+            return separator.join(
+                symbol(layer[0])
+                if len(layer) == 1
+                else "(" + separator.join(symbol(g) for g in layer) + ")"
+                for layer in self.layers()
+            )
+        return separator.join(symbol(gen) for gen in self.generators)
+
+    def layers(self) -> list[tuple[int, ...]]:
+        """The crossings in layers, those of a layer made at once: the
+        word's Cartier–Foata normal form (Cartier and Foata 1969).
+
+        Two crossings at slots ``i`` and ``j`` touch no strand in common
+        when ``|i − j| ≥ 2``, and commute: they can be made at the same
+        time. Each crossing goes in the layer after the last one holding a
+        crossing at its slot or either neighbouring slot, as early as it
+        can, a layer's crossings by slot. The layers are the same however
+        the word is written by swapping such crossings, and as few as any
+        grouping of it into steps of crossings made at once: their number
+        is its :meth:`depth`. No crossing (``0``) is left out.
+
+        Returns:
+            The layers, in order, each its crossings as signed generators.
+        """
+        layer_of_slot = [-1] * (self.n_strands + 1)  # the last layer at a slot
+        layers: list[list[int]] = []
+        for g in self.generators:
+            if not g:
+                continue
+            slot = abs(g)
+            nearby = layer_of_slot[max(slot - 1, 0) : slot + 2]
+            at = max(nearby) + 1
+            if at == len(layers):
+                layers.append([])
+            layers[at].append(g)
+            layer_of_slot[slot] = at
+        return [tuple(sorted(layer, key=abs)) for layer in layers]
+
+    def depth(self) -> int:
+        """How many steps the braid takes, its crossings that touch no
+        strand in common made at once: the number of its :meth:`layers`."""
+        return len(self.layers())
+
+    def layered(self) -> "Braid":
+        """The same braid, its steps its :meth:`layers`: crossings made at
+        once kept together, as :meth:`format` writes them with
+        ``layered=True``."""
+        return Braid(self.layers(), self.n_strands)
 
     def no_zero(self) -> "Braid":
         """Suppress all the zero steps (multiplication by neutral element).
@@ -707,15 +786,19 @@ class Braid:
         """Check if the braid is trivial (identity braid): no crossing at
         all, however its word is written (``σ₁σ₁⁻¹`` is trivial).
 
-        By Dehornoy's handle reduction (:mod:`braidpy.handles_reduction`): a
-        braid is trivial exactly when its Dehornoy sign is 0.  It is the
-        faster on most braids; but it can blow up on long words of many
-        strands (ABOK #3082's, 61 strands and 1800 crossings: minutes).  So
-        it is given ``HANDLE_REDUCTION_S`` seconds, and then the braid's
-        left normal form decides
-        (:func:`~braidpy.garside_canonical_form.artin_left_normal_form`):
-        trivial exactly when it is no half twist and no factor (three
-        seconds there).
+        What can only say "not trivial" is asked first, cheapest first, each
+        exact: its strands end where they began, its crossings' signs add up
+        to none, its Burau matrix (modulo a prime) is the identity, and its
+        Lawrence–Krammer–Bigelow matrix fixes a vector
+        (:func:`~braidpy.properties.lkb_image_mod`).  The last is faithful:
+        almost every braid that is not trivial fails it, in a pass over the
+        word.  A braid that passes them all is then decided exactly: by
+        Dehornoy's handle reduction (:mod:`braidpy.handles_reduction`),
+        trivial exactly when its Dehornoy sign is 0, if its word is short
+        (``HANDLE_REDUCTION_MOST_CROSSINGS``) and that takes less than
+        ``HANDLE_REDUCTION_S`` seconds; by its left normal form otherwise
+        (:func:`~braidpy.garside_canonical_form.artin_left_normal_form`),
+        trivial exactly when it is no half twist and no factor.
 
         Returns:
             bool: True if the braid is trivial.
@@ -731,13 +814,25 @@ class Braid:
         crossings = self.no_zero().generators
         if not crossings:
             return True
-        try:
-            reduced = dehornoy_reduce_core(
-                crossings, HandleReductionMode.COMPARE, time_out_s=HANDLE_REDUCTION_S
-            )
-        except HandleReducedButUnexpectedResult:
-            return artin_left_normal_form(crossings, self.n_strands) == (0, ())
-        return reduced.sign == 0
+        if sum(1 if g > 0 else -1 for g in crossings) != 0:
+            return False
+        if list(self.perm()) != list(range(1, self.n_strands + 1)):
+            return False
+        if self.n_strands == 2:
+            return True  # σ₁ⁿ, n the signs' sum
+        if _surely_not_trivial(self):
+            return False
+        if len(crossings) <= HANDLE_REDUCTION_MOST_CROSSINGS:
+            try:
+                reduced = dehornoy_reduce_core(
+                    crossings,
+                    HandleReductionMode.COMPARE,
+                    time_out_s=HANDLE_REDUCTION_S,
+                )
+                return reduced.sign == 0
+            except HandleReducedButUnexpectedResult:
+                pass
+        return artin_left_normal_form(crossings, self.n_strands) == (0, ())
 
     def permutations(self, plot: bool = False) -> list[list[int]]:
         """Return the permutations induced by the braid"""
@@ -894,6 +989,54 @@ class Braid:
             for strand in range(1, self.n_strands + 1)
         )
 
+    def strand_groups(self) -> list[list[int]]:
+        """The strands in groups that never cross each other: two strands are
+        in one group if they cross, or each crosses a third of it, and so on.
+        A strand that crosses none is a group of its own.  More than one
+        group, the braid is split (:meth:`is_split`).
+
+        Read off the word, its crossings followed at once by their inverse
+        taken out first, ``σ₁σ₁⁻¹σ₃`` being ``σ₃``; a word whose groups meet
+        only through crossings some longer rewriting would take out is not
+        seen split.
+
+        Returns:
+            Each group, its strands by the place they start in, from 0, in
+            order; the groups by their first strand.
+        """
+        from braidpy.shortening import free_reduced
+
+        n = self.n_strands
+        group = list(range(n))  # each strand's group, by a strand of it
+
+        def root(strand: int) -> int:
+            while group[strand] != strand:
+                group[strand] = group[group[strand]]
+                strand = group[strand]
+            return strand
+
+        at = list(range(n))  # the strand in each place
+        for g in free_reduced(self.generators):
+            i = abs(g)
+            group[root(at[i - 1])] = root(at[i])
+            at[i - 1], at[i] = at[i], at[i - 1]
+        found: dict[int, list[int]] = {}
+        for strand in range(n):
+            found.setdefault(root(strand), []).append(strand)
+        return sorted(found.values())
+
+    def is_split(self) -> bool:
+        """Whether the braid is **split**: braids side by side, on strands
+        that never cross each other (:meth:`strand_groups`), as ``σ₁σ₃``.
+        Its closure is then a split link, its pieces pulled apart without
+        cutting.  A split braid is reducible (:meth:`is_reducible`), not
+        every reducible braid split.
+
+        Returns:
+            bool: True if its strands fall in more than one group.
+        """
+        return len(self.strand_groups()) > 1
+
     def is_reducible(self, limit: Optional[int] = 10000) -> bool:
         """Check if the braid is reducible.
 
@@ -911,12 +1054,14 @@ class Braid:
         super summit set (:func:`braidpy.conjugacy.super_summit_set`): a
         reducible braid has a conjugate there that keeps a round curve
         (Benardete, Gutiérrez and Nitecki 1993; Calvez, *Fast Nielsen–Thurston
-        classification of braids*, theorem 10), and of that set's braids
-        ``∆^p · A_1 ⋯ A_r`` the one keeps the round curve round strands
-        ``i…j`` when every ``A_k`` carries strands ``i…j`` back to them, and
-        ``∆^p``, for an odd ``p``, when ``i + j`` is one more than the number
-        of strands — the middle curve, which the half twist turns round and
-        back.
+        classification of braids*, theorem 10).  Of that set's braids
+        ``∆^p · A_1 ⋯ A_r``, the one keeps the round curve round strands
+        ``i…j`` when, followed through its factors, the curve stays round —
+        each factor, a braid of no crossing twice, carries strands side by
+        side to strands side by side, wherever they go, and an odd ``∆^p``
+        turns the positions end for end — and comes back round ``i…j``.
+        The curves round a cable's bundles (:mod:`braidpy.cabling`) go
+        round the braid as its bundles do, and come back.
 
         Args:
             limit: The most braids of the super summit set to find; None for
@@ -937,10 +1082,8 @@ class Braid:
                 for last in range(first + 1, n):
                     if first == 0 and last == n - 1:
                         continue
-                    if twists % 2 and first + last != n - 1:
-                        continue
                     inside = set(range(first, last + 1))
-                    if all({a[strand] for strand in inside} == inside for a in factors):
+                    if _round_back(inside, twists, factors, n):
                         return True
         return False
 
@@ -954,7 +1097,7 @@ class Braid:
 
         It says nothing about which strand passed over which: that is the
         sign of the generator, and it is read separately — see
-        :func:`~braidpy.parametric_strand.strand_paths`.
+        :func:`~braidpy.geometry.parametric_strand.strand_paths`.
 
         Returns:
             A list of ``len(generators) + 1`` rows; row ``m`` holds the slot
@@ -975,67 +1118,16 @@ class Braid:
 
         return history
 
-    def to_parametric_strands(self, amplitude: float = 0.2) -> list[ParametricStrand]:
-        """Convert a braid into a list of 3D parametric strand paths.
-
-        Args:
-            amplitude: Height of the sine wave for over/under crossings.
-                Defaults to 0.2.
-
-        Returns:
-            list[ParametricStrand]: List of ParametricStrand objects representing the strands.
-        """
-        # Read once: both are worked out afresh each time they are asked for.
-        generators = self.generators
-        history = self.slot_history()
-        n_strands = self.n_strands or max(abs(g) for g in generators) + 1
-        n_segments = len(generators) + 1
-
-        strand_paths = [[row[strand] for row in history] for strand in range(n_strands)]
-
-        # Generate arc sequences for each strand
-        strand_arc_sequences: list[list[Arc]] = []
-        for strand_id in range(n_strands):
-            arcs: list[Arc] = []
-            path = strand_paths[strand_id]
-
-            for k in range(n_segments - 1):
-                i0 = path[k]
-                i1 = path[k + 1]
-                x0 = i0 * amplitude
-                x1 = i1 * amplitude
-                # As fractions of the whole, not sums of steps: summed, the
-                # last segment can stop short of 1 by a rounding error.
-                t_start = k / n_segments
-                t_end = (k + 1) / n_segments
-                gen = generators[k]
-                if i0 == i1 or gen == 0:
-                    arc_func = make_idle_arc(x0, t_start, t_end)
-                else:
-                    i = abs(gen) - 1
-                    over = (i0 == i and gen > 0) or (i0 == i + 1 and gen < 0)
-                    arc_func = make_arc(
-                        x0, x1, t_start, t_end, amplitude if over else -amplitude
-                    )
-
-                arcs.append((t_start, t_end, arc_func))
-
-            # Final segment (idle)
-            t_final_start = (n_segments - 1) / n_segments
-            t_final_end = 1.0
-            x_final = path[-1] * amplitude
-            arcs.append(
-                (
-                    t_final_start,
-                    t_final_end,
-                    make_idle_arc(x_final, t_final_start, t_final_end),
-                )
-            )
-            strand_arc_sequences.append(arcs)
-
-        return [
-            ParametricStrand(combine_arcs(strand)) for strand in strand_arc_sequences
-        ]
+    # Laying and drawing a braid are geometry's and visualization's, above
+    # braidpy's core: the functions are the way in, these answer for a
+    # release, warning.
+    to_parametric_strands = moved_method(
+        "Braid.to_parametric_strands",
+        "braidpy.geometry.parametric_strand.parametric_strands",
+    )
+    plot = moved_method(
+        "Braid.plot", "braidpy.visualization.diagram.draw_diagram", chain=True
+    )
 
     def draw(self) -> "Braid":
         """Draw the braid in the terminal with arrows.
@@ -1047,66 +1139,6 @@ class Braid:
         """
         self.permutations(plot=True)
         # Return self to enable chaining the different steps
-        return self
-
-    def plot(
-        self,
-        n_samples: int = 400,
-        line_width: float = 3.0,
-        gap: float = 0.45,
-        amplitude: float = 0.28,
-        profile=None,
-        color: Optional[str] = None,
-        title: Optional[str] = None,
-        save: Optional[str] = None,
-        ax=None,
-    ) -> "Braid":
-        """Draw the braid as a 2D diagram, running down the page.
-
-        The braid hangs downward, the way it is worked, with its word written
-        above it.  Each strand is drawn in the colour :meth:`draw` gives it,
-        and the one passing behind is interrupted where they meet.  The
-        over-and-under is not re-derived: it is read from the curve
-        :func:`~braidpy.parametric_strand.strand_paths` computes.
-
-        This used to be drawn by braid-visualiser, which used its own
-        colours, so a strand was one colour in the console and another in the
-        plot.  The arguments changed with it: "style" is gone, "gap_size"
-        became "gap" as a fraction of the strand spacing, and "save" takes a
-        path rather than a flag.
-
-        Args:
-            n_samples: Points along each strand.
-            line_width: Thickness of a strand.
-            gap: Width of the break where a strand passes behind, as a
-                fraction of the distance between neighbouring strands.
-            amplitude: How far a strand swings out of line as it crosses.
-            profile: How a strand travels sideways; smoothstep by default,
-                :data:`~braidpy.parametric_strand.LINEAR` for straight
-                segments.
-            color: One colour for every strand; each takes its own by default.
-            title: Heading; the braid's word by default, and "" for none.
-            save: Path to write the figure to, if wanted.
-            ax: Axes to draw on; a new figure otherwise.
-
-        Returns:
-            Braid: self, so the call can be chained.
-        """
-        from braidpy.braid_diagram import draw_diagram
-        from braidpy.parametric_strand import SMOOTHSTEP
-
-        draw_diagram(
-            self,
-            n_samples=n_samples,
-            line_width=line_width,
-            gap=gap,
-            amplitude=amplitude,
-            profile=SMOOTHSTEP if profile is None else profile,
-            color=color,
-            title=title,
-            save=save,
-            ax=ax,
-        )
         return self
 
 
@@ -1147,3 +1179,18 @@ def weave_strand(n_slide: int, start_index: int = 1, sign: int = +1) -> Braid:
             sign * (start_index + i) * (-1) ** i, n_strands=n_slide + start_index
         )
     return b.no_zero()
+
+
+def _round_back(
+    inside: set[int], twists: int, factors: Sequence[Sequence[int]], n: int
+) -> bool:
+    """Whether ``∆^twists · A_1 ⋯ A_r`` keeps the round curve round the
+    strands ``inside`` (positions from 0): followed through ``∆`` and each
+    factor ``A_k`` (``A_k[j]``, where position j ends), the strands stay
+    side by side, and end where they began."""
+    now = {n - 1 - s for s in inside} if twists % 2 else set(inside)
+    for a in factors:
+        now = {a[s] for s in now}
+        if max(now) - min(now) != len(now) - 1:
+            return False
+    return now == inside

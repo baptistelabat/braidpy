@@ -20,7 +20,7 @@ def _laid(word, n_strands, per_crossing=20):
     """The word laid as braidpy draws it, its row moved off the axis so that
     each end has an angle of its own, rising 3 a crossing; and which bottom
     end each top end joins."""
-    from braidpy.parametric_strand import SMOOTHSTEP, strand_paths
+    from braidpy.geometry.parametric_strand import SMOOTHSTEP, strand_paths
 
     braid = Braid(tuple(word), n_strands)
     paths = strand_paths(braid, spacing=1.5, amplitude=0.7, profile=SMOOTHSTEP)

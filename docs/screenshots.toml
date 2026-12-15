@@ -1,0 +1,286 @@
+# The documentation's pictures of Braid Studio, each taken by
+# web/docs_screenshots.py into docs/source/screenshots/<name>.webp
+# (make docs-screenshots).  A picture is:
+#
+#   name     its file's name, and how a page names it
+#   alt      what it shows, for whoever cannot see it
+#   page     "make", the studio (by default), or "front", the front page
+#   spec     the braid, as the studio's address gives it (#source=…); the
+#            braids the front page lists are made with the site, so shown
+#            at once
+#   view     the view's tick boxes, by their ids in make.html, ticked or not:
+#            tubes, wireframe, spin, hanging, showtop, showsection, showbeads
+#   made     how much of the making the slider shows, 0 to 1; all by default
+#   portrait the braid alone, framed close, as the front page pictures it
+#   open     details to open, by their ids
+#   hide     parts of the page to hide, by their ids ("about", the card; the
+#            insets "section" and "topview") or by CSS selectors (".toolbar",
+#            the view's buttons), out of the 3D view's way
+#   trim     the picture cut to what is drawn, with a margin: for the 3D view
+#            alone, which the studio frames off-centre, beside the card
+#   zoom     steps of the mouse wheel over the view, out (positive) or in
+#   wait     what the braid is waited for: "settled" (by default), or "made"
+#            for a braid only made, as one woven over a shape
+#   click    parts of the page clicked first, in order: a menu opened
+#            ("details.menu summary"), a section unfolded
+#   crop     what is kept: "page", the whole window (by default), or the parts
+#            of the page named, with a margin: one, or a list kept together.
+#            A part is an id ("viewer", the 3D view; "about", the card;
+#            "form"; "section" and "topview", the insets; "info", the card's
+#            rows; "kin", its other ways and nearest braids; "strands") or
+#            a selector as Playwright takes it: "div.editor", the disk or
+#            machine drawn in the form; "label.field:has(#field-moves)", a
+#            field and its label; "#info dt:has-text('Pure after')", a row
+#   window   the browser's window, [width, height]; 1400 × 900 by default
+#
+# Changing one makes its picture behind, as a change to the studio's code
+# makes them all: make release refuses to tag until they are taken again.
+
+# Pixels taken for each of the page's: shown at their size on the page, the
+# pictures are sharp on a sharp screen.
+scale = 2
+
+[[shot]]
+name = "front_page"
+alt = "Braid Studio's front page: a table of braids, each with its picture, to filter by source, strands, loops and writhe."
+page = "front"
+
+[[shot]]
+name = "plait"
+alt = "The plait made in Braid Studio from its braid word, 1 -2: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+
+[[shot]]
+name = "plait_card"
+alt = "The plait's card: its strands, crossings, permutation and normal form, its word, and the other ways of making it."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = "about"
+window = [1400, 1400]
+
+[[shot]]
+name = "kongo_disk"
+alt = "Kongo gumi on a kumihimo disk of eight strands, its moves drawn on the disk above the braid it makes."
+spec = { source = "mobidai", name = "KONGO_8" }
+
+[[shot]]
+name = "marudai_making"
+alt = "Kongo gumi half made on a marudai: the braid hanging from the mirror, its bobbins on their tails, the counterweight below."
+spec = { source = "mobidai", name = "KONGO_8" }
+view = { hanging = true }
+made = 0.8
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+
+[[shot]]
+name = "ashley_sinnet"
+alt = "Ashley's eight-strand round sinnet, #3042, made on his stand: the stand's spaces and moves, and the braid."
+spec = { source = "sinnet", name = "abok_3042" }
+
+[[shot]]
+name = "sinnet_from_shape"
+alt = "A ten-strand triangular sinnet, Ashley's #3045, made from the shape it is to take, drawn as cells on a triangular grid."
+spec = { source = "shape", grid = "triangle", shape = "triangle", size = 2, cycles = 10 }
+
+[[shot]]
+name = "machine_flat_9"
+alt = "A flat braiding machine of nine carriers on a single track: its horn gears and carriers, and the braid it makes."
+spec = { source = "machine", name = "flat_9" }
+
+[[shot]]
+name = "lace_plait"
+alt = "The plait on a Jacquard lace machine: its punched card driving the gears' switches, and the braid."
+spec = { source = "lace", name = "lace_plait" }
+
+[[shot]]
+name = "carried_beads"
+alt = "A flat braid of three carriers being made by its carriers: beads settling under the fell, the dashed straight runs down to the carriers, and the forming ring."
+spec = { source = "machine", name = "flat_3", cycles = 1, settle = "carriers" }
+view = { showbeads = true, wireframe = true }
+made = 0.5
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+zoom = 14
+
+[[shot]]
+name = "laid_rope"
+alt = "A rope of three strands laid together, the braid word 1 2 repeated: each strand a helix, none crossing over or under another."
+spec = { source = "word", word = "1 2", n_strands = 3, repeat = 6 }
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+
+[[shot]]
+name = "cabled_plait"
+alt = "A plait of three twisted pairs, made as a braid of braids: each pair in two shades of one colour, twisting round itself as the pairs plait."
+spec = { source = "cabled", word = "1 -2", n_strands = 3, repeat = 6, sizes = "2", inside = "twisted", half_turns = 2 }
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+
+[[shot]]
+name = "woven_jack"
+alt = "Strands woven over a jack, six cubes on a seventh: each strand lying snug on the faces, over and under the strands it crosses."
+spec = { source = "weave", name = "jack" }
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+wait = "made"
+
+# ----------------------------------------------- Braid Studio, part by part
+
+[[shot]]
+name = "form_source"
+alt = "The form's top: Made by, set to Braid word, and the braid word examples, the plait chosen."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = ["label.field:has(#source)", "label.field:has(#field-example)"]
+
+[[shot]]
+name = "form_fields"
+alt = "The whole form for a braid word: the word, its strands and repeats, and Yarn and tightening unfolded with the yarn diameter, tightening steps, settling and twist."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+click = ["details.advanced summary"]
+crop = "form"
+window = [1400, 1500]
+
+[[shot]]
+name = "word_diagram"
+alt = "A braid word typed, 1 2 -1 3 -2 -3 on four strands, and drawn below as a 2D diagram, the strand passing behind broken at each crossing."
+spec = { source = "word", word = "1 2 -1 3 -2 -3", n_strands = 4, repeat = 2 }
+crop = ["label.field:has(#field-word)", "div.diagram"]
+
+[[shot]]
+name = "disk_moves"
+alt = "Kongo gumi's moves, typed and drawn on the disk: the strands as the moves leave them up to the cursor, the last move an arrow, and the buttons stepping through them."
+spec = { source = "mobidai", name = "KONGO_8" }
+crop = ["label.field:has(#field-moves)", "div.editor", "div.examples.handle"]
+
+[[shot]]
+name = "ring_word"
+alt = "A ring word on four strands, 1 -2 3 -4, drawn on a cylinder cut at its seam: crossing 4 joins the last strand and the first."
+spec = { source = "word", layout = "ring", word = "1 -2 3 -4", n_strands = 4, repeat = 4 }
+crop = ["label.field:has(#field-layout)", "label.field:has(#field-word)", "div.diagram"]
+
+[[shot]]
+name = "band_word"
+alt = "A band word on four strands, 4:1 2:3, any two strands crossing in front of those between them."
+spec = { source = "word", layout = "band", word = "4:1 2:3", n_strands = 4, repeat = 4 }
+crop = ["label.field:has(#field-layout)", "label.field:has(#field-word)", "div.diagram"]
+
+[[shot]]
+name = "machine_panel"
+alt = "A flat braiding machine of nine carriers drawn from above in the form: its gears, contacts and slots, the carriers on them, its track in colour, and its handle."
+spec = { source = "machine", name = "flat_9" }
+crop = ["label.field:has(#field-carriers)", "div.editor.machine"]
+
+[[shot]]
+name = "gear_editor"
+alt = "Your own horn gear machine drawn in the form: the twin plait, its middle gear split in two parts on one axle, each meshing with its own neighbour, the contacts marked, the crosses where another gear could snap, and the gears that mesh written above."
+spec = { source = "machine", name = "custom", graph = "A-Ba Bb-C Ba+Bb", n_slots = 4 }
+crop = ["label.field:has(#field-graph)", "div.editor.gears"]
+window = [1400, 1500]
+
+[[shot]]
+name = "lace_card"
+alt = "The lace machine's plait: its card typed by gear names, a step after another, and its ring of gears drawn, threaded."
+spec = { source = "lace", name = "lace_plait" }
+crop = ["label.field:has(#field-card)", "div.editor"]
+
+[[shot]]
+name = "lace_punched"
+alt = "The lace machine's card, as punched, in the card's notes: a row of holes, filled and empty, a step a row."
+spec = { source = "lace", name = "lace_plait" }
+crop = "notes"
+window = [1400, 1400]
+
+[[shot]]
+name = "soutache_core"
+alt = "A soutache braid of five carriers made round its own cores, the cores in grey down the braid."
+spec = { source = "machine", name = "soutache_5" }
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+
+[[shot]]
+name = "topview_disk"
+alt = "The top view of Kongo gumi's disk, its seam up: the strands as spokes, each at its slot, the slots numbered."
+spec = { source = "mobidai", name = "KONGO_8" }
+crop = "topview"
+
+[[shot]]
+name = "topview_sinnet"
+alt = "The top view of Ashley's #3042: the stand's spaces as numbered sectors, as the book draws them."
+spec = { source = "sinnet", name = "abok_3042" }
+crop = "topview"
+
+[[shot]]
+name = "hanging_sinnet"
+alt = "Ashley's #3042 made on the marudai, hanging from its fell, its yarns' tails up to the mirror's hole and over its edge."
+spec = { source = "sinnet", name = "abok_3042" }
+view = { hanging = true }
+crop = "viewer"
+hide = ["about", "section", "topview", ".toolbar"]
+trim = true
+
+[[shot]]
+name = "weave_form"
+alt = "The form for a weave over a shape: the shape chosen, the strands' width over thickness and how they are drawn."
+spec = { source = "weave", name = "jack" }
+wait = "made"
+crop = "form"
+window = [1400, 1200]
+
+[[shot]]
+name = "shape_editor"
+alt = "Ashley's method from a shape: the triangular grid and the triangle chosen, drawn as its cells, its lines coloured by track with arrows, and its numbered spaces."
+spec = { source = "shape", grid = "triangle", shape = "triangle", size = 2, cycles = 10 }
+crop = ["label.field:has(#field-grid)", "label.field:has(#field-shape)", "div.editor"]
+
+[[shot]]
+name = "form_defaults"
+alt = "Yarn and tightening unfolded once the plait is made: its own yarn diameter and tightening steps shown greyed, and each choice's default marked."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+click = ["details.advanced summary"]
+crop = "details.advanced"
+
+[[shot]]
+name = "strands_colors"
+alt = "The Strands card under the form: a colour for each strand, and the palette."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = "strands"
+
+[[shot]]
+name = "toolbar"
+alt = "The toolbar under the view: Grow, the slider through the making and the step it is at, View, Reset view, Copy link, Save and Import B3D."
+spec = { source = "mobidai", name = "KONGO_8" }
+made = 0.5
+crop = ".toolbar"
+
+[[shot]]
+name = "card_info"
+window = [1400, 1500]
+alt = "The card's rows for the plait: strands, pure after, made, pure, Brunnian, kind, crossings, exponent sum, permutation, closed up, normal form, full twists, its word with Make from it and Copy, and its width."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = "info"
+
+[[shot]]
+name = "card_kin"
+window = [1400, 1500]
+alt = "Also made as and Nearest braids on the plait's card: the other ways the catalogues make it, and the braids most like it, each with how unlike."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = "kin"
+
+[[shot]]
+name = "card_making"
+window = [1400, 1500]
+alt = "Make it as… on the plait's card: its moves on a kumihimo disk, a lace machine's punchcard, and a sinnet on Ashley's stand when asked."
+spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+crop = "making"
+
+[[shot]]
+name = "view_menu"
+alt = "The View menu open: Tubes, Wireframe, Spin, Hanging, Top view, Cross-section and Beads."
+spec = { source = "machine", name = "flat_3", cycles = 1, settle = "carriers" }
+click = ["details.menu summary"]
+crop = [".menu-items", "details.menu summary"]

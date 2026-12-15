@@ -1,7 +1,7 @@
 # Settling a braid by physics
 
 Braid Studio can tighten a braid two ways. **Sideways** (`web/tighten.js`,
-the JavaScript twin of `braidpy.take_off.tighten_yarns`) moves each sample of
+the JavaScript twin of `braidpy.geometry.take_off.tighten_yarns`) moves each sample of
 each yarn sideways only, so every sample keeps the height it was laid at: the
 braid keeps the pitch it was laid with, and a braid laid loose stays loose —
 and round, whatever its pattern. A real braid is not made so. Each new crossing
@@ -111,8 +111,8 @@ apart could part the wrong way.
 - **The same rope, free to turn**: it untwists, as a frictionless rope must.
 - **A plait, free to turn**: it stays the same plait — the braid word read
   back off the settled yarns is the one laid — and barely turns. braidpy lays
-  the plait (`braidpy.parametric_strand.strand_paths`) and reads the word
-  back (`braidpy.symmetric_braid.braid_word`).
+  the plait (`braidpy.geometry.parametric_strand.strand_paths`) and reads the word
+  back (`braidpy.geometry.symmetric_braid.braid_word`).
 - **A sinnet beaten up, and one made crossing by crossing**: no yarn has
   passed through another. That is checked on the braid's closure, each
   yarn's top end joined round the outside to the bottom end beside it: the
@@ -126,7 +126,7 @@ The tests run the physics in Node and check its results with braidpy. ABOK
 #3044 over 4 cycles beats up from 55 to 11 diameters long in about 5 s in
 Node; a browser takes about the same.
 
-**In Python.** `braidpy.rope` and `braidpy.form` are `rope.js` and
+**In Python.** `braidpy.geometry.rope` and `braidpy.geometry.form` are `rope.js` and
 `form.js` in Python, step for step, to read and to check them by; pure
 Python, they are tens of times slower. Given the same numbers from the
 maths library — cos and sin rounded to single precision on both sides, and
@@ -220,7 +220,7 @@ Lengths in yarn diameters, times in Node. Seen from above, the yarns of
 the axis on average; the order beads are moved in changes a braid's length
 by a few per cent. It is faster for the reasons above.
 
-**In Python.** `braidpy.marudai` is the same algorithm in Python, step
+**In Python.** `braidpy.making.marudai` is the same algorithm in Python, step
 for step, to read and to check it by; it is pure Python and tens of times
 slower. Given the same numbers from the maths library — cos, sin, atan2 and
 asin rounded to single precision on both sides, and JavaScript's
@@ -338,21 +338,43 @@ in two halves, so it goes round the side braidpy's goes.
 ## Made by its carriers
 
 Made crossing by crossing, the braid is still made from the braid braidpy
-laid. {mod}`braidpy.carried` lays nothing: a horn gear machine's carriers go
-round their tracks, at the machine's real size, and each pulls its yarn, at
+laid. {mod}`braidpy.making.carried` lays nothing: a machine's carriers, a horn gear
+machine's or a hexagonal one's, go round their tracks, at the machine's real size, and each pulls its yarn, at
 a steady tension, up through a forming ring into the braid, which is taken
 off above at a steady rate. The yarns near the ring are beads, settled with
 the same stretching, bending, contact and friction as
 [crossing by crossing](#making-it-crossing-by-crossing-with-friction);
 what differs:
 
+```{screenshot} carried_beads
+Made by its carriers, seen with **Beads** and **Wireframe**: the beads settling under the fell, the dashed straight runs down to the carriers, and the forming ring.
+```
+
 - **Where the yarn comes from.** Not a block of laid braid above, but the
-  carrier below. Each yarn runs straight from its carrier's eye up to ten
-  diameters under the ring; from there it is beads. Its lowest bead is
+  carrier below. Each yarn's part from its carrier's eye up to ten
+  diameters under the ring is not simulated: taut, it is taken as a
+  straight line, the yarn's **straight run**; from there up it is beads.
+  Its lowest bead is
   pulled towards the eye, and yarn is paid out, a bead at a time, as the
   braid draws it up, or taken back as it slackens: a carrier's tensioner.
   No bead is renamed, so each contact keeps its friction for as long as it
-  lasts.
+  lasts. A straight run presses on the other runs, and on the other yarns'
+  lowest beads, as two yarns do, each push borne by the run's lowest bead
+  as far as its eye does not bear it: without it, carriers going round each
+  other far apart pass one yarn through another, and drag the yarns above
+  through each other (`tests/test_carried_js.py`, on the nine-carrier flat
+  machine and a band of ten). A machine whose carriers sweep far between
+  two settlings can still pass one run through another, deep down, where a
+  run, kept straight, cannot bend round the other: the warning says so.
+- **Where the yarns start**, tied together over the ring, packed: each from
+  its carrier's place slid straight towards the deck's centre until it
+  touches the centre or a yarn slid before it, the nearest first. Each
+  stops where it first touches, found exactly, not by stepping; the yarns
+  start apart, each the way its carrier lies. Or, as an option, the deck
+  scaled down until the nearest two touch. From there each runs straight
+  down through the ring, then out to its carrier: the nearer the centre,
+  the lower it turns out, so that it goes out under the yarns further out,
+  not through them.
 - **The forming ring**, a torus of wire round the axis, three centimetres
   over the carriers' eyes: the yarns pass inside it, and it brings them
   together where the braid forms.
@@ -365,7 +387,13 @@ what differs:
   the machine making it.
 
 On the three-gear flat machine, the plait made crosses as the braid laid off
-the machine does, crossing for crossing (`tests/test_carried.py`).
+the machine does, crossing for crossing (`tests/test_carried.py`). On a
+hexagonal machine, whose bobbins cross a whole grid, their runs sweeping past
+each other under the ring, the whole yarns, from where they were gathered
+down to the carriers' eyes, are the carriers' own braid, their eyes moving
+round each other on the deck: the very braid, read from two directions
+(`tests/test_carried_js.py`, seven gears without switches, over the steps
+Braid Studio makes).
 `examples/demo_carried.py` draws it twice: near, the braid formed above the
 ring, its yarns as thick as they are; and to scale, the deck, the carriers,
 the yarns' runs and the ring. It is pure Python, some ten seconds a step of

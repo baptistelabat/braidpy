@@ -8,7 +8,7 @@ braidpy reads any mobidai."""
 import pytest
 
 from braidpy import Braid
-from braidpy.braid_catalog import word_examples
+from braidpy.catalogs.braids import word_examples
 from braidpy.making.disk import disk_braid, disk_moves
 
 
@@ -43,7 +43,7 @@ def test_a_crossing_is_three_moves_and_only_the_first_crosses():
 
 
 def test_braid_studio_makes_the_disk_s_moves():
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     plait = Braid((1, -2) * 3, 3)
     made = build({**disk_moves(plait).spec(), "iterations": 0}, tighten=False)
@@ -70,19 +70,19 @@ def test_two_strands_far_apart_cross_in_three_moves():
 
 def test_a_disk_braid_takes_fewer_moves_in_band_letters():
     """Kongo gumi, shortened: 81 crossings, 243 moves a crossing at a time,
-    are 43 band letters, 129 moves; a random word never takes more than
-    three moves a crossing."""
+    are 43 band letters, 129 moves kept apart, 83 drifting; a random word
+    never takes more than three moves a crossing."""
     import random
 
-    from braidpy.making import _unit
-    from braidpy.web import build
+    from braidpy.apps.web import build
+    from braidpy.apps.web.making import _unit
 
     info = build(
         {"source": "mobidai", "name": "KONGO_8", "iterations": 0}, tighten=False
     )["info"]
     unit = _unit(info)[0].shortened()
     moves = disk_moves(unit)
-    assert len(moves.moves) == 129 < 3 * len(unit.generators)
+    assert len(moves.moves) == 83 < 3 * len(unit.generators)
     assert disk_braid(moves) == unit
     rng = random.Random(5)
     for _ in range(100):
@@ -91,3 +91,27 @@ def test_a_disk_braid_takes_fewer_moves_in_band_letters():
         moves = disk_moves(Braid(word, n))
         assert len(moves.moves) <= 3 * len(word)
         assert disk_braid(moves) == Braid(word, n)
+
+
+def test_drifting_a_crossing_is_a_move_and_all_slide_back_at_the_end():
+    """σ₁² on two strands spread round the disk, at 9 and 25: the right one
+    over the left into slot 8, the one now right over it into 7; then each
+    slid back, crossing nothing — four moves where kept apart takes six."""
+    braid = Braid((1, 1), 2)
+    moves = disk_moves(braid)
+    assert moves.slots == (9, 25)
+    assert moves.moves == ((25, 8), (9, 7), (8, 25), (7, 9))
+    assert disk_braid(moves) == braid
+
+
+def test_a_wide_braid_on_a_wide_disk_takes_fewer_than_three_moves_a_crossing():
+    """Twenty-eight strands on a disk of 64 slots, the shop's 32 halved:
+    made, and read back, in fewer moves than three a crossing."""
+    import random
+
+    rng = random.Random(28)
+    word = tuple(rng.choice((-1, 1)) * rng.randint(1, 27) for _ in range(80))
+    braid = Braid(word, 28)
+    moves = disk_moves(braid, 64)
+    assert disk_braid(moves) == braid
+    assert len(moves.moves) < 3 * len(word)

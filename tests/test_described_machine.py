@@ -2,16 +2,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A horn gear machine written as its graph (braidpy.horn_gear.described)."""
+"""A horn gear machine written as its graph (braidpy.making.horn_gear.described)."""
 
 import pytest
 
 from braidpy.annulus_braid import solid_word
 from braidpy.braid import Braid
-from braidpy.horn_gear import BraidingMachine
-from braidpy.horn_gear.described import graph_of, machine_from_graph
-from braidpy.horn_gear.word import annular_word, flat_word
-from braidpy.machine_catalog import CATALOG
+from braidpy.catalogs.machines import CATALOG
+from braidpy.making.horn_gear import BraidingMachine
+from braidpy.making.horn_gear.described import graph_of, machine_from_graph
+from braidpy.making.horn_gear.word import annular_word, flat_word
 from braidpy.similarity import fingerprint, same_fingerprint
 
 # Every machine of the catalog but the lace machines, whose gears a card
@@ -134,8 +134,8 @@ def test_graph_of_writes_a_gear_with_other_slots_with_its_own():
 
 
 def test_braid_studio_makes_a_machine_of_your_own():
-    from braidpy import web
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps import web
+    from braidpy.apps.web.machines import machine_geometry
 
     spec = {"source": "machine", "name": "custom", "graph": "A-B B-C C-D D-A"}
     made = web.build({**spec, "n_slots": 4, "cycles": 1}, tighten=False)
@@ -149,8 +149,8 @@ def test_braid_studio_makes_a_machine_of_your_own():
 
 def test_braid_studio_draws_each_geared_machine_with_its_graph():
     """Your own starts from the machine drawn before, written as its graph."""
-    from braidpy import web
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps import web
+    from braidpy.apps.web.machines import machine_geometry
 
     entries = {e["name"]: e for e in web.catalog()["machine"]["entries"]}
     assert entries["custom"]["title"] == "Your own machine…"
@@ -173,7 +173,7 @@ def test_braid_studio_draws_each_geared_machine_with_its_graph():
 def test_a_split_gear_is_its_parts_on_one_axle():
     """The twin plait: its middle gear of six horns split in two parts of
     three, both turning as one, at one centre, as large as the whole."""
-    from braidpy.horn_gear.layout import compute_layout
+    from braidpy.making.horn_gear.layout import compute_layout
 
     machine = machine_from_graph("A-B1 B2-C B1+B2", n_slots=3)
     parts = [machine.gears["B1"], machine.gears["B2"]]
@@ -190,8 +190,8 @@ def test_a_gear_split_in_three_braids_three_plaits_round_it():
     neighbour runs close by the next part's horn coming round to that
     contact, but not to it: the machine has to be large for its bobbins,
     and says how large."""
-    from braidpy import web
-    from braidpy.horn_gear.take_off import MEET, clearance
+    from braidpy.apps import web
+    from braidpy.making.horn_gear.take_off import MEET, clearance
 
     graph = "H1-A H2-B H3-C H1+H2+H3"
     room = clearance(machine_from_graph(graph, 3), 6)
@@ -216,9 +216,9 @@ def test_carriers_at_one_point_stop_a_machine_of_any_size():
     """Two carriers in different slots can still come to one point, as on a
     gear drawn on top of another: scaled up, they stay at one point, so the
     machine stops there."""
-    from braidpy.horn_gear.described import DescribedMachine
-    from braidpy.horn_gear.layout import compute_layout
-    from braidpy.horn_gear.take_off import too_close
+    from braidpy.making.horn_gear.described import DescribedMachine
+    from braidpy.making.horn_gear.layout import compute_layout
+    from braidpy.making.horn_gear.take_off import too_close
 
     machine = machine_from_graph("A-B B-C", 4)
     at = compute_layout(machine)
@@ -233,7 +233,7 @@ def test_carriers_at_one_point_stop_a_machine_of_any_size():
 def test_a_machine_drawn_larger_keeps_its_carriers_further_apart():
     """Scaled up, every distance between carriers grows alike: bobbins of a
     given size pass on a machine drawn ``scale_for`` times as large."""
-    from braidpy.horn_gear.take_off import clearance
+    from braidpy.making.horn_gear.take_off import clearance
 
     machine = machine_from_graph("A-B B-C C-D D-A", 4)
     small, large = clearance(machine, 8), clearance(machine, 8, scale=2.0)
@@ -247,8 +247,8 @@ def test_a_machine_drawn_larger_keeps_its_carriers_further_apart():
 def test_no_cataloged_machine_brings_two_carriers_to_one_point(name):
     """None is stopped: its carriers clear each other on a machine large
     enough for its bobbins, a horn gap of at most two bobbins across."""
-    from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.take_off import clearance
+    from braidpy.making.horn_gear.simulation import state_period
+    from braidpy.making.horn_gear.take_off import clearance
 
     machine = CATALOG[name].make()
     carriers = machine.default_carriers()
@@ -263,7 +263,7 @@ def test_a_tree_of_gears_branches_rather_than_piling_up():
     another; a chain still runs straight along the x-axis."""
     import math
 
-    from braidpy.horn_gear.layout import compute_layout
+    from braidpy.making.horn_gear.layout import compute_layout
 
     star = compute_layout(machine_from_graph("A-B C-B B-D", n_slots=4))
     others = [star[g] for g in "ACD"]
@@ -331,7 +331,7 @@ _BUILT = {
 
 
 def _built(name):
-    from braidpy.horn_gear import Axial, Connection, HornGear
+    from braidpy.making.horn_gear import Axial, Connection, HornGear
 
     gears, contacts, fed = _BUILT[name]
     return BraidingMachine(
@@ -376,7 +376,7 @@ def _windings(machine):
 
     import numpy as np
 
-    from braidpy.horn_gear.word import _trajectories
+    from braidpy.making.horn_gear.word import _trajectories
 
     xy = _trajectories(machine, machine.default_carriers(), None, 64, 1.0).xy
     around = defaultdict(list)
@@ -397,7 +397,7 @@ def test_a_ring_handing_over_between_steps_makes_the_same_braid(name):
     hands over when the horns come round to it instead, every contact on a
     horn, and the braid is the same: every strand winds round every other
     as often as on the machine built with whole steps."""
-    from braidpy.horn_gear.layout import compute_layout, offset_residuals
+    from braidpy.making.horn_gear.layout import compute_layout, offset_residuals
 
     machine, built = CATALOG[name].make(), _built(name)
     assert max(offset_residuals(built, compute_layout(built)).values()) > 0.3
@@ -406,8 +406,8 @@ def test_a_ring_handing_over_between_steps_makes_the_same_braid(name):
 
 
 def test_axials_are_fed_up_a_gear_or_down_a_ring_written_either_way():
-    from braidpy.horn_gear import axial_spots
-    from braidpy.horn_gear.described import axial_text, axials_of
+    from braidpy.making.horn_gear import axial_spots
+    from braidpy.making.horn_gear.described import axial_text, axials_of
 
     ring = "A-B B-C C-D D-E E-F F-G G-H H-A"
     machine = machine_from_graph(ring, axials="C A H-G-F-E-D-C-B-A")
@@ -436,7 +436,7 @@ def test_an_axial_where_there_is_no_room_is_refused(graph, axials, said):
 
 
 def test_a_machine_starts_with_the_carriers_it_is_given():
-    from braidpy.horn_gear.described import loading_of
+    from braidpy.making.horn_gear.described import loading_of
 
     machine = machine_from_graph("A-B B-C C-D D-A", loading="A:1 C:3")
     assert machine.default_carriers() == {0: ("A", 1), 1: ("C", 3)}
@@ -447,8 +447,8 @@ def test_a_machine_starts_with_the_carriers_it_is_given():
 
 
 def test_braid_studio_shows_where_axials_go_and_braids_round_those_loaded():
-    from braidpy import web
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps import web
+    from braidpy.apps.web.machines import machine_geometry
 
     drawn = machine_geometry("tubular_8")
     assert [s["at"] for s in drawn["axials"]] == [*"ABCD", "A-B-C-D"]
@@ -474,9 +474,9 @@ def test_two_split_gears_may_mesh_once_for_each_pairing_of_their_parts():
     the bands apart: a part meeting one axle twice would let a carrier leave
     by either contact.
     """
-    from braidpy.horn_gear.loading import load_carriers
-    from braidpy.horn_gear.simulation import simulate
-    from braidpy.horn_gear.tracks import compute_tracks, simulation_period
+    from braidpy.making.horn_gear.loading import load_carriers
+    from braidpy.making.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.tracks import simulation_period, slot_cycles
 
     machine = machine_from_graph("A1-B1 A2-B2 A1+A2 B1+B2", n_slots=4)
     assert sorted(machine.gears) == ["A1", "A2", "B1", "B2"]
@@ -488,7 +488,7 @@ def test_two_split_gears_may_mesh_once_for_each_pairing_of_their_parts():
 
     # Every track stays within one band: two gears meeting at one contact
     # shuttle a carrier between one pair of slots, so there are eight of them.
-    tracks = compute_tracks(machine)
+    tracks = slot_cycles(machine)
     assert sorted(len(t) for t in tracks) == [2] * 8
     for track in tracks:
         gears = {gear for gear, _ in track}
@@ -534,8 +534,12 @@ def test_two_split_gears_meshing_twice_touch_and_hand_over_in_turn():
     carriers cross from one wheel to the other."""
     import math
 
-    from braidpy.horn_gear.layout import compute_layout, gear_radii, offset_residuals
-    from braidpy.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.layout import (
+        compute_layout,
+        gear_radii,
+        offset_residuals,
+    )
+    from braidpy.making.horn_gear.simulation import simulate
 
     machine = machine_from_graph("A1-B1 A2-B2 A1+A2 B1+B2", n_slots=4)
     layout, radii = compute_layout(machine), gear_radii(machine)
@@ -561,13 +565,13 @@ def test_a_carrier_handed_over_half_a_step_in_is_drawn_without_a_jump():
     import math
     from itertools import pairwise
 
-    from braidpy.horn_gear.layout import (
+    from braidpy.making.horn_gear.layout import (
         carrier_radius,
         carrier_xy,
         compute_layout,
         slot_angles,
     )
-    from braidpy.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.simulation import simulate
 
     machine = machine_from_graph("A1-B1 A2-B2 A1+A2 B1+B2", n_slots=4)
     layout = compute_layout(machine)
@@ -601,9 +605,9 @@ def test_split_gears_meshing_twice_keep_their_carriers_apart(graph):
 
     import numpy as np
 
-    from braidpy.horn_gear.layout import gear_radii
-    from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.take_off import carrier_trajectories
+    from braidpy.making.horn_gear.layout import gear_radii
+    from braidpy.making.horn_gear.simulation import state_period
+    from braidpy.making.horn_gear.take_off import carrier_trajectories
 
     machine = machine_from_graph(graph, 4)
     period = state_period(machine, machine.default_carriers())
@@ -642,7 +646,7 @@ def test_a_matrix_of_gears_touches_and_overlaps_nowhere(graph):
     split gear share an axle: two axles mesh if any of their parts do."""
     import math
 
-    from braidpy.horn_gear.layout import CLEARANCE, compute_layout, gear_radii
+    from braidpy.making.horn_gear.layout import CLEARANCE, compute_layout, gear_radii
 
     machine = machine_from_graph(graph, 4)
     centers, radii = compute_layout(machine), gear_radii(machine)
@@ -669,8 +673,8 @@ def test_the_split_ladder_puts_every_contact_on_a_horn():
     than a turn.  Each contact hands over when the horns come round to it
     instead, the gears moved and sized so that they come round together:
     every contact is on a horn, and the machine runs a whole cycle."""
-    from braidpy.horn_gear.layout import compute_layout, offset_residuals
-    from braidpy.horn_gear.simulation import simulate, state_period
+    from braidpy.making.horn_gear.layout import compute_layout, offset_residuals
+    from braidpy.making.horn_gear.simulation import simulate, state_period
 
     machine = machine_from_graph(LADDERS[-1], 4)
     assert max(offset_residuals(machine, compute_layout(machine)).values()) < 1e-3
@@ -686,9 +690,9 @@ def test_two_matrices_joined_by_split_gears_each_braid_as_one_alone():
     matrix braids as it does alone: the ladder holds twice the matrix's
     carriers, every contact on a horn, and its carriers clear each other,
     the parts of each split gear half a pitch apart."""
-    from braidpy.horn_gear.layout import compute_layout, offset_residuals
-    from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.take_off import clearance
+    from braidpy.making.horn_gear.layout import compute_layout, offset_residuals
+    from braidpy.making.horn_gear.simulation import state_period
+    from braidpy.making.horn_gear.take_off import clearance
 
     ladder = machine_from_graph(LADDERS[-1], 4)
     # One matrix: the ladder's left half, its split gears whole.
@@ -711,7 +715,7 @@ def test_the_timing_takes_no_step_from_two_gears_at_one_place():
 
     import numpy as np
 
-    from braidpy.horn_gear.layout import RingContacts, time_ring
+    from braidpy.making.horn_gear.layout import RingContacts, time_ring
 
     r = math.sqrt(4)
     centers = np.array([[0.0, 0.0], [0.0, 0.0], [2 * r, 2 * r], [2 * r, 0.0]])
@@ -736,8 +740,8 @@ def test_the_timing_damps_harder_where_its_equations_are_singular(monkeypatch):
     raise: the ladder still has every contact on a horn."""
     import numpy as np
 
-    from braidpy.horn_gear import layout
-    from braidpy.horn_gear.layout import compute_layout, offset_residuals
+    from braidpy.making.horn_gear import layout
+    from braidpy.making.horn_gear.layout import compute_layout, offset_residuals
 
     solve, calls = np.linalg.solve, []
 
@@ -751,3 +755,94 @@ def test_the_timing_damps_harder_where_its_equations_are_singular(monkeypatch):
     machine = machine_from_graph(LADDERS[0], 4)
     assert len(calls) > 1
     assert max(offset_residuals(machine, compute_layout(machine)).values()) < 1e-3
+
+
+def test_separate_machines_sharing_a_split_gears_name_are_told_to_join_it():
+    # Parts named alike, A3a and A3b, each in its own machine: the axle
+    # joining them forgotten.
+    text = "A2-A3a A3a-B3a A2-B2 B2-B3a A3b-A4 A3b-B3b A4-B4 B3b-B4"
+    with pytest.raises(ValueError, match=r"join each on its axle: A3a\+A3b B3a\+B3b\."):
+        machine_from_graph(text, n_slots=4)
+    machine_from_graph(text + " A3a+A3b B3a+B3b", n_slots=4)
+    # Unlike names, no such advice.
+    with pytest.raises(ValueError, match=r"separate machines: A B; C D\.$"):
+        machine_from_graph("A-B C-D", n_slots=4)
+
+
+def test_a_placed_machine_keeps_its_places_and_writes_them_back():
+    """Every gear placed, as A@x,y: not laid out, and written back as
+    placed, the same machine read again."""
+    from braidpy.making.horn_gear.described import DescribedMachine
+    from braidpy.making.horn_gear.layout import compute_layout
+
+    text = "A-B B-C C-D D-A A@0,4 B@4,4 C@4,0 D@0,0"
+    machine = machine_from_graph(text, n_slots=4)
+    assert isinstance(machine, DescribedMachine)
+    assert compute_layout(machine) == {
+        "A": (0.0, 4.0),
+        "B": (4.0, 4.0),
+        "C": (4.0, 0.0),
+        "D": (0.0, 0.0),
+    }
+    written, slots = graph_of(machine)
+    assert written == text and slots == 4
+    again = machine_from_graph(written, n_slots=slots)
+    assert compute_layout(again) == compute_layout(machine)
+
+
+def test_a_placed_ring_is_the_ring_laid_out_where_it_is_the_same_shape():
+    """Four gears placed as a square, clockwise as the layout lays a ring:
+    the same contacts and loading as the ring laid out, and the same braid
+    read round it, at any turn of the square."""
+    import math
+
+    from braidpy.annulus_braid import solid_word
+    from braidpy.braid import Braid
+    from braidpy.making.horn_gear.word import annular_word
+
+    def braid(machine):
+        return Braid(solid_word(list(annular_word(machine).generators), 8), 8)
+
+    laid = machine_from_graph("A-B B-C C-D D-A", n_slots=4)
+    # Square to the axes, carriers come in line with the centre by symmetry.
+    for turned in (0.0, math.pi / 8, math.pi / 5):
+        places = " ".join(
+            f"{gear}@{2 * math.sqrt(2) * math.cos(turned + math.pi / 4 - i * math.pi / 2):.12f},"
+            f"{2 * math.sqrt(2) * math.sin(turned + math.pi / 4 - i * math.pi / 2):.12f}"
+            for i, gear in enumerate("ABCD")
+        )
+        placed = machine_from_graph("A-B B-C C-D D-A " + places, n_slots=4)
+        assert [(c.slot_a0, c.slot_b0) for c in placed.connections] == [
+            (c.slot_a0, c.slot_b0) for c in laid.connections
+        ]
+        assert placed.default_carriers() == laid.default_carriers()
+        assert braid(placed) == braid(laid)
+
+
+def test_a_split_gear_is_placed_at_any_of_its_parts():
+    from braidpy.making.horn_gear.layout import compute_layout
+
+    machine = machine_from_graph("A-B1 B2-C B1+B2 A@0,0 B2@4,0 C@8,0", n_slots=4)
+    layout = compute_layout(machine)
+    assert layout["B1"] == layout["B2"] == (4.0, 0.0)
+    assert graph_of(machine)[0].endswith("B1@4,0 C@8,0")
+
+
+@pytest.mark.parametrize(
+    "text, said",
+    [
+        ("A-B A@0,0", "Gear B is given no place"),
+        ("A-B B-C A@0,0", "Gears B C are given no place"),
+        ("A-B A@0,0 B@4,0 C@8,0", "meshes with no gear"),
+        ("A-B1 B2-C B1+B2 A@0,0 B1@4,0 B2@5,0 C@8,0", "different places"),
+        ("A-B A@0,0 A@1,1 B@4,0", "two places"),
+    ],
+)
+def test_places_given_wrongly_are_refused_saying_why(text, said):
+    with pytest.raises(ValueError, match=said):
+        machine_from_graph(text, n_slots=4)
+
+
+def test_a_place_too_small_to_write_is_written_as_zero():
+    machine = machine_from_graph("A-B A@0.00000001,-0.00000001 B@4,0", n_slots=4)
+    assert graph_of(machine)[0] == "A-B A@0,0 B@4,0"

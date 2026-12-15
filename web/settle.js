@@ -249,7 +249,7 @@ const UNBRAIDED =
 // into it; then the whole settled by its own physics (rope.js), as above,
 // from that start rather than from the braid as laid.
 // The braid made by its carriers going round (carried.js), from what
-// braidpy worked out for it (braidpy.carried.carriers_job): the braid
+// braidpy worked out for it (braidpy.making.carried.carriers_job): the braid
 // formed over the forming ring, the yarns at their heights there, shown as
 // it grows.
 function byCarriers(id, result, job) {
@@ -267,21 +267,76 @@ function byCarriers(id, result, job) {
   const laid = { ...result };
   delete laid.carriers;
   let shown = performance.now();
+  // Moments kept for the slider to replay: CARRIED_MOMENTS at most, evenly.
+  const samples = result.carriers.eyes.length;
   const made = makeByCarriers(result.carriers, {
-    progress: ({ step, of, yarns }) => {
+    frameEvery: Math.max(1, Math.ceil((samples - 1) / CARRIED_MOMENTS)),
+    progress: ({ step, of, moment }) => {
       status(`Making it by its carriers… step ${step} of ${of}`);
       if (performance.now() - shown > 700) {
         shown = performance.now();
-        self.postMessage({ type: "laid", id, result: onLevels(laid, fromFell(yarns()), d) });
+        const now = moment();
+        const out = onLevels(laid, fromFell(now.yarns), d);
+        out.beads = carriedView(now, result.carriers, d);
+        self.postMessage({ type: "laid", id, result: out });
       }
     },
   });
   const out = onLevels(laid, fromFell(made.yarns), d);
+  const last = result.carriers.eyes[result.carriers.eyes.length - 1];
+  out.beads = carriedView({ ...made, eyes: last }, result.carriers, d);
+  // The yarns' middles at their nearest, where two cores pressed into each
+  // other: the deeper, the nearer they came to passing through each other.
+  if (made.deepest > 0) {
+    const core = 1 - result.carriers.settings.shell;
+    out.info.closest_approach = round((core - made.deepest) * d);
+  }
+  // The making as it went, moment by moment, for the slider: when (in steps
+  // of the machine), and its beads, how many made, and the carriers' eyes.
+  out.beads.moments = made.frames.map((frame) => ({
+    step: frame.sample / result.carriers.substeps,
+    ...carriedMoment({ ...frame, eyes: result.carriers.eyes[frame.sample] }, result.carriers, d),
+  }));
   out.notes = [
     ...(out.notes || []),
     "Made by its carriers going round, each pulling its yarn at a steady tension up through a forming ring, the yarns held where they cross by friction: the machine to scale, the yarns 0.4 mm thick.",
   ];
   return out;
+}
+
+// The whole of the making by carriers at a moment, for the 3D view to show
+// as it is (scene.js), in place of the beads above the ring alone: every
+// bead, made or free, each yarn's straight run down to its carrier's eye,
+// the forming ring and the deck's gears; to the page's scale, the ring's
+// middle at 0 as the braid's fell is.
+function carriedView(moment, job, d) {
+  const ring = job.ring.height;
+  return {
+    ...carriedMoment(moment, job, d),
+    ring: { radius: job.ring.radius * d, wire: job.ring.wire * d },
+    gears: Object.keys(job.deck.centres).map((name) => [
+      round(job.deck.centres[name][0] * d),
+      round(job.deck.centres[name][1] * d),
+      round(job.deck.radii[name] * d),
+    ]),
+    deck: round(-ring * d),
+  };
+}
+
+// Moments of the making by carriers kept for the slider to replay, at most:
+// enough to follow every carrier's move, few enough to keep.
+const CARRIED_MOMENTS = 300;
+
+// A moment of the making by carriers, to the page's scale: every yarn's
+// beads, flat, the ring's middle at 0; how many of each are made; and the
+// carriers' eyes, on the deck.
+function carriedMoment(moment, job, d) {
+  const ring = job.ring.height;
+  return {
+    yarns: moment.yarns.map((flat) => Float32Array.from(flat, (v, i) => (i % 3 === 2 ? v - ring : v) * d)),
+    made: moment.made,
+    eyes: moment.eyes.map(([x, y]) => [round(x * d), round(y * d), round(-ring * d)]),
+  };
 }
 
 function formed(id, result, job) {
@@ -632,7 +687,7 @@ function fellFirst(yarns) {
 }
 
 // Each yarn at the heights the page draws it at, highest first — its
-// heights scaled to the settled braid's length.
+// heights scaled to the settled braid's length — and its beads as they are.
 function onLevels(result, yarns, d) {
   const out = structuredClone(result);
   const top = Math.max(...yarns.map((y) => y[y.length - 1]));
@@ -655,6 +710,9 @@ function onLevels(result, yarns, d) {
       return [round(y[y.length - 3] * d), round(y[y.length - 2] * d), round(want * d)];
     });
   });
+  // The beads themselves, for the 3D view to show (scene.js): to the
+  // page's scale, at the heights they settled at.
+  out.beads = { yarns: yarns.map((y) => y.map((v) => round(v * d))) };
   return out;
 }
 

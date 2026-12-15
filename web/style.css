@@ -13,6 +13,8 @@
   --stage: #eeece7;
   --field: #faf9f7;
   --error: #b3261e;
+  --turn-even: #2e7d32;
+  --turn-odd: #d32f2f;
   color-scheme: light;
 }
 
@@ -28,6 +30,8 @@
     --stage: #101012;
     --field: #232327;
     --error: #ff8a80;
+    --turn-even: #81c784;
+    --turn-odd: #e57373;
     color-scheme: dark;
   }
 }
@@ -43,6 +47,8 @@
   --stage: #101012;
   --field: #232327;
   --error: #ff8a80;
+  --turn-even: #81c784;
+  --turn-odd: #e57373;
   color-scheme: dark;
 }
 
@@ -66,7 +72,10 @@ body {
   color: var(--ink);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: grid;
-  grid-template-columns: minmax(300px, 360px) 1fr;
+  /* The form and the card beside the view: room for a word, a punchcard or
+   * a shape's drawing at a readable size, up to two fifths of the window
+   * so that the braid keeps the rest. */
+  grid-template-columns: minmax(320px, min(720px, 40vw)) 1fr;
   overflow: hidden;
 }
 
@@ -139,6 +148,44 @@ form {
   font-size: 12px;
 }
 
+/* How to fill a field in: a "?" beside its name, and, pointed at or
+ * clicked, the help at the page's own size between the name and the field;
+ * a drawing's the same, what a click on it does (.shape-actions). */
+.help {
+  margin-left: 6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--muted);
+  font: 600 12px/16px system-ui, sans-serif;
+  cursor: pointer;
+  vertical-align: 1px;
+}
+
+.help[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.field small.hint,
+.shape-actions {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--field);
+}
+
+.field small.hint[hidden],
+.shape-actions[hidden] {
+  display: none;
+}
+
 input,
 select,
 textarea {
@@ -197,6 +244,27 @@ button:focus-visible {
   aspect-ratio: auto;
 }
 
+/* Your own machine's gears, drawn to place and mesh by hand. */
+.editor.gears svg {
+  max-height: 420px;
+  touch-action: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.editor.gears .chips button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.editor.gears label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
 .editor small {
   color: var(--muted);
   font-size: 12px;
@@ -215,6 +283,33 @@ button:focus-visible {
 
 .examples.handle[hidden] {
   display: none;
+}
+
+/* A shape's cell pointed at, which a click marks to add or take off; and
+ * one marked. */
+.shape-cell:hover {
+  fill: currentColor;
+  fill-opacity: 0.25;
+}
+
+.shape-marking[hidden] {
+  display: none;
+}
+
+.shape-cell.marked {
+  fill: var(--accent);
+  fill-opacity: 0.45;
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* All a click on a shape's drawing does, a list behind the "?" by its
+ * title. */
+.shape-actions {
+  margin: 4px 0;
+  padding-left: 28px;
 }
 
 .examples {

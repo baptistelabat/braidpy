@@ -2,8 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The view's controls: tubes or lines, the insets, spin, hanging, Grow,
-// sharing and saving; and what the page holds, for its tests.
+// The view's controls: tubes or lines, wireframes, the insets, spin,
+// hanging, beads, Grow, sharing and saving; and what the page holds, for its
+// tests.
 
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
@@ -19,14 +20,16 @@ import {
   fit,
   hangs,
   lastResult,
+  beadsOn,
   made,
   portrait,
   renderer,
   SUBSTEPS,
   scene,
   showTubes,
+  showWireframe,
 } from "./scene.js";
-import { b3dOf } from "./workers.js";
+import { b3dOf, worker } from "./workers.js";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -45,10 +48,17 @@ $("hanging").addEventListener("change", (event) => {
   hangs[braid.kind] = event.target.checked;
   braid.stand.rotation.x = event.target.checked ? Math.PI : 0;
   made(Number($("made").value));
+  // Framed on the braid, not on a machine's deck, beads and all.
+  const whole = braid.beads?.whole;
+  whole?.removeFromParent();
   braid.box = new THREE.Box3().setFromObject(braid.turner);
+  if (whole) braid.stand.add(whole);
   drawSection(lastResult);
   fit();
 });
+// The view stays where it is: beads and wireframes are seen from it.
+$("showbeads").addEventListener("change", () => showTubes($("tubes").checked));
+$("wireframe").addEventListener("change", (event) => showWireframe(event.target.checked));
 $("reset").addEventListener("click", fit);
 // The cross-section's name is drawn, not written: drawn again in another language.
 document.addEventListener("language", () => drawSection(lastResult));
@@ -103,6 +113,17 @@ function download(name, href) {
   link.click();
   if (href.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
+
+// A design saved by braid3d or braid3dmin, whatever the source shown: read by
+// braidpy (braidpy.apps.web.from_b3d) as your own disk braid, the form filled
+// with it and made.  The file is no part of a link.
+$("import-b3d").addEventListener("click", () => $("import-b3d-file").click());
+$("import-b3d-file").addEventListener("change", async (event) => {
+  const [file] = event.target.files;
+  if (!file) return;
+  worker.postMessage({ type: "b3d", text: await file.text() });
+  event.target.value = "";
+});
 
 // Only a braid with a disk program can be made on braid3dmin's marudai.
 for (const asked of ["focus", "pointerdown"]) {
@@ -192,4 +213,8 @@ window.braidStudio = {
   get drawn() {
     return braid ? braid.yarns.length : 0;
   },
+  // Settled as beads: whether they are drawn, with the braid.
+  beadsShown: () => beadsOn() && braid.beads.group.visible,
+  // Made on a marudai, a moment of its making shown: whether its beads are.
+  frameBeadsShown: () => Boolean(braid?.frame?.children.some((child) => child.userData.beads)),
 };

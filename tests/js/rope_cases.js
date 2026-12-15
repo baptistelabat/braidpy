@@ -6,7 +6,7 @@
 // web/rope.js (or makes them with web/form.js) and prints the yarns and how
 // it went, as JSON.  Only the physics is here: braidpy, in Python, lays a
 // braid word as yarns, reads the word back off them and measures their
-// closure's linking numbers (braidpy.parametric_strand, braidpy.linking).
+// closure's linking numbers (braidpy.geometry.parametric_strand, braidpy.linking).
 const path = require("path");
 const { settle } = require(path.join(__dirname, "..", "..", "web", "rope.js"));
 const fs = require("fs");

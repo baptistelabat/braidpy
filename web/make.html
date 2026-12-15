@@ -95,7 +95,7 @@
               step="10"
               placeholder="default"
             />
-            <small>0 lays the yarns with no tension. The marudai draws its yarns tight itself, without these.</small>
+            <small class="hint">0 lays the yarns with no tension. The marudai draws its yarns tight itself, without these.</small>
           </label>
           <label class="field">
             <span>Settle the yarns</span>
@@ -107,7 +107,7 @@
               <option value="crossing">Physics: made crossing by crossing, with friction, then settled (beta)</option>
               <option value="carriers">By its carriers: each pulling its yarn through a forming ring, to scale (beta)</option>
             </select>
-            <small>The marudai takes disk braids, braid words and lace machines; physics, any braid but one round rigid cores; its carriers, a machine's braid.</small>
+            <small class="hint">The marudai takes disk braids, braid words and lace machines; physics, any braid but one round rigid cores; its carriers, a machine's braid.</small>
           </label>
           <label class="field">
             <span>Twist</span>
@@ -116,7 +116,7 @@
               <option value="turns">Held while every bobbin turns together, hanging free otherwise</option>
               <option value="free">Untwisted: the braid hanging free, turning as its yarns pull it</option>
             </select>
-            <small>Each braid's own is marked "default". On a marudai, untwisted, the bobbins turning together carry the braid round with them: a rope's twist comes straight back out. Settled by physics, the end the braid is drawn off by is held or turns. Tightened sideways, endless or not, the yarns keep the twist they were laid with.</small>
+            <small class="hint">Each braid's own is marked "default". On a marudai, untwisted, the bobbins turning together carry the braid round with them: a rope's twist comes straight back out. Settled by physics, the end the braid is drawn off by is held or turns. Tightened sideways, endless or not, the yarns keep the twist they were laid with.</small>
           </label>
         </details>
 
@@ -206,6 +206,9 @@
           <summary>View</summary>
           <div class="menu-items">
             <label class="check"><input id="tubes" type="checkbox" checked /> Tubes</label>
+            <label class="check" title="The tubes drawn as wireframes, to see through them: the beads inside, if shown"
+              ><input id="wireframe" type="checkbox" /> Wireframe</label
+            >
             <label class="check"><input id="spin" type="checkbox" /> Spin</label>
             <label
               class="check"
@@ -215,6 +218,13 @@
             <label class="check"><input id="showtop" type="checkbox" checked /> Top view</label>
             <label class="check"
               ><input id="showsection" type="checkbox" checked /> Cross-section</label
+            >
+            <label
+              class="check"
+              id="beads-check"
+              hidden
+              title="The beads the yarns were settled as, with the braid, each as thick as the yarn; made by its carriers, the braid's greyed, each yarn's straight run dashed down to its carrier, the forming ring and the deck, to scale"
+              ><input id="showbeads" type="checkbox" /> Beads</label
             >
           </div>
         </details>
@@ -232,6 +242,14 @@
           <option value="json">Yarn points (JSON)</option>
           <option value="b3d" id="save-b3d" hidden>For braid3dmin (B3D)</option>
         </select>
+        <button
+          id="import-b3d"
+          type="button"
+          title="A .b3d file saved by braid3d, read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them."
+        >
+          Import B3D…
+        </button>
+        <input id="import-b3d-file" type="file" accept=".b3d" hidden />
       </div>
       <div id="empty" class="empty">
         <p>The braid appears here.</p>

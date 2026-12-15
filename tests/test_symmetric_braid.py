@@ -8,8 +8,8 @@ import math
 
 import pytest
 
-from braidpy.parametric_braid import closest_approach
-from braidpy.symmetric_braid import (
+from braidpy.geometry.parametric_braid import closest_approach
+from braidpy.geometry.symmetric_braid import (
     FigureEightStrand,
     _pair_distance_squared,
     braid_word,
@@ -182,7 +182,7 @@ def test_the_distance_formula_agrees_with_measuring_it(
     amplitude, height, period, n_strands
 ):
     """Two variables in closed form, against a grid over two sampled curves."""
-    from braidpy.parametric_braid import closest_approach
+    from braidpy.geometry.parametric_braid import closest_approach
 
     strands = figure_eight_strands(amplitude, height, period, n_strands)
     assert figure_eight_clearance(
@@ -241,7 +241,7 @@ def test_the_family_is_not_the_classical_flat_sinnet_of_five():
     import contextlib
     import io
 
-    from braidpy.braid_catalog import flat_sinnet5
+    from braidpy.catalogs.braids import flat_sinnet5
     from braidpy.handles_reduction import dehornoy_reduce_core
 
     with contextlib.redirect_stdout(io.StringIO()):

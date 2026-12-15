@@ -4,6 +4,10 @@ Braid Studio is a web page where anyone can describe a braid — a braid word,
 a kumihimo pattern, a disk braid, an Ashley sinnet, a horn gear braiding
 machine — and see it laid and tightened in 3D, without installing anything.
 
+```{screenshot} plait
+The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio.
+```
+
 This page says what it does and how to use it. How it is built is in the
 developer guide.
 
@@ -17,15 +21,19 @@ loops its strands make when its ends are joined (one, several, or one per
 strand, a pure braid), and by its writhe, its crossings counted with their
 signs (see {mod}`braidpy.similarity` for what each says). Each row says
 what else makes the same braid (the catalogue of braids by topology,
-{mod}`braidpy.topology_catalog`), and where the braid comes from and is
-shown made: the book, videos, pages ({class}`braidpy.catalog.Link`).
+{mod}`braidpy.apps.topology_catalog`), and where the braid comes from and is
+shown made: the book, videos, pages ({class}`braidpy.catalogs.entry.Link`).
 Clicking a braid opens it in the studio, at once.
+
+```{screenshot} front_page
+The front page, its braids filtered by what they are.
+```
 
 A braid made round cores — a machine's axial yarns, held straight up
 through it, as soutache's two cords or a triaxial braid's eight — counts
 each core as a strand standing still, which the other yarns pass in front
 of or behind. A lace machine's braid has no figures yet: it has a word,
-but the catalogue of braids by topology ({mod}`braidpy.topology_catalog`)
+but the catalogue of braids by topology ({mod}`braidpy.apps.topology_catalog`)
 does not take lace machines yet.
 
 ## What it does
@@ -33,20 +41,38 @@ does not take lace machines yet.
 The studio has a form and a 3D view.
 
 - **Made by** picks the source: a braid word; a braid from the mobidai
-  catalogue; an Ashley solid sinnet; a braiding machine; or a Jacquard lace
-  machine. Kumihimo's
+  catalogue; an Ashley solid sinnet; a braiding machine; a Jacquard lace
+  machine; or a braid woven over cubes. Kumihimo's
   `S`/`R` moves are out of the menu for now, but a link to one still makes
   it.
+
+  ```{screenshot} form_source
+  Made by, and a braid word's examples.
+  ```
+
 - A braid word starts from a list of examples — a plait, a twist, a flat
   four-strand braid, a two-ply, a rope — as the other sources start from
   their catalogues; changing the word makes it your own.
 - Each source asks for what it needs: the word and the number of strands; the
   pattern and how often to repeat it; which braid, and for how many cycles.
   The advanced section sets the yarn diameter and how hard the yarns are
-  pulled (the tightening steps; 0 lays them with no tension).
+  pulled (the tightening steps; 0 lays them with no tension). A field with
+  more to say about how to fill it in has a **?** beside its name: pointed
+  at, its help shows between the name and the field; clicked, it stays,
+  until clicked again (on a touch screen, as nothing is pointed at).
+
+  ```{screenshot} form_fields
+  A braid word's form, Yarn and tightening unfolded.
+  ```
+
 - A braid word is drawn as it is typed, as a 2D diagram — strands running
   down, the one passing behind broken where they cross — before the braid
   is made.
+
+  ```{screenshot} word_diagram
+  A word drawn as it is typed.
+  ```
+
 - A disk braid's or a sinnet's **moves** are typed, or clicked on a drawing
   of the disk or of Ashley's spaces. The drawing shows the strands with the
   moves made up to a cursor, the last of them as an arrow; ⏮ ◀ ▶ ⏭ step it
@@ -54,6 +80,11 @@ The studio has a form and a 3D view.
   moves typed puts it on the move it is in. Stepping changes no move: a move
   clicked goes in after the cursor, the ones after it kept, and **Undo
   move** takes out the move at the cursor.
+
+  ```{screenshot} disk_moves
+  Kongo gumi's moves, typed and on the disk, the cursor at the last.
+  ```
+
 - A braid word can also be a **ring word**, its strands round a circle as
   on a marudai: `1` to `n - 1` cross neighbours as in a braid word, `n`
   crosses the last strand and the first, across the seam, and `n + 1` turns
@@ -61,9 +92,32 @@ The studio has a form and a 3D view.
   and made on the marudai move by move as written. A turn carries every
   bobbin round together, passing nobody, the braid held: the yarns twist
   into a rope, each as far from its axis as the others.
+
+  ```{screenshot} ring_word
+  A ring word, drawn on a cylinder cut at its seam.
+  ```
+
 - Or a **band word**, its strands round a circle, any two crossing in front
   of those between: `4:1` crosses strands 4 and 1, `1:4` the other way
   ([in band generators](braid_representations.md#in-band-generators)).
+
+  ```{screenshot} band_word
+  A band word: any two strands crossing in front of those between.
+  ```
+
+- **Braid of braids** makes every strand of a braid word a bundle of
+  strands ({doc}`braid_algebra`'s cabling): *Strands in each bundle*, one
+  number for all or one each (`1 3 1`, a strand laid triple between two
+  alone); *Inside each bundle*, side by side, twisted so many half turns
+  each repeat, or braided by a braid word of its own; and where the inside
+  is made, through every repeat or all at one end — the same braid, its
+  inside slid along its bundles, though not the same yarns. Each bundle is
+  drawn in shades of one colour, and the card says it is a cable, of what.
+
+  ```{screenshot} cabled_plait
+  A plait of twisted pairs: each pair twists round itself as the pairs plait.
+  ```
+
 - **Your own machine…** is any horn gear machine, written as the gears that
   mesh: `A-B B-C C-D D-A` is four gears in a ring, a gear with its own
   number of slots `A:6`, the others with *Slots per gear* (4 to start
@@ -71,38 +125,70 @@ The studio has a form and a 3D view.
   (two plaits side by side), in as many parts as wanted. Gears may be named
   as you like. The first gear named turns anticlockwise, its neighbours the
   other way; a ring goes clockwise from the gear whose name sorts first,
-  whichever way the pairs are written. It starts from the machine chosen
-  before, written so. braidpy works out the rest — which way each gear turns, where they
-  meet, how it loads — as {mod}`braidpy.horn_gear.described` says, and
+  whichever way the pairs are written. Every gear may also be placed,
+  `A@1.5,-2`, to keep the machine as placed rather than laid out. It starts
+  from the machine chosen before, written so. braidpy works out the rest — which way each gear turns, where they
+  meet, how it loads — as {mod}`braidpy.making.horn_gear.described` says, and
   says why a graph cannot be a machine: a ring of an odd number of gears,
   gears in two separate machines.
+
+  Or draw it, under the text, which follows as you go. *Snap next to the
+  gears placed* ticked, a cross marks each place a gear could go: against a
+  gear already there, a quarter turn apart round it, the square grid of a
+  matrix machine, or against two at once, closing a ring. Click one to put
+  a gear there; drag a gear to another; gears that touch mesh. Only which
+  gears mesh is written, and braidpy lays the machine out. Unticked, a gear
+  goes wherever it is clicked or dragged, drawn in against a gear it nearly
+  touches, and stays there: every place is written. A dot marks each
+  contact, filled where the gears mesh: click it — in the gap between the
+  two rims — to change which parts of a split gear mesh there, or to
+  unmesh two gears; a click on a gear itself is the gear's. Gears that
+  mesh turn opposite ways: each gear and its name is drawn green or red
+  as it turns, each separate machine begun as it pleases, and a cross
+  takes the colour of the turn a gear there would join — the error's red
+  where it would close a ring of an odd number, that cannot turn. Choose
+  a gear by clicking it (or by its name in the row under the drawing, when
+  the machine is too big to click) to give it a slot more or fewer (+ and
+  − too), split it in two parts on one axle or join them again, or remove
+  it (Delete). What
+  cannot be a machine — a ring of an odd number of gears, gears apart — is
+  said under the drawing, as braidpy says it.
+
+  ```{screenshot} gear_editor
+  The twin plait drawn: its middle gear split, a part meshing with each neighbour.
+  ```
 - A braiding machine is drawn from above in the panel, as it starts: its
   gears, the contacts between them and every slot, its carriers on them,
   and its tracks, each in a colour of its own: the closed paths its
   carriers follow, as the demo draws them
-  ({func}`~braidpy.horn_gear.visualization.track_curves`). A lace machine,
+  ({func}`~braidpy.making.horn_gear.visualization.track_curves`). A lace machine,
   its gears turned by its card, has none.
   Click a slot to put a carrier on it or take it off, or type them in as
   `gear:slot`; **Its own loading** puts back the machine's. Two carriers on
   the same point are ringed at once. Carriers that meet as the machine turns,
-  or come to one point ({func}`~braidpy.horn_gear.take_off.too_close`),
+  or come to one point ({func}`~braidpy.making.horn_gear.take_off.too_close`),
   stop the braiding there: the braid is what it made until then, the note
   says at which step and where, and the carriers that met are ringed where
   they started. Left as the machine loads itself, the loading is not
   written into the link. A note says how large the machine must be for its
   bobbins, 20 mm across or `bobbin_diameter_mm` in the link
   ([How large a machine must be for its bobbins](horn_gear_layout.md#how-large-a-machine-must-be-for-its-bobbins)).
+
+  ```{screenshot} machine_panel
+  Nine carriers on a flat machine's single track, and its handle.
+  ```
+
 - Its **handle** turns it, a step at a time: ▶ turns a step, smoothly, ◀
   turns it back, ⏮ goes back to step 0, and **Run** turns it until carriers
   meet, or until stopped. Carriers that meet stop the handle, ringed, at the
   step they met. What is turned is always the loading at step 0 — what the
   machine braids with — so a carrier put on a slot at a later step is loaded
   on the slot at step 0 that brings it there; taken off, the same.
-  braidpy does the turning (`braidpy.horn_gear.handle`) and says where every
+  braidpy does the turning (`braidpy.making.horn_gear.handle`) and says where every
   slot and carrier is through each step: the same places as its plotly
   animation, so the page and Python agree. In Python,
   `Handle(machine).turn(5).figure()` is the same handle, drawn with plotly.
-- A **Jacquard lace machine** (`braidpy.horn_gear.jacquard`) is a ring of
+- A **Jacquard lace machine** (`braidpy.making.horn_gear.jacquard`) is a ring of
   gears driven by a punchcard rather than geared together: a bobbin sits in
   a notch, where two gears overlap, and the card says which gears turn at
   each step, the anticlockwise ones and then the clockwise ones. It is drawn,
@@ -123,10 +209,26 @@ The studio has a form and a 3D view.
   shorter than its digits; the punched card, ● and ○, is in the notes, to
   copy or download. A card that cannot drive the machine says why, in the
   panel.
+
+  ```{screenshot} lace_card
+  The plait's card, by gear names, and the ring of gears it drives.
+  ```
+
+  ```{screenshot} lace_punched
+  The same card as punched, in the notes.
+  ```
+
+- A **hexagonal braiding machine** (`braidpy.making.horn_gear.hexagonal`) is six-slot
+  gears on a hexagonal grid, driven by a programme, with or without a
+  two-slot rotor at each switch, drawn among the gears
+  ([hexagonal machines](making.md#hexagonal-braiding-machines)).
+  It is drawn, threaded by hand and turned by its handle as a lace machine
+  is, its programme in the notes; **Your own programme…** takes its radius,
+  its switches and its programme.
 - A machine can braid round a **core**: its own, as soutache braids round
   its cords, or, for a ring of gears — a tubular machine, a lace machine of
   six gears or more — one down the hole the ring encloses
-  ({func}`~braidpy.horn_gear.ring_core`). **Core** chooses: as the machine
+  ({func}`~braidpy.making.horn_gear.ring_core`). **Core** chooses: as the machine
   is built, none, of yarn, held at both ends and giving way between to the
   yarns pressing on it, or rigid, straight. Either way each core keeps its
   own place, where the machine lays it, and no yarn or other core ever
@@ -134,7 +236,7 @@ The studio has a form and a 3D view.
   ring of four lace gears, whose bobbins cross its middle — says so.
   **Axial yarns** says where a horn gear machine's cores are fed: up a
   gear's hollow spindle, `B`, or down the hole of a ring of gears,
-  `A-B-C-D` ({func}`~braidpy.horn_gear.described.read_axials`). Every place
+  `A-B-C-D` ({func}`~braidpy.making.horn_gear.described.read_axials`). Every place
   there is room for one is drawn on the machine as a dashed ring; click one
   to load a spool there, filled grey, or take it off. Left as it is, the
   machine feeds its own. A
@@ -144,6 +246,11 @@ The studio has a form and a 3D view.
   round it ([the marudai, round a core](marudai.md#round-a-core)); a lace
   braid made there can have one whatever its card, the marudai having room
   for one where four lace gears do not.
+
+  ```{screenshot} soutache_core
+  Soutache, round its own cores.
+  ```
+
 - A disk braid — kumihimo, mobidai, a sinnet — is **made on a marudai**
   (`web/marudai.js`): the disk's own moves, one by one, each moved yarn
   laid over the others and drawn tight, as braid3dmin makes a braid. It is
@@ -162,14 +269,28 @@ The studio has a form and a 3D view.
   braid, by physics (`web/rope.js`, in beta) — each yarn an elastic
   chain of beads, clamped at the fell and fed from a bobbin, the braid
   beaten up until its crossings jam — or made crossing by crossing, with
-  friction. The view follows each as it goes. A braid word to settle by
-  physics is laid round a ring, as a disk braid is, each crossing two
-  neighbours swapping places, the moves the marudai makes. A machine's
-  braid and a braid word in a row are laid on a fell ring the size of the
-  braid, as a braid really forms, not drawn in to a point: settled by
+  friction; or, a machine's, a hexagonal one's too, by its carriers going round, each pulling its
+  yarn up through a forming ring ({mod}`braidpy.making.carried`, in beta). The
+  view follows each as it goes. Settled as beads — by physics, crossing by
+  crossing, on a marudai or by its carriers — **Beads**, under View, shows
+  the beads themselves with the braid, each as thick as the yarn — made on
+  a marudai, each moment's own as the slider replays the making — and
+  **Wireframe** lets them be seen inside its tubes; made by its carriers,
+  the making itself: the braid's beads greyed, each yarn's straight run
+  dashed down to its carrier, the ring and the deck's gears, to scale.
+  However it is settled, a braid word, in a row or in band letters, is
+  laid in a line, as from a flat machine, and a ring word round a ring,
+  as a disk braid is, each crossing two neighbours swapping places. A
+  machine's braid and a braid word are laid on a fell ring the size of
+  the braid, as a braid really forms, not drawn in to a point: settled by
   physics, the yarns are held there apart, and keep the braid they were
   laid as. A machine braiding round rigid cores is only tightened sideways:
   the physics would bend them as yarns.
+
+  ```{screenshot} marudai_making
+  Kongo gumi on the marudai, part made.
+  ```
+
 - A disk's top view is turned so its seam — where its numbering closes,
   between its first slot or space and its last — is up, away from you; a
   braid made on a marudai is turned to match, each yarn going to its
@@ -177,6 +298,15 @@ The studio has a form and a 3D view.
   the seam behind it. A braid word is seen half round, its ring's seam
   behind it too. A sinnet's disk shows its spaces as numbered sectors, as
   the book draws them.
+
+  ```{screenshot} topview_disk
+  A disk's top view, its seam up.
+  ```
+
+  ```{screenshot} topview_sinnet
+  A sinnet's: its spaces as numbered sectors.
+  ```
+
 - **Hanging** shows a braid hanging from its fell, as from a kumihimo disk
   or a marudai, or, unticked, rising from it, as from a braiding machine.
   Braids made on a marudai hang unless asked otherwise. Made, they show
@@ -193,6 +323,11 @@ The studio has a form and a 3D view.
   with the site. It is a half turn of the view
   about a level axis: the braid stays the braid it is, where only flipping
   its heights would show its mirror image.
+
+  ```{screenshot} hanging_sinnet
+  Ashley's #3042 hanging from its fell, its tails up to the mirror.
+  ```
+
 - A disk braid or a sinnet can also be **your own**: choosing "Your own
   moves…" shows what the braid chosen before is made of — the slots its
   strands start in and its moves, or its spaces' counts and moves — ready to
@@ -202,6 +337,43 @@ The studio has a form and a 3D view.
   always, ready to change there: changing a move, its slots, its counts or
   its turn makes it your own, and the catalogued braid stays as it was, to
   choose again.
+- **Woven over a shape** (the front page's **Weave over a shape**) weaves a
+  braid over a surface: one strip across every edge, crossing another at its
+  middle, each over one and under one in turn
+  ([braiding over a mesh](mesh_braids.md#what-is-implemented)). The shape is
+  cubes stacked into one — a cross in three dimensions, a staircase, a ring
+  that is a torus, or your own, typed in **Cubes** as `x y z` each; cubes may
+  share a face, not an edge alone, which is refused, naming the two — or
+  one of the other surfaces offered: the regular solids, the dodecahedron's
+  pentagons included; a ball of squares, and one of triangles, whose strands
+  run three ways as a rattan ball's; a torus, its strands helices; and,
+  open, a flat mat, a tube that weaves the diamond braid, a square basket,
+  and tubes that fork in two or three or split round a hole and close,
+  their strands ending at the rims. Where every strand runs from the top
+  rim down — the tubes, the forks — the weave is a braid, and the info card
+  gives its word and all it says of a braid word, to **Make from it** as a
+  braid word ([a woven fork is a braid](mesh_braids.md#what-is-implemented)).
+  Nothing is tightened: the surface carries the shape, and the strands lie on
+  it, lifted off where one passes over another, so **Yarn and tightening**
+  offers only the **Yarn diameter**, in the shape's edges (scaled to a unit
+  long on average): how far apart two strands pass where they cross. The
+  strands are flat, as a basket's splints, lying on the surface: **Width / thickness** says how much wider
+  than thick, the thickness being the yarn diameter; 1 draws them round.
+  **Drawn** is snug by default — each strand lying on the shape as a yarn
+  drawn taut over it would, straight across each face and round each edge,
+  the strand over riding on the one under
+  ([snug](mesh_braids.md#what-is-implemented)) — or loose, smoothed through
+  the crossings, as first drawn, to compare.
+  Exported as STL or OBJ, they are flat too.
+
+  ```{screenshot} weave_form
+  A weave's form: the shape, and how its strands are drawn.
+  ```
+
+  ```{screenshot} woven_jack
+  Woven over the jack, snug.
+  ```
+
 - **Ashley's method, from a shape** makes a sinnet from the shape it is to
   take, as Ashley draws it (see
   [Making](making.md#from-the-shape-it-is-to-take)): first its **Grid**,
@@ -219,29 +391,47 @@ The studio has a form and a 3D view.
   and found among the others by topology: the book's triangles, flat oblong, squares on a corner and #3078, a
   hexagon, a square, #3078 larger and longer, an L, a U and hollow squares. The shape is its grid's cells,
   squares or triangles, and is drawn once made: its cells, its lines,
-  coloured by track, each with an arrow the way its move goes, and its
-  spaces, numbered, larger with more strands. As the list above the
-  drawing says, clicking a track makes its moves the other way round;
-  clicking a space gives it a strand more from the start, shift-clicking
-  takes one off; clicking a cell adds it to the shape, or takes it off, the
-  cells then listed in **Cells**, the shape's own. **At each corner** adds
+  coloured by track, each with an arrow the way its strands go, put clear
+  of the others, and its spaces, numbered outside the figure, each with a curved arrow round
+  it in its track's colour, the way the track turns there, as the cover of
+  Claudia Wollny's book draws a track plan. Each track turns round the
+  outside of each of its spaces, a loop, and each bobbin waits on its
+  space's turn; the buttons under the drawing make the moves a step at a
+  time, or play them round after round, each bobbin going smoothly along
+  its track. As a horn gear machine's core
+  is offered, an empty bobbin, dashed and of no colour, just outside each space's
+  turn gives it a strand more from the start, and clicking a bobbin takes
+  it off, the braid then your own: one of the shape's own taken off is
+  written in **Strands more or less in spaces** as the space with a minus
+  (`-3`), and a move from a space left empty makes nothing. Clicking a
+  space's curved arrow turns its track the other way. Clicking cells marks
+  them, in the shape to take off and beside it, drawn thin, to add;
+  **Change the shape** then makes the braid once for them all, the cells
+  listed in **Cells**, the shape's own. A cell that can't change alone,
+  darker in the shape or dashed beside it, the cells then meeting at a
+  point only, changes with another marked with it: the middle of a
+  triangle, its cells pointing down, comes out with a cell beside each.
+  Cells braidpy can't make a shape of are left as they were, still
+  marked. The **?** by the
+  drawing's title, **Track plan**, lists all a click does. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of
   two lines a side so is #3057.
-- **Import a braid3d design** reads a `.b3d` file saved by braid3d (the
-  designer braid3dmin runs) as your own mobidai braid: its yarns in their
-  colours, its moves, and its repeat as cycles, on a disk of as few slots
-  as hold its yarns ({mod}`braidpy.b3d` says how). It is the braid the
-  design makes, crossing for crossing; only the spacing round the disk may
-  differ. A move of exactly half a turn, whose way round a file from
-  braid3d does not say, goes up the slots, as any mobidai move of half a
-  turn does. A braid saved here reads back as it was made, but for the
-  disk's turns, which the file leaves out.
+
+  ```{screenshot} shape_editor
+  A triangle on the triangular grid: its cells, tracks and spaces.
+  ```
+
 - The yarn diameter and the tightening steps, left empty, take the braid's
   own defaults, shown greyed with "default" once it is made; going into the
   field puts the default in, so that its arrows step from there. The
   marudai draws its yarns tight itself, without tightening steps.
+
+  ```{screenshot} form_defaults
+  Defaults greyed once the braid is made.
+  ```
+
 - **Strands**, under the form, gives each strand its own colour, changed
   everywhere the braid is drawn. Strands of one colour are a **group**,
   listed above the strands with how many there are: pointing at a group
@@ -250,6 +440,11 @@ The studio has a form and a 3D view.
   come first in the palette — and Ctrl-, Cmd- or Shift-clicking strands
   colours several at once. Groups are only colours, so the link says them as
   it says the colours.
+
+  ```{screenshot} strands_colors
+  A colour for each strand.
+  ```
+
 - The braid is drawn as tubes, one colour per yarn, and can be turned, zoomed
   and spun. **Grow** replays it being made, by the clock of whatever made
   it: the oldest rows first, carried up as the newest form at the fell. An
@@ -259,12 +454,17 @@ The studio has a form and a 3D view.
   carrier. The slider beside it goes through the making a sub-step at a
   time, an eighth of a machine's step or a disk's move: the arrow keys a
   sub-step, with Shift a step, and it says which step it is at.
+
+  ```{screenshot} toolbar
+  Grow, and the slider through the making, at its middle.
+  ```
+
 - Over the view, in a card that folds away to its title, what is known of
   the braid: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
   braid, its band word where that is shorter, and a shorter word for the same braid when one is found:
-  {doc}`braid_algebra`, *Shortening a word*), the permutation it makes, what it closes up into (a knot, or a link of so many pieces), its Garside
+  {doc}`braid_algebra`, *Shortening a word*), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
   normal form and full twists, how close the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
   its own word, ring word or band word, as a braid word — the same braid, made on the
@@ -278,8 +478,26 @@ The studio has a form and a 3D view.
   its word shortened: its moves on a kumihimo disk, to make; a lace machine's punchcard, to make,
   copy or download — for a braid made round a core, on a ring of gears or
   as a ring word, made as a tube, the shortest stretch that repeated makes
-  it ([as a tube](making.md#as-a-tube)); and, when asked, a sinnet on Ashley's stand, to make. The
+  it ([as a tube](making.md#as-a-tube)); for a cable whose bundles are laid side by
+  side, its outer braid on a disk, each bobbin wound with its bundle's yarns
+  together, far fewer bobbins and moves; a hexagonal machine's programme,
+  its bobbins routed across the grid a bobbin a gear
+  ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
+  download; and, when asked, a sinnet on Ashley's stand, to make. The
   braid is drawn in the middle of what the card leaves free.
+
+  ```{screenshot} card_info
+  What is known of the plait.
+  ```
+
+  ```{screenshot} card_kin
+  Also made as, and the nearest braids.
+  ```
+
+  ```{screenshot} card_making
+  Make it as…: on a disk, on a lace machine, on Ashley's stand.
+  ```
+
 - A braid word or ring word is made on the marudai hanging free, as a disk
   braid is; when the bobbins turn together it is held while they turn,
   twisting the yarns in, and a word of nothing but turns — a rope — is held
@@ -308,6 +526,21 @@ The studio has a form and a 3D view.
   only one chosen otherwise goes into the link.
 - The view's switches — tubes, spin, hanging, the top view and the
   cross-section — are in the toolbar's **View** menu.
+
+  ```{screenshot} view_menu
+  The View menu.
+  ```
+
+- **Import B3D…**, in the toolbar beside **Save…** and whatever the braid
+  shown, reads a `.b3d` file saved by braid3d (the designer braid3dmin runs)
+  or saved here for braid3dmin, as your own mobidai braid: its yarns in their
+  colours, its moves, and its repeat as cycles, on a disk of as few slots
+  as hold its yarns ({mod}`braidpy.apps.b3d` says how). It is the braid the
+  design makes, crossing for crossing; only the spacing round the disk may
+  differ. A move of exactly half a turn, whose way round a file from
+  braid3d does not say, goes up the slots, as any mobidai move of half a
+  turn does. A braid saved here reads back as it was made, but for the
+  disk's turns, which the file leaves out.
 - The address bar always describes the braid shown, so **Copy link** shares
   it. **Save…** keeps a picture, the yarns as an STL file for 3D printing or
   an OBJ model, or their points as JSON. A braid made on a disk can also be

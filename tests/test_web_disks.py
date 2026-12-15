@@ -9,7 +9,8 @@ import math
 import pytest
 from web_checks import check
 
-from braidpy.web import build, catalog
+from braidpy.apps.web import build, catalog
+from braidpy.apps.web._settings import Sinnet
 
 
 def test_a_kumihimo_pattern():
@@ -41,8 +42,8 @@ def test_what_cannot_be_made_is_explained(spec, message):
 
 
 def test_a_disk_braid_is_made_in_step_with_its_crossings():
-    from braidpy.mobidai_catalog import KONGO_8
-    from braidpy.take_off import disk_crossing_steps, mobidai_steps
+    from braidpy.catalogs.mobidai import KONGO_8
+    from braidpy.geometry.take_off import disk_crossing_steps, mobidai_steps
 
     result = build(
         {"source": "mobidai", "name": "KONGO_8", "cycles": 2, "iterations": 5}
@@ -184,10 +185,17 @@ def test_a_braid_says_how_many_repeats_were_made(spec, made):
 
 @pytest.mark.parametrize("source", ["kumihimo", "mobidai", "sinnet"])
 def test_a_disk_braid_made_from_its_catalog_defaults_is_made_by_default(source):
-    """The page starts from the catalog's defaults; a description that
-    gives none of them makes the same braid: both read one table."""
+    """The page starts from the catalog's defaults, and the braid's own where
+    it has any (its cycles); a description that gives none of them makes the
+    same braid: both read one table."""
+    about = catalog()[source]
+    name = about["defaults"].get("name")
+    own = next(
+        (e.get("defaults", {}) for e in about.get("entries", []) if e["name"] == name),
+        {},
+    )
     given = build(
-        {"source": source, **catalog()[source]["defaults"], "iterations": 1},
+        {"source": source, **about["defaults"], **own, "iterations": 1},
         tighten=False,
     )
     assumed = build({"source": source, "iterations": 1}, tighten=False)
@@ -216,7 +224,7 @@ def test_a_disk_braids_round_a_core_down_its_middle(source, core):
     and the marudai is told of the core, after the yarns."""
     import numpy as np
 
-    from braidpy.web._settings import CORE_COLOR
+    from braidpy.apps.web._settings import CORE_COLOR
 
     plain = build({"source": source})
     result = build({"source": source, "core": core})
@@ -242,7 +250,7 @@ def test_a_lace_braid_made_on_a_marudai_can_have_a_core(name):
     """Made from its card on a marudai, any lace braid can be made round a
     core, even one of four gears, which has no room for one on the machine:
     the core comes after its bobbins, grey, and the marudai is told of it."""
-    from braidpy.web._settings import CORE_COLOR
+    from braidpy.apps.web._settings import CORE_COLOR
 
     spec = {"source": "lace", "name": name, "settle": "marudai"}
     plain = build(spec)
@@ -257,7 +265,7 @@ def test_a_sinnet_from_a_shape_is_the_book_s_and_drawn():
     """A triangle of four lines a side, from the page, is the book's #3047,
     its strands and moves, and comes drawn: its lines, each a move on a
     track, and its spaces."""
-    from braidpy.solid_sinnets_catalog import abok_3047
+    from braidpy.catalogs.solid_sinnets import abok_3047
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
     result = build({**spec, "cycles": 1, "iterations": 0})
@@ -266,6 +274,9 @@ def test_a_sinnet_from_a_shape_is_the_book_s_and_drawn():
     assert drawn["counts"] == abok_3047.initial_counts_per_space
     assert len(drawn["lines"]) == len(drawn["spaces"]) == 12
     assert drawn["tracks"] == 3
+    # Each line the move from its space to the other, as the sinnet makes them.
+    moves = [(line["source"], line["target"]) for line in drawn["lines"]]
+    assert sorted(moves) == sorted(abok_3047.moves)
     shapes = catalog()["shape"]["shapes"]
     assert set(shapes) == {"square", "diagonal", "triangle", "skew"}
     assert set(shapes["square"]) >= {"oblong", "L", "U", "frame"}
@@ -296,6 +307,21 @@ def test_a_shape_s_track_turned_round_and_strands_added():
     assert more["ashley_shape"]["counts"][0] == turned["counts"][0] + 2
 
 
+def test_a_shape_s_own_strands_taken_off():
+    """A space named with a minus holds a strand less: one of the shape's
+    own taken off, down to none, the moves from it then making nothing."""
+    spec = {"source": "shape", "cycles": 1, "iterations": 0}
+    plain = build(spec)
+    less = build({**spec, "extra": "-3"})
+    assert less["ashley_shape"]["counts"][2] == plain["ashley_shape"]["counts"][2] - 1
+    assert len(less["strands"]) == len(plain["strands"]) - 1
+    # A strand given and one taken off the same space leave it as it was.
+    assert (
+        build({**spec, "extra": "2 -2"})["ashley_shape"]["counts"]
+        == plain["ashley_shape"]["counts"]
+    )
+
+
 @pytest.mark.parametrize(
     "spec, message",
     [
@@ -305,6 +331,7 @@ def test_a_shape_s_track_turned_round_and_strands_added():
         ({"grid": "hexagonal"}, "No grid"),
         ({"turned": "9"}, "No track"),
         ({"extra": "99"}, "numbered 1 to"),
+        ({"extra": "-3 -3 -3"}, "no strand left"),
     ],
 )
 def test_a_sinnet_from_a_shape_is_checked(spec, message):
@@ -315,7 +342,7 @@ def test_a_sinnet_from_a_shape_is_checked(spec, message):
 def test_a_shape_s_corners_take_strands_more():
     """A strand more at each corner of a triangle of four lines a side is
     the book's #3049."""
-    from braidpy.solid_sinnets_catalog import abok_3049
+    from braidpy.catalogs.solid_sinnets import abok_3049
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
     result = build({**spec, "corners": 1, "cycles": 1, "iterations": 0})
@@ -345,3 +372,58 @@ def test_a_shape_s_cells_are_its_own():
     assert sum(c["in"] for c in drawn["cells"]) == 3
     assert "1,1" in [c["name"] for c in drawn["cells"] if not c["in"]]
     assert len(drawn["outline"]) == 6
+
+
+def test_a_shape_s_cell_is_clickable_only_if_the_shape_stays_one():
+    """A cell a click would take off, or add, leaving cells that meet at a
+    point only is not offered: in a triangle, its middle cells pointing
+    down; each other cell is, and toggling it makes a shape."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    cells = shape_drawing(spec)["cells"]
+    taken = [c["name"] for c in cells if c["in"]]
+    assert sorted(c["name"] for c in cells if not c["clickable"]) == [
+        "0,0v",
+        "0,1v",
+        "1,0v",
+    ]
+    for cell in cells:
+        now = (
+            [n for n in taken if n != cell["name"]]
+            if cell["in"]
+            else [*taken, cell["name"]]
+        )
+        if cell["clickable"]:
+            shape_drawing({**spec, "cells": " ".join(now)})
+        else:
+            with pytest.raises(ValueError, match="point only"):
+                shape_drawing({**spec, "cells": " ".join(now)})
+
+
+def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
+    """A catalogued sinnet short for its width comes with cycles of its own,
+    enough to be longer than wide, offered with it to the page; asked for
+    other cycles, it is made so."""
+    from braidpy.catalogs.solid_sinnets import CATALOG
+
+    own = CATALOG["abok_3072"].cycles
+    assert own and own > Sinnet.cycles.default
+    entry = next(e for e in catalog()["sinnet"]["entries"] if e["name"] == "abok_3072")
+    assert entry["defaults"] == {"cycles": own}
+    assert (
+        build({"source": "sinnet", "name": "abok_3072"}, tighten=False)["info"]["made"]
+        == own
+    )
+    asked = build({"source": "sinnet", "name": "abok_3072", "cycles": 3}, tighten=False)
+    assert asked["info"]["made"] == 3
+
+
+def test_a_shape_is_drawn_without_its_braid():
+    """The drawing Braid Studio shows at once, before the yarns are laid,
+    is the one the whole braid comes with."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)
+    assert shape_drawing(spec) == whole["ashley_shape"]

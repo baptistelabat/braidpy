@@ -2,15 +2,15 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A braiding machine worked by hand: braidpy.horn_gear.handle, and Braid
+"""A braiding machine worked by hand: braidpy.making.horn_gear.handle, and Braid
 Studio's use of it."""
 
 import pytest
 
-from braidpy.horn_gear.examples import flat_braid_9, tubular_braid_8
-from braidpy.horn_gear.handle import Handle, origin, sweep, turn
-from braidpy.horn_gear.layout import carrier_xy
-from braidpy.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.examples import flat_braid_9, tubular_braid_8
+from braidpy.making.horn_gear.handle import Handle, origin, sweep, turn
+from braidpy.making.horn_gear.layout import carrier_xy
+from braidpy.making.horn_gear.simulation import simulate
 
 
 def _own(machine):
@@ -72,7 +72,7 @@ def test_a_carrier_put_on_later_is_loaded_where_it_would_have_come_from():
 def test_the_sweep_draws_what_the_animation_draws():
     """The first picture is the carriers where carrier_xy puts them, the
     last is nearly the next step: Braid Studio draws what plotly draws."""
-    from braidpy.horn_gear.handle import drawing
+    from braidpy.making.horn_gear.handle import drawing
 
     machine = flat_braid_9()
     state = turn(machine, _own(machine), 2).state
@@ -99,7 +99,7 @@ def test_where_carriers_met_is_ringed_in_plotly():
 
 
 def test_braid_studio_turns_a_cataloged_machine():
-    from braidpy.web import machine_geometry, machine_origin, machine_turned
+    from braidpy.apps.web import machine_geometry, machine_origin, machine_turned
 
     loading = machine_geometry("flat_9")["loading"]
     turned = machine_turned("flat_9", loading, 5, frames=3)

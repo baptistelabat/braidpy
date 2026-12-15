@@ -4,9 +4,10 @@
 
 // The front page: every braid the studio offers as it comes, in a table to
 // filter by what the braid is.  braidpy says it all when the site is built
-// (braids.json, braidpy.web.braids); this only shows it.  Each braid opens
+// (braids.json, braidpy.apps.web.braids); this only shows it.  Each braid opens
 // in the studio (make.html), made with the site, so shown at once.
 
+import "./elsewhere.js";
 import { tr } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);

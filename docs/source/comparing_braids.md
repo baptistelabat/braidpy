@@ -8,13 +8,17 @@ side. To say whether two braids are alike — and to suggest, for a braid of you
 own, the braids it is most like — the comparison has to be about the braid's
 *topology*, not about how it happens to have been written.
 
+```{screenshot} plait_card
+The plait's card in Braid Studio: what it is, and, under *Also made as*, the other ways of making the same braid, found by comparing.
+```
+
 {mod}`braidpy.similarity` does so with a **fingerprint**: a few numbers that
 do not change however the braid is written, and a distance between
 fingerprints.
 
 ```python
 from braidpy import Braid
-from braidpy.similarity import similar
+from braidpy.catalogs.braids import similar
 
 # The plait, typed from its second crossing and repeated five times.
 mine = Braid([-2, 1] * 5, 3)
@@ -160,14 +164,14 @@ polynomial, where both can be computed, to six digits.
 
 ## A catalogue by topology
 
-{mod}`braidpy.topology_catalog` lists braids by what they are rather than by
+{mod}`braidpy.apps.topology_catalog` lists braids by what they are rather than by
 how they are made. It makes every braid of every other catalogue — braid
 words, kumihimo, kumihimo disks, sinnets, braiding machines — and groups those
 with the same fingerprint. Each topology points to every way of making it, and
-each way back to its topology ({func}`~braidpy.topology_catalog.topology_of`):
+each way back to its topology ({func}`~braidpy.apps.topology_catalog.topology_of`):
 
 ```python
-from braidpy.topology_catalog import topology_of
+from braidpy.apps.topology_catalog import topology_of
 
 plait = topology_of("machine", "flat_3")
 [m.key for m in plait.methods]
@@ -177,7 +181,7 @@ plait = topology_of("machine", "flat_3")
 The plait is a braid word, the Dutch braid (the plait seen from behind),
 Ashley's #2965 worked on his stand, and what a three-carrier flat braiding
 machine makes. For a braid of your own,
-{func}`~braidpy.topology_catalog.related` gives the topologies nearest it, and
+{func}`~braidpy.apps.topology_catalog.related` gives the topologies nearest it, and
 with each the ways to make it.
 
 A disk braid that creeps round the disk from cycle to cycle, as kongo gumi
@@ -189,9 +193,9 @@ catalogue is built once, when first asked for.
 
 Braid Studio shows it beside every braid it makes: **Also made as**, the
 other ways of making the same braid, and **Nearest braids**. The catalogue
-is made with the site, as JSON ({func}`~braidpy.topology_catalog.export`),
-and read back in the browser ({func}`~braidpy.topology_catalog.load`);
-{func}`~braidpy.topology_catalog.for_page` finds a catalogue's braid by its
+is made with the site, as JSON ({func}`~braidpy.apps.topology_catalog.export`),
+and read back in the browser ({func}`~braidpy.apps.topology_catalog.load`);
+{func}`~braidpy.apps.topology_catalog.for_page` finds a catalogue's braid by its
 description, and any other by the fingerprint of the braid made.
 
 ## Limits

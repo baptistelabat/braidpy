@@ -8,12 +8,12 @@ loaded by hand, turned by the handle."""
 import pytest
 
 from braidpy import Braid
-from braidpy.braid_catalog import CATALOG as BRAIDS
-from braidpy.horn_gear.jacquard import jacquard_lace_ring
-from braidpy.machine_catalog import LACE
+from braidpy.apps.web import build, catalog, machine_geometry, machine_turned
+from braidpy.catalogs.braids import CATALOG as BRAIDS
+from braidpy.catalogs.machines import LACE
+from braidpy.making.horn_gear.jacquard import jacquard_lace_ring
 from braidpy.making.lace import punchcard_text, ring_braid
 from braidpy.pure_braid import repeating_unit
-from braidpy.web import build, catalog, machine_geometry, machine_turned
 
 
 @pytest.mark.parametrize("name", list(LACE))
@@ -136,7 +136,7 @@ def test_your_own_lace_machine_is_drawn_and_turned_by_hand():
 def test_bobbins_can_be_named_by_their_notch():
     """ "A-B" is the notch gears A and B cut, as the card names it: the same
     bobbin as giving its gear and slot."""
-    from braidpy.horn_gear.jacquard import notch_positions
+    from braidpy.making.horn_gear.jacquard import notch_positions
 
     card = [("1000", "0000"), ("0000", "0100")]
     at = notch_positions(jacquard_lace_ring(4, card))
@@ -175,8 +175,8 @@ def test_a_lace_machine_made_on_a_marudai_is_the_braid_of_its_card(name):
     """Made on a marudai, the braid is read off the card, not the machine:
     the same word, and a disk program that reads back the card run twice."""
     from braidpy.annulus_braid import solid_word
-    from braidpy.take_off import disk_annular_word
-    from braidpy.web.words import _ring_steps
+    from braidpy.apps.web.words import _ring_steps
+    from braidpy.geometry.take_off import disk_annular_word
 
     spec = {"source": "lace", "name": name, "cycles": 2, "iterations": 0}
     machine = build(spec, tighten=False)
@@ -199,12 +199,12 @@ def test_a_lace_machine_on_a_marudai_loads_nothing_the_machine_needs():
     import sys
 
     script = (
-        "import sys; from braidpy.web import build; "
+        "import sys; from braidpy.apps.web import build; "
         "build({'source': 'lace', 'name': 'custom', 'n_gears': 6, "
         "'card': '101010 010101', 'carriers': 'A-B C:0 E:1', 'cycles': 2, "
         "'settle': 'marudai', 'iterations': 0}, tighten=False); "
         "print('networkx' in sys.modules, "
-        "any(m.startswith('braidpy.horn_gear') for m in sys.modules))"
+        "any(m.startswith('braidpy.making.horn_gear') for m in sys.modules))"
     )
     out = subprocess.run(
         [sys.executable, "-c", script], capture_output=True, text=True, check=True
@@ -290,6 +290,6 @@ def test_a_card_by_gear_names_is_the_card_in_digits():
 
 def test_bobbins_are_named_by_gears_past_z():
     """On a ring of 30 gears, notch Z-AA and gear AB's first slot."""
-    from braidpy.web.machines import _lace_threading
+    from braidpy.apps.web.machines import _lace_threading
 
     assert _lace_threading("Z-AA AB:0 AD-A", 30) == [25, 27, 29]

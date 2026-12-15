@@ -1,9 +1,15 @@
 # BraidPy
 
-A Python library for working with braids, from braid theory to the braids
-people make: by hand on a kumihimo disk, a marudai or Ashley's stand, or on a
-braiding or lace machine. It aims to help design real 3D braids using recent
-advances in braid theory, and to say how to make them.
+[![PyPI](https://img.shields.io/pypi/v/braidpy?style=flat-square)](https://pypi.org/project/braidpy/)
+[![Python](https://img.shields.io/pypi/pyversions/braidpy?style=flat-square)](https://pypi.org/project/braidpy/)
+[![Documentation](https://img.shields.io/website?label=docs&style=flat-square&url=https%3A%2F%2Fbaptistelabat.github.io%2Fbraidpy)](https://baptistelabat.github.io/braidpy)
+[![License](https://img.shields.io/badge/license-MPL%202.0-brightgreen?style=flat-square)](LICENSE)
+
+An open-source Python library for the design, simulation and manufacturing
+of braids: from braid theory to the braids people make, by hand on a kumihimo
+disk, a marudai or Ashley's stand, or on a braiding or lace machine. It aims
+to help design real 3D braids using recent advances in braid theory, and to
+say how to make them.
 
 - **[Braid Studio](https://baptistelabat.github.io/braidpy/studio/)**: braidpy
   in your browser. Describe a braid and see it laid, tightened and made in 3D,
@@ -69,7 +75,7 @@ Using it:
 
 - [x] Braid Studio: all of the above on a web page, braidpy running in the
       browser
-- [x] For AI assistants: a short front door (`braidpy.tools`) and an MCP
+- [x] For AI assistants: a short front door (`braidpy.apps.tools`) and an MCP
       server
 
 Not yet:
@@ -81,6 +87,8 @@ Not yet:
 - [ ] 3D rotary (hexagonal) braiding machines
 
 ## Basic example
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/baptistelabat/braidpy/blob/develop/examples/quickstart.ipynb)
 
 ```python
 from braidpy import Braid
@@ -94,7 +102,7 @@ b.format()
 # Display using other common notation. You should get 'abA'.
 b.format_to_notation(target="alpha")
 
-# Draw the braid in console. Alternatively use result.plot() for more advanced 2D plot.
+# Draw the braid in console. Alternatively use draw_diagram(result) for a 2D plot.
 b.draw()
 
 # Perform operations. See documentation for much more features !
@@ -104,19 +112,21 @@ result = b * b.inverse()
 result.draw()
 
 # Plot the resulting braid.
-result.plot()
+from braidpy.visualization.diagram import draw_diagram
+
+draw_diagram(result)
 
 # Convert to parametric braid before plotting in 3D.
-strands = result.to_parametric_strands()
-from braidpy.parametric_braid import (
-    ParametricBraid,
-)
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
+
+strands = parametric_strands(result)
 
 p = ParametricBraid(strands)  # .plot()
 p.plot()
 ```
 
-`result.plot()` gives the 2D diagram below — the braid runs down the page with its
+`draw_diagram(result)` gives the 2D diagram below — the braid runs down the page with its
 word above it, each strand in the same colour the console draws it in, and the strand
 passing behind interrupted where the two meet. `p.plot()` opens the 3D view.
 
@@ -130,13 +140,13 @@ closed paths they run on decide which carriers can ever meet — which is what
 decides the braid.
 
 ```python
-from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import compute_tracks, simulation_period
-from braidpy.horn_gear.loading import load_carriers
-from braidpy.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.examples import tubular_braid_8
+from braidpy.making.horn_gear.tracks import slot_cycles, simulation_period
+from braidpy.making.horn_gear.loading import load_carriers
+from braidpy.making.horn_gear.simulation import simulate
 
 machine = tubular_braid_8()
-len(compute_tracks(machine))  # 4 closed tracks
+len(slot_cycles(machine))  # 4 closed tracks
 simulation_period(machine)  # 8 steps to come home
 
 history = simulate(machine, simulation_period(machine), load_carriers(machine))
@@ -154,7 +164,9 @@ interpenetrate and whose switches are driven by a punched programme.
 a web page. Describe a braid as a braid word, a kumihimo pattern, a disk
 braid, an Ashley sinnet or a braiding machine, and it is laid and tightened in
 3D. braidpy itself runs in your browser through Pyodide, and three.js draws
-the result. See [how to use it](https://github.com/baptistelabat/braidpy/blob/develop/docs/source/braid_studio.md),
+the result. That is the last release; [studio-beta](https://baptistelabat.github.io/braidpy/studio-beta/)
+is `develop`, and each open pull request has its own: [all are listed](https://baptistelabat.github.io/braidpy/),
+with the documentation. See [how to use it](https://github.com/baptistelabat/braidpy/blob/develop/docs/source/braid_studio.md),
 or run it locally:
 
 ```sh
@@ -168,11 +180,12 @@ takes the earliest strand of a space over every strand it passes to another
 space.
 
 ```python
-from braidpy.solid_sinnets_catalog import abok_3042
+from braidpy.visualization.disk_animation import animate_sinnet
+from braidpy.catalogs.solid_sinnets import abok_3042
 
 abok_3042.braid()  # the braid word one cycle makes
 abok_3042.to_mobidai()  # the same, as a kumihimo disk pattern
-abok_3042.animate(n_cycles=3, side_view=True, output_html="3042.html")
+animate_sinnet(abok_3042, n_cycles=3, side_view=True, output_html="3042.html")
 ```
 
 ## The shape a braid takes
@@ -183,7 +196,7 @@ reason is not want of effort.
 
 ```python
 import math
-from braidpy.annulus_braid import lay_radius, packing_radius, tubular_braid_radius
+from braidpy.geometry.tubes import lay_radius, packing_radius, tubular_braid_radius
 
 packing_radius(3, 0.4)  # 0.231 — the zero-lay limit
 lay_radius(3, 0.4, lay=2.0)  # 0.259 — where it really settles
@@ -205,7 +218,7 @@ compares braids by their topology, and says how to make one by hand or on a
 machine:
 
 ```python
-from braidpy import tools
+from braidpy.apps import tools
 
 tools.compare_braids("1 -2", "-2 1")  # {'same_braid': True, 'distance': 0.0}
 ways = tools.ways_to_make("1 -2")  # a kumihimo disk's moves, a lace punchcard,
@@ -218,7 +231,7 @@ explain how.
 
 ## For AI assistants
 
-`braidpy.tools` answers the common questions in plain data, and
+`braidpy.apps.tools` answers the common questions in plain data, and
 `braidpy-mcp` offers it to an assistant such as Claude as an MCP server:
 
 ```sh

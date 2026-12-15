@@ -58,6 +58,40 @@ terminal_colors = {
 }
 
 
+def shaded(color: str, share: float) -> str:
+    """A colour ``#rrggbb`` made lighter, towards white, by ``share`` of the
+    way there (0 to 1), or darker, towards black, for a negative share."""
+    channels = [int(color[k : k + 2], 16) for k in (1, 3, 5)]
+    end = 255 if share > 0 else 0
+    mixed = [round(c + (end - c) * abs(share)) for c in channels]
+    return "#" + "".join(f"{c:02x}" for c in mixed)
+
+
+#: How much lighter or darker each strand of a bundle is than the one
+#: before, as a share of the way to white or black (:func:`bundle_colors`).
+SHADE_STEP = 0.28
+#: The farthest a bundle's shades go from its colour, as such a share: a
+#: large bundle's steps are made shorter to stay within it, short of white
+#: and black.
+SHADE_MOST = 0.6
+
+
+def bundle_colors(sizes: Sequence[int], step: float = SHADE_STEP) -> list[str]:
+    """A colour for each strand of a bundle, bundle by bundle, as a cable's
+    (:mod:`braidpy.cabling`) or a multiband machine's bands: each bundle in
+    shades of one colour of :data:`PALETTE`, lighter and darker in turn
+    about it, ``step`` (0 to 1, :func:`shaded`) further each time, or less
+    for a bundle too large to stay within :data:`SHADE_MOST`."""
+    colors = []
+    for bundle, size in enumerate(sizes):
+        base = PALETTE[bundle % len(PALETTE)]
+        here = min(step, SHADE_MOST / max(size // 2, 1))
+        for k in range(size):
+            share = (k + 1) // 2 * here
+            colors.append(shaded(base, share if k % 2 else -share))
+    return colors
+
+
 def colorize_by_index(text: str, index: int) -> str:
     """Colorize a string using a repeating color based on index (starting at 0).
 

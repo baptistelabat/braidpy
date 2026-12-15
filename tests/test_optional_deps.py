@@ -31,15 +31,16 @@ def test_braidpy_computes_without_its_drawing_libraries():
     ways of making them and Braid Studio's braids need nothing that draws."""
     out = _run(
         """
-from braidpy import Braid, tools, web
-from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import compute_tracks
-from braidpy.solid_sinnets_catalog import abok_3042
+from braidpy import Braid
+from braidpy.apps import tools, web
+from braidpy.making.horn_gear.examples import tubular_braid_8
+from braidpy.making.horn_gear.tracks import slot_cycles
+from braidpy.catalogs.solid_sinnets import abok_3042
 b = Braid([1, 2, -1])
 b.draw()
 print(b.format_to_notation(target="alpha"))
 print(tools.compare_braids("1 -2", "-2 1")["same_braid"])
-print(len(compute_tracks(tubular_braid_8())))
+print(len(slot_cycles(tubular_braid_8())))
 print(abok_3042.braid().n_strands)
 print(len(web.build({"source": "word", "word": "1 -2", "n_strands": 3}, tighten=False)["strands"]))
 """
@@ -51,8 +52,9 @@ def test_drawing_without_the_viz_extra_says_what_to_install():
     out = _run(
         """
 from braidpy import Braid
+from braidpy.visualization.diagram import draw_diagram
 try:
-    Braid([1, 2, -1]).plot()
+    draw_diagram(Braid([1, 2, -1]))
 except ModuleNotFoundError as missing:
     print(missing)
 """
@@ -64,7 +66,7 @@ def test_the_mcp_server_without_the_mcp_extra_says_what_to_install():
     out = _run(
         """
 sys.modules["mcp"] = None
-from braidpy import mcp_server
+from braidpy.apps import mcp_server
 try:
     mcp_server.main()
 except SystemExit as stopped:

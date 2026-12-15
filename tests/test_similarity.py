@@ -9,7 +9,8 @@ import time
 import pytest
 
 from braidpy import Braid
-from braidpy.similarity import distance, fingerprint, same_fingerprint, similar
+from braidpy.catalogs.braids import similar
+from braidpy.similarity import distance, fingerprint, same_fingerprint
 
 PLAIT = [1, -2]
 
@@ -104,7 +105,7 @@ def test_a_long_sinnet_is_fingerprinted_quickly():
     """ABOK #3048: 17 strands, its 85-crossing unit repeated 60 times
     before every strand is home — the Alexander polynomial sampled, not
     expanded."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     info = build({"source": "sinnet", "name": "abok_3048", "cycles": 1}, tighten=False)[
         "info"
@@ -139,3 +140,22 @@ def test_two_long_words_of_one_braid_have_one_fingerprint():
     a, b = fingerprint(Braid(word, 9)), fingerprint(Braid(padded, 9))
     assert max(abs(x - y) for x, y in zip(a.burau, b.burau)) > 1e-6
     assert same_fingerprint(a, b)
+
+
+def test_looking_among_the_catalog_moved_to_it_and_still_answers():
+    """similar and catalog_braids are the catalogue's, in
+    braidpy.catalogs.braids: asked of braidpy.similarity, they answer for a
+    release, warning."""
+    import braidpy.catalogs.braids
+    import braidpy.similarity
+
+    for name in ("similar", "catalog_braids"):
+        with pytest.warns(DeprecationWarning, match=f"braidpy.catalogs.braids.{name}"):
+            assert getattr(braidpy.similarity, name) is getattr(
+                braidpy.catalogs.braids, name
+            )
+    with pytest.warns(DeprecationWarning):
+        assert (
+            braidpy.similarity.catalogue_braids
+            is braidpy.catalogs.braids.catalog_braids
+        )

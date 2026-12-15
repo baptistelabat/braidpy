@@ -8,13 +8,13 @@
 
 Writes ``demo_multiband_machine.html``, the machine, and
 ``demo_multiband_animated.html``, its carriers turning.  See
-:mod:`braidpy.horn_gear.multiband` for the split gears that keep the three
+:mod:`braidpy.making.horn_gear.multiband` for the split gears that keep the three
 bands apart.
 """
 
-from braidpy.horn_gear.multiband import multiband_10_15_10
-from braidpy.horn_gear.tracks import compute_tracks, simulation_period
-from braidpy.horn_gear.visualization import animate, visualize_machine
+from braidpy.making.horn_gear.multiband import multiband_10_15_10
+from braidpy.making.horn_gear.tracks import simulation_period, slot_cycles
+from braidpy.making.horn_gear.visualization import animate, visualize_machine
 
 #: Steps to animate, and frames drawn per step.
 N_STEPS = 24
@@ -29,7 +29,7 @@ def main() -> None:
         per_band[machine.band_of(gear)] += 1
     print(
         f"{len(machine.gears)} gears and halves, {machine.total_slots()} slots, "
-        f"{len(compute_tracks(machine))} tracks, period {simulation_period(machine)}"
+        f"{len(slot_cycles(machine))} tracks, period {simulation_period(machine)}"
     )
     print(f"{len(carriers)} carriers: {' / '.join(map(str, per_band))}")
     visualize_machine(

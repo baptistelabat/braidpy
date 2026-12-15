@@ -40,13 +40,15 @@ in the pages and the build, the files both sides change most.
    `build.py --profile` fills the pages with another (see below).
 2. **Catalogues from outside** — done. The machines, disk braids and
    sinnets the studio offers come from braidpy's catalogues
-   (`machine_catalog`, `mobidai_catalog`, `solid_sinnets_catalog`), each
+   (`catalogs.machines`, `catalogs.mobidai`, `catalogs.solid_sinnets`), each
    extended with what installed packages add to it
-   ({func}`~braidpy.catalog.extended`): a package of the site's own names,
+   ({func}`~braidpy.catalogs.entry.extended`): a package of the site's own names,
    by [entry points](https://packaging.python.org/en/latest/specifications/entry-points/)
-   in the group `braidpy.catalogues`, a dict of
-   {class}`~braidpy.catalog.Entry` to add to a catalogue, by its module
-   name. The profile's `packages` name the site's packages, and the build
+   in the group `braidpy.catalogs`, a dict of
+   {class}`~braidpy.catalogs.entry.Entry` to add to a catalogue, named as its
+   module in `braidpy.catalogs` (`machines`, `mobidai`, `solid_sinnets`).
+   The group's name before, `braidpy.catalogues`, and a catalogue's name
+   before, as `machine_catalog`, are still read for now, with a warning. The profile's `packages` name the site's packages, and the build
    runs braidpy with them, so that the page, the braids made with the site
    and the catalogue of braids by topology all have their braids, and puts
    each package's wheel beside braidpy's (`wheels/manifest.json`), for
@@ -111,14 +113,14 @@ designer/
 name = "designer-braids"
 version = "0.1"
 
-[project.entry-points."braidpy.catalogues"]
-machine_catalog = "designer_braids:MACHINES"
+[project.entry-points."braidpy.catalogs"]
+machines = "designer_braids:MACHINES"
 ```
 
 ```python
 # designer_braids/__init__.py
-from braidpy.catalog import Entry
-from braidpy.horn_gear.described import machine_from_graph
+from braidpy.catalogs.entry import Entry
+from braidpy.making.horn_gear.described import machine_from_graph
 
 MACHINES = {
     "my_matrix": Entry("Matrix of gears", lambda: machine_from_graph("A0-A1 …")),
@@ -127,9 +129,13 @@ MACHINES = {
 
 with `packages = ["designer"]` in the profile. A lace machine is added the
 same way, under the name `lace_machines`, as a dict of `Entry` making a
-`braidpy.machine_catalog.LaceRing`: its gears, its card (a card typed as
+`braidpy.catalogs.machines.LaceRing`: its gears, its card (a card typed as
 Braid Studio takes it is read by `braidpy.making.lace.read_card`) and the
-notches threaded. Its machines are listed after
+notches threaded. A hexagonal machine likewise, under the name
+`hexagonal_machines`, making a `braidpy.catalogs.machines.HexagonalPlan`: its
+radius, its programme a line a step
+({mod}`braidpy.making.horn_gear.hexagonal`), whether it has switches (two-slot rotors),
+and the notches threaded. Its machines are listed after
 braidpy's, as if braidpy had them: shown, made, premade, catalogued by
 topology. A name braidpy has already is refused. The package imports from
 braidpy what its braids need, but not the catalogue it adds to, which

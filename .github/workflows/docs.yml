@@ -1,0 +1,127 @@
+name: Documentation
+run-name: Documentation — ${{ github.event.action == 'closed' && format('taking down pull request {0}''s', github.event.number) || github.event_name == 'pull_request' && format('pull request {0}', github.event.number) || startsWith(github.ref, 'refs/tags/') && format('release {0}', github.ref_name) || github.ref_name }}
+
+# The documentation, built whenever what it says changes — the pages, or
+# the docstrings and code they are drawn from — and published on GitHub
+# Pages beside the releases' and Braid Studio:
+#
+# | where          | what              | built                          |
+# |----------------|-------------------|--------------------------------|
+# | <version>/     | a release's       | its version tag pushed         |
+# | develop/       | develop's         | each push                      |
+# | docs-pr/<n>/   | pull request n's  | each push; gone once closed    |
+#
+# The site's front page lists them all, with the studios
+# (.github/pages_index.py, written at each publishing).  A pull request from
+# a fork is built, which checks its pages, and published nowhere: GitHub
+# gives it no right to.  make doc-deploy publishes a release's by hand.
+
+on:
+  push:
+    branches: [develop]
+    # Not filtered by the paths below: GitHub does not, for tags.
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+    paths: &documented
+      - "docs/**"
+      - "web/docs_screenshots.py"
+      - "src/**"
+      - "examples/**"
+      - "pyproject.toml"
+      - ".github/workflows/docs.yml"
+      - ".github/gh_pages.sh"
+      - ".github/pages_index.py"
+  pull_request:
+    # Closed, merged or not, its pages go (take-down).
+    types: [opened, synchronize, reopened, closed]
+    paths: *documented
+  workflow_dispatch:
+
+concurrency:
+  # The newest of each is the one worth publishing.  A pull request's runs
+  # by its number: once it is closed, GitHub gives its ref as the branch it
+  # went into, whose run the taking down would otherwise cancel.
+  group: docs-${{ github.event.pull_request.number && format('pull-request-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Where to publish
+        id: where
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          NUMBER: ${{ github.event.number }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          # studio: the Braid Studio its pictures open, from a page's folder
+          # (docs/source/_ext/screenshot.py): a release's its own, the others
+          # develop's.
+          studio=../studio-beta/
+          if [ "$FORK" = true ]; then
+            path=""
+          elif [ "$EVENT" = pull_request ]; then
+            path="docs-pr/$NUMBER" studio=../../studio-beta/
+          elif [[ "$REF" == refs/tags/* ]]; then
+            path="$REF_NAME" studio=../studio/
+          else
+            path=develop
+          fi
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "studio=$studio" >> "$GITHUB_OUTPUT"
+          echo "Publishing under: ${path:-nowhere}"
+
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.15"
+
+      - name: Build
+        env:
+          BRAIDPY_STUDIO: ${{ steps.where.outputs.studio }}
+        run: make docs
+
+      # Replaces only that folder, pages gone from the build included; the
+      # releases' documentation and Braid Studio are left as they are.  A
+      # push finding gh-pages moved on, by another publishing meanwhile, is
+      # made again on top of it (.github/gh_pages.sh).
+      - name: Publish
+        if: steps.where.outputs.path != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHERE: ${{ steps.where.outputs.path }}
+        run: .github/gh_pages.sh "$WHERE" docs/build/html "Documentation under $WHERE, from ${{ github.sha }}"
+
+  # A pull request closed, merged or not: its documentation goes.
+  take-down:
+    # pull_request, not pull_request_target, which GitHub does not start on
+    # a public repository unless a policy allows it.  A pull request closed
+    # while it could not be merged starts nothing: its pages go with the
+    # next publishing (gh_pages.sh takes down those of every pull request
+    # no longer open).
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      # The scripts of the branch it went into: a closed pull request has
+      # no merge to check out.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: |
+            .github/gh_pages.sh
+            .github/pages_index.py
+          sparse-checkout-cone-mode: false
+
+      - name: Take the documentation down
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHERE: docs-pr/${{ github.event.number }}
+        run: .github/gh_pages.sh "$WHERE" "" "Documentation under $WHERE taken down, its pull request closed"

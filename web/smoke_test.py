@@ -8,7 +8,7 @@ Serves ``web/site`` locally, opens it in headless Chromium through
 Playwright, and for each source checks that braidpy, running in the page,
 made the braid and every yarn was drawn — with nothing logged as an error;
 for the plait, that the card says what else makes it, and how to make it
-on a disk or a lace machine; and for a machine,
+on a disk or a lace machine; and for a machine, a lace or a hexagonal one,
 that its handle turns it a step.
 
     python web/build.py
@@ -81,6 +81,21 @@ CASES = [
     ({"source": "machine", "name": "flat_3", "cycles": 1, "settle": "carriers"}, 3),
     # A lace machine, its card turning the gears; its handle too.
     ({"source": "lace", "name": "lace_plait", "cycles": 2}, 3),
+    # A hexagonal machine, without switches and with; its handle too.
+    ({"source": "hexagonal", "name": "hex_lace_7", "cycles": 1}, 12),
+    ({"source": "hexagonal", "name": "hex_switched_7", "cycles": 1}, 14),
+    # And one of your own programme.
+    (
+        {
+            "source": "hexagonal",
+            "name": "custom",
+            "radius": 1,
+            "switches": "no",
+            "program": "...+.../+...++./.++...+",
+            "cycles": 1,
+        },
+        12,
+    ),
     # And a card of your own: every gear turning on a ring of 6.
     (
         {
@@ -109,7 +124,7 @@ ALSO_MADE = [("word", "1 -2"), ("name", "flat_3")]
 
 # A small design as braid3d saves it, imported on the mobidai page: four
 # yarns a quarter turn apart, two of them moving three eighths round, and
-# how many yarns it should draw (braidpy.b3d).
+# how many yarns it should draw (braidpy.apps.b3d).
 B3D_DESIGN = {
     "nThreads": 4,
     "threadStates": [{"colour": c} for c in (0xE41A1C, 0x377EB8, 0x4DAF4A, 0x984EA3)],
@@ -181,6 +196,63 @@ def _front_page(browser, base: str, query: str) -> bool:
     return ok
 
 
+def _typed_gears(browser, base: str, query: str) -> bool:
+    """A machine of your own, typed in: the machine is made of the text.
+
+    Every ask has braidpy make the machine from its graph again, seconds
+    for one of many gears, so the page asks once the typing stops
+    (machine.js) and the worker answers only the newest ask (worker.js).
+    Typed a keystroke at a time, the machine drawn is still the text's
+    when the keys stop, and the text is left as it was typed.
+    """
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "make.html" + query)
+        page.wait_for_function(
+            "() => document.getElementById('source').options.length > 0",
+            timeout=120000,
+        )
+        page.select_option("#source", "machine")
+        page.wait_for_selector("select[name=name]")
+        page.select_option("select[name=name]", "tubular_8")
+        page.select_option("select[name=name]", "custom")
+        # Your own starts from the machine chosen before, its graph and
+        # slots filled once braidpy has said what that machine is; typed
+        # before that, braidpy still reads the graph, its slots the default.
+        try:
+            page.wait_for_function(
+                "() => document.querySelector('[name=n_slots]').value !== ''",
+                timeout=30000,
+            )
+        except PlaywrightTimeout:
+            pass
+        typed = "A-B B-C C-D D-E E-F F-G G-H H-I I-J J-A"
+        page.focus("textarea[name=graph]")
+        page.keyboard.press("Control+a")
+        page.keyboard.press("Delete")
+        page.keyboard.type(typed, delay=40)
+        page.wait_for_function(
+            "() => document.querySelector('.editor.machine small')"
+            ".textContent.includes('10 gears')",
+            timeout=60000,
+        )
+        kept = page.input_value("textarea[name=graph]").strip() == typed
+        ok = kept and not errors
+    except PlaywrightTimeout as error:
+        ok = False
+        errors.append(str(error).splitlines()[0])
+    print(
+        f"{'ok  ' if ok else 'FAIL'} typed gears: a machine typed in is made of it"
+        + (f"  errors: {errors}" if errors else "")
+    )
+    page.close()
+    return ok
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pyodide", help="Where Pyodide is; its CDN if not given.")
@@ -227,8 +299,33 @@ def main() -> int:
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
                 ok = ok and "Settled by physics" in page.inner_text("body")
+            # Made on a marudai, a moment of its making shows that
+            # moment's beads, halfway through its history.
+            if spec["source"] == "kumihimo":
+                page.evaluate("document.querySelector('details.menu').open = true")
+                page.check("#showbeads")
+                page.evaluate(
+                    "() => { const s = document.getElementById('made');"
+                    " s.value = String(Math.round(Number(s.max) / 2));"
+                    " s.dispatchEvent(new Event('input')); }"
+                )
+                ok = ok and page.evaluate("window.braidStudio.frameBeadsShown()")
+            # Settled as beads, they are to be seen with the braid, its
+            # tubes as wireframes: made by its carriers, with each run.
+            if spec.get("settle") in ("carriers", "physics"):
+                ok = ok and not page.evaluate(
+                    "document.getElementById('beads-check').hidden"
+                )
+                page.evaluate("document.querySelector('details.menu').open = true")
+                page.check("#showbeads")
+                page.check("#wireframe")
+                ok = (
+                    ok
+                    and page.evaluate("window.braidStudio.beadsShown()")
+                    and not errors
+                )
             # A machine's handle turns it a step.
-            if spec["source"] in ("machine", "lace"):
+            if spec["source"] in ("machine", "lace", "hexagonal"):
                 try:
                     forward = ".handle button[title='Turn the handle a step']"
                     page.wait_for_selector(forward + ":not([disabled])", timeout=30000)
@@ -337,6 +434,7 @@ def main() -> int:
                 )
                 page.screenshot(path=args.screenshots / f"{name}.png")
             page.close()
+        failures += not _typed_gears(browser, base, query)
         browser.close()
     server.shutdown()
     return 1 if failures else 0

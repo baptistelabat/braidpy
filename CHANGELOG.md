@@ -2,6 +2,442 @@
 
 What changed in each release of braidpy.
 
+## 0.5.0 — 2026-12-15
+
+A release of wider braids and new machines, and of braidpy sorted into
+areas. Hexagonal braiding machines
+arrive, with and without switches — the lace machine's grid, and RWTH
+Aachen's and Herzog's — a braid made on them by a programme read off the
+strands, and Braid Studio's **Make it as…** writing that programme for any
+braid with a gear a strand. A braid is said to be **uniform** — its strands
+one curve at even phases — exactly when its repeating unit takes them round
+one cycle, and braids of one track, even unevenly filled ones, are searched
+for among the small ones. Strands become **bundles**: a braid of braids is
+made and found again, the plait laid double among them, and braids are told
+apart faster by proofs of difference — Burau and Lawrence–Krammer–Bigelow
+among them — before the exact ones are asked. Carriers are followed round
+their machine and the yarns carried by them, the settling shown as beads;
+weaves lie snug on shapes, cubes and tubes that fork; and Braid Studio's
+form is drawn anew — your own machine click-drawn, its fields in the order
+given, a field's help behind a ?. Ashley's shapes are drawn as a track
+plan, its bobbins going round, cells marked and changed at once; and
+thirty-three kumihimo disk patterns of mojikou.sakura.ne.jp join the
+catalogue, 16-kongo's spirals among them. braidpy itself is sorted into
+areas, each a folder importing only from those below — `catalogs`,
+`visualization`, `geometry`, `making`, `apps` — the core, braids as words,
+staying where it was: what moved keeps its old name, warning, for this
+release and the next.
+
+### New
+
+- Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
+  a braid is **uniform** — its strands one curve at even phases, as
+  carriers evenly spaced round one track — exactly when its repeating unit
+  takes the strands round one cycle (`uniform_root`, `is_uniform`); a braid
+  of one track, unevenly filled, is some of a uniform braid's strands
+  (`Track`). Either needs a period of at least `Track.minimum_period`, a
+  yarn diameter per strand for a uniform braid, however wide: Braid Studio
+  says so on every braid's card.
+- Braids of one track, searched for (experimental): the uniform braids
+  listed as primes are, shortest first (`uniform_braids`), and those of one
+  track unevenly filled (`one_track_braids`), a braid looked up among them
+  (`find_track`); several tracks and cores, read off the word
+  (`uniform_track`: the square braid two tracks of two, the rectangular
+  braids two of seven and of ten) and searched for (`n_tracks`,
+  `n_cores`); a uniform braid written by another unit, (σ₁²σ₂)² for
+  (σ₁σ₂)³, found by its power (`uniform_power`); a period measured where
+  the bound is not reached (`parametric_braid.laid_period`).
+- A machine's carriers grouped by the track they share, each at its phase
+  (`horn_gear.tracks.tracks`): one track for the plait and three
+  for the three-band machine, where `slot_cycles` counts a path entered
+  at another time as another track.
+- The theory manual opens on braids in space (docs: *Braids in space:
+  geometric and parametric*): a geometric braid, strands that never turn
+  back nor meet, the same braid however moved without cutting, and points
+  moving in a disk; braidpy's parametric braid, each strand a curve of its
+  height, laid from a word or read off a yarn, and the word read back; a
+  strand against a yarn. Two figures; the glossary's *geometric braid* and
+  *parametric braid*.
+- Braid Studio's card says when a braid is **split**, braids side by side on
+  strands that never cross, and which strands each part has
+  (`Braid.strand_groups`, `Braid.is_split`). Its *Closed up* line goes: what a braid
+  closes into depends on how many times it is made.
+- Hexagonal braiding machines (`horn_gear.hexagonal`): six-slot gears on a
+  hexagonal grid, their circles cutting each other's, driven by a programme
+  a line a step: without switches, as a lace machine on a grid, or with a
+  two-slot rotor at each switch, between each two neighbours and on each
+  edge slot, as RWTH Aachen's and Herzog's (7 gears, 30 switches),
+  neighbours then turning together and a rotor's half turn taking a bobbin
+  across. Examples of each (`machine_catalog.HEXAGONAL`), and Braid
+  Studio's *Hexagonal braiding machine*, your own programme too, its
+  yarns settled sideways, by physics, or by their carriers through a
+  forming ring (not on a marudai, the bobbins crossing a whole grid).
+  `horn_gear.ProgrammedMachine` drives the lace machine and the hexagonal
+  ones alike. A hexagonal machine's braid is read from 15° off its grid's
+  rows (`BraidingMachine.view_angle`, `flat_word(angle=)`): seen along them,
+  notches lie level, one behind the other, and its words were misread.
+- A braid as a programme for a hexagonal machine with switches, its
+  bobbins routed across the grid, one to a gear
+  (`making.hexagonal.routed_program`, `horn_gear.hexagonal_routed`): the
+  strands along a line of gears, each crossing the two gears turned to face
+  each other across a rotor and the rotor turned, its sign the rotor's way.
+  Any braid with a gear a strand: the rectangular braids of 14 and 20 on 19
+  and 37 gears. Braid Studio's **Make it as…** gives it for every braid:
+  a link that makes it on the hexagonal machine, its programme to copy or
+  download. Your own hexagonal programme's title counts its gears, not its
+  rotors too.
+- A braid's crossings in layers, those of a layer made at once: its
+  Cartier–Foata normal form (`Braid.layers()`), its number of steps
+  (`depth()`), the braid with its layers as steps (`layered()`), written
+  `(σ₁σ₃)σ₂(σ₁σ₃)` (`format(layered=True)`) and read back
+  (`braidword.parse_process`). `parse_word` reads crossings in
+  parentheses, and `format()`'s own `σ₁σ₂⁻¹`, subscripts and all.
+- Braid diagrams in layers (`Braid.plot(layered=True)`, `draw_diagram`,
+  `strand_paths`): crossings that touch no strand in common side by side,
+  at one height, as braid-visualiser's compact style drew them before
+  braidpy drew its own diagrams; as many heights as the braid's depth.
+- The Lawrence–Krammer–Bigelow representation, faithful for every number of
+  strands: `properties.lkb_matrix_mod`, and `lkb_image_mod`, a braid's
+  matrix times a vector without the matrix, modulo a prime at integers q
+  and t.
+- Cables are found whose bundles lie together only from another point of
+  the word: where alike strands line up, or among the braid's conjugates
+  (`find_cabling(conjugates=True)`), with where they were read from
+  (`Cabling.start`, `Cabling.whole()`). `conjugacy.summit_conjugators`
+  gives each of a braid's summit conjugates with the braid taking it
+  there. Braid Studio's card says after which braid the bundles come
+  together.
+- `find_cabling` rules a grouping out by its Burau matrix, modulo a prime,
+  before comparing braids crossing by crossing: a long braid that is no
+  cable is answered in a second or two rather than minutes
+  (`properties.burau_matrix_mod`).
+- Braid Studio's card says a cable's bundles are twisted when each is only
+  turned whole, so many half turns, rather than braided
+  (`Cabling.inside`, `cabling.half_twist_power`).
+- Braid Studio's *Make it as…* makes a cable whose bundles are laid side
+  by side as its outer braid on a kumihimo disk, each bobbin wound with its
+  bundle's yarns together: the plait laid double (ABOK #2972) is three
+  bobbins of two yarns, five moves a repeat, rather than six bobbins and
+  sixteen.
+- Braid Studio makes braids of braids: *Braid of braids* takes a braid
+  word and makes each of its strands a bundle, one size for all or one
+  each, its strands side by side, twisted or braided inside, through every
+  repeat or all at one end; each bundle in shades of one colour.
+  `braidpy.cabling.cable_each` makes the inside once each repeat, and
+  `slid_to_end` slides it to the braid's end.
+- Braid Studio: draw your own horn gear machine. Under *Gears that mesh*,
+  click to put gears down and drag them about: snapped next to the gears
+  placed, on the square grid of a matrix machine or closing a ring, only
+  which gears mesh is written; placed freely, where each one is, too. Gears
+  that touch mesh; a contact clicked unmeshes them, or gives it to another
+  part of a split gear; a gear chosen takes a slot more or fewer, splits in
+  two or joins again. The text and the drawing follow each other.
+- A horn gear machine may be placed: every gear's centre given in its
+  graph, as `A@1.5,-2`, keeps the machine as placed rather than laid out,
+  each contact where its neighbour lies (`machine_from_graph`), and is
+  written back so (`graph_of`). Braid Studio's own machine takes it too.
+- Cabling, braids of braids (`braidpy.cabling`): every strand of a braid
+  made a bundle of strands, laid side by side, twisted or braided inside,
+  `β ∘ (β₁, …, βₙ)` (`cable`); and the bundles found again in a braid made so
+  (`find_cabling`). Braid Studio's card says when a braid is a cable: its
+  outer braid, to make on its own, and what runs in each bundle. Ashley's
+  #2972, the parallel double flat sinnet, is in the catalogue, made as the
+  plait laid double; as a braid it is #2971.
+- The documentation introduces its subjects with pictures of Braid Studio:
+  the front page, the plait and its card, a kumihimo disk, the marudai,
+  Ashley's stand and a sinnet from its shape, a braiding machine, the lace
+  machine, a braid made by its carriers, a laid rope, a weave over cubes.
+  Each is described in `docs/screenshots.toml` and taken by `make
+  docs-screenshots`; clicking one opens the braid in the studio. They may
+  be a little behind between releases, but `make release` refuses to tag
+  while any is.
+- Each pull request changing the documentation has it published, under
+  `docs-pr/<number>/`, until it is closed, and a release's is published when
+  its version is tagged. The site's front page lists everything published —
+  each release's documentation and develop's, both studios, and each open
+  pull request with its studio and documentation — written again at each
+  publishing (`.github/pages_index.py`); `studio-pr/` sends on to it.
+- Braid Studio in three places: `studio/` is the last release, built when a
+  version is tagged; `studio-beta/` is `develop`; and each pull request
+  changing the studio has its own, `studio-pr/<number>/`, listed at
+  `studio-pr/` and taken down once the pull request is closed. A studio's
+  address ending in `#235` opens pull request 235's, to compare a braid
+  across branches. They are published in minutes rather than the better
+  part of an hour: the catalogs and the braids made with the site are kept
+  from one build to the next by braidpy's code, and the front page's
+  pictures shown as last taken (`snapshots.py --stale`) but by the night's
+  build and a release's.
+- Woven strands drawn snug (`braidpy.geometry.weave.snug`, issue #217): lying on the
+  shape as yarns drawn taut over it would — straight across each face, round
+  each convex edge, the strand over riding on the one under, touching — laid
+  in closed form from the weave's trace, without iteration. Braid Studio
+  draws them so by default (**Drawn**), the loose drawing kept to compare;
+  `weave()` is unchanged.
+- A weave over a tube that forks is read as a braid
+  (`braidpy.geometry.weave.woven_word`, `weave.examples.forked_tube`): every strand
+  runs from the trunk's rim into one leg, and the word, read up the shape
+  seen from the side, says which strands go into which leg and how they are
+  interlaced above the fork. Braid Studio's **Woven over a shape** offers
+  tubes forking in two and in three, and one that splits round a hole and
+  closes, and gives the word of any weave that is a braid in its info card,
+  to make as a braid word. Crossings are found exactly between the heights
+  the strands are known at, however close together.
+- Braid Studio weaves over a shape (**Woven over a shape**, and **Weave
+  over a shape** on the front page): over the regular solids, balls of
+  squares and of triangles, a torus, a mat, a tube and a basket
+  (`braidpy.geometry.weave.examples.SURFACES`), or over cubes stacked into a shape —
+  a cross in three dimensions, a staircase, a ring that is a torus, or your
+  own, typed as `x y z` each — the braid woven over the surface
+  (`braidpy.geometry.weave.examples.cubes`, `CUBE_SHAPES`), drawn on it, smoothed
+  (`weave.geometry.smoothed`, a Catmull–Rom spline through the strand's
+  points). Two cubes touching along an edge only are refused, named.
+  The strands are flat, as a basket's splints, lying on the surface
+  (`weave.geometry.strand_normals`), wider than thick by the **Width /
+  thickness** chosen; the **Yarn diameter** is how far apart they pass
+  crossing.
+- Braids woven over a mesh (`braidpy.geometry.weave`): strands laid over the faces
+  of any oriented mesh, one strip across every edge, crossing at its middle,
+  over and under in turn — a plain weave — and drawn as a `ParametricBraid`
+  (`weave`). The strands are the mesh's zigzags (`trace`): a tetrahedron
+  weaves three, a cube four. A tube of quads weaves the diamond braid, read
+  round its axis as a machine's braid is, as a test checks. The
+  specification it implements the first case of, and notes on the rest, are
+  in *Braiding over a mesh*.
+- Braid Studio's **Import B3D…** is in the toolbar, beside **Save…** and
+  its "For braid3dmin (B3D)", whatever the braid shown: a braid3d design is
+  read as your own disk braid, as before, but no longer from the bottom of
+  the disk braid's fields.
+- `braidpy-mcp --http [host:]port`: braidpy's tools served over streamable
+  HTTP, for the client that reaches the server across the network — a
+  hosted one, a registry's runner. `braidpy-mcp` alone serves them over
+  stdio, as before. A test drives the server as a client does
+  (`tests/test_mcp_server.py`).
+- Thirty-three kumihimo disk patterns of mojikou.sakura.ne.jp join the disk
+  braids' catalogue, Braid Studio's among them: from yatsuse and Yedo
+  yatsu gumi to 24-Yoshiwara tsunagi and 28-mitake, read from the
+  patterns' file (`catalogs/data/kumihimo_disk_patterns.csv`,
+  `catalogs.mobidai.mojikou`). Those that run on a disk as the file gives
+  them are offered: their threads' slots given, each cycle of moves made
+  into empty slots and coming round to where it began, or turned round
+  the disk as a kongo spiral's. 16-kongo's Z and S spirals and 28-kongo
+  inazuma have their threads' slots worked out from their moves: in
+  pairs, not every other slot swapped as the file had them, the S
+  spiral's lost move restored. Those the file leaves to their diagrams
+  wait.
+- Ashley's shapes drawn as a track plan, as the cover of Claudia Wollny's
+  book draws one: each track in its colour, an arrow along each line, kept
+  clear of the others, and a curved arrow round each space the way its
+  track turns, the spaces numbered outside the figure. The bobbins go
+  round their tracks, move by move or played round after round. A click
+  on a curved arrow turns its track the other way; on a bobbin, takes its
+  strand off, and on the empty one beside a turn, gives that space one,
+  the braid then your own (`-3` in **Strands more or less in spaces** for
+  a strand taken off space 3). Cells are marked by clicks, in the shape to
+  take off and beside it to add, and changed at once by **Change the
+  shape**: a cell that can't change alone, the others then meeting at a
+  point only, changes with another. A **?** by **Track plan** says all a
+  click does.
+
+### Changed
+
+- However it is settled, a braid word, in a row or in band letters, is
+  laid in a line, as from a flat machine, and a ring word round a ring, as
+  from a disk. A braid word settled by physics was laid round a ring, and
+  a ring word settled otherwise in a line.
+- braidpy is sorted into **areas**, each importing only from those below:
+  applications (Braid Studio, the MCP server, the catalogue by topology),
+  catalogs, visualization, manufacturing, geometry, core and foundation,
+  listed in `pyproject.toml` and checked by `make layers` in CI. What was
+  in the wrong area moved, its old name still answering, with a
+  `DeprecationWarning`, for this release and the next:
+  - drawing a braid is `visualization.diagram.draw_diagram(braid)`, its strands as
+    curves `geometry.parametric_strand.parametric_strands(braid)`: `Braid.plot` and
+    `Braid.to_parametric_strands` go (`Braid.draw`, in the console, stays);
+  - a kumihimo or a sinnet is animated by
+    `visualization.disk_animation.animate_kumihimo` and `animate_sinnet`, as a mobidai
+    already was: `Kumihimo.animate` and `AshleySolidSinnet.animate` go;
+  - the shapes of a laid rope and a braided tube (`lay_radius`,
+    `rope_helices`, `tubular_braid`, `tubular_braid_radius` and their kin)
+    are `braidpy.geometry.tubes`'; `annulus_braid` keeps the ring's words;
+  - `Track.laid_period(d)` is `geometry.parametric_braid.laid_period(track, d)`;
+  - looking among the catalogue's braids is `catalogs.braids.similar` and
+    `catalog_braids`; `similarity.nearest` ranks the braids it is given;
+  - Braid Studio's own ways of making a braid, `making.for_page` and
+    `sinnet_for_page`, are `web.making`'s;
+  - the catalogues are one package, `braidpy.catalogs`: `catalog` is
+    `catalogs.entry`, and `braid_catalog`, `machine_catalog`,
+    `mobidai_catalog` and `solid_sinnets_catalog` are `catalogs.braids`,
+    `catalogs.machines`, `catalogs.mobidai` and `catalogs.solid_sinnets`;
+    a package adds to a catalogue under its new name, as `machines`
+    (`machine_catalog` is still read, with a warning);
+  - drawing braids is one package too, `braidpy.visualization`:
+    `braid_diagram` is `visualization.diagram`, `disk_animation`
+    `visualization.disk_animation`;
+  - and a braid's shape, `braidpy.geometry`: `parametric_strand`,
+    `parametric_braid`, `symmetric_braid`, `crossing_strands`, `tubes`,
+    `rope`, `form`, and the packages `take_off` and `weave`, each under
+    `geometry.` (`geometry.take_off.sources`…);
+  - and the making of braids, in `braidpy.making` with the ways of making
+    one already there: `horn_gear` (and each of its modules), `kumihimo`,
+    `mobidai`, `ashley_solid_sinnet`, `ring_program`, `marudai` and
+    `carried`, each under `making.` (`making.horn_gear.model`…);
+  - and what braidpy is used through, `braidpy.apps`: `web` (Braid
+    Studio's side, and each of its modules), `tools`, `mcp_server`, `b3d`
+    and `topology_catalog`, each under `apps.`; the `braidpy-mcp` command
+    runs `apps.mcp_server`. The core, braids as words, stays where it was:
+    `braidpy.braid`, `braidpy.similarity` and their kin.
+
+- A horn gear machine's slots, as a carrier set off from each at step 0
+  goes round them, are its **slot cycles**, not its tracks:
+  `horn_gear.tracks.compute_tracks`, `compute_track` and `tracks_summary`
+  are `slot_cycles`, `slot_cycle` and `slot_cycles_summary`, the old names
+  still answering, with a `DeprecationWarning`, for this release and the
+  next. Its tracks are `horn_gear.tracks.tracks`.
+- A multiband machine's carriers are drawn as a cable's bundles are: each
+  band in shades of its colour, lighter and darker in turn, so the bands
+  are told apart and, within one, each carrier from its neighbours
+  (`MultibandLine.carrier_colors`, `utils.bundle_colors`). A bundle too
+  large for the shades' step is given shorter steps, its shades within
+  `utils.SHADE_MOST` of its colour, short of white and black.
+- Braid diagrams (`Braid.plot`, `draw_diagram`) draw the console's yellow
+  strand in goldenrod, which can be seen on a white page. `draw_diagram`
+  takes a colour for each strand (`colors`), and a cable's bundles get
+  their shades from `utils.bundle_colors`.
+- The drawn editor colours each gear and its name green or red as it
+  turns: gears that mesh turn opposite ways, so the two colours say at a
+  glance which gears mesh with which; each separate machine begun as it
+  pleases. A cross where a gear could go takes the colour of the turn a
+  gear there would join, and the error's red where it would mesh gears of
+  both turns — a ring of an odd number, that cannot turn (web/gearmodel.js,
+  web/gears.js).
+- Comparing braids (`==`, `is_trivial`) first asks what can only prove
+  them different: the strands' ends, the crossings' signs, the Burau
+  matrix and the Lawrence–Krammer–Bigelow image of a vector, modulo a
+  prime; then decides exactly, by handle reduction for words of up to 200
+  crossings (`HANDLE_REDUCTION_MOST_CROSSINGS`), by the Garside normal form
+  for longer ones. The same answers; on long random words, braids that
+  differ are told so a thousand times faster, equal ones 2 to 10 times.
+- Packages add to braidpy's catalogues under the entry point group
+  `braidpy.catalogs`, as braidpy's names are spelled. The group's name
+  before, `braidpy.catalogues`, is still read, with a `DeprecationWarning`,
+  for this release and the next.
+- Braid Studio's catalogued braids are longer where they were short for
+  their width: each sinnet, kumihimo disk braid and shape example that,
+  settled on a marudai, came out shorter than it is wide now comes with
+  cycles of its own, enough to be half as long again as wide (twelve at
+  most for a sinnet or a shape). They are kept with the braids
+  (`catalogs.entry.Entry.cycles`, `catalogs.solid_sinnets.CYCLES`,
+  `catalogs.mobidai.CYCLES`, a shape example's `cycles`), offered to the page
+  as the braid's own default, and the front page's pictures show them so.
+  Cycles given in a link are made as asked.
+- Braid Studio is built faster. A pull request builds and tries the page
+  without the braids made with the site, in minutes rather than up to an
+  hour. On `develop` and for a beta, the front page's pictures are kept
+  from one build to the next, by what each shows and the code drawing it,
+  and only those of braids new or changed are taken again, several at once.
+  The site is rebuilt from nothing every night.
+- Tightening measures its distances directly, where `numpy.linalg.norm`'s
+  overhead sat in the innermost loops: a braid tightens in about four fifths
+  of the time it took, with the same result.
+- A gear of your own machine, drawn, is easier to choose: a click on a gear
+  is the gear's wherever it lands, the contact keeping only the gap between
+  the two rims; the gear chosen is drawn over its neighbours, in a bolder
+  tint; and the gears are named in a row under the drawing, one to click to
+  choose, for a machine too big to click its gears in. A drag or a click to
+  place lands where it is meant when the drawing is fitted whole into its
+  box, as it is when the machine is taller or wider than the box.
+
+### Fixed
+
+- Woven braids are pictured for the front page as soon as they are drawn,
+  rather than waited on till the time allowed ran out: the pictures' step
+  of a build takes seconds, not twenty-five minutes.
+- A gear added to a machine, drawn, had as many slots as "Slots per gear"
+  said, and none where it said nothing: an empty field — as it is until
+  braidpy has said what the machine chosen before is — drew the ghost
+  crosses without their dashed gear, and a gear added unseen, of no slots.
+  The drawn editor reads the empty field as braidpy does, its default of 4
+  (web/gears.js).
+- A horn gear machine of your own can be typed in again: every keystroke
+  asked braidpy to lay the machine out again (seconds for one of many
+  gears, in the page), so typing a long graph queued minutes of asks and
+  the machine seemed to follow only the drawn editor. The form asks once
+  the typing stops (machine.js), the worker answers only the newest ask
+  (worker.js), and `machine_geometry` draws a machine once, from what it
+  said before.
+- The documentation and Braid Studio of a pull request closed while it
+  could not be merged stayed on the site (#254's): GitHub starts no
+  `pull_request` workflow for it. They are taken down on
+  `pull_request_target`, which it starts even then, and every publishing
+  takes down the pages of each pull request no longer open
+  (`.github/gh_pages.sh`).
+- `properties.burau_matrix_mod` and `burau_polynomial_mod` took a 0 in a
+  word, a place kept, for a crossing, and changed the matrix's last row:
+  σ₁·0·σ₂ was not σ₁σ₂.
+- `find_cabling(conjugates=True)` finds a cable whose outer braid is not
+  pure, its bundles each ending where another began, as the plait laid
+  double once rather than three times. It also says where the braid is
+  read from (`Cabling.start`) in a crossing or two, as σ₂ for the plait
+  laid double seen after σ₂, rather than as the conjugator the super summit
+  search ends with, a word of 81 crossings for that same braid.
+- A ring of gears' braid is read from carriers sampled half a sample
+  late, between the moments a step starts: on a symmetric machine, as a
+  square of gears placed by hand, carriers come in line with the centre at
+  those moments, crossed at once, and some crossings were lost. The
+  catalogue's words are unchanged, but for the tubular braider of 12's,
+  the same braid with its commuting crossings in another order.
+- `Braid.is_reducible` follows the round curve through the normal form's
+  factors, wherever they carry it: a cable, whose bundles go round the
+  braid and come back, was said to be pseudo-Anosov.
+- Braid Studio draws a braid before saying which of periodic, reducible or
+  pseudo-Anosov it is. Classifying some braids of a few dozen crossings
+  takes seconds natively and a minute in the browser, and the braid waited
+  for it: `1 -2 5 -4 3` on 6 strands, repeated 12 times, only to be told
+  "too much to tell". The card now says "working it out…" and fills in its
+  kind when known (`web.build(..., kind_now=False)`, then `web.classify`).
+  Built in Python, braids are classified as before.
+- Tightening no longer lets yarns pass through each other where it draws one
+  into a kink. Contact is looked for between samples, and a yarn pushed one
+  way above a level and the other way below it could step two diameters
+  sideways between them, across another yarn: the braid came out another
+  braid. No step between two free samples may now grow past half a
+  diameter, or past its length as laid (`take_off.LONGEST_STEP`), in
+  `tighten_yarns` and the page's `tighten.js` alike. Braids tightened change a little, and Braid
+  Studio's settled braids are settled again once.
+- Braid Studio no longer runs an old braidpy with a new page. The wheel
+  kept its name from one build to the next, and a browser that had kept it
+  installed it with a newer catalogue, which then named braids the old
+  braidpy did not know ("Unknown shape 'split'"). Each wheel now lies in a
+  folder named by its fingerprint, and the manifest naming them is fetched
+  afresh.
+- Two samples of different yarns on the very same spot — where a braid laid
+  coarsely puts them, or a degenerate one — had no direction between them to
+  push along, and stayed stuck on top of each other however long the braid
+  tightened: they are now parted along the radius round the axis, one sample
+  out and the other in, or along +x where they sit on it — in Python, and,
+  matching it step for step, in the page's `web/tighten.js`. A test tightens
+  two yarns laid exactly one upon the other, and the page tightens them
+  alike.
+
+### Documentation
+
+- The braid algebra page has a figure for each section, drawn by
+  `scripts/gen_docs_figures.py`, which checks the claim each one
+  illustrates: the group, Artin's relations, a handle reduced to nothing,
+  a word shortened, the twists, a conjugate and the same conjugate
+  repeated (`(c b c⁻¹)ᵏ = c bᵏ c⁻¹`), and the plait laid double.
+- The braid representations page begins with a braid in space: the plait
+  drawn in depth, then seen from three sides, each view's shadow and the
+  word it gives, the plane chosen and the braid the same; and the braid algebra page shows a
+  conjugate as the same braid seen from another side, the view turned past
+  where two ends line up.
+- A release is made by `make release` (`scripts/release.sh`): from an
+  up-to-date `main`, with `pyproject.toml`, `server.json` and
+  `CHANGELOG.md` agreeing on the version and no tag of it yet, it tags and
+  pushes, stopping first with what to do when any of these fails. `make docs`
+  runs Sphinx in the project's environment (`uv run`), and `make doc-deploy`
+  fetches `gh-pages-multi` itself (`npx`); the developer guide says the steps.
+
 ## 0.4.0 — 2026-11-27
 
 braidpy tells braids apart by what they are, and makes them more ways.

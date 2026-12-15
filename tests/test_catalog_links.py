@@ -8,13 +8,11 @@ from urllib.parse import urlparse
 
 import pytest
 
-from braidpy import (
-    braid_catalog,
-    machine_catalog,
-    mobidai_catalog,
-    solid_sinnets_catalog,
-)
-from braidpy.catalog import KINDS, Link, ashley
+from braidpy.catalogs import braids as braid_catalog
+from braidpy.catalogs import machines as machine_catalog
+from braidpy.catalogs import mobidai as mobidai_catalog
+from braidpy.catalogs import solid_sinnets as solid_sinnets_catalog
+from braidpy.catalogs.entry import KINDS, Link, ashley
 
 CATALOGS = [
     braid_catalog,
@@ -60,7 +58,7 @@ def test_the_reference_is_the_first_link():
 @pytest.mark.slow
 def test_the_links_go_with_the_topologies_they_make():
     """Exported with the topology catalogue, and read back alike."""
-    from braidpy.topology_catalog import export, load
+    from braidpy.apps.topology_catalog import export, load
 
     data = export()
     linked = [m for t in data for m in t["methods"] if m["links"]]
@@ -84,7 +82,7 @@ def test_a_package_adds_its_braids_after_braidpy_s_and_none_twice(monkeypatch):
 
     import pytest
 
-    from braidpy.catalog import GROUP, Entry, extended
+    from braidpy.catalogs.entry import GROUP, Entry, extended
 
     class Point:
         value = "own_braids:MACHINES"

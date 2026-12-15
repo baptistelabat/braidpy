@@ -5,7 +5,9 @@ braidpy. They need its `viz` extra: `pip install "braidpy[viz]"`.
 
 ```python
 from braidpy import Braid
-from braidpy.parametric_braid import ParametricBraid
+from braidpy.visualization.diagram import draw_diagram
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
 
 b = Braid((1, -2), n_strands=3)
 
@@ -13,10 +15,10 @@ b = Braid((1, -2), n_strands=3)
 b.draw()
 
 # 2D braid diagram
-b.plot()
+draw_diagram(b)
 
 # 3D braid plot
-strands = (b**12).to_parametric_strands()
+strands = parametric_strands(b**12)
 p = ParametricBraid(strands)
 p.plot()
 ```
@@ -31,7 +33,7 @@ The direction of the arrow indicates the braid of the corresponding color is mov
 The second type of visualization enables to plot a 2D braid diagram using matplotlib:
 
 ```python
-b.plot()
+draw_diagram(b)
 ```
 
 ![2D braid diagram](2D_braid_diagram.png)

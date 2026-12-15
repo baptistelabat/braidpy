@@ -4,7 +4,7 @@
 
 """The braid word a Mobidai makes, which until now was taken on trust.
 
-:class:`~braidpy.mobidai.BraidTracker` accumulates Artin generators as strands
+:class:`~braidpy.making.mobidai.BraidTracker` accumulates Artin generators as strands
 are moved about the disk, and nothing checked the result.  The check that
 matters is the same one the Kumihimo disk has to pass: the word must permute
 the strands exactly the way the disk did.  A word that does not is not the
@@ -13,7 +13,7 @@ word of that braid, however reasonable it reads.
 
 import pytest
 
-from braidpy.mobidai import Mobidai, MobidaiConfig, Move, Strand
+from braidpy.making.mobidai import Mobidai, MobidaiConfig, Move, Strand
 
 
 def disk(moves, strands, n_slots=8, **config):

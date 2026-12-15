@@ -12,7 +12,7 @@ CPython compiled to WebAssembly. The page draws what it computes with
 static files, published with the documentation.
 
 ```
- page (app.js) ── spec ──▶ worker (worker.js) ── braidpy.web.build(spec)
+ page (app.js) ── spec ──▶ worker (worker.js) ── braidpy.apps.web.build(spec)
      ▲                                                   │
      │      ◀──── the braid as laid, as points ──────────┘
      │                          │
@@ -21,7 +21,7 @@ static files, published with the documentation.
      three.js tubes                     form.js or marudai.js
 ```
 
-- `braidpy.web` is everything the page asks of braidpy: `catalog()`,
+- `braidpy.apps.web` is everything the page asks of braidpy: `catalog()`,
   what can be made, and `build(spec)`, the braid a description makes. Both
   answer in plain data, lists and numbers, so the page needs nothing of
   Python's to draw. It is a module per source — `disks`, `words`,
@@ -33,7 +33,7 @@ static files, published with the documentation.
   braidpy lays the yarns, the page shows them at once, and the settle
   worker, `web/settle.js`, settles them: sideways (`web/tighten.js`), on a
   marudai (`web/marudai.js`), or by physics (`web/rope.js`, `web/form.js`).
-- `web/tighten.js` is `braidpy.take_off.tighten_yarns`, step for step, in
+- `web/tighten.js` is `braidpy.geometry.take_off.tighten_yarns`, step for step, in
   JavaScript. Tightening is the one slow part of making a braid: its inner
   loop runs over a hundred thousand pairs of samples hundreds of times, and
   as numpy calls in WebAssembly each pass pays a price that compiled
@@ -43,7 +43,7 @@ static files, published with the documentation.
   clear as each other after hundreds.
 - The front page, `web/index.html` with `web/home.js`, is a table of
   braids, written by braidpy when the site is built
-  ({func}`~braidpy.web.braids`, `braids.json`), each with its picture
+  ({func}`~braidpy.apps.web.braids`, `braids.json`), each with its picture
   (`snapshots/`, below). It filters and sorts that table, and opens a braid
   in the studio, `web/make.html`. An address naming a braid
   (`studio/#source=…`), from before the front page, is sent on to the
@@ -58,7 +58,9 @@ static files, published with the documentation.
   see [A site of your own](private_sites.md#in-another-language).
 - `web/build.py` assembles the site in `web/site/`. It copies the page, each
   of its files naming the others with the page's version, so a browser never
-  mixes old files with new ones, and three.js; builds the wheels; and writes `catalog.json`, what the page
+  mixes old files with new ones, and three.js; builds the wheels, each in a
+  folder named by its fingerprint (`wheels/manifest.json` names them, and is
+  fetched afresh), so a browser never installs an old braidpy with a new page; and writes `catalog.json`, what the page
   can make — `catalogue.json` too, while sites built before it fetch it —
   and `topologies.json`, the catalogue of braids by topology, made
   once here rather than in every browser.
@@ -68,13 +70,44 @@ static files, published with the documentation.
 - `web/snapshots.py` opens every braid the front page lists in the studio,
   in a headless browser, and keeps the 3D view of it settled as a small
   picture, `snapshots/<key>.webp`. A site built without a browser has no
-  pictures, and its front page shows none.
-- `.github/workflows/braid_studio.yml` builds and smoke-tests the site on
-  every pull request touching braidpy or the page. On `develop`, it publishes
-  the site to `gh-pages` under `studio/`, beside the documentation. Run by
-  hand on any other branch (Actions, Braid Studio, Run workflow), it
-  publishes that branch under `studio-beta/`, replacing whatever beta was
-  there.
+  pictures, and its front page shows none. Pictures are kept in
+  `web/.snapshots`, each filed under a hash of the braid as made and settled
+  with the site and of the code drawing it (`DRAWING`), so a build pictures
+  only what changed; several are pictured at once, one page each.
+- `.github/workflows/braid_studio.yml` builds the site in full, tries it in
+  a real browser and publishes it on `gh-pages`, beside the documentation:
+
+  | address | what | built |
+  |---|---|---|
+  | `studio/` | the last release | when a version tag is pushed |
+  | `studio-beta/` | `develop` | on each push; every night from nothing |
+  | `studio-pr/<n>/` | pull request *n* | on each push to it; taken down once it is closed |
+  | `studio-pr/<name>/` | another branch | when run by hand on it (Actions, Braid Studio, Run workflow) |
+
+  The site's front page lists them all, with the documentation of each
+  release, of `develop` and of each pull request
+  (`.github/pages_index.py`, written again at each publishing), and any
+  studio's address ending in `#235`
+  opens pull request 235's (`web/elsewhere.js`): the same braid, compared
+  across branches by changing only the number. A pull request from a fork
+  is built without the braids made with the site and published nowhere,
+  GitHub giving it no right to.
+
+  What takes long is kept from one build to the next and done again only
+  when what it comes from changed: the catalogs and the braids made with
+  the site (`web/.made`, by braidpy's code: a change to the page alone makes
+  none again), each braid settled (`web/.settled`) and each picture
+  (`web/.snapshots`). The studios of `develop` and of the pull requests show
+  a braid whose picture is not kept as it now is by its last picture
+  (`snapshots.py --stale`), perhaps a little behind it, rather than taking
+  tens of minutes to picture them all again; the night's build, which uses
+  nothing kept, and a release's picture every braid as it is. Run by hand
+  with a version in *release*, the workflow builds and publishes that
+  release's studio from its tag.
+
+  Each publishes with `.github/gh_pages.sh`, which replaces one studio's
+  folder and, when `gh-pages` has moved on meanwhile, publishes again on
+  top of it.
 
 ### Why not a JavaScript port, or a Python server?
 
@@ -118,7 +151,7 @@ one made when it is.
 
 Every braid the page offers as it comes — each catalogued braid, each braid
 word example — is also made once, when the site is built
-({func}`~braidpy.web.premade`), and kept with it, laid as braidpy lays it for
+({func}`~braidpy.apps.web.premade`), and kept with it, laid as braidpy lays it for
 the page to tighten. Chosen as it comes, such a braid is shown at once, before
 Python has started, and its kin and other ways follow when Python is ready;
 changed in any way, it is made in the page. That spares a visitor what the

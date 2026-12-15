@@ -6,7 +6,7 @@ import pytest
 
 from braidpy.artin_generators import a
 from braidpy.braid import Braid, slide_strand
-from braidpy.braid_catalog import (
+from braidpy.catalogs.braids import (
     abok_2974,
     asymmetric_flat4,
     double_flat3,
@@ -170,18 +170,23 @@ def test_double_flat3():
 
 
 def test_double_flat3_does_not_pass_off_2971_as_its_parallel_twin():
-    """ABOK 2972, the parallel double flat sinnet, is not made yet: asked
-    for, it says so, rather than give 2971 again."""
-    with pytest.raises(NotImplementedError):
-        double_flat3(parallel=True, draw=False)
+    """ABOK 2972, the parallel double flat sinnet, is made as its own word,
+    the plait laid double, without 2971's pairs turned over at the edges —
+    though as braids the two are one (tests/test_cabling.py)."""
+    from braidpy.cabling import cable
+
+    turned, _ = double_flat3(draw=False)
+    parallel, _ = double_flat3(parallel=True, draw=False)
+    assert parallel.generators != turned.generators
+    assert parallel.generators == cable(Braid([1, -2], 3) ** 3, 2).generators
 
 
 def test_the_catalog_s_braids_are_words_to_try(monkeypatch):
     """Each cataloged braid, as the word it repeats, built without drawing:
     repeated as often as the example says, every strand comes home."""
-    import braidpy.braid_catalog as catalog
-    from braidpy.braid_catalog import CATALOG, word_examples
+    import braidpy.catalogs.braids as catalog
     from braidpy.braidword import parse_word
+    from braidpy.catalogs.braids import CATALOG, word_examples
     from braidpy.pure_braid import is_pure
 
     def no_drawing(*args, **kwargs):
@@ -209,7 +214,7 @@ def test_the_rectangular_braid_of_14_runs_on_two_tracks_of_seven():
     any arrangement behind it.  As many crossings go one way as the other,
     so nothing twists.
     """
-    from braidpy.braid_catalog import rectangular14
+    from braidpy.catalogs.braids import rectangular14
     from braidpy.pure_braid import closing_repeats, cycles, is_pure, repeating_unit
 
     braid, home = rectangular14(draw=False)
@@ -233,7 +238,7 @@ def test_the_rectangular_braid_of_20_is_not_a_wider_copy_of_the_14():
     by its cycle gives ABBABAABABBABAABABBA, in threes and pairs where the
     braid of fourteen is in pairs throughout.
     """
-    from braidpy.braid_catalog import rectangular20
+    from braidpy.catalogs.braids import rectangular20
     from braidpy.pure_braid import closing_repeats, cycles, is_pure, repeating_unit
 
     braid, home = rectangular20(draw=False)
@@ -256,7 +261,7 @@ def test_ashley_s_plats_are_the_sinnets_the_book_says_are_alike():
     cataloged, and #2965, #2967 and #2968 the flat sinnets; #3018, Smith's
     method, is #3001 ("structurally it is identical"); #2989's method, six
     strands equally divided, gives #3003, turned end for end."""
-    from braidpy.braid_catalog import ASHLEY_PLATS, CATALOG, AshleyPlat
+    from braidpy.catalogs.braids import ASHLEY_PLATS, CATALOG, AshleyPlat
 
     def alike(a: Braid, b: Braid) -> bool:
         return a.pattern() == b.pattern()
@@ -276,7 +281,7 @@ def test_ashley_s_plats_are_the_sinnets_the_book_says_are_alike():
 def test_a_plat_s_lead_passes_the_strands_it_can():
     """A lead to the centre passes every sister; a lead round the back
     comes forward among the opposing strands, not past them."""
-    from braidpy.braid_catalog import AshleyPlat
+    from braidpy.catalogs.braids import AshleyPlat
 
     with pytest.raises(ValueError, match="sisters"):
         AshleyPlat("flat", 5, 3, ("o1", "o2")).braid()

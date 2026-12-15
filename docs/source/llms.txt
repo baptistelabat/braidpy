@@ -1,8 +1,9 @@
 # braidpy
 
-> A Python library for working with braids, from braid theory to the braids
-> people make: by hand on a kumihimo disk, a marudai or Ashley's stand, or on
-> a braiding or lace machine.
+> An open-source Python library for the design, simulation and manufacturing
+> of braids: from braid theory to the braids people make, by hand on a
+> kumihimo disk, a marudai or Ashley's stand, or on a braiding or lace
+> machine.
 
 A braid is a braid word in Artin's generators. braidpy reads and writes the
 common notations, works with braids (product, inverse, normal forms,
@@ -19,7 +20,7 @@ nothing to install.
 - [Drawing braids](https://baptistelabat.github.io/braidpy/develop/visualization.html): the console, 2D diagrams, 3D plots, animations.
 - [Braid Studio](https://baptistelabat.github.io/braidpy/develop/braid_studio.html): braidpy on a web page, how to use it.
 - [Making a braid](https://baptistelabat.github.io/braidpy/develop/making.html): from a braid word to a kumihimo disk's moves, a lace machine's punchcard, or Ashley's stand.
-- [braidpy for AI assistants](https://baptistelabat.github.io/braidpy/develop/ai_assistants.html): the front door `braidpy.tools` and the MCP server `braidpy-mcp`.
+- [braidpy for AI assistants](https://baptistelabat.github.io/braidpy/develop/ai_assistants.html): the front door `braidpy.apps.tools` and the MCP server `braidpy-mcp`.
 - [Glossary](https://baptistelabat.github.io/braidpy/develop/glossary.html): the words of braiding, in braidpy's sense.
 - [Reference](https://baptistelabat.github.io/braidpy/develop/reference.html): every module, its functions and their docstrings.
 - [Changelog](https://baptistelabat.github.io/braidpy/develop/changelog.html): what changed in each release.
@@ -42,6 +43,10 @@ nothing to install.
 - [Horn gear machines](https://baptistelabat.github.io/braidpy/develop/horn_gear_layout.html): maypole machines, their gears, tracks, collisions and threading.
 - [Rope physics](https://baptistelabat.github.io/braidpy/develop/rope_physics.html): yarns that settle and tighten, as braidpy models them.
 - [A marudai](https://baptistelabat.github.io/braidpy/develop/marudai.html): a braid made move by move, round a core or not.
+
+## Braiding over a surface
+
+- [Braiding over a mesh](https://baptistelabat.github.io/braidpy/develop/mesh_braids.html): a braid over any shape; its first case woven, the rest a specification.
 
 ## Working on braidpy
 

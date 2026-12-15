@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Tightening the yarns, for the page: braidpy.take_off.tighten_yarns, step
+// Tightening the yarns, for the page: braidpy.geometry.take_off.tighten_yarns, step
 // for step, in JavaScript.
 //
 // It is the one slow part of making a braid, and in Python it is slow for a
@@ -21,6 +21,15 @@
 
 (function (root) {
   "use strict";
+
+  // Two samples of different yarns closer than this are on the very same
+  // spot: below any real distance, with no direction between them to push
+  // along.  braidpy's SAME_SPOT.
+  const SAME_SPOT = 1e-12;
+  // How long, in diameters, a yarn's step between two free levels may grow
+  // as it is pulled taut, unless laid longer: braidpy.geometry.take_off.tighten.LONGEST_STEP,
+  // which says why.
+  const LONGEST_STEP = 0.5;
 
   // A tridiagonal system, solved in place by the Thomas algorithm: the
   // forward sweep depends on the matrix only, and is done once.  braidpy's
@@ -259,6 +268,28 @@
     }
 
     const push = new Float64Array(2 * rows);
+    // Each sample and the next along its yarn, both free: from a held end — the
+    // fell, where every yarn comes in to one point, the top, a rigid core —
+    // a yarn takes the step it must.  Endless and tied, not on to the last
+    // level, a copy.
+    const steps = partner && tied ? n - 2 : n - 1;
+    const stepFrom = [];
+    for (let a = 0; a < nYarns; a++) {
+      for (let i = 0; i < steps; i++) {
+        const s = a * n + i;
+        if (free[s] && free[s + 1]) stepFrom.push(s);
+      }
+    }
+    // No longer than LONGEST_STEP, or than laid.
+    const longest = new Float64Array(stepFrom.length);
+    for (let j = 0; j < stepFrom.length; j++) {
+      const s = stepFrom[j];
+      const ax = xy[2 * (s + 1)] - xy[2 * s];
+      const ay = xy[2 * (s + 1) + 1] - xy[2 * s + 1];
+      longest[j] = Math.max(LONGEST_STEP * d, Math.sqrt(ax * ax + ay * ay));
+    }
+    const stepGap = new Float64Array(2 * stepFrom.length);
+    const stepLong = new Uint8Array(stepFrom.length);
     function separate() {
       for (let round = 0; round < 50; round++) {
         push.fill(0);
@@ -276,8 +307,26 @@
             // at a braiding point, which way two samples part is decided
             // by the last digit.
             const length = Math.max(dist, 1e-300);
-            const gx = short * (dx / length);
-            const gy = short * (dy / length);
+            let ux = dx / length;
+            let uy = dy / length;
+            // Two samples of different yarns on the very same spot have no
+            // direction between them: part them along the radius, where a
+            // yarn lies beside the axis rather than on it, or along +x
+            // where they sit on it.
+            if (dist < SAME_SPOT) {
+              const rx = xy[2 * s] - cx;
+              const ry = xy[2 * s + 1] - cy;
+              const out = Math.sqrt(rx * rx + ry * ry);
+              if (out > SAME_SPOT) {
+                ux = rx / Math.max(out, 1e-300);
+                uy = ry / Math.max(out, 1e-300);
+              } else {
+                ux = 1;
+                uy = 0;
+              }
+            }
+            const gx = short * ux;
+            const gy = short * uy;
             // Shared between the two, or all to the one free to move.
             const share = free[s] / (free[s] + free[t]);
             push[2 * s] += share * gx;
@@ -285,6 +334,31 @@
             push[2 * t] += -(1 - share) * gx;
             push[2 * t + 1] += -(1 - share) * gy;
           }
+        }
+        // No step along a yarn longer than LONGEST_STEP, or than laid: a
+        // longer one is drawn in, its two samples toward each other — the
+        // first samples' pulls added before the second's, in numpy's order.
+        for (let j = 0; j < stepFrom.length; j++) {
+          const s = stepFrom[j];
+          const ax = xy[2 * (s + 1)] - xy[2 * s];
+          const ay = xy[2 * (s + 1) + 1] - xy[2 * s + 1];
+          const length = Math.sqrt(ax * ax + ay * ay);
+          const over = length - longest[j];
+          stepLong[j] = over > slack ? 1 : 0;
+          if (!stepLong[j]) continue;
+          if (over > worst) worst = over;
+          const size = Math.max(length, 1e-300);
+          // Both free: shared alike.
+          stepGap[2 * j] = (over * (ax / size)) / 2;
+          stepGap[2 * j + 1] = (over * (ay / size)) / 2;
+          push[2 * s] += stepGap[2 * j];
+          push[2 * s + 1] += stepGap[2 * j + 1];
+        }
+        for (let j = 0; j < stepFrom.length; j++) {
+          if (!stepLong[j]) continue;
+          const t = stepFrom[j] + 1;
+          push[2 * t] += -stepGap[2 * j];
+          push[2 * t + 1] += -stepGap[2 * j + 1];
         }
         if (core !== null && core !== undefined) {
           const inner = core + d / 2;

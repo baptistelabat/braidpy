@@ -12,46 +12,58 @@ mistake before:
 | Read a braid word from text | `braidword.parse_word` |
 | Permutation, purity, cycles, closing repeats | `pure_braid` |
 | Ring words, turns, `solid_word` / `ring_moves` | `annulus_braid` |
-| Lay a word as curves or points, read a word back | `parametric_strand` (`strand_paths`, `sample_strands`, `SampledStrand`), `symmetric_braid.braid_word` |
+| A laid rope's or a braided tube's shape, in closed form | `geometry.tubes` |
+| Lay a word as curves or points, read a word back | `geometry.parametric_strand` (`strand_paths`, `sample_strands`, `SampledStrand`), `geometry.symmetric_braid.braid_word` |
 | Linking numbers, from a word or from yarns | `linking` |
 | Alexander polynomial, Burau matrix | `properties`, `braid.reduced_burau_generator` |
-| Compare braids, find similar ones | `similarity` |
-| Braids by topology, and every way of making each | `topology_catalog` |
-| A braid as neighbours swapping places round a ring: the step to other ways of making it | `ring_program` |
+| Compare braids, find similar ones | `similarity`; among the catalogue's, `catalogs.braids.similar` |
+| Braids by topology, and every way of making each | `apps.topology_catalog` |
+| A braid as neighbours swapping places round a ring: the step to other ways of making it | `making.ring_program` |
 | A braid as a punchcard for the Jacquard lace machine | `making.lace` |
+| A hexagonal machine: six-slot gears on a grid, a programme, with or without two-slot rotors as switches | `making.horn_gear.hexagonal`; its grid and programmes, light, `making.hexagonal` |
+| A machine driven gear by gear from a programme, bobbins in shared notches | `making.horn_gear.jacquard.ProgrammedMachine` |
 | A braid as moves on a kumihimo disk | `making.disk` |
 | A braid as a sinnet on Ashley's stand, found by searching | `making.ashley` |
 | A sinnet from the shape it takes, as Ashley draws it | `making.ashley.sinnet_from_shape` |
 | A shape as cells on a grid (square, diagonal, triangular), its outline | `making.ashley.grid_shape`, `grid_outline` |
 | From a sinnet's moves back to its shape | `making.ashley.move_groups`, `shapes_from_moves` |
-| Which of the book's sinnets a shape draws | `solid_sinnets_catalog.DRAWN` |
+| Which of the book's sinnets a shape draws | `catalogs.solid_sinnets.DRAWN` |
 | A word's repeating unit | `pure_braid.repeating_unit` |
-| Yarn physics, a marudai, in Python | `rope`, `form`, `marudai` (ports of `web/*.js`) |
+| Uniform braids, braids of one track, searched for, the shortest period they allow | `one_track`; a machine's tracks, `making.horn_gear.tracks.tracks` |
+| A braid of braids: strands made bundles, a braid inside each, and found again | `cabling` (`cable`, `cable_each`, `slid_to_end`, `find_cabling`); in the studio, `apps.web.cables` |
+| Yarn physics, a marudai, in Python | `geometry.rope`, `geometry.form`, `making.marudai` (ports of `web/*.js`) |
 | Colours, Plotly play/pause controls | `utils.PALETTE`, `utils.play_controls` |
-| A catalogue of braids | `catalog.Entry`, each catalogue's `CATALOG` |
-| Defaults and limits for the web page | `web/_settings.py` |
+| A catalogue of braids | `catalogs.entry.Entry`, each catalogue's `CATALOG` |
+| Your own horn gear machine drawn: snap places, meshing, the graph written | `web/gearmodel.js` (drawn by `web/gears.js`) |
+| Defaults and limits for the web page | `apps/web/_settings.py` |
 | The page in another language: a text by its English | `web/i18n.js`, `web/locales/` |
 
 ## Rules
 
+- **Areas, each importing only from those below.** From the top:
+  applications (Studio, MCP), catalogs, visualization, manufacturing,
+  geometry, core, foundation; the modules of each are listed in
+  `pyproject.toml`'s `[tool.importlinter]`, and `make layers` checks them.
+  A new module goes in its area's list; an import going up is mended, never
+  let through.
 - **One implementation.** Do not copy code between modules, nor between
   Python and JavaScript. `make duplicates` checks both and runs in CI.
 - **JavaScript only where the browser needs speed.** When a Python algorithm
-  must also run in the page (as `web/tighten.js` does `take_off.tighten_yarns`),
+  must also run in the page (as `web/tighten.js` does `geometry.take_off.tighten_yarns`),
   the Python is the reference and a test runs both and compares them
   (`tests/test_tighten_js.py`). Where the JavaScript came first, a Python
   port step for step is checked the same way, bead for bead with the maths
-  library rounded alike (`tests/js_maths.py`; `braidpy.marudai`,
-  `braidpy.rope`, `braidpy.form`): change one, change the other. JavaScript test cases run only what is
+  library rounded alike (`tests/js_maths.py`; `braidpy.making.marudai`,
+  `braidpy.geometry.rope`, `braidpy.geometry.form`): change one, change the other. JavaScript test cases run only what is
   JavaScript's: geometry going in and checks coming out are done in Python,
   with braidpy (`tests/test_rope.py`).
 - **Documentation links, it does not restate.** If a method is described on
   one page, other pages link to it and say only what differs.
 - **Data apart from code.** Defaults, limits, titles and catalogues are data
-  (`web/_settings.py`, the `CATALOG`s), not literals inside functions.
+  (`apps/web/_settings.py`, the `CATALOG`s), not literals inside functions.
 - **No magic numbers.** A number that means something (a size, a margin, a
   factor) gets a name and a comment saying what it is, once, beside its
-  kin (`REACH`, `THICK`, `CLEAR` in `marudai`), and is written as that
+  kin (`REACH`, `THICK`, `CLEAR` in `making.marudai`), and is written as that
   name, or derived from it, wherever it is used: `CLEAR * THICK`, never
   `2.2`.
 - **A unit in the name, unless SI.** A quantity in another unit carries it
@@ -63,7 +75,7 @@ mistake before:
   another default, as `limit: int | None = 10000`, None for no limit), a
   return, an attribute and an element type are `X | None`.
 - **Refactoring keeps results.** Check outputs are the same before and after
-  (for `braidpy.web`, the same JSON for every build); say so in the PR, and
+  (for `braidpy.apps.web`, the same JSON for every build); say so in the PR, and
   say what changes when something does.
 - **The page's words are English, their French beside them.** A sentence
   added to or changed on Braid Studio, in Python or in JavaScript, gets
@@ -82,7 +94,7 @@ mistake before:
 ## Before pushing
 
 ```sh
-make lint && make typecheck && make test && make duplicates
+make lint && make typecheck && make test && make duplicates && make layers
 ```
 
 `make test` is the quick run CI makes on every push: every test but those

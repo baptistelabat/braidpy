@@ -20,15 +20,15 @@ import matplotlib.pyplot as plt
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.braid_diagram import (
+from braidpy.geometry.parametric_strand import LINEAR, SMOOTHSTEP, strand_paths
+from braidpy.utils import terminal_colors
+from braidpy.visualization.diagram import (
     DIAGRAM_COLORS,
     diagram_segments,
     draw_diagram,
     sample_period,
     strand_color,
 )
-from braidpy.parametric_strand import LINEAR, SMOOTHSTEP, strand_paths
-from braidpy.utils import terminal_colors
 
 # ── Colour: the reason the diagram is drawn here at all ───────────────────────
 
@@ -39,7 +39,20 @@ def test_the_diagram_uses_the_same_palette_as_the_console():
     for index, console in terminal_colors.items():
         if console.startswith("rgb("):
             continue  # a plotly spelling, translated below
+        if console == "yellow":
+            continue  # darker on a white page, below
         assert DIAGRAM_COLORS[index] == console
+
+
+def test_yellow_is_drawn_darker_to_be_seen_on_white():
+    """The console's yellow, barely seen on a white page, is drawn as a
+    darker yellow: still the same strand's colour, at a glance."""
+    from matplotlib.colors import to_rgb
+
+    index = next(i for i, name in terminal_colors.items() if name == "yellow")
+    red, green, blue = to_rgb(DIAGRAM_COLORS[index])
+    assert red > blue and green > blue  # a yellow
+    assert sum((red, green, blue)) < sum(to_rgb("yellow"))  # darker
 
 
 def test_every_color_is_one_matplotlib_can_actually_draw():
@@ -121,9 +134,12 @@ def test_it_draws_and_can_be_saved(tmp_path):
     plt.close("all")
 
 
-def test_plot_returns_the_braid_so_calls_can_be_chained():
+def test_the_old_plot_still_draws_and_returns_the_braid_for_a_release():
+    """Braid.plot is draw_diagram now: the method answers for a release,
+    warning, and gives back the braid as it did, so calls chain."""
     braid = Braid([1, -2], n_strands=3)
-    assert braid.plot() is braid
+    with pytest.warns(DeprecationWarning, match="visualization.diagram.draw_diagram"):
+        assert braid.plot() is braid
     plt.close("all")
 
 

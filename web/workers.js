@@ -8,10 +8,10 @@
 // from where it was when more of it is asked for.
 
 import { onChosen, rebase } from "./colours.js";
-import { showMaking, showKin } from "./info.js";
+import { showKin, showKind, showMaking } from "./info.js";
 import * as THREE from "three";
 import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js";
-import { UNLISTED, catalog, renderFields, setCatalog } from "./fields.js";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js";
 import { unpack } from "./frames.js";
 import { machineShapes, machineWanted } from "./machine.js";
 import { $ } from "./page.js";
@@ -35,6 +35,9 @@ let settling = null; // {id, settle} while it works
 // A .b3d asked of the settler, waiting: its id and what to tell.
 let b3dAsked = null;
 let b3dCount = 0;
+// What the status last said of a braid made, and which: said again once
+// something loaded after it (worker.js's "loaded").
+let said = null;
 function startSettler() {
   if (settler) settler.terminate();
   settler = new Worker("settle.js");
@@ -101,8 +104,23 @@ function fromBraidpy({ data }) {
 const AT_ONCE = "Made with the site: shown at once.";
 let shownAtOnce = 0;
 
+// A braid's kind (braidpy.apps.web.classify), worked out after it was drawn,
+// kept by its description as its kin are, and put into its info when it is
+// shown again.
+const kindOf = new Map();
+function withKind(result, key) {
+  const found = key && kindOf.get(key);
+  if (!found || !result?.info) return;
+  Object.assign(result.info, found);
+  delete result.info.kind_later;
+}
+
 function heard(data) {
-  if (data.type === "status") {
+  if (data.type === "loaded") {
+    // What was loading is loaded: the braid shown is said again, if it is
+    // still the braid asked for.
+    if (said?.id === pending) setStatus(said.text);
+  } else if (data.type === "status") {
     setStatus(shownAtOnce && shownAtOnce === pending ? `${AT_ONCE} ${data.text}` : data.text);
   } else if (data.type === "ready") {
     offer(data.catalog);
@@ -124,6 +142,12 @@ function heard(data) {
     submit();
   } else if (data.type === "sinnet") {
     document.dispatchEvent(new CustomEvent("braid-sinnet", { detail: data }));
+  } else if (data.type === "kind") {
+    if (keys.has(data.id)) {
+      kindOf.set(keys.get(data.id), data.kind);
+      if (kindOf.size > KEEP) kindOf.delete(kindOf.keys().next().value);
+    }
+    if (data.id === pending) showKind(data.kind);
   } else if (data.type === "kin") {
     if (data.id !== pending) return;
     if (keys.has(data.id)) {
@@ -148,8 +172,13 @@ function heard(data) {
       fit();
     }
     topAtFrame(data.frame);
+  } else if (data.type === "shape") {
+    if (data.id !== pending) return;
+    // A sinnet's shape, drawn beside the form before its yarns are laid.
+    document.dispatchEvent(new CustomEvent("braid-shape", { detail: data.shape }));
   } else if (data.type === "laid") {
     if (data.id !== pending) return;
+    withKind(data.result, keys.get(data.id));
     // For what draws a braid's making beside the form (editor.js).
     document.dispatchEvent(new CustomEvent("braid-laid", { detail: data.result }));
     // Settling sends the braid as it goes: the view stays put.
@@ -157,18 +186,25 @@ function heard(data) {
     show(data.result, null, shownLaid === data.id);
   } else if (data.type === "result") {
     if (data.id !== pending) return;
+    // Its kind, if worked out while it was being settled.
+    withKind(data.result, keys.get(data.id));
+    // Drawn beside the form as when laid (editor.js): a braid made with the
+    // site, or made before, comes whole, never laid first.
+    document.dispatchEvent(new CustomEvent("braid-laid", { detail: data.result }));
     if (keys.has(data.id) && (data.seconds || data.premade)) {
       madeBefore.set(keys.get(data.id), data.result);
       if (madeBefore.size > KEEP) madeBefore.delete(madeBefore.keys().next().value);
     }
     shownAtOnce = data.premade ? data.id : 0;
-    setStatus(
-      data.premade
+    said = {
+      id: data.id,
+      text: data.premade
         ? AT_ONCE
         : data.seconds
           ? `Made in ${data.seconds.toFixed(1)} s.`
           : "Made before: shown again.",
-    );
+    };
+    setStatus(said.text);
     // The tight braid replaces the laid one where the view already is —
     // unless it was beaten up, much shorter than it was laid.
     if (rebase(data.result)) relink();
@@ -181,6 +217,8 @@ function heard(data) {
   } else if (data.type === "error") {
     if (data.id !== undefined && data.id !== pending) return;
     setStatus(data.message, true);
+    // For what changed the form from beside it (editor.js), to undo.
+    document.dispatchEvent(new CustomEvent("braid-error", { detail: data.message }));
   }
 }
 
@@ -206,7 +244,7 @@ function offer(sources) {
   });
 }
 
-// The braids made with the site (web/build.py, braidpy.web.premade): each
+// The braids made with the site (web/build.py, braidpy.apps.web.premade): each
 // catalogued braid and braid word example as it comes, laid as braidpy lays
 // it.  One asked for is shown from there at once, Python or not.
 const premadeIndex = fetch("made/index.json")
@@ -232,7 +270,8 @@ async function premadeFor(spec) {
     const made = entry.spec;
     if (made.source !== spec.source) continue;
     const settings = new Set([...Object.keys(made), ...Object.keys(spec)].filter((k) => !PAGE_ONLY.has(k)));
-    const as = (from, k) => (k in from ? from[k] : defaults[k]);
+    // As asked, else the braid's own, else the source's.
+    const as = (from, k) => (k in from ? from[k] : (entryDefaults(spec.source, from.name)[k] ?? defaults[k]));
     if ([...settings].every((k) => same(as(spec, k), as(made, k)))) return entry;
   }
   return null;

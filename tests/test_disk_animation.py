@@ -10,16 +10,16 @@ import matplotlib
 import numpy as np
 import pytest
 
-from braidpy.disk_animation import (
+from braidpy.geometry.take_off import disk_trajectories
+from braidpy.making.kumihimo import Kumihimo
+from braidpy.making.mobidai import MobidaiConfig, Move, Strand
+from braidpy.visualization.disk_animation import (
     BraidGrowth,
     animate_disk,
     animate_kumihimo,
     animate_mobidai,
     kumihimo_step_labels,
 )
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import MobidaiConfig, Move, Strand
-from braidpy.take_off import disk_trajectories
 
 matplotlib.use("Agg")
 
@@ -124,7 +124,7 @@ def test_long_sequences_are_sampled_within_the_budget():
 def test_kumihimo_animation(tmp_path):
     kumihimo = Kumihimo(8).move("SR")
     out = tmp_path / "kumihimo.html"
-    fig = kumihimo.animate(output_html=str(out), samples_per_step=4)
+    fig = animate_kumihimo(kumihimo, output_html=str(out), samples_per_step=4)
     assert out.exists()
     # A swap is three disk steps and a turn one: 4 steps of 4 samples, + 1.
     assert len(fig.frames) == 17
@@ -175,8 +175,8 @@ def test_strands_are_plain_svg_and_named_above_them():
 
 
 def test_the_braid_grows_below_the_disk_as_it_is_worked():
-    from braidpy.mobidai_catalog import KONGO_8
-    from braidpy.take_off import disk_crossing_steps, mobidai_steps
+    from braidpy.catalogs.mobidai import KONGO_8
+    from braidpy.geometry.take_off import disk_crossing_steps, mobidai_steps
 
     config = KONGO_8.to_config()
     start, steps = mobidai_steps(config, 2)

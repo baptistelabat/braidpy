@@ -14,13 +14,13 @@ import numpy as np
 import pytest
 
 from braidpy import Braid
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import Mobidai, MobidaiConfig, Move, Strand
-from braidpy.parametric_braid import ParametricBraid
-from braidpy.symmetric_braid import braid_word
-from braidpy.take_off import (
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
+from braidpy.geometry.symmetric_braid import braid_word
+from braidpy.geometry.take_off import (
     SAFE_STEP,
     StrandTrajectories,
+    YarnPaths,
     braid_word_trajectories,
     default_take_off,
     disk_trajectories,
@@ -34,6 +34,8 @@ from braidpy.take_off import (
     tighten_yarns,
     visualize_yarns,
 )
+from braidpy.making.kumihimo import Kumihimo
+from braidpy.making.mobidai import Mobidai, MobidaiConfig, Move, Strand
 
 
 class _Curve:
@@ -109,7 +111,7 @@ def test_default_take_off_is_the_mean_speed():
 
 
 def test_parametric_braid_is_read_as_it_is_drawn():
-    strands = Braid([1, -2]).to_parametric_strands()
+    strands = parametric_strands(Braid([1, -2]))
     traj = parametric_trajectories(ParametricBraid(strands), n_samples=11)
     assert traj.times == pytest.approx(np.linspace(0, 1, 11))
     for key, strand in enumerate(strands):
@@ -337,6 +339,34 @@ def test_a_braid_laid_too_coarsely_to_tighten_is_warned_of():
         tighten_yarns(jumpy, d, iterations=1)
 
 
+def test_coincident_samples_are_pushed_apart():
+    """Two samples of different yarns on the very same spot have no direction
+    between them to push along: tightening still has to part them.  Two
+    straight yarns laid exactly on top of one another are parted once a
+    direction is found for them."""
+    d = 0.15
+    n = 40
+    times = np.arange(float(n))
+    heights = (0.05 * (times[-1] - times))[:, None]
+    paths = YarnPaths(
+        times=times,
+        points={
+            "a": np.hstack([np.zeros((n, 2)), heights]),
+            "b": np.hstack([np.zeros((n, 2)), heights]),
+        },
+        take_off=1.0,
+        trajectories=StrandTrajectories(
+            times=times, xy={"a": np.zeros((n, 2)), "b": np.zeros((n, 2))}
+        ),
+        fell_radius=0.0,
+    )
+    # Contact is looked for only where one of a pair is free to move, and
+    # both ends held, as by default, the yarns would meet held at top and
+    # fell alike: free the top to let the push part them.
+    tight, _ = tighten_yarns(paths, d, iterations=40, hold_top=False)
+    assert tight.closest_approach(include_fell=False) >= d * (1 - 2e-3)
+
+
 def test_mobidai_is_laid_and_tightened():
     config = _mobidai_config(
         [(1, 5, 0), (9, 13, 0), (6, 2, 0), (14, 10, 0)],
@@ -358,7 +388,7 @@ def test_mobidai_is_laid_and_tightened():
 
 
 def test_kongo_creeps_one_slot_a_cycle_and_comes_round():
-    from braidpy.mobidai_catalog import KONGO_8
+    from braidpy.catalogs.mobidai import KONGO_8
 
     # The drift is read off the cycle: no one has to say it.
     start, steps = mobidai_steps(KONGO_8.to_config(), n_cycles=32)
@@ -400,7 +430,7 @@ def test_slot_offset_turns_the_numbering():
 
 
 def test_crossings_are_read_off_the_moves():
-    from braidpy.take_off import disk_crossings
+    from braidpy.geometry.take_off import disk_crossings
 
     # a moves from 1 to 5 over b and c; the disk turns, leaving a at 6, b at
     # 3 and c at 5; then c moves on to 7, over a.
@@ -427,7 +457,7 @@ def test_the_ring_keeps_the_mobidai_word(positions, moves):
     different strands are made side by side on the ring, and two of them in
     one row may be read in either order.
     """
-    from braidpy.take_off import disk_crossings, ring_trajectories
+    from braidpy.geometry.take_off import disk_crossings, ring_trajectories
 
     moves = [(a, b, 0) for a, b in moves]
     mobidai = Mobidai(_mobidai_config(moves, positions, n_slots=24))
@@ -442,7 +472,11 @@ def test_the_ring_keeps_the_mobidai_word(positions, moves):
 
 
 def test_crossings_are_timed_and_made_in_rows():
-    from braidpy.take_off import crossing_rows, disk_crossing_steps, disk_crossings
+    from braidpy.geometry.take_off import (
+        crossing_rows,
+        disk_crossing_steps,
+        disk_crossings,
+    )
 
     start = {"a": 1, "b": 2, "c": 4}
     steps = [{"a": 4}, {"a": 1, "b": 1, "c": 1}, {"c": 2}]
@@ -461,7 +495,7 @@ def test_crossings_are_timed_and_made_in_rows():
 
 
 def test_strands_sliding_together_cross_nobody():
-    from braidpy.take_off import disk_crossing_steps
+    from braidpy.geometry.take_off import disk_crossing_steps
 
     # b and c slide on a slot together; a moving alone crosses who it passes.
     _, crossings, _ = disk_crossing_steps(
@@ -477,7 +511,7 @@ def test_strands_sliding_together_cross_nobody():
 
 
 def test_the_annular_word_of_a_disk():
-    from braidpy.take_off import disk_annular_word
+    from braidpy.geometry.take_off import disk_annular_word
 
     # Clockwise over b then c: the mover is first of each pair, and inside.
     assert disk_annular_word({"a": 1, "b": 2, "c": 4}, [{"a": 4}], 8) == (
@@ -503,15 +537,15 @@ def test_the_annular_word_of_a_disk():
 
 
 def test_ring_refuses_crossings_of_strangers():
-    from braidpy.take_off import ring_trajectories
+    from braidpy.geometry.take_off import ring_trajectories
 
     with pytest.raises(ValueError, match="not neighbours"):
         ring_trajectories(["a", "b", "c", "d"], [("a", "c")])
 
 
 def test_kongo_comes_out_round():
-    from braidpy.mobidai_catalog import KONGO_8
-    from braidpy.take_off import mobidai_braid
+    from braidpy.catalogs.mobidai import KONGO_8
+    from braidpy.geometry.take_off import mobidai_braid
 
     d = 0.12
     braid = mobidai_braid(KONGO_8.to_config(), d, n_cycles=4, iterations=150)
@@ -527,7 +561,7 @@ def test_kongo_comes_out_round():
 
 
 def test_kumihimo_braid():
-    from braidpy.take_off import kumihimo_braid
+    from braidpy.geometry.take_off import kumihimo_braid
 
     braid = kumihimo_braid("SR" * 4, 0.12, n_strands=8, iterations=60)
     assert len(braid.points) == 8
@@ -549,7 +583,7 @@ def test_the_tension_step_solves_its_tridiagonal_system(n, hold_top, h):
     itself would solve it, every yarn at once."""
     import numpy as np
 
-    from braidpy.take_off import _tension_solver
+    from braidpy.geometry.take_off import _tension_solver
 
     # L: each inner sample pulled towards its two neighbours, (-1, 2, -1);
     # the last sample, and the first if held, fixed (a row of zeros); the
@@ -574,7 +608,7 @@ def test_yarns_passing_nearly_the_same_point_are_lifted_to_fit():
     it a sample later: the take-off only lifted yarns passing the very same
     point, and drawing in had to blow the braid up a hundredfold to part
     them.  Now the take-off lifts them till they fit undrawn."""
-    from braidpy.take_off.contact import jammed_contraction, least_take_off
+    from braidpy.geometry.take_off.contact import jammed_contraction, least_take_off
 
     times = np.arange(4.0)
     near = 0.01
@@ -588,3 +622,22 @@ def test_yarns_passing_nearly_the_same_point_are_lifted_to_fit():
     center = np.asarray(trajectories.center())
     rel = np.stack([p - center for p in xy.values()])
     assert jammed_contraction(rel, take_off, 1.0) <= 1.0
+
+
+def test_tightening_draws_no_yarn_into_a_kink():
+    """Pulled taut, no yarn's step between two free levels grows past half a
+    diameter, or past its length as laid: a yarn pushed one way above a level
+    and the other below would otherwise kink there, till it jumped across
+    another yarn between two samples, unseen."""
+    from braidpy.geometry.take_off import LONGEST_STEP
+
+    d = 0.15
+    traj = kumihimo_trajectories("SR" * 6, n_strands=8)
+    paths = lay_yarns(traj, yarn_diameter=d, fell_radius=0.0)
+    tight, _ = tighten_yarns(paths, d, iterations=40)
+    laid = np.linalg.norm(np.diff(paths.formed()[:, :, :2], axis=1), axis=-1)
+    taut = np.linalg.norm(np.diff(tight.formed()[:, :, :2], axis=1), axis=-1)
+    # Between free levels only: the oldest end and the fell are held.
+    inner = slice(1, -1)
+    allowed = np.maximum(LONGEST_STEP * d, laid[:, inner])
+    assert np.all(taut[:, inner] <= allowed + 1e-3 * d)

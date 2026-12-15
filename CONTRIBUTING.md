@@ -13,7 +13,7 @@ assistant.
 ## Before opening a pull request
 
 ```sh
-make lint && make typecheck && make test && make duplicates
+make lint && make typecheck && make test && make duplicates && make layers
 ```
 
 `make test` runs the quick tests CI runs on every push. A test that takes
@@ -25,5 +25,5 @@ braidpy in `CHANGELOG.md`'s unreleased section.
 Open an issue before a pull request that changes the API of an existing
 function, adds a dependency, or writes a second version of something braidpy
 already has: it keeps one implementation of everything, and
-[`braidpy.tools`](docs/source/ai_assistants.md) is the front door other
+[`braidpy.apps.tools`](docs/source/ai_assistants.md) is the front door other
 things are built on.

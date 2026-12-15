@@ -1,6 +1,10 @@
 ```{include} ../../README.md
 ```
 
+```{screenshot} front_page
+{doc}`Braid Studio <braid_studio>`: every braid braidpy knows, to look up by what it is and open in 3D.
+```
+
 ## Documentation
 
 - **{doc}`user_manual`** — how to use braidpy: writing, drawing, making and

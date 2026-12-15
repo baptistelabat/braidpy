@@ -8,10 +8,11 @@
 import { attachDiagram } from "./diagram.js";
 import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
-import { $ } from "./page.js";
-import { submit, worker } from "./workers.js";
+import { attachGears } from "./gears.js";
+import { $, helpButton } from "./page.js";
+import { submit } from "./workers.js";
 
-// The core a braid is made round (braidpy.web._settings.CORE).
+// The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
   name: "core",
   label: "Core",
@@ -25,7 +26,7 @@ const CORE = {
   hint: "A core goes down the hole a ring of gears encloses, unless the machine has cores of its own.",
 };
 
-// A disk's core, down its middle (braidpy.web._settings.DISK_CORE).
+// A disk's core, down its middle (braidpy.apps.web._settings.DISK_CORE).
 const DISK_CORE = {
   name: "core",
   label: "Core",
@@ -52,14 +53,71 @@ const FIELDS = {
         ["band", "Round a circle, any two crossing: a band word"],
       ],
     },
+    // How many strands, beside how they lie, before the word that crosses them.
+    { name: "n_strands", label: "Number of strands", kind: "number", min: 2, max: 32 },
     {
       name: "word",
       label: "Braid word",
       kind: "textarea",
       hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
     },
-    { name: "n_strands", label: "How many", kind: "number", min: 2, max: 32 },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+  ],
+  // A braid of braids (braidpy.apps.web.cables): every strand of a braid word a
+  // bundle, laid, twisted or braided inside.
+  cabled: [
+    { name: "n_strands", label: "Number of bundles", kind: "number", min: 2, max: 16 },
+    {
+      name: "word",
+      label: "Braid word of the bundles",
+      kind: "textarea",
+      hint: "The braid the bundles make, as a braid word: 1 -2 is a plait of three bundles.",
+    },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    {
+      name: "sizes",
+      label: "Strands in each bundle",
+      kind: "text",
+      hint: "2 for every bundle, or one number each, as 1 3 1: a strand alone, or a bundle of up to 6.",
+    },
+    {
+      name: "inside",
+      label: "Inside each bundle",
+      kind: "choice",
+      choices: [
+        ["laid", "Side by side"],
+        ["twisted", "Twisted"],
+        ["braided", "Braided"],
+      ],
+    },
+    {
+      name: "half_turns",
+      label: "Half turns each repeat",
+      kind: "number",
+      min: -12,
+      max: 12,
+      hint: "How far a twisted bundle turns each repeat, the other way below 0: a pair's single crossing is a half turn.",
+      when: { inside: ["twisted"] },
+    },
+    {
+      name: "inner",
+      label: "Braid word inside",
+      kind: "text",
+      hint: "A braided bundle's own braid word each repeat, on its own strands; a bundle too small for it is laid.",
+      when: { inside: ["braided"] },
+    },
+    {
+      name: "where",
+      label: "Made",
+      kind: "choice",
+      choices: [
+        ["each", "Through every repeat"],
+        ["start", "All at the start"],
+        ["end", "All at the end"],
+      ],
+      hint: "The same braid wherever the inside is made, slid along its bundles; the yarns show where.",
+      when: { inside: ["twisted", "braided"] },
+    },
   ],
   kumihimo: [
     {
@@ -99,12 +157,6 @@ const FIELDS = {
     },
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 40 },
     DISK_CORE,
-    {
-      kind: "file",
-      label: "Import a braid3d design",
-      accept: ".b3d",
-      hint: "A .b3d file saved by braid3d, read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them.",
-    },
   ],
   sinnet: [
     { name: "name", label: "Sinnet", kind: "entries" },
@@ -125,15 +177,15 @@ const FIELDS = {
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12 },
   ],
   shape: [
-    // The Braid list offers only braids of the grid and shape chosen.
-    { name: "grid", label: "Grid", kind: "choice", from: "grids", narrows: true },
+    // A braid chosen sets its grid and shape; either changed, the braid is
+    // your own (attachExamples).
+    { name: "grid", label: "Grid", kind: "choice", from: "grids" },
     {
       name: "shape",
       label: "Shape",
       kind: "choice",
       from: "shapes",
       by: "grid",
-      narrows: true,
     },
     {
       name: "cells",
@@ -144,15 +196,15 @@ const FIELDS = {
     { name: "order", label: "Order of the moves", kind: "choice", from: "orders" },
     {
       name: "turned",
-      label: "Tracks turned round",
+      label: "Tracks reversed",
       kind: "text",
-      hint: "Each track's moves made the other way round, by number.",
+      hint: "The tracks, by number, whose strands move the other way along them.",
     },
     {
       name: "extra",
-      label: "A strand more in spaces",
+      label: "Strands more or less in spaces",
       kind: "text",
-      hint: "Each space named holds a strand more from the start, twice named two.",
+      hint: "Each space named holds a strand more from the start, twice named two; named with a minus, as -3, a strand less.",
     },
     {
       name: "size",
@@ -187,7 +239,7 @@ const FIELDS = {
       label: "Gears that mesh",
       kind: "textarea",
       custom: true,
-      hint: "Each pair of gears that mesh, as A-B: A-B B-C C-D D-A is four gears in a ring. A gear with its own number of slots is written A:6 wherever it is named. A split gear is written as its parts, each meshing with its own neighbours, joined on their axle: A-B1 B2-C B1+B2 is two plaits side by side, B split in two; a gear may be split in more parts, as H1+H2+H3. Neighbours turn opposite ways, so a ring of an odd number of gears cannot turn. Starts from the machine chosen before.",
+      hint: "Each pair of gears that mesh, as A-B: A-B B-C C-D D-A is four gears in a ring. A gear with its own number of slots is written A:6 wherever it is named. A split gear is written as its parts, each meshing with its own neighbours, joined on their axle: A-B1 B2-C B1+B2 is two plaits side by side, B split in two; a gear may be split in more parts, as H1+H2+H3. Neighbours turn opposite ways, so a ring of an odd number of gears cannot turn. Every gear may be placed, as A@1.5,-2, a gear of n slots √n across its radius: the machine is then kept as placed, each contact where its neighbour lies. Starts from the machine chosen before.",
     },
     { name: "n_slots", label: "Slots per gear", kind: "number", min: 2, max: 24, custom: true },
     {
@@ -224,6 +276,72 @@ const FIELDS = {
     CORE,
     { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24 },
   ],
+  hexagonal: [
+    { name: "name", label: "Hexagonal machine", kind: "entries" },
+    {
+      name: "radius",
+      label: "Gears from the middle",
+      kind: "number",
+      min: 1,
+      max: 4,
+      custom: true,
+      hint: "The gears from the middle one to an edge of the hexagon: 1 is 7 gears, 2 is 19, 3 is 37, 4 is 61. Each gear has six slots, one facing each neighbour, and its circle cuts theirs: where two circles overlap is a notch, shared by both.",
+    },
+    {
+      name: "switches",
+      label: "Switches",
+      kind: "choice",
+      custom: true,
+      choices: [
+        ["no", "None: a notch's bobbin goes with whichever gear turns"],
+        ["yes", "A switch between each two neighbours and on each edge slot: a rotor of two slots"],
+      ],
+      hint: "Without switches, as a lace machine, two neighbours may not turn in one step: they would both reach for the bobbin they share. With switches, as the 3D hexagonal braiding machine of RWTH Aachen and Herzog (7 gears, 30 switches), a rotor of two slots stands between each two neighbours: each notch is then a gear's and a rotor's, neighbours may turn together, and a rotor's half turn takes a bobbin across to the other gear.",
+    },
+    {
+      name: "program",
+      label: "Programme",
+      kind: "textarea",
+      custom: true,
+      hint: "A line a step, or steps with / between: a character a gear, row by row from the top, + turning a slot anticlockwise, - clockwise, . not. With switches, then | and a character a rotor, the same: those between neighbours first, then those on the edge. A gear and a rotor that meet may not turn in one step. Change it to make your own: the one chosen stays as it is.",
+    },
+    {
+      name: "carriers",
+      label: "Bobbins",
+      kind: "text",
+      hint: "Each as gear:slot. A bobbin sits in a notch, where two circles overlap: click one on the machine to put a bobbin in it or take it off. The programme turns the gears; bobbins that meet stop the braiding there.",
+    },
+    { name: "cycles", label: "Passes of the programme", kind: "number", min: 1, max: 24 },
+  ],
+  weave: [
+    { name: "name", label: "Shape", kind: "entries" },
+    {
+      name: "cubes",
+      label: "Cubes",
+      kind: "textarea",
+      custom: true,
+      hint: "Each cube as x y z, whole numbers, the cubes separated by commas: 0 0 0, 1 0 0. Cubes may share a face, not an edge alone. The strands cross at the middle of every edge of the shape's surface, each over one and under one in turn.",
+    },
+    {
+      name: "width_ratio",
+      label: "Width / thickness",
+      kind: "number",
+      min: 1,
+      max: 8,
+      step: 0.5,
+      hint: "How much wider than thick a strand is, lying flat on the surface as a basket's splints do: 1 for a round yarn. Its thickness is the yarn diameter.",
+    },
+    {
+      name: "drawn",
+      label: "Drawn",
+      kind: "choice",
+      choices: [
+        ["snug", "Snug: on the surface, touching where they cross"],
+        ["loose", "Loose: smoothed through the crossings, apart"],
+      ],
+      hint: "Snug, each strand lies on the shape as a yarn drawn taut over it would, straight across each face, round each edge, the strand over riding on the one under. Loose, as first drawn.",
+    },
+  ],
 };
 
 export let catalog = null;
@@ -235,14 +353,49 @@ export function setCatalog(value) {
 // Sources left out of the "Made by" menu for now.
 export const UNLISTED = new Set(["kumihimo"]);
 // Sources whose catalogued braids always show what they are made of.
-const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace"]);
+const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace", "hexagonal"]);
+
+// A catalogued braid's own settings where not its source's (its cycles).
+export function entryDefaults(source, name) {
+  const about = catalog?.[source];
+  if (!about?.entries) return {};
+  const chosen = name ?? about.defaults.name;
+  return about.entries.find((entry) => entry.name === chosen)?.defaults ?? {};
+}
+
+// How to fill a field in, shown at full size between its name and its
+// field while its "?" (helpButton) is pointed at or clicked: always shown,
+// small, it took much room and was hard to read.  In its place, not over
+// the form: over it, it hid the field to fill in.  Each field's once, the
+// form's own written in make.html among them.
+export function attachHelp(root) {
+  for (const hint of root.querySelectorAll(".field > small.hint")) {
+    const label = hint.parentElement;
+    const name = label.querySelector(":scope > span");
+    if (!name || name.querySelector(".help")) continue;
+    name.append(helpButton(hint, "How to fill it in"));
+    // Under the name, before the field it says how to fill in.
+    name.after(hint);
+  }
+}
+
+// A row of numbers with none of them shown is hidden too, taking no room.
+function fitRows(holder) {
+  for (const row of holder.querySelectorAll(".row")) {
+    row.hidden = [...row.children].every((label) => label.hidden);
+  }
+}
 
 export function renderFields(source, values = {}) {
   const about = catalog[source];
-  const defaults = { ...about.defaults, ...values };
+  // As asked, else the braid's own, else the source's.
+  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
-  const numbers = [];
+  // Numbers side by side, a row of those that come one after another, where
+  // they come; and the fields shown only for another's values.
+  let row = null;
+  const shownWhen = [];
   for (const field of FIELDS[source]) {
     const label = document.createElement("label");
     label.className = "field";
@@ -266,18 +419,6 @@ export function renderFields(source, values = {}) {
       input = document.createElement("textarea");
       input.rows = 2;
       input.spellcheck = false;
-    } else if (field.kind === "file") {
-      // Read by braidpy (braidpy.web.from_b3d), which fills the fields with
-      // what it holds and makes it.  Unnamed, it is no part of a link.
-      input = document.createElement("input");
-      input.type = "file";
-      input.accept = field.accept;
-      input.addEventListener("change", async () => {
-        const [file] = input.files;
-        if (!file) return;
-        worker.postMessage({ type: "b3d", text: await file.text() });
-        input.value = "";
-      });
     } else {
       input = document.createElement("input");
       input.type = field.kind;
@@ -294,13 +435,39 @@ export function renderFields(source, values = {}) {
     label.append(input);
     if (field.hint) {
       const hint = document.createElement("small");
+      hint.className = "hint";
       hint.textContent = field.hint;
       label.append(hint);
     }
     if (field.custom) label.dataset.custom = "";
-    if (field.kind === "number") numbers.push(label);
-    else holder.append(label);
+    if (field.when) shownWhen.push([label, field.when]);
+    if (field.kind === "number") {
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "row";
+        holder.append(row);
+      }
+      row.append(label);
+    } else {
+      row = null;
+      holder.append(label);
+    }
   }
+  // A field shown only while others have the values it is for, as a twisted
+  // bundle's half turns: hidden, it means nothing to the braid.
+  const showWhen = () => {
+    for (const [label, when] of shownWhen) {
+      label.hidden = !Object.entries(when).every(([name, values]) =>
+        values.includes(holder.querySelector(`[name=${name}]`)?.value),
+      );
+    }
+    fitRows(holder);
+  };
+  for (const name of new Set(shownWhen.flatMap(([, when]) => Object.keys(when)))) {
+    holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
+  }
+  showWhen();
+  attachHelp(document);
   // Choices offered by another's value follow it as it changes.
   for (const field of FIELDS[source].filter((f) => f.by)) {
     const by = holder.querySelector(`[name=${field.by}]`);
@@ -313,12 +480,6 @@ export function renderFields(source, values = {}) {
       if ([...input.options].some((o) => o.value === kept)) input.value = kept;
       input.dispatchEvent(new Event("change"));
     });
-  }
-  if (numbers.length) {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.append(...numbers);
-    holder.append(row);
   }
   // "Your own moves…" shows what a catalogued braid is made of, ready to
   // change: it starts from the braid chosen before.  A kumihimo disk's
@@ -340,6 +501,7 @@ export function renderFields(source, values = {}) {
     };
     const showCustom = (shown) => {
       for (const label of holder.querySelectorAll("[data-custom]")) label.hidden = !shown;
+      fitRows(holder);
     };
     entries.addEventListener("change", () => {
       const custom = entries.value === "custom";
@@ -357,6 +519,11 @@ export function renderFields(source, values = {}) {
         previous = entries.value;
         if (always) fill(entries.value);
       }
+      // Each catalogued braid with its own settings, its cycles.
+      for (const [key, value] of Object.entries(entryDefaults(source, entries.value))) {
+        const input = holder.querySelector(`[name=${key}]`);
+        if (input) input.value = value;
+      }
     });
     showCustom(entries.value === "custom" || always);
     if (always && entries.value !== "custom") fill(entries.value);
@@ -371,7 +538,8 @@ export function renderFields(source, values = {}) {
   if (source === "mobidai" || source === "sinnet") attachEditor(source, holder);
   if (source === "shape") attachShape(holder);
   if (source === "word") attachDiagram(holder);
-  if (source === "machine" || source === "lace") attachMachine(holder);
+  if (source === "machine") attachGears(holder);
+  if (source === "machine" || source === "lace" || source === "hexagonal") attachMachine(holder);
   if (about.examples) attachExamples(source, about.examples, holder);
 }
 
@@ -385,24 +553,13 @@ function attachExamples(source, examples, holder) {
   title.textContent = "Braid";
   const list = document.createElement("select");
   list.id = "field-example";
-  // Only the braids whose fields that narrow the list are as chosen.
-  const narrowing = FIELDS[source].filter((f) => f.narrows).map((f) => f.name);
-  const offer = () => {
-    const value = (name) => holder.querySelector(`[name=${name}]`)?.value ?? "";
-    list.replaceChildren(
-      ...examples
-        .map((example, k) => [example, k])
-        .filter(([example]) => narrowing.every((name) => String(example[name] ?? "") === value(name)))
-        .map(([example, k]) => new Option(example.title, String(k))),
-      new Option("Your own…", "custom"),
-    );
-  };
-  offer();
+  list.replaceChildren(
+    ...examples.map((example, k) => new Option(example.title, String(k))),
+    new Option("Your own…", "custom"),
+  );
   label.append(title, list);
-  // After what is chosen first, as a sinnet's grid and shape; else first.
-  const after = holder.querySelector("[name=shape]")?.closest("label");
-  if (after) after.after(label);
-  else holder.prepend(label);
+  // First: the braid chosen sets the fields below it.
+  holder.prepend(label);
   const shown = () => {
     const value = (name) => holder.querySelector(`[name=${name}]`)?.value ?? "";
     const same = (example) =>
@@ -412,14 +569,8 @@ function attachExamples(source, examples, holder) {
           String(wanted).replace(/\s+/g, " ").trim() === value(key).replace(/\s+/g, " ").trim(),
       ) && (example.layout ?? "row") === (value("layout") || "row");
     const k = examples.findIndex(same);
-    list.value = k < 0 || ![...list.options].some((o) => o.value === String(k)) ? "custom" : String(k);
+    list.value = k < 0 ? "custom" : String(k);
   };
-  for (const name of narrowing) {
-    holder.querySelector(`[name=${name}]`).addEventListener("change", () => {
-      offer();
-      shown();
-    });
-  }
   list.addEventListener("change", () => {
     if (list.value === "custom") return;
     renderFields(source, examples[Number(list.value)]);

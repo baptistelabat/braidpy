@@ -20,10 +20,12 @@
 //   info.js      the card: what is known of the braid
 //   controls.js  the view's controls, sharing and saving
 //   page.js      what they all share
-//   i18n.js      the page in the site's language, first
+//   i18n.js      the page in the site's language
+//   elsewhere.js another build of the studio, by a number after "#", first
 //
 // Each sets itself up as it loads, in this order.
 
+import "./elsewhere.js";
 import "./i18n.js";
 import "./fields.js";
 import "./diagram.js";

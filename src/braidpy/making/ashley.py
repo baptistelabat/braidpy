@@ -4,7 +4,7 @@
 
 """A braid as a sinnet on Ashley's stand, found by searching.
 
-On Ashley's stand (:mod:`braidpy.ashley_solid_sinnet`) the strands lie in
+On Ashley's stand (:mod:`braidpy.making.ashley_solid_sinnet`) the strands lie in
 spaces round the rim, and a move carries a strand from one space to
 another, over every strand it passes.  A move is not a swap of neighbours,
 so a braid cannot be turned into moves crossing by crossing as for a disk
@@ -54,8 +54,8 @@ from typing import Optional
 
 import numpy as np
 
-from braidpy.ashley_solid_sinnet import AshleySolidSinnet
 from braidpy.braid import Braid
+from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
 __all__ = [
     "CELL_PARTS",
@@ -213,7 +213,7 @@ def ashley_moves(braid: Braid) -> AshleySolidSinnet:
 
 
 def sinnet_spec(sinnet: AshleySolidSinnet, cycles: int = 4):
-    """A sinnet as Braid Studio makes your own (:func:`braidpy.web.build`).
+    """A sinnet as Braid Studio makes your own (:func:`braidpy.apps.web.build`).
 
     Args:
         sinnet: The sinnet.

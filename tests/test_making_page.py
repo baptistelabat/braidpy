@@ -3,15 +3,15 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """What Braid Studio shows of the braid made other ways:
-braidpy.making.for_page and sinnet_for_page."""
+braidpy.apps.web.making.for_page and sinnet_for_page."""
 
 import pytest
 
 from braidpy import Braid
+from braidpy.apps.web import build
+from braidpy.apps.web.making import for_page, sinnet_for_page
 from braidpy.braid_pattern import alike
-from braidpy.making import for_page, sinnet_for_page
 from braidpy.making.disk import DiskMoves, disk_braid
-from braidpy.web import build
 
 
 def _info(spec):
@@ -120,8 +120,8 @@ def test_a_link_asks_for_no_more_passes_than_its_source_takes():
     rather than asking fourteen and being refused when it is followed.  The
     disk and the lace machine take fourteen, so those are left alone.
     """
-    from braidpy.braid_catalog import RECTANGULAR_14
-    from braidpy.web._settings import Sinnet
+    from braidpy.apps.web._settings import Sinnet
+    from braidpy.catalogs.braids import RECTANGULAR_14
 
     spec = {"source": "word", "word": RECTANGULAR_14, "n_strands": 14, "repeat": 14}
     info = _info(spec)
@@ -142,10 +142,10 @@ def test_a_tube_is_shown_made_as_a_tube():
     core; made as the link says, its braid round the core is the
     machine's, exactly."""
     from braidpy.annulus_braid import cored_word
-    from braidpy.horn_gear.word import ring_word
-    from braidpy.machine_catalog import CATALOG
+    from braidpy.catalogs.machines import CATALOG
+    from braidpy.making.horn_gear.word import ring_word
     from braidpy.making.lace import card_program, gear_number, read_card
-    from braidpy.ring_program import RingProgram
+    from braidpy.making.ring_program import RingProgram
 
     info = _info({"source": "machine", "name": "tubular_16", "cycles": 1})
     lace = for_page(info)["lace"]
@@ -170,3 +170,67 @@ def test_a_tube_is_shown_made_as_a_tube():
 )
 def test_a_braid_not_made_round_a_core_is_shown_as_before(spec):
     assert not for_page(_info(spec))["lace"]["tube"]
+
+
+def test_a_cable_laid_double_is_made_as_its_outer_braid_on_doubled_bobbins():
+    """ABOK #2972, the plait laid double: on a disk, as the plait itself,
+    each of its three bobbins wound with two yarns; the moves make the
+    plait."""
+    shown = for_page(_info({"source": "cabled", "repeat": 6, "inside": "laid"}))
+    bundled = shown["bundled"]
+    assert bundled["yarns"] == [2, 2, 2]
+    moves = DiskMoves(
+        bundled["spec"]["n_slots"],
+        tuple(int(s) for s in bundled["spec"]["slots"].split()),
+        tuple(
+            tuple(int(p) for p in m.split(">")) for m in bundled["moves"].split(", ")
+        ),
+    )
+    assert alike(disk_braid(moves), Braid((1, -2), 3))
+    assert len(bundled["moves"].split(", ")) < len(shown["disk"]["moves"].split(", "))
+
+
+def test_a_braid_whose_bundles_twist_is_not_made_on_doubled_bobbins():
+    shown = for_page(_info({"source": "cabled", "repeat": 6, "inside": "twisted"}))
+    assert "bundled" not in shown
+    assert "bundled" not in for_page(_info(PLAIT))
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        PLAIT,
+        {"source": "word", "word": "1 -2 4 -5", "n_strands": 6, "repeat": 3},
+    ],
+)
+def test_braid_studio_makes_the_hexagonal_programme_it_shows(spec):
+    """The hexagonal machine shown, its bobbins routed across the grid, is
+    one the page makes, from its own address: the braid comes off it, its
+    strands in another row, its unit repeated (braidpy.conjugacy)."""
+    from braidpy.conjugacy import same_pattern as proven
+
+    shown = for_page(_info(spec))["hexagonal"]
+    assert shown["gears"] == 7 and len(shown["threading"].split()) == spec["n_strands"]
+    assert len(shown["program"].splitlines()) == shown["steps"]
+    hexagonal = shown["spec"]
+    assert hexagonal["name"] == "custom" and hexagonal["switches"] == "yes"
+    made = build({**hexagonal, "iterations": 0}, tighten=False)
+    assert made["title"].startswith("Your own programme, 7 gears")
+    word = tuple(int(g) for g in made["info"]["word"].split())
+    unit = tuple(int(g) for g in spec["word"].split())
+    n = spec["n_strands"]
+    # Read over the steps that bring every rotor back square: two passes.
+    assert proven(Braid(word, n), Braid(unit * 2, n))
+
+
+def test_the_page_functions_moved_from_making_still_answer_there():
+    """Moved to braidpy.apps.web.making, Braid Studio's own: the old names answer
+    for a release, warning."""
+    import braidpy.apps.web.making
+    import braidpy.making
+
+    for name in ("for_page", "sinnet_for_page", "TUBE_CORE"):
+        with pytest.warns(DeprecationWarning, match=f"braidpy.apps.web.making.{name}"):
+            assert getattr(braidpy.making, name) is getattr(
+                braidpy.apps.web.making, name
+            )

@@ -17,7 +17,7 @@ braids, and comparing.
 
 A braid word, a kumihimo disk and a lace machine all make a braid by
 moving strands round a ring of places, two neighbours at a time. A
-{class}`~braidpy.ring_program.RingProgram` says so once, for all of them:
+{class}`~braidpy.making.ring_program.RingProgram` says so once, for all of them:
 
 - the places round the ring, and which strand starts where — a place may be
   empty;
@@ -44,7 +44,7 @@ A swap with an empty place crosses nothing, and its sign changes nothing.
 
 ```python
 from braidpy import Braid
-from braidpy.ring_program import from_braid
+from braidpy.making.ring_program import from_braid
 
 plait = Braid((1, -2) * 3, 3)
 program = from_braid(plait, n_places=6)  # three strands, three empty places
@@ -53,9 +53,9 @@ program.disk()  # the same, as a disk's moves
 ```
 
 A braid word becomes a ring program crossing by crossing
-({func}`~braidpy.ring_program.from_braid`), the crossings packed into rows
+({func}`~braidpy.making.ring_program.from_braid`), the crossings packed into rows
 where they commute. It is read back as a disk braid is
-({func}`~braidpy.take_off.disk_annular_word`): a swap is the lifted strand
+({func}`~braidpy.geometry.take_off.disk_annular_word`): a swap is the lifted strand
 moved over its neighbour, then the neighbour into the place it left.
 
 The ring has a seam, between its last place and its first. Strands carried
@@ -68,10 +68,14 @@ are for later.
 
 ## The Jacquard lace machine
 
-braidpy's lace machine ({func}`~braidpy.horn_gear.jacquard.jacquard_lace_ring`)
+braidpy's lace machine ({func}`~braidpy.making.horn_gear.jacquard.jacquard_lace_ring`)
 is a ring of 2-slot gears. A bobbin sits in a **notch**, cut where two
 neighbouring gears overlap, and a gear's half turn swaps the bobbins of its
 two notches: the notches are the ring's places, a half turn a swap.
+
+```{screenshot} lace_plait
+The plait on the lace machine: its card, punched, turns the gears.
+```
 
 ```python
 from braidpy.making.lace import lace_braid, lace_card
@@ -176,11 +180,11 @@ the ring. A pass need not bring a strand home, only every threaded notch
 filled again, each perhaps by another strand: the card runs round and
 round. The same starts and seeded search are tried as for a word. Checked
 round the core, as the card's own program counts round
-({meth}`~braidpy.ring_program.RingProgram.ring_word`), a ring word comes
+({meth}`~braidpy.making.ring_program.RingProgram.ring_word`), a ring word comes
 back exactly, pass after pass.
 
 What a tube is made of is short: a tubular machine comes round long before
-its carriers are home. {func}`~braidpy.horn_gear.word.ring_unit` finds the
+its carriers are home. {func}`~braidpy.making.horn_gear.word.ring_unit` finds the
 fewest steps after which the carriers stand, step after step, where
 carriers stood, and reads them as a ring word round the core: 2 steps of
 the 16-carrier machine's 16, whose 16 crossings repeated 8 times make its
@@ -198,16 +202,98 @@ yarn:
 The lace machine with every gear turning, read so, is found again: 8
 gears, its pass a step a line.
 
+## Hexagonal braiding machines
+
+A **hexagonal machine** ({mod}`braidpy.making.horn_gear.hexagonal`) is a lace
+machine spread over a grid: horn gears of six slots on a hexagon of cells,
+each slot facing a neighbour, their circles cutting each other's as the lace
+machine's do, and a bobbin's place the **notch** two circles cut. A bobbin
+in a notch goes with whichever of its two gears turns, so two gears sharing
+a notch may not turn in one step. A programme drives the gears one by one, a
+line a step: each turns a slot anticlockwise (`+`), clockwise (`-`) or not
+(`.`). The bobbins move across the whole grid, not round a ring, so the
+braid they make is solid, braided through its thickness; its word is read as
+any machine's is ({func}`~braidpy.making.horn_gear.word.flat_word`), but seen from
+15° off the grid's rows (`VIEW_ANGLE`): along them, notches lie level, one
+behind the other, and two bobbins passing level would be read as crossing
+or not by a hair.
+
+![Hexagonal machines from above: 7 gears without switches, a bobbin in every notch; 7 gears with a two-slot rotor at each of their 30 switches](hexagonal_machines.svg)
+
+It comes in two kinds, as RWTH Aachen's Institut für Textiltechnik built it:
+
+- **Without switches**, as its first, with the University of British
+  Columbia, each notch is two neighbours': no two neighbours turn together.
+  The gears fall in three classes no two neighbours share, and the example
+  turns each class in turn, a bobbin in every notch.
+- **With switches**, as its second, with Herzog (seven gears and thirty
+  switches; Schreiber, Gries and others, 2012), a **rotor** stands at each
+  switch: a horn gear of two slots between each two neighbours, and one on
+  each slot of the edge. Each notch is then a gear's and a rotor's, so
+  neighbouring gears turn together, and a half turn of a rotor takes the
+  bobbin in its notch with one gear to its notch with the other, or the
+  bobbins in both across, as a lace machine's gears do. A line of the
+  programme goes on after `|`, a sign a rotor, those between neighbours
+  first ({func}`~braidpy.making.hexagonal.rotors`). The example turns every
+  gear, then the rotors of one direction of the grid, then every gear again
+  and the next direction's rotors
+  ({func}`~braidpy.making.hexagonal.rotor_program`). It was found by
+  simulating such programmes: threaded as it is, each bobbin crosses five
+  gears or more and none meet in thousands of steps, on 7, 19 and 37 gears;
+  a bobbin in any other notch of a rotor between neighbours goes round its
+  own gear for ever.
+
+Both are a {class}`~braidpy.making.horn_gear.jacquard.ProgrammedMachine`, as the
+lace machine now is: a step is the gears and rotors turning, each a slot
+either way. `HexagonalMachine(radius, program, switches)` makes one, and
+`catalogs.machines.HEXAGONAL` lists the examples, seven gears each:
+`examples/demo_hexagonal.py` runs the same programmes on 19 and 37 gears. They
+show the machines working, not braids worth their size.
+
+The other way, from a braid to a programme, the bobbins are **routed**
+across the grid, on a machine with switches
+({func}`~braidpy.making.hexagonal.routed_program`, and
+`horn_gear.hexagonal_routed(braid)` the machine). The strands go along a line
+of gears, each the next one's neighbour, row by row
+({func}`~braidpy.making.hexagonal.snake_cells`), a bobbin on each, as a braid
+word has them in a row. A gear holding one bobbin turns it round its own
+circle past no other, crossing nothing; a rotor's half turn takes the
+bobbins in its two notches across each other, a crossing, its sign the way
+the rotor turns. So a crossing `σᵢ^±1` is the gears of places `i` and
+`i + 1` turned until their bobbins face each other across the rotor between
+them, then that rotor turned; crossings of no place in common are made at
+once, as {func}`~braidpy.making.ring_program.from_braid` packs them. Any braid goes
+on a grid with a gear a strand: the rectangular braids, two tracks of seven
+and of ten, on 19 and 37 gears, in 31 and 39 steps. Read back off the
+machine, the braid is the word's, its strands in another row
+(`tests/test_horn_gear_hexagonal.py`). Braid Studio routes every braid it
+makes so, under **Make it as…**, to make on the machine, copy or download.
+A bobbin to a gear is not how such machines are filled; packing more
+bobbins on is for later.
+
+Braid Studio makes them
+under *Hexagonal braiding machine*, drawn from above, rotors and all, to
+thread by hand and turned by the handle as any machine; **Your own
+programme…** takes the gears from the middle to an edge (1 to 4: 7 to 61
+gears), whether it has switches, and a programme, its lines on their own or
+with `/` between.
+
 ## A kumihimo disk
 
-On a kumihimo disk (a mobidai, {mod}`braidpy.mobidai`) a move takes one
+On a kumihimo disk (a mobidai, {mod}`braidpy.making.mobidai`) a move takes one
 strand from a slot to another, the short way round, lifted over every
 strand it passes. Each crossing becomes three moves, the strands kept two
 slots apart — strand `k` from slot `2k + 3` — so every strand has an empty
 slot either side of it: the strand lifted goes over its neighbour into the
 empty slot beyond it, which is the crossing; the neighbour moves into the
 place it left, and the lifted strand settles into the neighbour's old place,
-neither crossing anything. A 32-slot disk takes up to 15 strands.
+neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
+Studio offers the smallest of 32 and 64 slots that holds the braid, the
+same disk with each slot's mark halved.
+
+```{screenshot} kongo_disk
+Kongo gumi on a disk of eight slots: its moves, and the braid.
+```
 
 The two strands need not be neighbours: lifted over every strand between,
 strands `t` and `s` cross in three moves however far apart, a band letter
@@ -219,18 +305,31 @@ its strands carried across the disk, is far quicker so — Kongo gumi, 243
 moves a crossing at a time, is 129 — and a machine's braid of neighbours
 crossing is made as before.
 
+Only the first of the three moves crosses: the other two keep the strands
+two slots apart. Left where the moves leave them instead, a crossing of
+neighbours is one move and a band letter two moves, as long as the slot beyond
+the strand passed is empty; where it is not, strands are slid along to make
+room, crossing nothing, and at the end all are slid back where they started,
+so that the moves can be made again. The fewer moves of the two ways are
+given, for one repeat of the braid's unit, which the disk makes again as
+many times as asked: Kongo gumi is 83 moves a repeat so, the plait above 18
+for its 12 crossings.
+The more empty slots, the less sliding: random words of 8 strands on 32
+slots take some 1.8 moves a crossing, of 28 strands on 64 slots, about one
+empty slot beside each strand, some 2.2.
+
 ```python
 from braidpy.making.disk import disk_braid, disk_moves
 
 moves = disk_moves(plait)
-moves.text()  # "5>2, 3>5, 2>3, 5>8, 7>5, 8>7, …"
+moves.text()  # "17>5, 6>28, 27>4, 5>29, 28>3, 4>30, …"
 disk_braid(moves) == plait  # True: read as braidpy reads any mobidai
 moves.spec()  # the disk braid as Braid Studio makes it
 ```
 
 ## Ashley's stand
 
-On Ashley's stand ({mod}`braidpy.ashley_solid_sinnet`) the strands lie in
+On Ashley's stand ({mod}`braidpy.making.ashley_solid_sinnet`) the strands lie in
 spaces round the rim, and a move carries a strand from one space to another,
 over every strand it passes: not a swap of neighbours. From an odd space
 it goes to the right, from an even one to the left, unless the book says
@@ -242,6 +341,10 @@ searches for a sinnet that makes the braid
 among the spaces, and a cycle of moves in which every space gives a strand
 and receives one, as the book's sinnets do. Fewer spaces are tried first;
 a sinnet is found when its braid has the topology wanted.
+
+```{screenshot} ashley_sinnet
+Ashley's eight-strand round sinnet, #3042, on his stand.
+```
 
 ```python
 from braidpy.making.ashley import ashley_sinnet, sinnet_spec
@@ -282,6 +385,10 @@ The book draws a solid sinnet as its cross-section, crossed by straight
 lines, each turning at the outline in a bight into the next. The bights are
 the stand's spaces and the lines its moves
 ({func}`~braidpy.making.ashley.sinnet_from_shape`):
+
+```{screenshot} sinnet_from_shape
+A sinnet from its shape: ten strands in a triangle, Ashley's #3045.
+```
 
 - **The lines** run parallel to the shape's sides, the first half a spacing
   in from a side, the next a spacing on, as many as fit.
@@ -400,13 +507,13 @@ moves are ordered. A pentagon drawn as #3079 is, on no grid, is not found
 yet.
 
 The book's sinnets that a shape draws say so in the catalogue
-({data}`~braidpy.solid_sinnets_catalog.DRAWN`): its grid, shape and size,
+({data}`~braidpy.catalogs.solid_sinnets.DRAWN`): its grid, shape and size,
 and whether the sinnet so made is the book's braid or only draws its lines,
 its moves made in another order (#3070, #3073 to #3075).
 
 ```python
 from braidpy.making.ashley import move_groups, shapes_from_moves
-from braidpy.solid_sinnets_catalog import abok_3047, abok_3073
+from braidpy.catalogs.solid_sinnets import abok_3047, abok_3073
 
 move_groups(abok_3047.moves).family  # three directions, a third of the moves each
 shapes_from_moves(abok_3047.moves)[0].name  # 'triangle, 4 by 2 on the triangle grid'
@@ -422,5 +529,5 @@ makes it on your own lace machine
 ({meth}`~braidpy.making.lace.LaceCard.spec`) and to copy or download; and,
 when asked, a sinnet on Ashley's stand, searched for in the
 browser for a few seconds, a link that makes it — or the nearest, if no
-sinnet makes the braid ({func}`~braidpy.making.for_page`,
-{func}`~braidpy.making.sinnet_for_page`).
+sinnet makes the braid ({func}`~braidpy.apps.web.making.for_page`,
+{func}`~braidpy.apps.web.making.sinnet_for_page`).

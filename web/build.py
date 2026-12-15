@@ -9,7 +9,7 @@ for Pyodide to install in the browser.  Pyodide itself is loaded from
 its CDN, or from wherever ``?pyodide=`` says.  With them, what braidpy
 would otherwise say in every browser, said here once: what the page can
 make, so that its form is filled before Python has started, and the
-catalog of braids by topology (:mod:`braidpy.topology_catalog`), some ten
+catalog of braids by topology (:mod:`braidpy.apps.topology_catalog`), some ten
 seconds here, minutes there.
 
 Run from the repository root, after ``npm install`` in ``web/``::
@@ -38,7 +38,7 @@ except ModuleNotFoundError:  # Python 3.10: tomllib's forerunner
     import tomli as tomllib
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
@@ -57,6 +57,16 @@ SETTLING = [
     "frames.js",
 ]
 SETTLED_CACHE = Path(os.environ.get("BRAID_STUDIO_SETTLED", WEB / ".settled"))
+# What braidpy says once for the site — its catalogs (_data) and the braids
+# made with it, before settling (_premade) — kept between builds by what
+# says it: braidpy's code and this script.  Minutes of making, done again
+# only when either changes; a change to the page alone makes nothing again.
+MADE_CACHE = Path(os.environ.get("BRAID_STUDIO_MADE", WEB / ".made"))
+# What says it, from the repository's root: every file under these.
+MAKING = ["src/braidpy", "pyproject.toml", "web/build.py"]
+# Hex digits of a fingerprint naming a version of the page's files, or of a
+# wheel: enough that two versions never share one.
+FINGERPRINT = 10
 # How hard the braids made with the site are gzipped (_compressed): the most,
 # as it costs only the build; a browser unpacks any level as fast.
 GZIP_LEVEL = 9
@@ -64,6 +74,8 @@ PAGE = [
     # The front page: the braids to look up, each to open in the studio.
     "index.html",
     "home.js",
+    # Another build of the studio, by a number after the "#".
+    "elsewhere.js",
     # The studio.
     "make.html",
     "style.css",
@@ -73,6 +85,8 @@ PAGE = [
     "fields.js",
     "diagram.js",
     "machine.js",
+    "gears.js",
+    "gearmodel.js",
     "editor.js",
     "spec.js",
     "workers.js",
@@ -81,6 +95,7 @@ PAGE = [
     "frames.js",
     "insets.js",
     "info.js",
+    "section.js",
     "colours.js",
     "controls.js",
     "i18n.js",
@@ -101,6 +116,19 @@ PROFILE = WEB / "profile.toml"
 # by the page's menu.
 LOCALES = WEB / "locales"
 THREE = WEB / "node_modules" / "three"
+
+
+def _fingerprinted(wheel: Path) -> str:
+    """A wheel moved into a folder named by its fingerprint, and its path
+    from the wheels' folder.  A wheel keeps its name from one build to the
+    next — braidpy's version — and a browser holding it would install the
+    old one with a new page, whose catalogue then names braids the old
+    braidpy does not know; under a new folder it is a new file.  Its name
+    is kept as it is, which Pyodide reads it by."""
+    fingerprint = hashlib.sha256(wheel.read_bytes()).hexdigest()[:FINGERPRINT]
+    (wheel.parent / fingerprint).mkdir()
+    wheel.rename(wheel.parent / fingerprint / wheel.name)
+    return f"{fingerprint}/{wheel.name}"
 
 
 def _wheel(source: str | Path, out: Path) -> Path:
@@ -207,7 +235,7 @@ def _copy_page(site: Path, about: dict[str, Any]) -> None:
     digest = hashlib.sha256()
     for name, text in texts.items():
         digest.update(name.encode() + b"\0" + text.encode())
-    version = digest.hexdigest()[:10]
+    version = digest.hexdigest()[:FINGERPRINT]
 
     def stamp(named: re.Match) -> str:
         here, name = named.groups()
@@ -247,9 +275,9 @@ def _braidpy(script: str, packages: Sequence[str] = ()) -> subprocess.CompletedP
 
 def _premade(site: Path, packages: Sequence[str] = ()) -> None:
     """Every braid the page offers as it comes, made once here
-    (``braidpy.web.premade``): a visitor choosing one sees it at once,
+    (``braidpy.apps.web.premade``): a visitor choosing one sees it at once,
     without waiting for Python — the biggest sinnets took minutes."""
-    script = f"from braidpy import web; web.premade({str(site / 'made')!r})"
+    script = f"from braidpy.apps import web; web.premade({str(site / 'made')!r})"
     _braidpy(script, packages)
 
 
@@ -330,8 +358,8 @@ def _data(site: Path, packages: Sequence[str] = ()) -> None:
     page lists (``braids.json``).  Made by braidpy with all it
     needs, in the project's own environment."""
     script = (
-        "import json, sys; from braidpy import web; "
-        "from braidpy.topology_catalog import export; "
+        "import json, sys; from braidpy.apps import web; "
+        "from braidpy.apps.topology_catalog import export; "
         "topologies = export(); "
         "json.dump({'catalog': web.catalog(), 'topologies': topologies, "
         "'braids': web.braids(topologies)}, sys.stdout)"
@@ -347,7 +375,84 @@ def _as_json(site: Path, data: dict) -> None:
     (site / "catalogue.json").write_text(json.dumps(data["catalog"]))
 
 
-def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
+def fingerprint(tops: Sequence[Path]) -> str:
+    """A hash of files and folders, whole: each file's path and bytes, in
+    order, Python's caches left out.  Two trees share it only when every
+    file of them is the same.
+
+    Args:
+        tops: The files and folders.
+
+    Returns:
+        The hash, in hexadecimal.
+    """
+    key = hashlib.sha256()
+    for top in tops:
+        files = sorted(top.rglob("*")) if top.is_dir() else [top]
+        for path in files:
+            if path.is_file() and "__pycache__" not in path.parts:
+                key.update(str(path.relative_to(top.parent)).encode())
+                key.update(path.read_bytes())
+    return key.hexdigest()
+
+
+def _making_key(packages: Sequence[str]) -> str:
+    """A hash of everything that says the site's catalogs and the braids
+    made with it: braidpy's code, this script, and the site's own packages
+    (their folders, whole)."""
+    return fingerprint([*(ROOT / name for name in MAKING), *map(Path, packages)])
+
+
+def _made_kept(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) -> bool:
+    """The catalogs, and the braids made with the site if ``premade``, as
+    kept under ``key`` by an earlier build, copied into ``site``: True if
+    they were there to copy."""
+    kept = cache / key
+    wanted = ["data", "made"] if premade else ["data"]
+    if not all((kept / part).is_dir() for part in wanted):
+        return False
+    for path in (kept / "data").iterdir():
+        shutil.copyfile(path, site / path.name)
+    if premade:
+        made = site / "made"
+        made.mkdir()
+        for packed in (kept / "made").iterdir():
+            (made / packed.name.removesuffix(".gz")).write_bytes(
+                gzip.decompress(packed.read_bytes())
+            )
+    print(
+        f"Catalogs{' and braids made' if premade else ''} kept from before ({key[:FINGERPRINT]})"
+    )
+    return True
+
+
+def _keep_made(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) -> None:
+    """The catalogs, and the braids made with the site if ``premade``, kept
+    under ``key`` for the next build; what was kept under any other key
+    goes."""
+    kept = cache / key
+    if kept.exists():
+        shutil.rmtree(kept)
+    (kept / "data").mkdir(parents=True)
+    for name in ("catalog", "topologies", "braids", "catalogue"):
+        shutil.copyfile(site / f"{name}.json", kept / "data" / f"{name}.json")
+    if premade:
+        (kept / "made").mkdir()
+        for path in (site / "made").iterdir():
+            (kept / "made" / f"{path.name}.gz").write_bytes(
+                gzip.compress(path.read_bytes(), GZIP_LEVEL, mtime=0)
+            )
+    for other in cache.iterdir():
+        if other.is_dir() and other != kept:
+            shutil.rmtree(other)
+
+
+def build(
+    site: Path,
+    premade: bool = True,
+    about: Path = PROFILE,
+    documentation: Optional[str] = None,
+) -> None:
     if not (THREE / "build" / "three.module.js").exists():
         raise SystemExit("three.js is missing: run `npm install` in web/ first.")
     if site.exists():
@@ -355,15 +460,28 @@ def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
     site.mkdir(parents=True)
 
     described = profile(about)
+    if documentation is not None:
+        # Where this build is published: a pull request's studio, a level
+        # deeper than the others, links to the documentation of develop.
+        described["documentation"] = documentation
     _copy_page(site, described)
     if not described["indexed"]:
         # Search engines read it only at a host's root: a site served there.
         (site / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
-    _data(site, described["packages"])
+    key = _making_key(described["packages"])
+    if not _made_kept(site, key, premade):
+        _data(site, described["packages"])
+        if premade:
+            _premade(site, described["packages"])
+        _keep_made(site, key, premade)
     if premade:
-        _premade(site, described["packages"])
         _settled(site)
         _compressed(site)
+    else:
+        # None made: an empty index, which the page asks for all the same,
+        # rather than a missing one, which a browser reports as an error.
+        (site / "made").mkdir()
+        (site / "made" / "index.json").write_text("[]")
     vendor = site / "vendor" / "three"
     (vendor / "addons" / "controls").mkdir(parents=True)
     shutil.copy2(THREE / "build" / "three.module.js", vendor / "three.module.js")
@@ -380,14 +498,14 @@ def build(site: Path, premade: bool = True, about: Path = PROFILE) -> None:
     wheels.mkdir()
     braidpy = _wheel(ROOT, wheels)
     # The site's own packages, installed after braidpy, whose catalogs
-    # they add to (braidpy.catalog.extended).
+    # they add to (braidpy.catalogs.entry.extended).
     own = [_wheel(package, wheels) for package in described["packages"]]
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     (wheels / "manifest.json").write_text(
         json.dumps(
             {
                 "version": version,
-                "wheels": [braidpy.name, *(w.name for w in own)],
+                "wheels": [_fingerprinted(w) for w in (braidpy, *own)],
             },
             indent=2,
         )
@@ -418,8 +536,17 @@ def main() -> None:
         default=PROFILE,
         help="What the site calls itself, whom it credits and where it links.",
     )
+    parser.add_argument(
+        "--documentation",
+        help="Where the front page links to the documentation, if not where the profile says.",
+    )
     args = parser.parse_args()
-    build(args.out, premade=not args.no_premade, about=args.profile)
+    build(
+        args.out,
+        premade=not args.no_premade,
+        about=args.profile,
+        documentation=args.documentation,
+    )
 
 
 if __name__ == "__main__":

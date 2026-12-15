@@ -1,38 +1,124 @@
 name: Braid Studio
-run-name: Braid Studio — build, test${{ github.event_name == 'push' && ' and publish' || '' }}
+run-name: Braid Studio — ${{ github.event.action == 'closed' && format('taking down pull request {0}''s', github.event.number) || github.event_name == 'schedule' && 'develop rebuilt from scratch' || startsWith(github.ref, 'refs/tags/') && format('release {0}', github.ref_name) || inputs.release && format('release {0}', inputs.release) || github.event_name == 'pull_request' && format('pull request {0}', github.event.number) || github.ref_name }}
 
-# The web page: braidpy run in the browser by Pyodide, drawn with three.js.
-# Built and tried in a real browser on every change to it or to braidpy;
-# published beside the documentation, under studio/, from develop — and as
-# a beta, under studio-beta/, from any other branch run by hand (Actions,
-# Braid Studio, Run workflow, choosing the branch): one beta at a time, the
-# last run.
+# The web page: braidpy run in the browser by Pyodide, drawn with three.js,
+# built in full — every braid the page offers made, settled and pictured —
+# and published on gh-pages beside the documentation:
+#
+# | where             | what                    | built                         |
+# |-------------------|-------------------------|-------------------------------|
+# | studio/           | the last release        | a version tag pushed          |
+# | studio-beta/      | develop                 | each push; nightly from cold  |
+# | studio-pr/<n>/    | pull request n          | each push; gone once closed   |
+# | studio-pr/<name>/ | another branch          | run by hand on it             |
+#
+# The site's front page lists them all, with the documentation
+# (.github/pages_index.py, written at each publishing), and a studio's
+# address ending #<n> opens pull request n's (web/elsewhere.js).
+#
+# What takes long is kept from one build to the next and done again only
+# when what it comes from changed: the catalogs and the braids made with the
+# site (web/.made, by braidpy's code), each braid settled (web/.settled, by
+# it and the settling's code), each picture (web/.snapshots, by the braid
+# settled and the drawing's code).  develop's and the pull requests' studios
+# show a braid whose picture is not kept as it now is by its last picture
+# (snapshots.py --stale), perhaps a little behind it; the night's build, from
+# nothing, and a release's picture every braid as it is.
+#
+# A pull request from a fork cannot publish: it is built without the braids
+# made with the site, and tried in a real browser.
+#
+# The release built by hand (Run workflow, a version in "release") is built
+# from that tag with this workflow: for a release from before this one.
 
 on:
   push:
     branches: [develop]
+    # Not filtered by the paths below: GitHub does not, for tags.
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
     paths:
       - "src/**"
       - "web/**"
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
+      - ".github/gh_pages.sh"
+      - ".github/pages_index.py"
   pull_request:
+    # Closed, merged or not, its pages go (take-down).
+    types: [opened, synchronize, reopened, closed]
     paths:
       - "src/**"
       - "web/**"
       - "pyproject.toml"
       - ".github/workflows/braid_studio.yml"
+      - ".github/gh_pages.sh"
+      - ".github/pages_index.py"
+  schedule:
+    - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      release:
+        description: "A released version to build and publish under studio/ (0.4.0…); empty for the branch chosen."
+        required: false
+        default: ""
 
 concurrency:
-  group: braid-studio-${{ github.ref }}
+  # A pull request's runs in a group of their own, by its number: once it is
+  # closed, GitHub gives its ref as the branch it went into, and the taking
+  # down would otherwise cancel that branch's build.  Its closing cancels a
+  # build of it still running, which would publish it again.  The night's
+  # build from nothing in a group of its own too: a push does not cancel it.
+  group: braid-studio-${{ github.event.pull_request.number && format('pull-request-{0}', github.event.pull_request.number) || github.ref }}-${{ inputs.release }}-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
+    outputs:
+      path: ${{ steps.where.outputs.path }}
     steps:
+      # Where this build is published, and how: see the table above.
+      - name: Where to publish
+        id: where
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE: ${{ inputs.release }}
+          NUMBER: ${{ github.event.number }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          # path: under gh-pages, none for no publishing; documentation: the
+          # front page's link to it, if not the profile's; stale: pictures
+          # perhaps behind; kept: what earlier builds kept, used; full:
+          # every braid made with the site.
+          full=true kept=true stale=true documentation=""
+          if [ -n "$RELEASE" ] || [[ "$REF" == refs/tags/* ]]; then
+            path=studio stale=false
+          elif [ "$EVENT" = schedule ]; then
+            path=studio-beta stale=false kept=false documentation=../develop/
+          elif [ "$FORK" = true ]; then
+            path="" full=false kept=false
+          elif [ "$EVENT" = pull_request ]; then
+            path="studio-pr/$NUMBER" documentation=../../develop/
+          elif [ "$REF_NAME" = develop ]; then
+            path=studio-beta documentation=../develop/
+          else
+            path="studio-pr/${REF_NAME//[^A-Za-z0-9._-]/-}" documentation=../../develop/
+          fi
+          {
+            echo "path=$path"
+            echo "documentation=$documentation"
+            echo "stale=$stale"
+            echo "kept=$kept"
+            echo "full=$full"
+          } >> "$GITHUB_OUTPUT"
+          echo "Publishing under: ${path:-nowhere}"
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release || github.ref }}
 
       - uses: astral-sh/setup-uv@v5
         with:
@@ -46,19 +132,38 @@ jobs:
         working-directory: web
         run: npm ci
 
-      # The braids made with the site, settled: minutes of tightening in all,
-      # kept from one build to the next.  Each is filed under a hash of the
-      # settling code and of the braid laid, so the cache is only added to,
-      # and build.py drops what it no longer uses.
-      - name: Keep the braids settled before
-        uses: actions/cache@v4
+      # Each kept under a hash of what it comes from, so a cache is only
+      # added to; build.py and snapshots.py drop what they no longer use.
+      - name: Use what was made, settled and pictured before
+        if: steps.where.outputs.kept == 'true'
+        uses: actions/cache/restore@v4
         with:
-          path: web/.settled
-          key: braid-studio-settled-${{ github.run_id }}
-          restore-keys: braid-studio-settled-
+          path: |
+            web/.made
+            web/.settled
+            web/.snapshots
+          key: braid-studio-kept-${{ github.run_id }}
+          restore-keys: braid-studio-kept-
 
       - name: Build the site
-        run: uv run --no-project python web/build.py
+        env:
+          FULL: ${{ steps.where.outputs.full }}
+          DOCUMENTATION: ${{ steps.where.outputs.documentation }}
+        run: |
+          flags=()
+          if [ "$FULL" != true ]; then flags+=(--no-premade); fi
+          if [ -n "$DOCUMENTATION" ]; then flags+=(--documentation "$DOCUMENTATION"); fi
+          uv run --no-project python web/build.py "${flags[@]}"
+
+      - name: Keep what was made and settled
+        if: steps.where.outputs.full == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            web/.made
+            web/.settled
+            web/.snapshots
+          key: braid-studio-kept-${{ github.run_id }}-settled
 
       # The runner's own Chrome, rather than minutes installing Chromium and
       # its libraries; installed only where there is none.
@@ -71,16 +176,54 @@ jobs:
           uv run --no-project --with playwright python web/smoke_test.py \
             --screenshots web/screenshots ${chrome:+--chromium "$chrome"}
 
+      # A release's pull request (its branch named release-<version>, or
+      # <someone>/release-<version>) takes the documentation's pictures of
+      # Braid Studio again, as the release must show it (make release
+      # checks them): kept a week, to be committed to the pull request,
+      # from anywhere a browser can't load the studio.
+      - name: Take the documentation's pictures again, for a release
+        id: docs_pictures
+        if: github.event_name == 'pull_request' && contains(github.head_ref, 'release-')
+        run: |
+          chrome="$(command -v google-chrome || true)"
+          uv run --no-project --with playwright --with pillow python web/docs_screenshots.py \
+            ${chrome:+--chromium "$chrome"}
+
+      - name: Keep the documentation's pictures
+        if: always() && steps.docs_pictures.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-screenshots
+          path: docs/source/screenshots
+          retention-days: 7
+
       # The front page's pictures, each braid settled as the studio shows
       # it.  A braid that does not settle in time is left without one, and
       # the site is published all the same.
       - name: Take a picture of every braid listed
+        if: steps.where.outputs.full == 'true'
         continue-on-error: true
+        env:
+          STALE: ${{ steps.where.outputs.stale }}
         run: |
+          flags=()
+          if [ "$STALE" = true ]; then flags+=(--stale); fi
           chrome="$(command -v google-chrome || true)"
-          uv run --no-project --with playwright python web/snapshots.py \
-            ${chrome:+--chromium "$chrome"}
+          if [ -n "$chrome" ]; then flags+=(--chromium "$chrome"); fi
+          uv run --no-project --with playwright python web/snapshots.py "${flags[@]}"
 
+      - name: Keep the pictures
+        if: always() && steps.where.outputs.full == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            web/.made
+            web/.settled
+            web/.snapshots
+          key: braid-studio-kept-${{ github.run_id }}
+
+      # Kept for days, not GitHub's 90: a build's are looked at soon after
+      # it, or never, and every build adds its own to the account's storage.
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -88,35 +231,100 @@ jobs:
           name: braid-studio-screenshots
           path: web/screenshots
           if-no-files-found: ignore
+          retention-days: 7
 
+      # Handed to the publishing job, in this same run: a day is enough.
       - name: Keep the site
         uses: actions/upload-artifact@v4
         with:
           name: braid-studio-site
           path: web/site
           include-hidden-files: true
+          retention-days: 1
 
-  publish:
+  # A release's pictures for the documentation, taken by the build, pushed
+  # as one commit on a branch of their own, <branch>-pictures: fetched with
+  # git from anywhere, where an artifact may not be, to be committed to the
+  # release's pull request (docs/source/developer_guide.md).
+  pictures:
     needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' && contains(github.head_ref, 'release-') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-screenshots
+          path: docs/source/screenshots
+
+      - name: Push them on a branch of their own
+        env:
+          BRANCH: ${{ github.head_ref }}-pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/source/screenshots
+          git commit -m "The documentation's pictures of Braid Studio, for the release" || exit 0
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+  publish:
+    needs: build
+    if: needs.build.outputs.path != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      # This workflow's own scripts, from the commit built: never a closed
+      # pull request's (build skips those), so its merge is there to check
+      # out.  Not the base branch's: main has none until the release that
+      # brings them merges, and its pull request is built all the same.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/gh_pages.sh
+            .github/pages_index.py
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v4
         with:
           name: braid-studio-site
           path: site
 
-      - name: Publish under studio/ (or studio-beta/), beside the documentation
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHERE: ${{ needs.build.outputs.path }}
+        run: .github/gh_pages.sh "$WHERE" site "Braid Studio under $WHERE, from ${{ github.sha }}"
+
+  # A pull request closed, merged or not: its studio goes.
+  take-down:
+    # pull_request, not pull_request_target, which GitHub does not start on
+    # a public repository unless a policy allows it.  A pull request closed
+    # while it could not be merged starts nothing: its pages go with the
+    # next publishing (gh_pages.sh takes down those of every pull request
+    # no longer open).
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      # The scripts of the branch it went into: a closed pull request has
+      # no merge to check out.
+      - uses: actions/checkout@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: site
-          destination_dir: ${{ github.ref_name == 'develop' && 'studio' || 'studio-beta' }}
-          # Replaces only that directory, files gone from the build included
-          # (stale ones once kept studio-beta over GitHub Pages' size); the
-          # documentation and the other studio are left as they are.
-          keep_files: false
-          commit_message: "Braid Studio from ${{ github.sha }}"
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: |
+            .github/gh_pages.sh
+            .github/pages_index.py
+          sparse-checkout-cone-mode: false
+
+      - name: Take the studio down
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHERE: studio-pr/${{ github.event.number }}
+        run: .github/gh_pages.sh "$WHERE" "" "Braid Studio under $WHERE taken down, its pull request closed"

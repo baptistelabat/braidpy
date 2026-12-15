@@ -5,8 +5,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "braidpy"
-version = "0.4.0"
-description = "Python library for working with braids"
+version = "0.5.0"
+description = "An open-source Python library for the design, simulation and manufacturing of braids"
+keywords = [
+    "braid",
+    "braiding",
+    "kumihimo",
+    "marudai",
+    "sinnet",
+    "knot theory",
+    "topology",
+    "textile engineering",
+]
 authors = [
     { name="Baptiste Labat", email="baptiste.labat@gmail.com" }
 ]
@@ -51,11 +61,11 @@ viz = [
     "plotly>=6.1.2",
     "imageio>=2.37.2",
 ]
-# braidpy as an MCP server, for AI assistants (braidpy.mcp_server).
+# braidpy as an MCP server, for AI assistants (braidpy.apps.mcp_server).
 mcp = ["mcp>=2"]
 
 [project.scripts]
-braidpy-mcp = "braidpy.mcp_server:main"
+braidpy-mcp = "braidpy.apps.mcp_server:main"
 
 [dependency-groups]
 dev = [
@@ -77,13 +87,44 @@ dev = [
     "pytest-testmon>=2.1",
 ]
 
+# braidpy's areas, from the top: each imports only from those below it
+# (``make layers``).  Within an area, modules import one another freely.
+#
+# - applications: what people use braidpy through, Braid Studio and the
+#   MCP server, and the catalogue of braids by topology, made from Studio's
+#   own ways of making them;
+# - catalogs: the braids, machines and sinnets braidpy knows, as data;
+# - visualization: braids drawn, in 2D and 3D;
+# - manufacturing: the ways of making a braid, by hand or on a machine,
+#   and their simulation;
+# - geometry: a braid's shape, its yarns laid, packed and settled;
+# - core: braids as mathematics, their words and invariants;
+# - foundation: what braidpy shares, not about braids.
+#
+# No import goes the wrong way: none is to be let through.
+[tool.importlinter]
+root_package = "braidpy"
+
+[[tool.importlinter.contracts]]
+name = "braidpy's areas"
+type = "layers"
+layers = [
+    "braidpy.apps : braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
+    "braidpy.catalogs : braidpy.catalogue : braidpy.catalog : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
+    "braidpy.visualization : braidpy.braid_diagram : braidpy.disk_animation",
+    "braidpy.making : braidpy.horn_gear : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
+    "braidpy.geometry : braidpy.take_off : braidpy.tubes : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
+    "braidpy.braid : braidpy.braidword : braidpy.braid_word : braidpy.artin_generators : braidpy.garside_canonical_form : braidpy.band_canonical_form : braidpy.handles_reduction : braidpy.shortening : braidpy.conjugacy : braidpy.annulus_braid : braidpy.pure_braid : braidpy.closed_braid : braidpy.braid_pattern : braidpy.linking : braidpy.properties : braidpy.similarity : braidpy.cabling : braidpy.one_track",
+    "braidpy._renamed : braidpy.utils",
+]
+
 [tool.pytest.ini_options]
 markers = [
     "slow: takes seconds or minutes; left out of the quick run (make test), run daily and by make test-all",
 ]
 
 [tool.setuptools.package-data]
-braidpy = ["py.typed"]
+braidpy = ["py.typed", "catalogs/data/*.csv"]
 
 [tool.ruff.lint]
 # dict(x=1, y=2) is how the drawing code builds Plotly's settings: read as
@@ -92,6 +133,12 @@ braidpy = ["py.typed"]
 # is kept for a None that means something, for returns and for attributes
 # (CLAUDE.md). So pyupgrade's UP045 is not wanted.
 ignore = ["C408", "UP045"]
+
+[tool.ruff.lint.isort]
+# The page's own scripts, imported by their neighbours in web/: local,
+# wherever a package of the same name (PyPA's build) is installed, so that
+# imports sort alike on every machine.
+known-local-folder = ["build", "smoke_test"]
 
 [tool.mypy]
 # Libraries without type information.

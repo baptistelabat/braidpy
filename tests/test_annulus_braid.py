@@ -9,6 +9,15 @@ import math
 import pytest
 
 from braidpy.annulus_braid import (
+    ring_moves,
+    rope,
+    solid_word,
+    tubular_paths,
+    turn,
+    wrap_crossing,
+)
+from braidpy.geometry.parametric_braid import closest_approach
+from braidpy.geometry.tubes import (
     TubularBraidStrand,
     cover_factor,
     crossing_binds_above,
@@ -17,18 +26,11 @@ from braidpy.annulus_braid import (
     minimum_lay,
     packing_radius,
     radius_for_cover,
-    ring_moves,
-    rope,
     rope_helices,
-    solid_word,
     tubular_braid,
     tubular_braid_clearance,
     tubular_braid_radius,
-    tubular_paths,
-    turn,
-    wrap_crossing,
 )
-from braidpy.parametric_braid import closest_approach
 
 # ── The word ──────────────────────────────────────────────────────────────────
 

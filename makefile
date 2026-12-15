@@ -1,4 +1,4 @@
-.PHONY: help install-uv docs studio studio-serve studio-test duplicates test test-all test-changed
+.PHONY: help install-uv docs docs-screenshots doc-deploy release studio studio-serve studio-test layers duplicates test test-all test-changed
 .DEFAULT_GOAL := help
 
 # Define the version of uv you want to install
@@ -50,6 +50,9 @@ lint: ## Clean code or warn user
 	ruff format
 	ruff check . --fix
 
+layers: ## Fail on an import going up braidpy's areas (pyproject.toml's importlinter)
+	uv run --with import-linter==2.17 lint-imports
+
 duplicates: ## Fail on code copied rather than shared (Python and JavaScript)
 	uv run --with pylint==4.1.3 pylint --disable=all --enable=duplicate-code \
 		--min-similarity-lines=6 --ignore-imports=yes --ignore-docstrings=yes \
@@ -90,19 +93,24 @@ coverage: ## Launch coverage test
 	coverage run -m pytest tests
 	coverage html --omit="*/test*"
 
-docs:
-	cd docs && make html
+docs: ## Build the documentation in docs/build/html (Sphinx, from the dev group)
+	@python3 web/docs_screenshots.py --check | tail -n 1
+	cd docs && uv run make html
 
-doc-deploy: docs ## Deploy docs to gh-pages under versioned path
+docs-screenshots: studio ## Take the documentation's pictures of Braid Studio again (docs/screenshots.toml)
+	uv run --with playwright python web/docs_screenshots.py
+
+doc-deploy: docs ## Publish a release's docs by hand, from main, under its tag (CI does it when tagged)
 	@branch=$$(git rev-parse --abbrev-ref HEAD); \
-	if [ "$$branch" = "main" ]; then \
-		tag=$$(git describe --tags --abbrev=0 2>/dev/null || echo "latest"); \
-	else \
-		tag=$$branch; \
+	if [ "$$branch" != "main" ]; then \
+		echo "From main only: develop's and each pull request's are published by docs.yml."; \
+		exit 1; \
 	fi; \
-	safe_tag=$$(echo "$$tag" | tr '/\\' '-' ); \
-	echo "Deploying to branch gh-pages/$$safe_tag"; \
-	gh-pages-multi deploy -s docs/build/html -t "$$safe_tag"
+	tag=$$(git describe --tags --abbrev=0); \
+	.github/gh_pages.sh "$$tag" docs/build/html "Documentation of $$tag"
+
+release: ## Tag main with pyproject.toml's version and push it: release.yml publishes it on PyPI
+	scripts/release.sh
 
 demo: ## Launch an interactive demo
 	uv run examples/interactive_demo.py

@@ -2,14 +2,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""braidpy's front door, braidpy.tools, and the MCP server offering it."""
+"""braidpy's front door, braidpy.apps.tools, and the MCP server offering it."""
 
 import asyncio
 import json
 
 import pytest
 
-from braidpy import tools
+from braidpy.apps import tools
 
 
 def test_every_answer_is_plain_data():
@@ -63,7 +63,7 @@ def test_similar_braids_come_with_every_way_of_making_them():
 
 def test_the_mcp_server_offers_every_tool():
     pytest.importorskip("mcp")
-    from braidpy.mcp_server import TOOLS, server
+    from braidpy.apps.mcp_server import TOOLS, server
 
     made = server()
     listed = asyncio.run(made.list_tools())

@@ -37,18 +37,18 @@ from braidpy.annulus_braid import (
     tubular_braid_radius,
 )
 from braidpy.braid import Braid
-from braidpy.parametric_braid import ParametricBraid, closest_approach
-from braidpy.parametric_strand import (
+from braidpy.geometry.parametric_braid import ParametricBraid, closest_approach
+from braidpy.geometry.parametric_strand import (
     SMOOTHSTEP,
     strand_paths,
 )
-from braidpy.pure_braid import closing_repeats
-from braidpy.symmetric_braid import (
+from braidpy.geometry.symmetric_braid import (
     braid_word,
     figure_eight_clearance,
     figure_eight_strands,
     tightest_figure_eight,
 )
+from braidpy.pure_braid import closing_repeats
 
 # (name, one repeat of the word, strands, harmonics to draw, title)
 BRAIDS = [
@@ -306,7 +306,7 @@ def plaits() -> None:
 
 def _as_parametric(helix):
     """A helix on t in [0, 1], for whatever wants a parametric strand."""
-    from braidpy.parametric_strand import ParametricStrand
+    from braidpy.geometry.parametric_strand import ParametricStrand
 
     return ParametricStrand(lambda t: helix.position(t * helix.length))
 

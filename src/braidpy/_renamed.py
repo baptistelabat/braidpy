@@ -15,7 +15,7 @@ from __future__ import annotations
 import functools
 import sys
 import warnings
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Optional, TypeVar
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -110,5 +110,83 @@ def renamed_globals(module: str, old_to_new: Mapping[str, str]) -> Callable:
             _warn(f"{module}.{name}", f"{module}.{new}")
             return getattr(sys.modules[module], new)
         raise AttributeError(f"module {module!r} has no attribute {name!r}")
+
+    return __getattr__
+
+
+def moved_globals(module: str, to: str, names: Sequence[str]) -> Callable:
+    """A module's ``__getattr__`` answering names moved to another module.
+
+    The other module is imported only when an old name is asked for, by
+    its name: a module moved up braidpy's areas is not imported from below.
+
+    Args:
+        module: The module's name, ``__name__``.
+        to: The module the names are now in.
+        names: The names moved.
+
+    Returns:
+        The ``__getattr__``, for the module to hold.
+    """
+    from importlib import import_module
+
+    def __getattr__(name: str) -> Any:
+        if name in names:
+            _warn(f"{module}.{name}", f"{to}.{name}")
+            return getattr(import_module(to), name)
+        raise AttributeError(f"module {module!r} has no attribute {name!r}")
+
+    return __getattr__
+
+
+def moved_method(old: str, new: str, chain: bool = False) -> Callable:
+    """A method moved out of its class to a function of another module, the
+    object its first argument: answering under its old name, warning.
+
+    The function's module is imported only when the method is called, by
+    its name: a function moved up braidpy's areas is not imported from below.
+
+    Args:
+        old: The method's old name, as ``Kumihimo.animate``.
+        new: The function, by its full name, as
+            ``braidpy.visualization.disk_animation.animate_kumihimo``.
+        chain: Whether the method gave back its object, to chain calls, as
+            the old method did, whatever the function gives.
+
+    Returns:
+        The method, for the class to hold under its old name.
+    """
+    from importlib import import_module
+
+    module, name = new.rsplit(".", 1)
+
+    def method(self: Any, *args: Any, **kwargs: Any) -> Any:
+        _warn(old, new)
+        made = getattr(import_module(module), name)(self, *args, **kwargs)
+        return self if chain else made
+
+    method.__doc__ = f"Now :func:`{new}`; kept for a release, warning."
+    return method
+
+
+def moved_module(module: str, to: str) -> Callable:
+    """A module's ``__getattr__`` answering every name as the module it moved
+    to does, warning: the module kept at its old path, empty.
+
+    Args:
+        module: The old module's name, ``__name__``.
+        to: The module's new name.
+
+    Returns:
+        The ``__getattr__``, for the old module to hold.
+    """
+    from importlib import import_module
+
+    def __getattr__(name: str) -> Any:
+        if name.startswith("__"):
+            raise AttributeError(f"module {module!r} has no attribute {name!r}")
+        found = getattr(import_module(to), name)
+        _warn(f"{module}.{name}", f"{to}.{name}")
+        return found
 
     return __getattr__
