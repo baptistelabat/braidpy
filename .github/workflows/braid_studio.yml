@@ -186,7 +186,7 @@ jobs:
         if: github.event_name == 'pull_request' && contains(github.head_ref, 'release-')
         run: |
           chrome="$(command -v google-chrome || true)"
-          uv run --no-project --with playwright python web/docs_screenshots.py \
+          uv run --no-project --with playwright --with pillow python web/docs_screenshots.py \
             ${chrome:+--chromium "$chrome"}
 
       - name: Keep the documentation's pictures
