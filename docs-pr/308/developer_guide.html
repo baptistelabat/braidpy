@@ -369,7 +369,8 @@ hand, from <code class="docutils literal notranslate"><span class="pre">main</sp
 failing stops the rest:</p>
 <ol class="arabic">
 <li><p><strong>On <code class="docutils literal notranslate"><span class="pre">develop</span></code>, a release PR</strong> sets the version in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>,
-<code class="docutils literal notranslate"><span class="pre">server.json</span></code> (twice) and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> (<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">lock</span></code>), turns <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>’s
+<code class="docutils literal notranslate"><span class="pre">server.json</span></code> (twice), <code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code> (and its date) and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>
+(<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">lock</span></code>), turns <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>’s
 “Unreleased” into the version and its date, and takes the
 documentation’s pictures of Braid Studio again
 (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs-screenshots</span></code>), so that they show the release. From
@@ -388,8 +389,8 @@ fails, saying what to do:</p>
 <ul class="simple">
 <li><p>that this is <code class="docutils literal notranslate"><span class="pre">main</span></code>, with nothing uncommitted;</p></li>
 <li><p>that <code class="docutils literal notranslate"><span class="pre">main</span></code> fast-forwards to <code class="docutils literal notranslate"><span class="pre">origin/main</span></code>;</p></li>
-<li><p>that <code class="docutils literal notranslate"><span class="pre">server.json</span></code> and <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> agree with <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s
-version;</p></li>
+<li><p>that <code class="docutils literal notranslate"><span class="pre">server.json</span></code>, <code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code> and <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> agree with
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s version;</p></li>
 <li><p>that no tag of that version exists, here or on GitHub;</p></li>
 <li><p>that the documentation’s pictures of Braid Studio show it as it is.</p></li>
 </ul>
