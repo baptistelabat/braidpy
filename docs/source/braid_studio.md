@@ -105,6 +105,12 @@ The studio has a form and a 3D view.
   moves typed puts it on the move it is in. Stepping changes no move: a move
   clicked goes in after the cursor, the ones after it kept, and **Undo
   move** takes out the move at the cursor.
+  A sinnet made from a shape — one of the book's that a shape draws
+  ({data}`~braidpy.catalogs.solid_sinnets.DRAWN`), or moves of your own
+  that a shape on a grid makes, strands more or less in its spaces as they
+  have ({func}`~braidpy.making.ashley.shapes_from_moves`) — has, once made,
+  **From its shape** above its drawing: the shape, opened as *Ashley's
+  method, from a shape* draws it.
 
   ```{screenshot} disk_moves
   Kongo gumi's moves, typed and on the disk, the cursor at the last.
