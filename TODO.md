@@ -22,12 +22,17 @@ What is known and left for later, each with enough said to pick it up.
   - Pentagons and pentalphas (#3079 to #3082): on no grid; a grid of
     lines at fifths of a half turn would hold them.
   - A hollow shape's braid is made round the hole, inner and outer spaces
-    in turn, but has not been checked to tighten into a tube.
+    in turn, but has not been checked to tighten into a tube. Tightened
+    sideways it stays on the ring it is laid on (24 yarns of a hollow
+    square 6 by 2 at radius 0.575, the ring's own, a few strands dipping
+    in), as a solid square does: telling a tube needs settling by physics,
+    and a measure of the hole.
   - Braid Studio's *Find a sinnet* still searches blindly
-    (`making.ashley.ashley_sinnet`, three seconds) for a braid not made
-    as a sinnet: one that a shape makes, made another way (a word, a
-    machine), could be offered its shape instead
-    (`making.ashley.shapes_from_moves`).
+    (`making.ashley.ashley_sinnet`, three seconds) for a braid made another
+    way (a word, a machine): one that a shape makes could be offered its
+    shape. A sinnet's own page now links to its shape (#313): the book's
+    that a shape draws, by `DRAWN`, and #3069; the other book sinnets a
+    shape is found for come in another order or numbering of their moves.
 
 - **Which of the three a braid is, said on Braid Studio's card**: it can
   now be told — `Braid.is_reducible` asks the super summit sets
@@ -49,7 +54,8 @@ What is known and left for later, each with enough said to pick it up.
 - **An axial that stays straight but moves**: a triaxial braid's axials are
   tensioned yarns, straight, yet free to shift sideways as the braid closes
   up. A core is either of yarn (bends) or rigid (does not move at all).
-- **Docstrings of private helpers**: coverage is 88%; what lacks one is
-  mostly `conjugacy`'s internals and `web.disks`' builders.
+- **Docstrings of private helpers**: `conjugacy`'s internals, the web
+  builders and the marudai's are written (#314); about 90 module- and
+  class-level helpers are left, a few in each of many modules.
 - **One spelling**: `*_catalog` modules beside `catalogue.py`. Renaming
   breaks imports.
