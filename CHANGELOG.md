@@ -9,7 +9,18 @@ What changed in each release of braidpy.
 - A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
   stand** under its track plan: the same braid as your own sinnet, its
   moves to make and change, with no searching for it. The shape's drawing
-  carries it (`stand`, `making.ashley.sinnet_spec`).
+  carries it (`stand`, `making.ashley.sinnet_spec`). On the card, *Make
+  it as…* gives that sinnet too, as it does a sinnet made on the stand,
+  rather than searching for one.
+
+- A shape kept symmetric while it is changed: under **Keep it symmetric**
+  on its track plan, the symmetries its grid allows — the square grid's
+  quarter and half turns and mirrors across, up and on the diagonals, the
+  triangular grid's sixths of a turn and mirrors every twelfth — chosen
+  one by one, and drawn on it, a mirror's axis dashed, a turn's arc
+  outside; a cell is marked with its images under them, about the
+  shape's centre, and under all they make together
+  (`making.ashley.GRID_SYMMETRIES`, `cell_images`, `shape_center`).
 
 - A braid word made by clicking on Braid Studio: its drawing sits on a
   grid, a row a step and a column between each two neighbouring strands,

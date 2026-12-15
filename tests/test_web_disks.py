@@ -447,3 +447,38 @@ def test_a_shape_s_sinnet_on_ashley_s_stand_is_the_same_braid():
     shaped = build({**spec, "cycles": stand["cycles"]}, tighten=False)["info"]
     made = build(stand, tighten=False)["info"]
     assert (made["word"], made["n_strands"]) == (shaped["word"], shaped["n_strands"])
+
+
+def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
+    """A triangle's corner cell is taken onto another corner by a third of a
+    turn, onto each of the others by the mirrors through them, and onto
+    itself by the mirror through it, left out; by the grid's other
+    symmetries, not the triangle's, onto a cell beside it.  An
+    oblong's corner onto its three others, across and up and by a half
+    turn, but not by a quarter turn nor a diagonal mirror, which take it
+    off the grid's cells about the oblong's centre; each image a cell of
+    the drawing, by name."""
+    from braidpy.apps.web import shape_drawing
+    from braidpy.making.ashley import GRID_SYMMETRIES
+
+    triangle = shape_drawing(
+        {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    )
+    assert triangle["symmetries"] == list(GRID_SYMMETRIES["triangle"])
+    images = {cell["name"]: cell["images"] for cell in triangle["cells"]}
+    corner = images["0,0^"]
+    assert "mirror 30" not in corner
+    assert [corner[name] for name in ("turn 120", "mirror 90", "mirror 150")] == [
+        "2,0^",
+        "2,0^",
+        "0,2^",
+    ]
+    inside = {cell["name"] for cell in triangle["cells"] if cell["in"]}
+    assert corner["turn 60"] not in inside
+    assert all(image in images for named in images.values() for image in named.values())
+    oblong = shape_drawing(
+        {"source": "shape", "grid": "square", "shape": "oblong", "size": 3, "height": 4}
+    )
+    corner = next(cell for cell in oblong["cells"] if cell["name"] == "0,0")["images"]
+    assert sorted(corner) == ["mirror 0", "mirror 90", "turn 180"]
+    assert len(set(corner.values())) == 3

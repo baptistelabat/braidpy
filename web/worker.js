@@ -6,7 +6,7 @@
 // the page stays responsive while a braid is laid and tightened.
 //
 // Messages in:   {type: "init", pyodideUrl}
-//                {type: "build", id, spec, premade?, info?}
+//                {type: "build", id, spec, premade?, info?, stand?}
 //                  premade: the braid as the site was built with it, for a
 //                  catalog braid as it comes (web/build.py): laid at
 //                  once, without waiting for Python; info: what is known
@@ -161,7 +161,7 @@ async function build(id, spec) {
   }
   laid(id, spec, result);
   await kin(id, result.info);
-  await making(id, result.info);
+  await making(id, result.info, standOf(spec, result.ashley_shape?.stand));
   await kind(id, result.info);
 }
 
@@ -209,10 +209,19 @@ function laid(id, spec, result) {
   self.postMessage({ type: "laid", id, result, job: job ?? null, settle, twist: spec.twist });
 }
 
+// A braid made as a sinnet already, from a shape or on Ashley's stand: that
+// sinnet, as Braid Studio makes it on the stand, so that it need not be
+// searched for: a shape's is its drawing's (the page hands it on for a
+// braid it shows settled). None for any other braid.
+function standOf(spec, shapeStand) {
+  return spec.source === "sinnet" ? spec : (shapeStand ?? null);
+}
+
 // The braid made other ways (braidpy.making): cheap, worked out for every
-// braid; a sinnet on Ashley's stand is searched for only when asked.
+// braid; a sinnet on Ashley's stand is searched for only when asked, unless
+// the braid was made as one (standOf).
 let lastInfo = null;
-async function making(id, info) {
+async function making(id, info, stand = null) {
   if (id !== latest) return;
   lastInfo = info;
   pyodide.globals.set("info_json", JSON.stringify(info));
@@ -221,7 +230,7 @@ async function making(id, info) {
 from braidpy.apps.web import making as _making
 json.dumps(_making.for_page(json.loads(info_json)))
 `);
-    self.postMessage({ type: "making", id, making: JSON.parse(text) });
+    self.postMessage({ type: "making", id, making: { ...JSON.parse(text), stand } });
   } catch {
     // Nothing shown.
   }
@@ -361,14 +370,14 @@ self.onmessage = (event) => {
   // A catalog braid made with the site is laid at once, Python or not:
   // only what is found from it — its kin, its other ways — waits for Python.
   if (message.type === "build" && (message.premade || message.info)) {
-    const { id, spec, premade } = message;
+    const { id, spec, premade, stand } = message;
     // Laid at once for the page to settle — or already shown settled.
     if (premade) laid(id, spec, premade);
     const info = premade ? premade.info : message.info;
     queue = queue.then(async () => {
       if (id !== latest) return;
       await kin(id, info);
-      await making(id, info);
+      await making(id, info, standOf(spec, premade ? premade.ashley_shape?.stand : stand));
     });
     return;
   }

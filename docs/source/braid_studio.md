@@ -436,10 +436,19 @@ The studio has a form and a 3D view.
   triangle, its cells pointing down, comes out with a cell beside each.
   Cells braidpy can't make a shape of are left as they were, still
   marked. The **?** by the
-  drawing's title, **Track plan**, lists all a click does. **On Ashley's
-  stand**, under the drawing, opens the shape's sinnet as your own on
-  Ashley's stand at once, its moves to make and change there: the same
-  braid, with no searching for it (*Make it as…*). **At each corner** adds
+  drawing's title, **Track plan**, lists all a click does. Under **Keep it
+  symmetric**, choose the symmetries to keep, of those the grid allows —
+  turns by so many degrees and mirrors whose axis is at so many from
+  across — and a cell is marked with its images, about the shape's centre:
+  under each, and under all they make together, a third of a turn and a
+  mirror making all a triangle's (`making.ashley.cell_images`). The symmetries chosen are drawn on the shape: a mirror's
+  axis dashed through its centre, a turn as an arc round it, outside. A
+  symmetry taking no cell onto another about the shape's centre is greyed: the
+  diagonal mirrors of an oblong on the square grid, which the diagonal
+  grid, turned by 45°, allows. **On Ashley's stand**, under the drawing,
+  opens the shape's sinnet as your own on Ashley's stand at once, its
+  moves to make and change there: the same braid, with no searching for
+  it (*Make it as…*). **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of
@@ -509,7 +518,9 @@ The studio has a form and a 3D view.
   together, far fewer bobbins and moves; a hexagonal machine's programme,
   its bobbins routed across the grid a bobbin a gear
   ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
-  download; and, when asked, a sinnet on Ashley's stand, to make. The
+  download; and, when asked, a sinnet on Ashley's stand, searched for, to
+  make. A braid made as a sinnet, from a shape or on the stand, is not
+  searched for: it is that sinnet, its spaces and moves. The
   braid is drawn in the middle of what the card leaves free.
 
   ```{screenshot} card_info
