@@ -12,35 +12,6 @@ What is known and left for later, each with enough said to pick it up.
 
 ## Later
 
-- **A braid word changed in place on Braid Studio**: buttons by the word
-  that rewrite it in the form, the braid made again from it.
-  - Three distinct buttons to *mirror*, *flip* and *return* the braid.
-    `Braid.inverse` is the mirror across the braid's length (order and
-    signs reversed) and `Braid.flip` the mirror across its width (strands
-    reversed left to right); which of the three a *return* is, upside
-    down, the word read backwards with its signs kept, is to settle. The
-    same operations could later apply to a horn gear machine's braid, a
-    kumihimo disk's, and the rest, rewriting what makes them.
-  - A button to take the handles away (`handles_reduction`: Dehornoy's
-    reduction, `dehornoy_reduce_core`).
-  - A button to write it in its normal form
-    (`garside_canonical_form.artin_left_normal_form`, as the card's
-    *Normal form* gives it).
-  - **Repeat until pure**: the word repeated till every strand comes
-    home (`pure_braid.closing_repeats`, the card's *Pure after*).
-  - **Reduce to the smallest repeating unit**: the word cut to the unit it
-    repeats (`pure_braid.repeating_unit`).
-
-- **Crossings made by clicking, on a grid below the braid**: a grid under
-  the drawing, a column between each two neighbouring strands, a row for
-  each step down the braid. A click on a cell crosses the two strands
-  there; a second click crosses them the other way round; a third takes
-  the crossing away. In front of each row, the row's generators, σi
-  written out. A row may hold several crossings, so long as no two share
-  a strand (σ1 and σ3, not σ1 and σ2): the word in layers (`Braid.layers`,
-  `Braid.layered`). The word field follows the grid, and the grid the
-  word.
-
 - **A machine's tracks drawn as Ashley's track plan is**: the carriers'
   tracks under a horn gear machine's slots (`drawTracks` in
   `web/machine.js`) drawn as the shape's track plan draws its tracks
@@ -57,21 +28,6 @@ What is known and left for later, each with enough said to pick it up.
   lines of one direction, which never cross) made at the same time, as
   the user chooses.
 
-- **An Ashley sinnet's making straight from its shape**: a shape is
-  already a sinnet (`making.ashley.sinnet_from_shape`), so its making on
-  Ashley's stand, as *Make it as…* gives it, could be had from the shape at
-  once, without the braid laid and settled first: a button in the left
-  panel, by the track plan, rather than waiting on the card.
-
-- **A shape's symmetry kept while it is changed**: on the track plan, a
-  choice to keep the shape symmetric, so that a cell added or taken off
-  is added or taken off with its images too: across its mirror, or round
-  its centre in every rotation the shape is invariant under (a triangle's
-  three, a square's four, a hexagon's six), as many as its symmetries. The
-  marked cells (*Change the shape*) would mark their images with them, and
-  a cell whose image falls outside the grid's cells, or on itself, counts
-  once.
-
 - **Ashley's method, from a shape**: what the book does that it does not.
   - The order of the moves of a square or an oblong on a corner (#3070,
     #3073 to #3075): the shape draws the book's lines, the book makes the
@@ -81,8 +37,10 @@ What is known and left for later, each with enough said to pick it up.
   - A hollow shape's braid is made round the hole, inner and outer spaces
     in turn, but has not been checked to tighten into a tube.
   - Braid Studio's *Find a sinnet* still searches blindly
-    (`making.ashley.ashley_sinnet`, three seconds): a braid that a shape
-    makes could be offered its shape instead.
+    (`making.ashley.ashley_sinnet`, three seconds) for a braid not made
+    as a sinnet: one that a shape makes, made another way (a word, a
+    machine), could be offered its shape instead
+    (`making.ashley.shapes_from_moves`).
 
 - **Which of the three a braid is, said on Braid Studio's card**: it can
   now be told — `Braid.is_reducible` asks the super summit sets
