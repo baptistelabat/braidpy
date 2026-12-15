@@ -543,6 +543,35 @@ def test_ring_refuses_crossings_of_strangers():
         ring_trajectories(["a", "b", "c", "d"], [("a", "c")])
 
 
+def test_a_ring_round_a_core_leaves_it_room():
+    """Three strands make a ring so small that one passing inside goes
+    nearly over the axis; round a core, the ring is widened so that a strand
+    passing inside comes no nearer the core than touching it."""
+    from braidpy.geometry.take_off import ring_trajectories
+
+    d = 0.2
+    order = ["a", "b", "c"]
+    crossings = [("a", "b"), ("b", "c"), ("c", "a")]
+
+    def nearest(core_diameter: float) -> float:
+        ring = ring_trajectories(order, crossings, d, core_diameter=core_diameter)
+        return min(float(np.min(np.linalg.norm(xy, axis=1))) for xy in ring.xy.values())
+
+    assert nearest(0.0) < d / 2
+    assert nearest(d) == pytest.approx(d)
+
+
+def test_a_lace_braid_made_round_a_core_on_a_marudai_is_laid_finely():
+    """Round a core, a few strands are laid on a ring wide enough for it, not
+    drawn out round it in long steps that tightening could let yarns pass
+    through each other in (:data:`SAFE_STEP`)."""
+    from braidpy.apps.web import build
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        build({"source": "lace", "settle": "marudai", "core": "rigid"}, tighten=False)
+
+
 def test_kongo_comes_out_round():
     from braidpy.catalogs.mobidai import KONGO_8
     from braidpy.geometry.take_off import mobidai_braid
