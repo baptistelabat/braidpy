@@ -131,9 +131,10 @@ failing stops the rest:
    (`make docs-screenshots`), so that they show the release. From
    anywhere the studio can't be opened, name the branch
    `release-<version>`: the pull request's build takes them
-   (`braid_studio.yml`), to be downloaded from its run (the
-   `docs-screenshots` artifact) into `docs/source/screenshots/` and
-   committed.
+   (`braid_studio.yml`) and pushes them, one commit, to the branch
+   `<branch>-pictures` (and keeps them as the run's `docs-screenshots`
+   artifact). Commit them to the pull request:
+   `git fetch origin <branch>-pictures && git checkout FETCH_HEAD -- docs/source/screenshots`.
 2. **Merge `develop` into `main`** by a pull request from `develop`, merged
    with a merge commit, not squashed, so that `main` keeps `develop`'s
    history.

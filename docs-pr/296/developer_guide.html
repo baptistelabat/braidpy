@@ -375,9 +375,10 @@ documentation’s pictures of Braid Studio again
 (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs-screenshots</span></code>), so that they show the release. From
 anywhere the studio can’t be opened, name the branch
 <code class="docutils literal notranslate"><span class="pre">release-&lt;version&gt;</span></code>: the pull request’s build takes them
-(<code class="docutils literal notranslate"><span class="pre">braid_studio.yml</span></code>), to be downloaded from its run (the
-<code class="docutils literal notranslate"><span class="pre">docs-screenshots</span></code> artifact) into <code class="docutils literal notranslate"><span class="pre">docs/source/screenshots/</span></code> and
-committed.</p></li>
+(<code class="docutils literal notranslate"><span class="pre">braid_studio.yml</span></code>) and pushes them, one commit, to the branch
+<code class="docutils literal notranslate"><span class="pre">&lt;branch&gt;-pictures</span></code> (and keeps them as the run’s <code class="docutils literal notranslate"><span class="pre">docs-screenshots</span></code>
+artifact). Commit them to the pull request:
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">fetch</span> <span class="pre">origin</span> <span class="pre">&lt;branch&gt;-pictures</span> <span class="pre">&amp;&amp;</span> <span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">FETCH_HEAD</span> <span class="pre">--</span> <span class="pre">docs/source/screenshots</span></code>.</p></li>
 <li><p><strong>Merge <code class="docutils literal notranslate"><span class="pre">develop</span></code> into <code class="docutils literal notranslate"><span class="pre">main</span></code></strong> by a pull request from <code class="docutils literal notranslate"><span class="pre">develop</span></code>, merged
 with a merge commit, not squashed, so that <code class="docutils literal notranslate"><span class="pre">main</span></code> keeps <code class="docutils literal notranslate"><span class="pre">develop</span></code>’s
 history.</p></li>
