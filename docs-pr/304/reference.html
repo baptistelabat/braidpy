@@ -145,6 +145,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.similarity.same_fingerprint"><code class="docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge"><code class="docutils literal notranslate"><span class="pre">SuperSummitSetTooLarge</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.are_conjugate"><code class="docutils literal notranslate"><span class="pre">are_conjugate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.braid_root"><code class="docutils literal notranslate"><span class="pre">braid_root()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.largest_root"><code class="docutils literal notranslate"><span class="pre">largest_root()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_braid"><code class="docutils literal notranslate"><span class="pre">same_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_pattern"><code class="docutils literal notranslate"><span class="pre">same_pattern()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_conjugators"><code class="docutils literal notranslate"><span class="pre">summit_conjugators()</span></code></a></li>
@@ -3598,6 +3600,16 @@ side, <code class="docutils literal notranslate"><span class="pre">σ_i</span></
 <code class="docutils literal notranslate"><span class="pre">Δ</span></code>.
 The set can be large — exponential in the number of strands at worst —
 so the search stops at <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids and says it could not tell.</p>
+<p>A braid’s <em>roots</em> are found the same way (<a class="reference internal" href="#braidpy.conjugacy.braid_root" title="braidpy.conjugacy.braid_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_root()</span></code></a>,
+<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>): <code class="docutils literal notranslate"><span class="pre">c</span></code> with <code class="docutils literal notranslate"><span class="pre">cᵏ</span> <span class="pre">=</span> <span class="pre">b</span></code>, the unit <code class="docutils literal notranslate"><span class="pre">b</span></code> repeats
+however <code class="docutils literal notranslate"><span class="pre">b</span></code> is written.  A braid’s roots of one <code class="docutils literal notranslate"><span class="pre">k</span></code> are all conjugate
+(González-Meneses, <em>The nth root of a braid is unique up to conjugacy</em>,
+2003), so one is looked for in its own super summit set; there its half
+twists in front and its length are <code class="docutils literal notranslate"><span class="pre">b</span></code>’s summit ones divided by <code class="docutils literal notranslate"><span class="pre">k</span></code>,
+rounded down and up (Lee–Lee: a braid’s summit inf and sup are its stable
+ones rounded so), and its crossings <code class="docutils literal notranslate"><span class="pre">b</span></code>’s divided by <code class="docutils literal notranslate"><span class="pre">k</span></code>.  That leaves
+finitely many left normal forms, each tried: a root is found if there is
+one, and none said to be only once all have been.</p>
 <p>A permutation braid is kept as in
 <a class="reference internal" href="#module-braidpy.garside_canonical_form" title="braidpy.garside_canonical_form"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.garside_canonical_form</span></code></a>: a tuple <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">p[j]</span></code> the place
 strand <code class="docutils literal notranslate"><span class="pre">j</span></code> ends at; a product is read left to right.</p>
@@ -3626,6 +3638,60 @@ another starting point.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.braid_root">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">braid_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.conjugacy.braid_root" title="Link to this definition"></a></dt>
+<dd><p>A braid <code class="docutils literal notranslate"><span class="pre">c</span></code> with <code class="docutils literal notranslate"><span class="pre">c^k</span></code> the braid, or None if there is none; see
+the module.</p>
+<p>Every left normal form a root of the braid’s conjugacy class could have
+in its super summit set is tried, a root of a conjugate brought back to
+the braid by the conjugation.  The root found is the braid’s own:
+<code class="docutils literal notranslate"><span class="pre">root</span> <span class="pre">**</span> <span class="pre">k</span> <span class="pre">==</span> <span class="pre">braid</span></code>, however written.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>k</strong> – How many times the root repeats, 1 or more.</p></li>
+<li><p><strong>limit</strong> – The most braids of the braid’s super summit set, and the most
+normal forms, to try; None for no limit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A k-th root, or None if the braid has none.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <code class="docutils literal notranslate"><span class="pre">k</span></code> is less than 1.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.largest_root">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">largest_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.largest_root" title="Link to this definition"></a></dt>
+<dd><p>The braid’s root repeated the most times: <code class="docutils literal notranslate"><span class="pre">(c,</span> <span class="pre">k)</span></code> with <code class="docutils literal notranslate"><span class="pre">c^k</span></code> the
+braid and <code class="docutils literal notranslate"><span class="pre">k</span></code> as large as can be, <code class="docutils literal notranslate"><span class="pre">(braid,</span> <span class="pre">1)</span></code> if it is no power.</p>
+<p><code class="docutils literal notranslate"><span class="pre">k</span></code> divides the braid’s crossings counted with their signs, so each
+divisor is tried, the largest first (<a class="reference internal" href="#braidpy.conjugacy.braid_root" title="braidpy.conjugacy.braid_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_root()</span></code></a>).  A braid whose
+crossings cancel has its <code class="docutils literal notranslate"><span class="pre">k</span></code> tried up to the crossings its word has.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>limit</strong> – As for <a class="reference internal" href="#braidpy.conjugacy.braid_root" title="braidpy.conjugacy.braid_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_root()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The root and how many times it repeats.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -17345,8 +17411,10 @@ taken away (<a class="reference internal" href="#braidpy.handles_reduction.dehor
 <code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, written out as many times as it takes for every
 strand to come home, the repeats kept
 (<a class="reference internal" href="#braidpy.pure_braid.closing_repeats" title="braidpy.pure_braid.closing_repeats"><code class="xref py py-func docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code>, cut to
-the unit it repeats (<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>),
-repeated as many times more.</p></li>
+the unit it repeats, repeated as many times more: the word’s own
+(<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>), or the braid’s root
+repeated most (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however
+the word is written, if that is repeated more.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -17608,8 +17676,10 @@ taken away (<a class="reference internal" href="#braidpy.handles_reduction.dehor
 <code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, written out as many times as it takes for every
 strand to come home, the repeats kept
 (<a class="reference internal" href="#braidpy.pure_braid.closing_repeats" title="braidpy.pure_braid.closing_repeats"><code class="xref py py-func docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code>, cut to
-the unit it repeats (<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>),
-repeated as many times more.</p></li>
+the unit it repeats, repeated as many times more: the word’s own
+(<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>), or the braid’s root
+repeated most (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however
+the word is written, if that is repeated more.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
