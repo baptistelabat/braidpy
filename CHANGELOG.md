@@ -16,6 +16,13 @@ What changed in each release of braidpy.
   are worked out in `web/bobbins.js`, of which `making.track_plan` is a
   port, checked against it.
 
+- A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
+  stand** under its track plan: the same braid as your own sinnet, its
+  moves to make and change, with no searching for it. The shape's drawing
+  carries it (`stand`, `making.ashley.sinnet_spec`). On the card, *Make
+  it as…* gives that sinnet too, as it does a sinnet made on the stand,
+  rather than searching for one.
+
 - Ashley's method, from a shape, on Braid Studio: the **Braid** list
   gives the braids grid by grid, each grid's first a single cell (the
   book's #3070 on squares, #3045 on triangles) to draw your own from;
