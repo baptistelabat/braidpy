@@ -9,9 +9,9 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=48ac61ae35";
-import { writeSpec } from "./spec.js?v=48ac61ae35";
-import { submit } from "./workers.js?v=48ac61ae35";
+import { helpButton, inTime } from "./page.js?v=0f250b6b9d";
+import { writeSpec } from "./spec.js?v=0f250b6b9d";
+import { submit } from "./workers.js?v=0f250b6b9d";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -122,11 +122,15 @@ export function attachEditor(source, holder) {
     shapeRow.append(fromShape);
     // Shown whether or not the moves are: it is the sinnet's, not theirs.
     box.before(shapeRow);
-    document.addEventListener("braid-laid", ({ detail }) => {
+    // Told from its moves before the yarns are laid, or with a braid made
+    // with the site, which comes whole.
+    const offer = (shape) => {
       if (!holder.isConnected) return;
-      shaped = detail?.shape_of ?? null;
+      shaped = shape ?? null;
       fromShape.hidden = !shaped;
-    });
+    };
+    document.addEventListener("braid-shape-of", ({ detail }) => offer(detail));
+    document.addEventListener("braid-laid", ({ detail }) => offer(detail?.shape_of));
   }
 
   let chosen = null;
