@@ -11,6 +11,15 @@ What changed in each release of braidpy.
   moves to make and change, with no searching for it. The shape's drawing
   carries it (`stand`, `making.ashley.sinnet_spec`).
 
+- A braid's roots, the unit it repeats however it is written: a braid
+  ``c`` with ``cᵏ`` the braid, or proof there is none
+  (`conjugacy.braid_root`), and the root repeated most
+  (`conjugacy.largest_root`). Every left normal form a root's super summit
+  set could hold is tried, their half twists and length the braid's summit
+  ones divided by ``k`` (Lee–Lee), roots of one ``k`` being conjugate
+  (González-Meneses). Braid Studio's **Smallest repeating unit** finds it
+  so.
+
 - A braid word in a row rewritten in place on Braid Studio, by buttons
   under its diagram, the braid made again: its mirror image across its
   length or across its width, turned around (`Braid.turn_around`, half a
