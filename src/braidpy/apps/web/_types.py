@@ -288,8 +288,9 @@ class ShapeDrawing(TypedDict):
     (:func:`braidpy.making.ashley.shape_diagram`): its outline and its
     holes', its lines,
     each a move, its bights, space 1 first, and the strands each starts
-    with, and the symmetries its grid allows
-    (:data:`braidpy.making.ashley.GRID_SYMMETRIES`), to keep it by."""
+    with, the symmetries its grid allows
+    (:data:`braidpy.making.ashley.GRID_SYMMETRIES`), to keep it by, and
+    the centre they are about."""
 
     outline: list[Point]
     holes: list[list[Point]]
@@ -299,6 +300,7 @@ class ShapeDrawing(TypedDict):
     tracks: int
     cells: list[GridCell]
     symmetries: list[str]
+    center: Point
 
 
 class _Result(TypedDict):

@@ -10,9 +10,10 @@ What changed in each release of braidpy.
   on its track plan, the symmetries its grid allows — the square grid's
   quarter and half turns and mirrors across, up and on the diagonals, the
   triangular grid's sixths of a turn and mirrors every twelfth — chosen
-  one by one; a cell is marked with its images under them, about the
+  one by one, and drawn on it, a mirror's axis dashed, a turn's arc
+  outside; a cell is marked with its images under them, about the
   shape's centre, and under all they make together
-  (`making.ashley.GRID_SYMMETRIES`, `cell_images`).
+  (`making.ashley.GRID_SYMMETRIES`, `cell_images`, `shape_center`).
 
 ## 0.5.0 — 2026-12-15
 

@@ -78,6 +78,7 @@ __all__ = [
     "move_groups",
     "oblong",
     "regular_polygon",
+    "shape_center",
     "shape_diagram",
     "shape_lines",
     "shape_tracks",
@@ -1255,6 +1256,25 @@ def _symmetry(name: str) -> tuple[tuple[float, float], tuple[float, float]]:
     return ((math.cos(2 * t), math.sin(2 * t)), (math.sin(2 * t), -math.cos(2 * t)))
 
 
+def _cell_center(grid: str, cell: Cell) -> tuple[float, float]:
+    """A cell's centre, the mean of its corners, in spacings."""
+    corners = cell_outline(grid, cell)
+    return (
+        sum(x for x, _ in corners) / len(corners),
+        sum(y for _, y in corners) / len(corners),
+    )
+
+
+def shape_center(grid: str, cells: Sequence[Cell]) -> tuple[float, float]:
+    """A shape's centre, the mean of its cells' centres, in spacings: what
+    its symmetries turn about and mirror through (:func:`cell_images`)."""
+    centers = [_cell_center(grid, cell) for cell in cells]
+    return (
+        sum(x for x, _ in centers) / len(centers),
+        sum(y for _, y in centers) / len(centers),
+    )
+
+
 def cell_images(
     grid: str, cells: Sequence[Cell], among: Sequence[Cell]
 ) -> dict[Cell, dict[str, Cell]]:
@@ -1275,13 +1295,8 @@ def cell_images(
         it is taken onto; a symmetry taking it onto itself, or off them, is
         left out.
     """
-    center_of = {
-        cell: tuple(sum(c) / len(c) for c in zip(*cell_outline(grid, cell)))
-        for cell in {*cells, *among}
-    }
-    center = tuple(
-        sum(c) / len(cells) for c in zip(*(center_of[cell] for cell in cells))
-    )
+    center_of = {cell: _cell_center(grid, cell) for cell in {*cells, *among}}
+    center = shape_center(grid, cells)
 
     def key(point) -> tuple[int, int]:
         return tuple(round(c / SAME_CENTER) for c in point)

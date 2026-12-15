@@ -434,6 +434,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         grid_lines,
         grid_outline,
         grid_shape,
+        shape_center,
         shape_diagram,
         shape_tracks,
         sinnet_from_shape,
@@ -528,6 +529,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
             for cell in group
         ],
         "symmetries": list(GRID_SYMMETRIES[grid]),
+        "center": list(shape_center(grid, cells)),
     }
     # Called as the shape started from, or the shape's own cells.
     own = bool(Shape.cells.read(spec).strip())
