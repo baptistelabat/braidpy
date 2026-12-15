@@ -94,6 +94,32 @@ export function attachEditor(source, holder) {
   stepper.insertBefore(end, reading);
   box.append(canvas, help, stepper, buttons);
   label.after(box);
+  // A sinnet made from a shape, once made: that shape, a link as the
+  // card's are, opening it (braidpy's shape_of).
+  if (source === "sinnet") {
+    let shaped = null;
+    const fromShape = button("From its shape", "The shape this sinnet is made from, as Ashley draws it: its track plan, to change");
+    fromShape.className = "link";
+    fromShape.hidden = true;
+    fromShape.addEventListener("click", () => {
+      if (!shaped) return;
+      writeSpec(shaped);
+      submit();
+    });
+    const shapeRow = document.createElement("div");
+    shapeRow.append(fromShape);
+    // Shown whether or not the moves are: it is the sinnet's, not theirs.
+    box.before(shapeRow);
+    // Told from its moves before the yarns are laid, or with a braid made
+    // with the site, which comes whole.
+    const offer = (shape) => {
+      if (!holder.isConnected) return;
+      shaped = shape ?? null;
+      fromShape.hidden = !shaped;
+    };
+    document.addEventListener("braid-shape-of", ({ detail }) => offer(detail));
+    document.addEventListener("braid-laid", ({ detail }) => offer(detail?.shape_of));
+  }
 
   let chosen = null;
   // How many moves are made where the drawing is; null, all of them.

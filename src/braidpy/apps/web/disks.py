@@ -619,6 +619,17 @@ def _from_sinnet(spec: Spec) -> Result:
     """An Ashley solid sinnet, catalogued or your own — the strands in each
     space and its moves — made on its disk so many cycles, with the shape it
     is made from, if a shape makes it (:func:`_shape_of`)."""
+    sinnet, name, called, cycles = _sinnet_asked(spec)
+    result = _sinnet_result(sinnet, spec, cycles, called)
+    shaped = _shape_of(sinnet, name, cycles)
+    if shaped is not None:
+        result["shape_of"] = shaped
+    return result
+
+
+def _sinnet_asked(spec: Spec) -> tuple[AshleySolidSinnet, str, str, int]:
+    """The sinnet asked for, catalogued or your own; its name, how the page
+    calls it, and how many cycles it is made."""
     from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
     sinnets = _sinnets()
@@ -640,7 +651,76 @@ def _from_sinnet(spec: Spec) -> Result:
     called = "Your own" if name == OWN else f"ABOK #{name.split('_')[1]},"
     # A catalogued sinnet's own number of cycles, if it has one.
     own = sinnets[name].cycles if name in sinnets else None
-    return _sinnet_result(sinnet, spec, Sinnet.cycles.read(spec, own), called)
+    return sinnet, name, called, Sinnet.cycles.read(spec, own)
+
+
+def shape_of(spec: Spec) -> Spec | None:
+    """The shape a sinnet asked for is made from, from its moves alone,
+    without making it: for Braid Studio to offer at once, before the yarns
+    are laid (:func:`_shape_of`).
+
+    Args:
+        spec: Braid Studio's description of the sinnet (:class:`Sinnet`).
+
+    Returns:
+        The shape, as Braid Studio asks for it; None if no shape makes it.
+    """
+    sinnet, name, _, cycles = _sinnet_asked(spec)
+    return _shape_of(sinnet, name, cycles)
+
+
+def _shape_of(sinnet, name: str, cycles: int) -> Spec | None:
+    """The shape a sinnet is made from, as Braid Studio asks for it, if it
+    has one: the book's that a shape draws as the catalogue gives it
+    (:data:`braidpy.catalogs.solid_sinnets.DRAWN`); else the first shape on
+    a grid drawn on the principle of its moves
+    (:func:`braidpy.making.ashley.shapes_from_moves`), with as many strands
+    more or less in its spaces as the sinnet has, kept if that shape's
+    sinnet is this one, move for move, in either order of the moves
+    (``Shape.orders``).  None if no shape makes it."""
+    from braidpy.catalogs.solid_sinnets import DRAWN
+    from braidpy.making.ashley import shapes_from_moves
+
+    if name in DRAWN:
+        drawn = {k: v for k, v in DRAWN[name].items() if k != "makes"}
+        return cast(Spec, {"source": "shape", **drawn, "cycles": cycles})
+    for found in shapes_from_moves(sinnet.moves):
+        if found.grid is None or not found.same_lines:
+            continue
+        own = list(found.sinnet.initial_counts_per_space)
+        wanted = list(sinnet.initial_counts_per_space)
+        if len(own) != len(wanted):
+            continue
+        extra = [
+            str(space if more > 0 else -space)
+            for space, (have, want) in enumerate(zip(own, wanted), start=1)
+            for more in [want - have]
+            for _ in range(abs(more))
+        ]
+        for order in Shape.orders:
+            spec = cast(
+                Spec,
+                {
+                    "source": "shape",
+                    "grid": found.grid,
+                    "shape": found.shape,
+                    "size": found.size,
+                    "height": found.height,
+                    **({"order": order} if order != Shape.order.default else {}),
+                    **({"extra": " ".join(extra)} if extra else {}),
+                    "cycles": cycles,
+                },
+            )
+            try:
+                made, _, _ = _shape_sinnet(spec)
+            except ValueError:
+                continue
+            if (
+                list(made.moves) == list(sinnet.moves)
+                and list(made.initial_counts_per_space) == wanted
+            ):
+                return spec
+    return None
 
 
 def _sinnet_result(

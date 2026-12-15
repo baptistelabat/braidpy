@@ -502,3 +502,48 @@ def test_a_shapes_braids_are_listed_grid_by_grid_from_a_single_cell():
         assert len(_cells_in(first)) == 1
     offered = {(e["grid"], e["shape"]) for e in examples}
     assert offered == {(g, s) for g, shapes in Shape.shapes.items() for s in shapes}
+
+
+def test_a_sinnet_made_from_a_shape_gives_its_shape():
+    """The book's sinnets a shape draws give that shape, as the catalogue
+    says; moves of your own that a shape makes give it too, with strands
+    more or less in its spaces, and that shape's sinnet is the one asked
+    for, move for move; a sinnet no shape makes gives none."""
+    from braidpy.apps.web.disks import _shape_sinnet
+    from braidpy.catalogs.solid_sinnets import DRAWN
+
+    made = build({"source": "sinnet", "name": "abok_3047"}, tighten=False)
+    drawn = {k: v for k, v in DRAWN["abok_3047"].items() if k != "makes"}
+    assert {k: v for k, v in made["shape_of"].items() if k in drawn} == drawn
+    own = {
+        "source": "sinnet",
+        "name": "custom",
+        "counts": "3 2 1 2 1 1",
+        "moves": "1>3, 2>6, 3>5, 4>1, 5>2, 6>4",
+        "cycles": 2,
+    }
+    shape = build(own, tighten=False)["shape_of"]
+    assert shape["extra"] == "1"
+    sinnet, _, _ = _shape_sinnet(shape)
+    assert list(sinnet.initial_counts_per_space) == [3, 2, 1, 2, 1, 1]
+    assert [list(m) for m in sinnet.moves] == [
+        [1, 3],
+        [2, 6],
+        [3, 5],
+        [4, 1],
+        [5, 2],
+        [6, 4],
+    ]
+    assert "shape_of" not in build(
+        {"source": "sinnet", "name": "abok_3079"}, tighten=False
+    )
+
+
+def test_a_sinnet_s_shape_is_told_from_its_moves_before_it_is_made():
+    """``shape_of`` answers from the moves alone, as the made braid carries
+    it: for the page to offer the shape at once."""
+    from braidpy.apps.web import shape_of
+
+    spec = {"source": "sinnet", "name": "abok_3045"}
+    assert shape_of(spec) == build(spec, tighten=False)["shape_of"]
+    assert shape_of({"source": "sinnet", "name": "abok_3079"}) is None
