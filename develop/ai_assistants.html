@@ -49,7 +49,7 @@
 <li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
 <li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">braidpy for AI assistants</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#the-front-door-braidpy-tools">The front door: <code class="docutils literal notranslate"><span class="pre">braidpy.tools</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-front-door-braidpy-apps-tools">The front door: <code class="docutils literal notranslate"><span class="pre">braidpy.apps.tools</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-mcp-server-braidpy-mcp">The MCP server: <code class="docutils literal notranslate"><span class="pre">braidpy-mcp</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-an-assistant-reads">What an assistant reads</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-else-would-help-and-what-would-not">What else would help, and what would not</a></li>
@@ -97,8 +97,8 @@ way in. braidpy has some fifty modules, and the answer to “is this braid the
 same as that one?” or “how do I make it on a kumihimo disk?” is spread across
 several of them. So there is now one front door, kept as readable for a
 person as for an assistant, and an MCP server that offers it as tools.</p>
-<section id="the-front-door-braidpy-tools">
-<h2>The front door: <code class="docutils literal notranslate"><span class="pre">braidpy.tools</span></code><a class="headerlink" href="#the-front-door-braidpy-tools" title="Link to this heading"></a></h2>
+<section id="the-front-door-braidpy-apps-tools">
+<h2>The front door: <code class="docutils literal notranslate"><span class="pre">braidpy.apps.tools</span></code><a class="headerlink" href="#the-front-door-braidpy-apps-tools" title="Link to this heading"></a></h2>
 <p>A handful of questions, each a function taking and giving only text, numbers,
 lists and dicts — JSON as it is:</p>
 <table class="docutils align-default">
@@ -108,30 +108,30 @@ lists and dicts — JSON as it is:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.tools.list_braids" title="braidpy.tools.list_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">list_braids()</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.list_braids" title="braidpy.apps.tools.list_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">list_braids()</span></code></a></p></td>
 <td><p>the braids braidpy knows by name, by what makes them</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="reference.html#braidpy.tools.describe_braid" title="braidpy.tools.describe_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">describe_braid()</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.describe_braid" title="braidpy.apps.tools.describe_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">describe_braid()</span></code></a></p></td>
 <td><p>a braid word’s strands, permutation, purity, closure, normal form</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.tools.compare_braids" title="braidpy.tools.compare_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_braids()</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.compare_braids" title="braidpy.apps.tools.compare_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_braids()</span></code></a></p></td>
 <td><p>whether two words make the same braid, and how unlike they are</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="reference.html#braidpy.tools.similar_braids" title="braidpy.tools.similar_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">similar_braids()</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.similar_braids" title="braidpy.apps.tools.similar_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">similar_braids()</span></code></a></p></td>
 <td><p>the catalogue’s braids nearest one, with every way of making each</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.tools.ways_to_make" title="braidpy.tools.ways_to_make"><code class="xref py py-func docutils literal notranslate"><span class="pre">ways_to_make()</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.ways_to_make" title="braidpy.apps.tools.ways_to_make"><code class="xref py py-func docutils literal notranslate"><span class="pre">ways_to_make()</span></code></a></p></td>
 <td><p>a kumihimo disk’s moves, a lace machine’s punchcard, Ashley’s stand</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="reference.html#braidpy.tools.make_braid" title="braidpy.tools.make_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_braid()</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.make_braid" title="braidpy.apps.tools.make_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_braid()</span></code></a></p></td>
 <td><p>a braid made as Braid Studio makes it, told in words</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.tools.studio_link" title="braidpy.tools.studio_link"><code class="xref py py-func docutils literal notranslate"><span class="pre">studio_link()</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="reference.html#braidpy.apps.tools.studio_link" title="braidpy.apps.tools.studio_link"><code class="xref py py-func docutils literal notranslate"><span class="pre">studio_link()</span></code></a></p></td>
 <td><p>the Braid Studio link that shows a braid in 3D</p></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tools</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.apps</span><span class="w"> </span><span class="kn">import</span> <span class="n">tools</span>
 
 <span class="n">tools</span><span class="o">.</span><span class="n">describe_braid</span><span class="p">(</span><span class="s2">"1 -2"</span><span class="p">)[</span><span class="s2">"permutation"</span><span class="p">]</span>  <span class="c1"># [2, 3, 1]</span>
 <span class="n">tools</span><span class="o">.</span><span class="n">compare_braids</span><span class="p">(</span><span class="s2">"1 2 3 -6 -5 -4"</span><span class="p">,</span> <span class="s2">"3 2 1 -4 -5 -6"</span><span class="p">,</span> <span class="n">n_strands</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
@@ -160,7 +160,7 @@ client that reaches the server across the network — a hosted one, a
 registry’s runner — is served over streamable HTTP instead:
 <code class="docutils literal notranslate"><span class="pre">braidpy-mcp</span> <span class="pre">--http</span> <span class="pre">0.0.0.0:8000</span></code> (127.0.0.1 if no host is given). The
 catalogue of braids by topology, which
-<a class="reference internal" href="reference.html#braidpy.tools.similar_braids" title="braidpy.tools.similar_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">similar_braids()</span></code></a> uses, takes a minute or so to make: the
+<a class="reference internal" href="reference.html#braidpy.apps.tools.similar_braids" title="braidpy.apps.tools.similar_braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">similar_braids()</span></code></a> uses, takes a minute or so to make: the
 server starts making it as it starts.</p>
 <p>The server is declared in <code class="docutils literal notranslate"><span class="pre">server.json</span></code>, at the root of the repository, as
 the <a class="reference external" href="https://github.com/modelcontextprotocol/registry">MCP registries</a> read

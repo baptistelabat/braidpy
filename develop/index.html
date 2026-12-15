@@ -146,7 +146,7 @@ shape can be checked against the braid it claims to be</p></li>
 <ul class="simple">
 <li><p>[x] Braid Studio: all of the above on a web page, braidpy running in the
 browser</p></li>
-<li><p>[x] For AI assistants: a short front door (<code class="docutils literal notranslate"><span class="pre">braidpy.tools</span></code>) and an MCP
+<li><p>[x] For AI assistants: a short front door (<code class="docutils literal notranslate"><span class="pre">braidpy.apps.tools</span></code>) and an MCP
 server</p></li>
 </ul>
 <p>Not yet:</p>
@@ -280,7 +280,7 @@ same functions:</p>
 <p>The same braid can be written many ways, and made many ways. braidpy
 compares braids by their topology, and says how to make one by hand or on a
 machine:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">tools</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.apps</span><span class="w"> </span><span class="kn">import</span> <span class="n">tools</span>
 
 <span class="n">tools</span><span class="o">.</span><span class="n">compare_braids</span><span class="p">(</span><span class="s2">"1 -2"</span><span class="p">,</span> <span class="s2">"-2 1"</span><span class="p">)</span>  <span class="c1"># {'same_braid': True, 'distance': 0.0}</span>
 <span class="n">ways</span> <span class="o">=</span> <span class="n">tools</span><span class="o">.</span><span class="n">ways_to_make</span><span class="p">(</span><span class="s2">"1 -2"</span><span class="p">)</span>  <span class="c1"># a kumihimo disk's moves, a lace punchcard,</span>
@@ -293,7 +293,7 @@ explain how.</p>
 </section>
 <section id="for-ai-assistants">
 <h2>For AI assistants<a class="headerlink" href="#for-ai-assistants" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">braidpy.tools</span></code> answers the common questions in plain data, and
+<p><code class="docutils literal notranslate"><span class="pre">braidpy.apps.tools</span></code> answers the common questions in plain data, and
 <code class="docutils literal notranslate"><span class="pre">braidpy-mcp</span></code> offers it to an assistant such as Claude as an MCP server:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"braidpy[mcp]"</span>
 claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>braidpy<span class="w"> </span>--<span class="w"> </span>braidpy-mcp

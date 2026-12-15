@@ -337,12 +337,12 @@ polynomial, where both can be computed, to six digits.</p>
 </section>
 <section id="a-catalogue-by-topology">
 <h2>A catalogue by topology<a class="headerlink" href="#a-catalogue-by-topology" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="reference.html#module-braidpy.topology_catalog" title="braidpy.topology_catalog"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.topology_catalog</span></code></a> lists braids by what they are rather than by
+<p><a class="reference internal" href="reference.html#module-braidpy.apps.topology_catalog" title="braidpy.apps.topology_catalog"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.apps.topology_catalog</span></code></a> lists braids by what they are rather than by
 how they are made. It makes every braid of every other catalogue — braid
 words, kumihimo, kumihimo disks, sinnets, braiding machines — and groups those
 with the same fingerprint. Each topology points to every way of making it, and
-each way back to its topology (<a class="reference internal" href="reference.html#braidpy.topology_catalog.topology_of" title="braidpy.topology_catalog.topology_of"><code class="xref py py-func docutils literal notranslate"><span class="pre">topology_of()</span></code></a>):</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.topology_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">topology_of</span>
+each way back to its topology (<a class="reference internal" href="reference.html#braidpy.apps.topology_catalog.topology_of" title="braidpy.apps.topology_catalog.topology_of"><code class="xref py py-func docutils literal notranslate"><span class="pre">topology_of()</span></code></a>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.apps.topology_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">topology_of</span>
 
 <span class="n">plait</span> <span class="o">=</span> <span class="n">topology_of</span><span class="p">(</span><span class="s2">"machine"</span><span class="p">,</span> <span class="s2">"flat_3"</span><span class="p">)</span>
 <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">key</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">plait</span><span class="o">.</span><span class="n">methods</span><span class="p">]</span>
@@ -352,7 +352,7 @@ each way back to its topology (<a class="reference internal" href="reference.htm
 <p>The plait is a braid word, the Dutch braid (the plait seen from behind),
 Ashley’s #2965 worked on his stand, and what a three-carrier flat braiding
 machine makes. For a braid of your own,
-<a class="reference internal" href="reference.html#braidpy.topology_catalog.related" title="braidpy.topology_catalog.related"><code class="xref py py-func docutils literal notranslate"><span class="pre">related()</span></code></a> gives the topologies nearest it, and
+<a class="reference internal" href="reference.html#braidpy.apps.topology_catalog.related" title="braidpy.apps.topology_catalog.related"><code class="xref py py-func docutils literal notranslate"><span class="pre">related()</span></code></a> gives the topologies nearest it, and
 with each the ways to make it.</p>
 <p>A disk braid that creeps round the disk from cycle to cycle, as kongo gumi
 does, is fingerprinted over as many cycles as bring every strand home, not
@@ -362,9 +362,9 @@ Making every braid takes some ten seconds, so the
 catalogue is built once, when first asked for.</p>
 <p>Braid Studio shows it beside every braid it makes: <strong>Also made as</strong>, the
 other ways of making the same braid, and <strong>Nearest braids</strong>. The catalogue
-is made with the site, as JSON (<a class="reference internal" href="reference.html#braidpy.topology_catalog.export" title="braidpy.topology_catalog.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a>),
-and read back in the browser (<a class="reference internal" href="reference.html#braidpy.topology_catalog.load" title="braidpy.topology_catalog.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>);
-<a class="reference internal" href="reference.html#braidpy.topology_catalog.for_page" title="braidpy.topology_catalog.for_page"><code class="xref py py-func docutils literal notranslate"><span class="pre">for_page()</span></code></a> finds a catalogue’s braid by its
+is made with the site, as JSON (<a class="reference internal" href="reference.html#braidpy.apps.topology_catalog.export" title="braidpy.apps.topology_catalog.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a>),
+and read back in the browser (<a class="reference internal" href="reference.html#braidpy.apps.topology_catalog.load" title="braidpy.apps.topology_catalog.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>);
+<a class="reference internal" href="reference.html#braidpy.apps.topology_catalog.for_page" title="braidpy.apps.topology_catalog.for_page"><code class="xref py py-func docutils literal notranslate"><span class="pre">for_page()</span></code></a> finds a catalogue’s braid by its
 description, and any other by the fingerprint of the braid made.</p>
 </section>
 <section id="limits">

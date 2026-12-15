@@ -12,12 +12,12 @@ A few questions answered in plain data, and the same offered to AI assistants.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.tools
+.. automodule:: braidpy.apps.tools
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.mcp_server
+.. automodule:: braidpy.apps.mcp_server
    :members:
    :undoc-members:
    :show-inheritance:
@@ -108,7 +108,7 @@ Whether braids are alike, and the braids braidpy knows.
    :members:
    :show-inheritance:
 
-.. automodule:: braidpy.topology_catalog
+.. automodule:: braidpy.apps.topology_catalog
    :members:
    :undoc-members:
    :show-inheritance:
@@ -273,7 +273,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.b3d
+.. automodule:: braidpy.apps.b3d
    :members:
    :show-inheritance:
 ```
@@ -386,27 +386,27 @@ Laying braids in 3D, drawing them, and settling their yarns.
 What the web page asks of braidpy.
 
 ```{eval-rst}
-.. automodule:: braidpy.web
+.. automodule:: braidpy.apps.web
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.disks
+.. automodule:: braidpy.apps.web.disks
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.machines
+.. automodule:: braidpy.apps.web.machines
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.making
+.. automodule:: braidpy.apps.web.making
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.web.words
+.. automodule:: braidpy.apps.web.words
    :members:
    :undoc-members:
    :show-inheritance:

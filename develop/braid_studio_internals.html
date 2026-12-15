@@ -103,7 +103,7 @@ the same tests — runs in a Web Worker through <a class="reference external" hr
 CPython compiled to WebAssembly. The page draws what it computes with
 <a class="reference external" href="https://threejs.org">three.js</a>. There is no server to run: the site is
 static files, published with the documentation.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> page (app.js) ── spec ──▶ worker (worker.js) ── braidpy.web.build(spec)
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span> page (app.js) ── spec ──▶ worker (worker.js) ── braidpy.apps.web.build(spec)
      ▲                                                   │
      │      ◀──── the braid as laid, as points ──────────┘
      │                          │
@@ -113,7 +113,7 @@ static files, published with the documentation.</p>
 </pre></div>
 </div>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">braidpy.web</span></code> is everything the page asks of braidpy: <code class="docutils literal notranslate"><span class="pre">catalog()</span></code>,
+<li><p><code class="docutils literal notranslate"><span class="pre">braidpy.apps.web</span></code> is everything the page asks of braidpy: <code class="docutils literal notranslate"><span class="pre">catalog()</span></code>,
 what can be made, and <code class="docutils literal notranslate"><span class="pre">build(spec)</span></code>, the braid a description makes. Both
 answer in plain data, lists and numbers, so the page needs nothing of
 Python’s to draw. It is a module per source — <code class="docutils literal notranslate"><span class="pre">disks</span></code>, <code class="docutils literal notranslate"><span class="pre">words</span></code>,
@@ -135,7 +135,7 @@ the last digits for the first tens of steps, and come out as tight and as
 clear as each other after hundreds.</p></li>
 <li><p>The front page, <code class="docutils literal notranslate"><span class="pre">web/index.html</span></code> with <code class="docutils literal notranslate"><span class="pre">web/home.js</span></code>, is a table of
 braids, written by braidpy when the site is built
-(<a class="reference internal" href="reference.html#braidpy.web.braids" title="braidpy.web.braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">braids()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">braids.json</span></code>), each with its picture
+(<a class="reference internal" href="reference.html#braidpy.apps.web.braids" title="braidpy.apps.web.braids"><code class="xref py py-func docutils literal notranslate"><span class="pre">braids()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">braids.json</span></code>), each with its picture
 (<code class="docutils literal notranslate"><span class="pre">snapshots/</span></code>, below). It filters and sorts that table, and opens a braid
 in the studio, <code class="docutils literal notranslate"><span class="pre">web/make.html</span></code>. An address naming a braid
 (<code class="docutils literal notranslate"><span class="pre">studio/#source=…</span></code>), from before the front page, is sent on to the
@@ -285,7 +285,7 @@ fields are there at once, and a braid chosen before Python is ready is the
 one made when it is.</p>
 <p>Every braid the page offers as it comes — each catalogued braid, each braid
 word example — is also made once, when the site is built
-(<a class="reference internal" href="reference.html#braidpy.web.premade" title="braidpy.web.premade"><code class="xref py py-func docutils literal notranslate"><span class="pre">premade()</span></code></a>), and kept with it, laid as braidpy lays it for
+(<a class="reference internal" href="reference.html#braidpy.apps.web.premade" title="braidpy.apps.web.premade"><code class="xref py py-func docutils literal notranslate"><span class="pre">premade()</span></code></a>), and kept with it, laid as braidpy lays it for
 the page to tighten. Chosen as it comes, such a braid is shown at once, before
 Python has started, and its kin and other ways follow when Python is ready;
 changed in any way, it is made in the page. That spares a visitor what the
