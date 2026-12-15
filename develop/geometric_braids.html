@@ -190,7 +190,7 @@ word changes by a conjugate (<em>Conjugates</em> in <a class="reference internal
 <p>braidpy takes as a parametric braid any curves that answer <code class="docutils literal notranslate"><span class="pre">position(z)</span></code> over
 a common length, whoever made them:</p>
 <ul class="simple">
-<li><p><strong>Laid from a word</strong> (<a class="reference internal" href="reference.html#braidpy.parametric_strand.strand_paths" title="braidpy.parametric_strand.strand_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">strand_paths()</span></code></a>): a
+<li><p><strong>Laid from a word</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.parametric_strand.strand_paths" title="braidpy.geometry.parametric_strand.strand_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">strand_paths()</span></code></a>): a
 unit of height a crossing, the strands in places a <code class="docutils literal notranslate"><span class="pre">spacing</span></code> apart. In a
 crossing, the two strands swap places, moving across along a profile, the
 straight line or the smoothstep, which leaves and arrives parallel to the
@@ -200,18 +200,18 @@ once (<em>Crossings made at once</em> in <a class="reference internal" href="bra
 a height (<code class="docutils literal notranslate"><span class="pre">layered=True</span></code>). <code class="docutils literal notranslate"><span class="pre">parametric_strands(braid)</span></code> lays the same
 for a 3D view (<a class="reference internal" href="visualization.html"><span class="doc">Visualizing braids</span></a>).</p></li>
 <li><p><strong>A shape of its own</strong>: the plait as three figure-eight strands
-(<a class="reference internal" href="reference.html#braidpy.symmetric_braid.figure_eight_strands" title="braidpy.symmetric_braid.figure_eight_strands"><code class="xref py py-func docutils literal notranslate"><span class="pre">figure_eight_strands()</span></code></a>), a rope laid as a
+(<a class="reference internal" href="reference.html#braidpy.geometry.symmetric_braid.figure_eight_strands" title="braidpy.geometry.symmetric_braid.figure_eight_strands"><code class="xref py py-func docutils literal notranslate"><span class="pre">figure_eight_strands()</span></code></a>), a rope laid as a
 helix (<a class="reference internal" href="laid_rope.html"><span class="doc">The shape of a laid rope</span></a>), a tube’s strands round its axis
 (<a class="reference internal" href="braided_tube.html"><span class="doc">The shape of a braided tube</span></a>).</p></li>
 <li><p><strong>Points along a yarn</strong>, as a settled yarn or a yarn simulated is
-(<a class="reference internal" href="reference.html#braidpy.parametric_strand.SampledStrand" title="braidpy.parametric_strand.SampledStrand"><code class="xref py py-class docutils literal notranslate"><span class="pre">SampledStrand</span></code></a>; and
-<a class="reference internal" href="reference.html#braidpy.parametric_strand.sample_strands" title="braidpy.parametric_strand.sample_strands"><code class="xref py py-func docutils literal notranslate"><span class="pre">sample_strands()</span></code></a> the other way, curves to
+(<a class="reference internal" href="reference.html#braidpy.geometry.parametric_strand.SampledStrand" title="braidpy.geometry.parametric_strand.SampledStrand"><code class="xref py py-class docutils literal notranslate"><span class="pre">SampledStrand</span></code></a>; and
+<a class="reference internal" href="reference.html#braidpy.geometry.parametric_strand.sample_strands" title="braidpy.geometry.parametric_strand.sample_strands"><code class="xref py py-func docutils literal notranslate"><span class="pre">sample_strands()</span></code></a> the other way, curves to
 points).</p></li>
 </ul>
 <p><img alt="The word σ₁σ₂⁻¹ laid as a parametric braid: from the front its diagram, from the side each crossing strand riding off the axis, and the profile it moves across along" src="_images/parametric_laying.svg" /></p>
 <p>A braid laid from a word has its ends in a row; one of a shape of its own, or
 a yarn’s points, need not, and its ends may be other points at the top than at
-the bottom. And back: <a class="reference internal" href="reference.html#braidpy.symmetric_braid.braid_word" title="braidpy.symmetric_braid.braid_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_word()</span></code></a> reads the
+the bottom. And back: <a class="reference internal" href="reference.html#braidpy.geometry.symmetric_braid.braid_word" title="braidpy.geometry.symmetric_braid.braid_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_word()</span></code></a> reads the
 word off any parametric braid, looking at it from the front, the ends ordered
 by their shadows. So a shape is checked against
 the braid it claims to be, rather than taken on trust.</p>
@@ -221,7 +221,7 @@ the braid it claims to be, rather than taken on trust.</p>
 <p>A strand in mathematics has no thickness; a yarn has. A parametric braid of
 yarns of diameter <em>d</em> must keep its strands <em>d</em> apart, at every height and
 between heights:
-<a class="reference internal" href="reference.html#braidpy.parametric_braid.closest_approach" title="braidpy.parametric_braid.closest_approach"><code class="xref py py-func docutils literal notranslate"><span class="pre">closest_approach()</span></code></a> measures how near two
+<a class="reference internal" href="reference.html#braidpy.geometry.parametric_braid.closest_approach" title="braidpy.geometry.parametric_braid.closest_approach"><code class="xref py py-func docutils literal notranslate"><span class="pre">closest_approach()</span></code></a> measures how near two
 strands come, comparing every pair of heights, not only equal ones. braidpy
 does not check, as it takes curves, that they never meet: a closest approach
 above zero is that check. Laid from

@@ -97,7 +97,7 @@ word changes by a conjugate (*Conjugates* in {doc}`braid_algebra`).
 braidpy takes as a parametric braid any curves that answer `position(z)` over
 a common length, whoever made them:
 
-- **Laid from a word** ({func}`~braidpy.parametric_strand.strand_paths`): a
+- **Laid from a word** ({func}`~braidpy.geometry.parametric_strand.strand_paths`): a
   unit of height a crossing, the strands in places a `spacing` apart. In a
   crossing, the two strands swap places, moving across along a profile, the
   straight line or the smoothstep, which leaves and arrives parallel to the
@@ -107,19 +107,19 @@ a common length, whoever made them:
   a height (`layered=True`). `parametric_strands(braid)` lays the same
   for a 3D view ({doc}`visualization`).
 - **A shape of its own**: the plait as three figure-eight strands
-  ({func}`~braidpy.symmetric_braid.figure_eight_strands`), a rope laid as a
+  ({func}`~braidpy.geometry.symmetric_braid.figure_eight_strands`), a rope laid as a
   helix ({doc}`laid_rope`), a tube's strands round its axis
   ({doc}`braided_tube`).
 - **Points along a yarn**, as a settled yarn or a yarn simulated is
-  ({class}`~braidpy.parametric_strand.SampledStrand`; and
-  {func}`~braidpy.parametric_strand.sample_strands` the other way, curves to
+  ({class}`~braidpy.geometry.parametric_strand.SampledStrand`; and
+  {func}`~braidpy.geometry.parametric_strand.sample_strands` the other way, curves to
   points).
 
 ![The word σ₁σ₂⁻¹ laid as a parametric braid: from the front its diagram, from the side each crossing strand riding off the axis, and the profile it moves across along](parametric_laying.svg)
 
 A braid laid from a word has its ends in a row; one of a shape of its own, or
 a yarn's points, need not, and its ends may be other points at the top than at
-the bottom. And back: {func}`~braidpy.symmetric_braid.braid_word` reads the
+the bottom. And back: {func}`~braidpy.geometry.symmetric_braid.braid_word` reads the
 word off any parametric braid, looking at it from the front, the ends ordered
 by their shadows. So a shape is checked against
 the braid it claims to be, rather than taken on trust.
@@ -129,7 +129,7 @@ the braid it claims to be, rather than taken on trust.
 A strand in mathematics has no thickness; a yarn has. A parametric braid of
 yarns of diameter *d* must keep its strands *d* apart, at every height and
 between heights:
-{func}`~braidpy.parametric_braid.closest_approach` measures how near two
+{func}`~braidpy.geometry.parametric_braid.closest_approach` measures how near two
 strands come, comparing every pair of heights, not only equal ones. braidpy
 does not check, as it takes curves, that they never meet: a closest approach
 above zero is that check. Laid from

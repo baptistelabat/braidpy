@@ -336,15 +336,15 @@ in the wrong area moved, its old name still answering, with a
 <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, for this release and the next:</p>
 <ul>
 <li><p>drawing a braid is <code class="docutils literal notranslate"><span class="pre">visualization.diagram.draw_diagram(braid)</span></code>, its strands as
-curves <code class="docutils literal notranslate"><span class="pre">parametric_strand.parametric_strands(braid)</span></code>: <code class="docutils literal notranslate"><span class="pre">Braid.plot</span></code> and
+curves <code class="docutils literal notranslate"><span class="pre">geometry.parametric_strand.parametric_strands(braid)</span></code>: <code class="docutils literal notranslate"><span class="pre">Braid.plot</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Braid.to_parametric_strands</span></code> go (<code class="docutils literal notranslate"><span class="pre">Braid.draw</span></code>, in the console, stays);</p></li>
 <li><p>a kumihimo or a sinnet is animated by
 <code class="docutils literal notranslate"><span class="pre">visualization.disk_animation.animate_kumihimo</span></code> and <code class="docutils literal notranslate"><span class="pre">animate_sinnet</span></code>, as a mobidai
 already was: <code class="docutils literal notranslate"><span class="pre">Kumihimo.animate</span></code> and <code class="docutils literal notranslate"><span class="pre">AshleySolidSinnet.animate</span></code> go;</p></li>
 <li><p>the shapes of a laid rope and a braided tube (<code class="docutils literal notranslate"><span class="pre">lay_radius</span></code>,
 <code class="docutils literal notranslate"><span class="pre">rope_helices</span></code>, <code class="docutils literal notranslate"><span class="pre">tubular_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">tubular_braid_radius</span></code> and their kin)
-are <code class="docutils literal notranslate"><span class="pre">braidpy.tubes</span></code>’; <code class="docutils literal notranslate"><span class="pre">annulus_braid</span></code> keeps the ring’s words;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Track.laid_period(d)</span></code> is <code class="docutils literal notranslate"><span class="pre">parametric_braid.laid_period(track,</span> <span class="pre">d)</span></code>;</p></li>
+are <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.tubes</span></code>’; <code class="docutils literal notranslate"><span class="pre">annulus_braid</span></code> keeps the ring’s words;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Track.laid_period(d)</span></code> is <code class="docutils literal notranslate"><span class="pre">geometry.parametric_braid.laid_period(track,</span> <span class="pre">d)</span></code>;</p></li>
 <li><p>looking among the catalogue’s braids is <code class="docutils literal notranslate"><span class="pre">catalogs.braids.similar</span></code> and
 <code class="docutils literal notranslate"><span class="pre">catalog_braids</span></code>; <code class="docutils literal notranslate"><span class="pre">similarity.nearest</span></code> ranks the braids it is given;</p></li>
 <li><p>Braid Studio’s own ways of making a braid, <code class="docutils literal notranslate"><span class="pre">making.for_page</span></code> and
@@ -357,7 +357,11 @@ a package adds to a catalogue under its new name, as <code class="docutils liter
 (<code class="docutils literal notranslate"><span class="pre">machine_catalog</span></code> is still read, with a warning);</p></li>
 <li><p>drawing braids is one package too, <code class="docutils literal notranslate"><span class="pre">braidpy.visualization</span></code>:
 <code class="docutils literal notranslate"><span class="pre">braid_diagram</span></code> is <code class="docutils literal notranslate"><span class="pre">visualization.diagram</span></code>, <code class="docutils literal notranslate"><span class="pre">disk_animation</span></code>
-<code class="docutils literal notranslate"><span class="pre">visualization.disk_animation</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">visualization.disk_animation</span></code>;</p></li>
+<li><p>and a braid’s shape, <code class="docutils literal notranslate"><span class="pre">braidpy.geometry</span></code>: <code class="docutils literal notranslate"><span class="pre">parametric_strand</span></code>,
+<code class="docutils literal notranslate"><span class="pre">parametric_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">symmetric_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">crossing_strands</span></code>, <code class="docutils literal notranslate"><span class="pre">tubes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rope</span></code>, <code class="docutils literal notranslate"><span class="pre">form</span></code>, and the packages <code class="docutils literal notranslate"><span class="pre">take_off</span></code> and <code class="docutils literal notranslate"><span class="pre">weave</span></code>, each under
+<code class="docutils literal notranslate"><span class="pre">geometry.</span></code> (<code class="docutils literal notranslate"><span class="pre">geometry.take_off.sources</span></code>…).</p></li>
 </ul>
 </li>
 <li><p>A horn gear machine’s slots, as a carrier set off from each at step 0

@@ -109,7 +109,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="settling-a-braid-by-physics">
 <h1>Settling a braid by physics<a class="headerlink" href="#settling-a-braid-by-physics" title="Link to this heading"></a></h1>
 <p>Braid Studio can tighten a braid two ways. <strong>Sideways</strong> (<code class="docutils literal notranslate"><span class="pre">web/tighten.js</span></code>,
-the JavaScript twin of <code class="docutils literal notranslate"><span class="pre">braidpy.take_off.tighten_yarns</span></code>) moves each sample of
+the JavaScript twin of <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.take_off.tighten_yarns</span></code>) moves each sample of
 each yarn sideways only, so every sample keeps the height it was laid at: the
 braid keeps the pitch it was laid with, and a braid laid loose stays loose —
 and round, whatever its pattern. A real braid is not made so. Each new crossing
@@ -237,8 +237,8 @@ yarns’ length lets it.</p></li>
 <li><p><strong>The same rope, free to turn</strong>: it untwists, as a frictionless rope must.</p></li>
 <li><p><strong>A plait, free to turn</strong>: it stays the same plait — the braid word read
 back off the settled yarns is the one laid — and barely turns. braidpy lays
-the plait (<code class="docutils literal notranslate"><span class="pre">braidpy.parametric_strand.strand_paths</span></code>) and reads the word
-back (<code class="docutils literal notranslate"><span class="pre">braidpy.symmetric_braid.braid_word</span></code>).</p></li>
+the plait (<code class="docutils literal notranslate"><span class="pre">braidpy.geometry.parametric_strand.strand_paths</span></code>) and reads the word
+back (<code class="docutils literal notranslate"><span class="pre">braidpy.geometry.symmetric_braid.braid_word</span></code>).</p></li>
 <li><p><strong>A sinnet beaten up, and one made crossing by crossing</strong>: no yarn has
 passed through another. That is checked on the braid’s closure, each
 yarn’s top end joined round the outside to the bottom end beside it: the
@@ -251,7 +251,7 @@ would not do.</p></li>
 <p>The tests run the physics in Node and check its results with braidpy. ABOK
 #3044 over 4 cycles beats up from 55 to 11 diameters long in about 5 s in
 Node; a browser takes about the same.</p>
-<p><strong>In Python.</strong> <code class="docutils literal notranslate"><span class="pre">braidpy.rope</span></code> and <code class="docutils literal notranslate"><span class="pre">braidpy.form</span></code> are <code class="docutils literal notranslate"><span class="pre">rope.js</span></code> and
+<p><strong>In Python.</strong> <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.rope</span></code> and <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.form</span></code> are <code class="docutils literal notranslate"><span class="pre">rope.js</span></code> and
 <code class="docutils literal notranslate"><span class="pre">form.js</span></code> in Python, step for step, to read and to check them by; pure
 Python, they are tens of times slower. Given the same numbers from the
 maths library — cos and sin rounded to single precision on both sides, and

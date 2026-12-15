@@ -125,7 +125,7 @@ as a wheel from the site. It then answers each description:
 braidpy lays the yarns, the page shows them at once, and the settle
 worker, <code class="docutils literal notranslate"><span class="pre">web/settle.js</span></code>, settles them: sideways (<code class="docutils literal notranslate"><span class="pre">web/tighten.js</span></code>), on a
 marudai (<code class="docutils literal notranslate"><span class="pre">web/marudai.js</span></code>), or by physics (<code class="docutils literal notranslate"><span class="pre">web/rope.js</span></code>, <code class="docutils literal notranslate"><span class="pre">web/form.js</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">web/tighten.js</span></code> is <code class="docutils literal notranslate"><span class="pre">braidpy.take_off.tighten_yarns</span></code>, step for step, in
+<li><p><code class="docutils literal notranslate"><span class="pre">web/tighten.js</span></code> is <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.take_off.tighten_yarns</span></code>, step for step, in
 JavaScript. Tightening is the one slow part of making a braid: its inner
 loop runs over a hundred thousand pairs of samples hundreds of times, and
 as numpy calls in WebAssembly each pass pays a price that compiled

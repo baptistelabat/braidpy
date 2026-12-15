@@ -156,10 +156,10 @@ mistake before:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">annulus_braid</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>A laid rope’s or a braided tube’s shape, in closed form</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tubes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry.tubes</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Lay a word as curves or points, read a word back</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">parametric_strand</span></code> (<code class="docutils literal notranslate"><span class="pre">strand_paths</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_strands</span></code>, <code class="docutils literal notranslate"><span class="pre">SampledStrand</span></code>), <code class="docutils literal notranslate"><span class="pre">symmetric_braid.braid_word</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry.parametric_strand</span></code> (<code class="docutils literal notranslate"><span class="pre">strand_paths</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_strands</span></code>, <code class="docutils literal notranslate"><span class="pre">SampledStrand</span></code>), <code class="docutils literal notranslate"><span class="pre">geometry.symmetric_braid.braid_word</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Linking numbers, from a word or from yarns</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">linking</span></code></p></td>
@@ -213,7 +213,7 @@ mistake before:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">cabling</span></code> (<code class="docutils literal notranslate"><span class="pre">cable</span></code>, <code class="docutils literal notranslate"><span class="pre">cable_each</span></code>, <code class="docutils literal notranslate"><span class="pre">slid_to_end</span></code>, <code class="docutils literal notranslate"><span class="pre">find_cabling</span></code>); in the studio, <code class="docutils literal notranslate"><span class="pre">web.cables</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Yarn physics, a marudai, in Python</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">rope</span></code>, <code class="docutils literal notranslate"><span class="pre">form</span></code>, <code class="docutils literal notranslate"><span class="pre">marudai</span></code> (ports of <code class="docutils literal notranslate"><span class="pre">web/*.js</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry.rope</span></code>, <code class="docutils literal notranslate"><span class="pre">geometry.form</span></code>, <code class="docutils literal notranslate"><span class="pre">marudai</span></code> (ports of <code class="docutils literal notranslate"><span class="pre">web/*.js</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Colours, Plotly play/pause controls</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">utils.PALETTE</span></code>, <code class="docutils literal notranslate"><span class="pre">utils.play_controls</span></code></p></td>
@@ -245,12 +245,12 @@ let through.</p></li>
 <li><p><strong>One implementation.</strong> Do not copy code between modules, nor between
 Python and JavaScript. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">duplicates</span></code> checks both and runs in CI.</p></li>
 <li><p><strong>JavaScript only where the browser needs speed.</strong> When a Python algorithm
-must also run in the page (as <code class="docutils literal notranslate"><span class="pre">web/tighten.js</span></code> does <code class="docutils literal notranslate"><span class="pre">take_off.tighten_yarns</span></code>),
+must also run in the page (as <code class="docutils literal notranslate"><span class="pre">web/tighten.js</span></code> does <code class="docutils literal notranslate"><span class="pre">geometry.take_off.tighten_yarns</span></code>),
 the Python is the reference and a test runs both and compares them
 (<code class="docutils literal notranslate"><span class="pre">tests/test_tighten_js.py</span></code>). Where the JavaScript came first, a Python
 port step for step is checked the same way, bead for bead with the maths
 library rounded alike (<code class="docutils literal notranslate"><span class="pre">tests/js_maths.py</span></code>; <code class="docutils literal notranslate"><span class="pre">braidpy.marudai</span></code>,
-<code class="docutils literal notranslate"><span class="pre">braidpy.rope</span></code>, <code class="docutils literal notranslate"><span class="pre">braidpy.form</span></code>): change one, change the other. JavaScript test cases run only what is
+<code class="docutils literal notranslate"><span class="pre">braidpy.geometry.rope</span></code>, <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.form</span></code>): change one, change the other. JavaScript test cases run only what is
 JavaScript’s: geometry going in and checks coming out are done in Python,
 with braidpy (<code class="docutils literal notranslate"><span class="pre">tests/test_rope.py</span></code>).</p></li>
 <li><p><strong>Documentation links, it does not restate.</strong> If a method is described on

@@ -121,7 +121,7 @@ whatever the shape.</p>
 <p>This page states that problem as braidpy would pose it: the inputs, the
 methods, what each takes and returns and refuses, how the pieces compose, and
 how to tell whether it worked. Its first case — one strip across every
-edge — is implemented (<a class="reference internal" href="reference.html#module-braidpy.weave" title="braidpy.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.weave</span></code></a>, <a class="reference internal" href="#what-is-implemented">below</a>);
+edge — is implemented (<a class="reference internal" href="reference.html#module-braidpy.geometry.weave" title="braidpy.geometry.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.geometry.weave</span></code></a>, <a class="reference internal" href="#what-is-implemented">below</a>);
 the rest is a specification, not a description — like <a class="reference internal" href="solving_numerically.html"><span class="std std-doc">Solving a braid’s
 shape numerically</span></a>, which it complements: that page settles
 strands held by tension in space; this one lays strands held by the surface
@@ -145,11 +145,11 @@ specification’s job is to make the counting right by construction.</p>
 </section>
 <section id="what-is-implemented">
 <h2>What is implemented<a class="headerlink" href="#what-is-implemented" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="reference.html#module-braidpy.weave" title="braidpy.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.weave</span></code></a> weaves one strip across every edge, plain woven, over
+<p><a class="reference internal" href="reference.html#module-braidpy.geometry.weave" title="braidpy.geometry.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.geometry.weave</span></code></a> weaves one strip across every edge, plain woven, over
 any oriented mesh — the case every larger strip count builds on, and the one
 that needs no search and no table of tiles:</p>
 <ul class="simple">
-<li><p><strong>The strands</strong> (<a class="reference internal" href="reference.html#braidpy.weave.strands.trace" title="braidpy.weave.strands.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">trace()</span></code></a>). Each face holds a segment at
+<li><p><strong>The strands</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.weave.strands.trace" title="braidpy.geometry.weave.strands.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">trace()</span></code></a>). Each face holds a segment at
 each corner, from the middle of the edge before it to the middle of the edge
 after. At an edge between two faces two strands cross, each going straight
 on: from the segment at one end of the edge in one face to the segment at
@@ -161,14 +161,14 @@ run along it in opposite directions, and the strand through the corners at
 which each face’s run starts goes over. Along every strand that alternates —
 over, under, over — on any oriented mesh: a plain weave, over the side the
 faces’ normals point to.</p></li>
-<li><p><strong>In space</strong> (<a class="reference internal" href="reference.html#braidpy.weave.geometry.weave" title="braidpy.weave.geometry.weave"><code class="xref py py-func docutils literal notranslate"><span class="pre">weave()</span></code></a>): a
-<a class="reference internal" href="reference.html#braidpy.parametric_braid.ParametricBraid" title="braidpy.parametric_braid.ParametricBraid"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametricBraid</span></code></a>, each strand through the
+<li><p><strong>In space</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.weave.geometry.weave" title="braidpy.geometry.weave.geometry.weave"><code class="xref py py-func docutils literal notranslate"><span class="pre">weave()</span></code></a>): a
+<a class="reference internal" href="reference.html#braidpy.geometry.parametric_braid.ParametricBraid" title="braidpy.geometry.parametric_braid.ParametricBraid"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametricBraid</span></code></a>, each strand through the
 middle of the edges it crosses, lifted off the surface along the normal, out
 where it goes over and in where it goes under, and through each segment’s
 middle on the surface, joined by a Catmull–Rom spline through those points
-(<a class="reference internal" href="reference.html#braidpy.weave.geometry.smoothed" title="braidpy.weave.geometry.smoothed"><code class="xref py py-func docutils literal notranslate"><span class="pre">smoothed()</span></code></a>), as stage 5 asks: where it crosses
+(<a class="reference internal" href="reference.html#braidpy.geometry.weave.geometry.smoothed" title="braidpy.geometry.weave.geometry.smoothed"><code class="xref py py-func docutils literal notranslate"><span class="pre">smoothed()</span></code></a>), as stage 5 asks: where it crosses
 another it is as far off the surface as before.</p></li>
-<li><p><strong>Snug</strong> (<a class="reference internal" href="reference.html#braidpy.weave.snug.snug_weave" title="braidpy.weave.snug.snug_weave"><code class="xref py py-func docutils literal notranslate"><span class="pre">snug_weave()</span></code></a>): drawn as yarns drawn taut over
+<li><p><strong>Snug</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.weave.snug.snug_weave" title="braidpy.geometry.weave.snug.snug_weave"><code class="xref py py-func docutils literal notranslate"><span class="pre">snug_weave()</span></code></a>): drawn as yarns drawn taut over
 the shape lie, rather than loose. A taut yarn on a rigid surface follows a
 geodesic — across a flat face, a straight line — and the weave’s trace
 already names every contact, so the snug shape needs no search and no
@@ -185,17 +185,17 @@ straight across its face. A snug strand is longer than the loose one, not
 shorter: the loose strand under passes inside the shape, the snug one goes
 round its outside. Where a fork is pinched, the faces shrink to nothing and
 no yarn of any thickness fits; there the strands still meet.</p></li>
-<li><p><strong>Over cubes</strong> (<a class="reference internal" href="reference.html#braidpy.weave.examples.cubes" title="braidpy.weave.examples.cubes"><code class="xref py py-func docutils literal notranslate"><span class="pre">cubes()</span></code></a>): the surface of cubes
+<li><p><strong>Over cubes</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.weave.examples.cubes" title="braidpy.geometry.weave.examples.cubes"><code class="xref py py-func docutils literal notranslate"><span class="pre">cubes()</span></code></a>): the surface of cubes
 stacked side by side, any shape, each face seen from outside — Braid
 Studio’s <strong>Woven over a shape</strong>. Two cubes touching along an edge only leave an
 edge of four faces, not a surface, and are refused, named.</p></li>
-<li><p><strong>Over other surfaces</strong> (<a class="reference internal" href="reference.html#braidpy.weave.examples.SURFACES" title="braidpy.weave.examples.SURFACES"><code class="xref py py-data docutils literal notranslate"><span class="pre">SURFACES</span></code></a>): the
+<li><p><strong>Over other surfaces</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.weave.examples.SURFACES" title="braidpy.geometry.weave.examples.SURFACES"><code class="xref py py-data docutils literal notranslate"><span class="pre">SURFACES</span></code></a>): the
 regular solids, a cube and an icosahedron blown out onto a sphere (on
 triangles, the strands run three ways, a triaxial weave), a torus, and open
 surfaces whose strands end at the rim: a mat, a tube, a square basket. The
 rule is the same on all; only the faces differ.</p></li>
-<li><p><strong>A woven fork is a braid</strong> (<a class="reference internal" href="reference.html#braidpy.weave.reading.woven_word" title="braidpy.weave.reading.woven_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">woven_word()</span></code></a>,
-<a class="reference internal" href="reference.html#braidpy.weave.examples.forked_tube" title="braidpy.weave.examples.forked_tube"><code class="xref py py-func docutils literal notranslate"><span class="pre">forked_tube()</span></code></a>): over a tube that forks into
+<li><p><strong>A woven fork is a braid</strong> (<a class="reference internal" href="reference.html#braidpy.geometry.weave.reading.woven_word" title="braidpy.geometry.weave.reading.woven_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">woven_word()</span></code></a>,
+<a class="reference internal" href="reference.html#braidpy.geometry.weave.examples.forked_tube" title="braidpy.geometry.weave.examples.forked_tube"><code class="xref py py-func docutils literal notranslate"><span class="pre">forked_tube()</span></code></a>): over a tube that forks into
 two or three legs — its trunk pinched into lobes that meet at the axis, a
 corner of the mesh and no edge, so the weave goes on round it — every
 strand runs from the trunk’s rim into one leg, as many into each. Read up
@@ -204,7 +204,7 @@ leg and how the legs’ strands are interlaced above the fork: the recipe
 for a braid that branches, as a cable’s breakout or a forked braided
 sleeve. Its ends lie on one ring at the top and on two or three below, so
 the word depends on the side it is seen from: the legs are laid apart
-along x and it is read along y, a little turned (<a class="reference internal" href="reference.html#braidpy.weave.reading.VIEW_TURN" title="braidpy.weave.reading.VIEW_TURN"><code class="xref py py-data docutils literal notranslate"><span class="pre">VIEW_TURN</span></code></a>)
+along x and it is read along y, a little turned (<a class="reference internal" href="reference.html#braidpy.geometry.weave.reading.VIEW_TURN" title="braidpy.geometry.weave.reading.VIEW_TURN"><code class="xref py py-data docutils literal notranslate"><span class="pre">VIEW_TURN</span></code></a>)
 so that no two strands cross at once; each crossing is found exactly, not
 sampled. A tube that splits round a hole and closes again is read the
 same way.</p></li>
@@ -218,7 +218,7 @@ braid needs ends. The tube is read so only in the test
 an axis always weaves the diamond braid, which braidpy makes many other
 ways.</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">braidpy.weave.examples</span></code> has the meshes: the tetrahedron, the cube and the
+<p><code class="docutils literal notranslate"><span class="pre">braidpy.geometry.weave.examples</span></code> has the meshes: the tetrahedron, the cube and the
 quad tube. <code class="docutils literal notranslate"><span class="pre">tests/test_weave.py</span></code> makes the checks below, one to five.</p>
 </section>
 <section id="notes-on-the-specification">
@@ -258,7 +258,7 @@ two differ, this page is what braidpy would do.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>weave.Mesh(vertices, faces)
 </pre></div>
 </div>
-<p>A new value type, in a new subpackage <code class="docutils literal notranslate"><span class="pre">braidpy.weave</span></code> (the same layout
+<p>A new value type, in a new subpackage <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.weave</span></code> (the same layout
 <code class="docutils literal notranslate"><span class="pre">take_off</span></code> uses: small modules, one stage each).</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">vertices</span></code>: shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">3)</span></code>, the corners in space.</p></li>
