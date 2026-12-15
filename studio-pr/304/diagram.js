@@ -2,8 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=f9f30d6d49";
-import { parseSteps, writeSteps } from "./word.js?v=f9f30d6d49";
+import { PALETTE, strandColor } from "./colours.js?v=63e8bca307";
+import { parseSteps, writeSteps } from "./word.js?v=63e8bca307";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.
@@ -12,10 +12,10 @@ import { parseSteps, writeSteps } from "./word.js?v=f9f30d6d49";
 // braid word's crossings, n crosses the last strand and the first, across
 // the seam, and n + 1 turns every strand one place round.
 const WORD_HINTS = {
-  row: ["Braid word", "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB."],
+  row: ["Braid word", "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB. Drawn below on a grid: a row a step, a column between each two neighbouring strands, each row's σs in front of it. Click a cell to cross its two strands there, again to cross them the other way, again for no crossing; the empty row at the bottom adds a crossing after the last. A row may hold several crossings, none sharing a strand, made at once and written in parentheses: (1 3) -2."],
   ring: [
     "Ring word",
-    "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn on a cylinder cut at the seam.",
+    "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn below on a cylinder cut at the seam, on a grid as a braid word is, the seam's column half at each edge: click a cell to cross its strands, again the other way, again for none.",
   ],
 };
 
