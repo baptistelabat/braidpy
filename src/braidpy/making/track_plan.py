@@ -270,8 +270,8 @@ def bobbins_job(
         ).tolist()
         deck["radii"][str(k + 1)] = max(turn.r0, turn.r1) * line_spacing
     n = eyes.shape[1]
-    colours = [colors[k] if k < len(colors) else None for k in range(n)]
-    return eyes_job(eyes, colours, deck, substeps=substeps, **settings)
+    each = [colors[k] if k < len(colors) else None for k in range(n)]
+    return eyes_job(eyes, each, deck, substeps=substeps, **settings)
 
 
 __all__ = [

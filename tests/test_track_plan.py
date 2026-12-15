@@ -69,9 +69,9 @@ def test_the_page_gets_the_bobbins_job_when_made_by_its_carriers():
     }
     assert job["colours"] == [s["colour"] for s in result["strands"]]
     # To scale: the spaces as far apart as the lines on the stand.
-    centres = np.asarray(list(job["deck"]["centres"].values()))
+    centers = np.asarray(list(job["deck"]["centres"].values()))
     middles = np.asarray(shape["spaces"])
-    assert math.dist(centres[0], centres[1]) == pytest.approx(
+    assert math.dist(centers[0], centers[1]) == pytest.approx(
         math.dist(middles[0] * LINE_SPACING, middles[1] * LINE_SPACING)
     )
     assert "carriers" not in build({**TRIANGLE, "cycles": 1}, tighten=False)
