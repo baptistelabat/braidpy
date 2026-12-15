@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's **Braid** button says how many times the braid is made,
+  the number beside it: "Braid 6 times". It takes the place of each way
+  of making's own field — Repeat, Cycles, Passes of the card or of the
+  programme — the same in a link.
+
 - A braid's roots, the unit it repeats however it is written: a braid
   ``c`` with ``cᵏ`` the braid, or proof there is none
   (`conjugacy.braid_root`), and the root repeated most
