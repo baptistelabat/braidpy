@@ -2,6 +2,15 @@
 
 What changed in each release of braidpy.
 
+## Unreleased
+
+### New
+
+- A shape kept symmetric while it is changed: with **Keep it symmetric**
+  ticked on its track plan, a cell is marked with its images under the
+  shape's symmetries, the turns about its centre and the mirrors through
+  it that take its cells onto themselves (`making.ashley.cell_images`).
+
 ## 0.5.0 — 2026-12-15
 
 A release of wider braids and new machines, and of braidpy sorted into
@@ -30,10 +39,6 @@ release and the next.
 
 ### New
 
-- A shape kept symmetric while it is changed: with **Keep it symmetric**
-  ticked on its track plan, a cell is marked with its images under the
-  shape's symmetries, the turns about its centre and the mirrors through
-  it that take its cells onto themselves (`making.ashley.cell_images`).
 - Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
   a braid is **uniform** — its strands one curve at even phases, as
   carriers evenly spaced round one track — exactly when its repeating unit
