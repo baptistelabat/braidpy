@@ -174,16 +174,16 @@ mistake before:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">topology_catalog</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>A braid as neighbours swapping places round a ring: the step to other ways of making it</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ring_program</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">making.ring_program</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>A braid as a punchcard for the Jacquard lace machine</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">making.lace</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>A hexagonal machine: six-slot gears on a grid, a programme, with or without two-slot rotors as switches</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">horn_gear.hexagonal</span></code>; its grid and programmes, light, <code class="docutils literal notranslate"><span class="pre">making.hexagonal</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">making.horn_gear.hexagonal</span></code>; its grid and programmes, light, <code class="docutils literal notranslate"><span class="pre">making.hexagonal</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>A machine driven gear by gear from a programme, bobbins in shared notches</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">horn_gear.jacquard.ProgrammedMachine</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">making.horn_gear.jacquard.ProgrammedMachine</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>A braid as moves on a kumihimo disk</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">making.disk</span></code></p></td>
@@ -207,13 +207,13 @@ mistake before:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">pure_braid.repeating_unit</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Uniform braids, braids of one track, searched for, the shortest period they allow</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">one_track</span></code>; a machine’s tracks, <code class="docutils literal notranslate"><span class="pre">horn_gear.tracks.tracks</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">one_track</span></code>; a machine’s tracks, <code class="docutils literal notranslate"><span class="pre">making.horn_gear.tracks.tracks</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>A braid of braids: strands made bundles, a braid inside each, and found again</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cabling</span></code> (<code class="docutils literal notranslate"><span class="pre">cable</span></code>, <code class="docutils literal notranslate"><span class="pre">cable_each</span></code>, <code class="docutils literal notranslate"><span class="pre">slid_to_end</span></code>, <code class="docutils literal notranslate"><span class="pre">find_cabling</span></code>); in the studio, <code class="docutils literal notranslate"><span class="pre">web.cables</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Yarn physics, a marudai, in Python</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">geometry.rope</span></code>, <code class="docutils literal notranslate"><span class="pre">geometry.form</span></code>, <code class="docutils literal notranslate"><span class="pre">marudai</span></code> (ports of <code class="docutils literal notranslate"><span class="pre">web/*.js</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry.rope</span></code>, <code class="docutils literal notranslate"><span class="pre">geometry.form</span></code>, <code class="docutils literal notranslate"><span class="pre">making.marudai</span></code> (ports of <code class="docutils literal notranslate"><span class="pre">web/*.js</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Colours, Plotly play/pause controls</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">utils.PALETTE</span></code>, <code class="docutils literal notranslate"><span class="pre">utils.play_controls</span></code></p></td>
@@ -249,7 +249,7 @@ must also run in the page (as <code class="docutils literal notranslate"><span c
 the Python is the reference and a test runs both and compares them
 (<code class="docutils literal notranslate"><span class="pre">tests/test_tighten_js.py</span></code>). Where the JavaScript came first, a Python
 port step for step is checked the same way, bead for bead with the maths
-library rounded alike (<code class="docutils literal notranslate"><span class="pre">tests/js_maths.py</span></code>; <code class="docutils literal notranslate"><span class="pre">braidpy.marudai</span></code>,
+library rounded alike (<code class="docutils literal notranslate"><span class="pre">tests/js_maths.py</span></code>; <code class="docutils literal notranslate"><span class="pre">braidpy.making.marudai</span></code>,
 <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.rope</span></code>, <code class="docutils literal notranslate"><span class="pre">braidpy.geometry.form</span></code>): change one, change the other. JavaScript test cases run only what is
 JavaScript’s: geometry going in and checks coming out are done in Python,
 with braidpy (<code class="docutils literal notranslate"><span class="pre">tests/test_rope.py</span></code>).</p></li>
@@ -259,7 +259,7 @@ one page, other pages link to it and say only what differs.</p></li>
 (<code class="docutils literal notranslate"><span class="pre">web/_settings.py</span></code>, the <code class="docutils literal notranslate"><span class="pre">CATALOG</span></code>s), not literals inside functions.</p></li>
 <li><p><strong>No magic numbers.</strong> A number that means something (a size, a margin, a
 factor) gets a name and a comment saying what it is, once, beside its
-kin (<code class="docutils literal notranslate"><span class="pre">REACH</span></code>, <code class="docutils literal notranslate"><span class="pre">THICK</span></code>, <code class="docutils literal notranslate"><span class="pre">CLEAR</span></code> in <code class="docutils literal notranslate"><span class="pre">marudai</span></code>), and is written as that
+kin (<code class="docutils literal notranslate"><span class="pre">REACH</span></code>, <code class="docutils literal notranslate"><span class="pre">THICK</span></code>, <code class="docutils literal notranslate"><span class="pre">CLEAR</span></code> in <code class="docutils literal notranslate"><span class="pre">making.marudai</span></code>), and is written as that
 name, or derived from it, wherever it is used: <code class="docutils literal notranslate"><span class="pre">CLEAR</span> <span class="pre">*</span> <span class="pre">THICK</span></code>, never
 <code class="docutils literal notranslate"><span class="pre">2.2</span></code>.</p></li>
 <li><p><strong>A unit in the name, unless SI.</strong> A quantity in another unit carries it

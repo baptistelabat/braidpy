@@ -4,7 +4,7 @@ Braid Studio makes a disk braid — a kumihimo or mobidai braid, an Ashley
 sinnet, a braid word rolled onto a ring of bobbins — move by move, as it
 would be made on a marudai: each moved yarn carried over the others to its
 new place and drawn tight, the braid settling below. `web/marudai.js` does it
-in the browser, and `braidpy.marudai` is the same algorithm in Python, to
+in the browser, and `braidpy.making.marudai` is the same algorithm in Python, to
 read and to check it by.
 
 ```{screenshot} marudai_making

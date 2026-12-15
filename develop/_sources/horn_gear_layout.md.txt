@@ -1,7 +1,7 @@
 # Laying out a horn gear machine
 
 A horn gear machine is written as the gears that mesh
-({mod}`braidpy.horn_gear.described`). Which slots meet is all the simulation
+({mod}`braidpy.making.horn_gear.described`). Which slots meet is all the simulation
 needs, but everything drawn and laid from it — where each carrier is, the
 yarns it lays, the braid word read from them — comes from where the gears
 stand and how large they are. This page says how braidpy places them in a
@@ -15,7 +15,7 @@ A flat braiding machine of nine carriers on a single track, laid out and turning
 ## Gears that mesh touch, no others overlap
 
 Gear $i$ stands at $p_i$ and is drawn with radius $r_i$, by convention
-$\sqrt{h_i}$ for $h_i$ horns ({func}`~braidpy.horn_gear.layout.gear_radii`),
+$\sqrt{h_i}$ for $h_i$ horns ({func}`~braidpy.making.horn_gear.layout.gear_radii`),
 a convention for drawing and not a constraint of the machine. Two gears that
 mesh should just touch, and two that do not should stay clear of each other:
 
@@ -39,7 +39,7 @@ through each other.
 
 ## Relaxing the layout
 
-{func}`~braidpy.horn_gear.layout.ring_geometry` starts from that layout,
+{func}`~braidpy.making.horn_gear.layout.ring_geometry` starts from that layout,
 unshrunk, and relaxes it a round at a time.
 
 ![One round of the relaxation](gear_layout_relax.svg)
@@ -99,7 +99,7 @@ does:
 
 So each contact hands over when a horn of each of its two gears comes round
 to it, a fraction of a step in
-({class}`~braidpy.horn_gear.model.Connection`'s `phase`). Gear $u$, of $n_u$
+({class}`~braidpy.making.horn_gear.model.Connection`'s `phase`). Gear $u$, of $n_u$
 slots a part, turning $d_u = \pm 1$ and turned $\psi_u$ to start with,
 brings its part $p_u$ of $k_u$ to a contact at angle $\alpha_u$ at the times
 $t$ with
@@ -121,12 +121,12 @@ $$
 There is one $x$ a gear and one equation a contact, so round each ring of
 gears one equation is left over, and the layout has to meet it. Round a
 single ring of gears alike it cancels: no gear moves.
-{func}`~braidpy.horn_gear.layout.time_ring` moves and sizes the gears
+{func}`~braidpy.making.horn_gear.layout.time_ring` moves and sizes the gears
 from the relaxed layout till every two that mesh touch, no two others come
 within `CLEARANCE`, and every contact's two horns arrive at once: a
 least-squares fit of all three, by Levenberg–Marquardt with exact
 derivatives. A ring whose whole-slot contacts miss their horns by more than
-`OFF_HORN` is timed so ({mod}`~braidpy.horn_gear.described`). Its carriers
+`OFF_HORN` is timed so ({mod}`~braidpy.making.horn_gear.described`). Its carriers
 make the same braid; they are only drawn, and handed over, where the horns
 are.
 
@@ -140,7 +140,7 @@ opposite ways, so a horn of each comes round to the contact every half step,
 the parts in turn. A step is then two ticks, a pitch each: the $a$ horns meet
 at the contact and hand over at the end of the step, the $b$ horns half a
 step on, at the same point
-({class}`~braidpy.horn_gear.model.Connection`'s `phase`). The two bands share
+({class}`~braidpy.making.horn_gear.model.Connection`'s `phase`). The two bands share
 the contact, never there at the same time. With $k$ parts a step is $k$
 ticks.
 
@@ -164,12 +164,12 @@ alone: two matrices of 14 carriers joined so hold 28.
 ## How large a machine must be for its bobbins
 
 The simulation stops a machine where two carriers would take one slot
-({class}`~braidpy.horn_gear.simulation.CollisionError`). Two carriers in
+({class}`~braidpy.making.horn_gear.simulation.CollisionError`). Two carriers in
 different slots can still come close in space. Drawn larger, gear sizes and
 places together, a machine keeps every two carriers further apart in
 proportion, so any two that do not come to one point clear each other on a
 machine large enough for its bobbins.
-{func}`~braidpy.horn_gear.take_off.clearance` follows the carriers as they
+{func}`~braidpy.making.horn_gear.take_off.clearance` follows the carriers as they
 are drawn and finds the closest two come, $d$. Bobbins of diameter $b$ clear
 each other on the machine drawn $b / d$ times as large, where the smallest
 gap between two neighbouring horns of a gear,
@@ -187,7 +187,7 @@ large its horns, gears and deck come out.
 Two carriers closer than `MEET` of $g$ are at one point, as far as the
 samples, `CLOSEST_SUBSTEPS` a step, can tell: they would hit on a machine of
 any size, and the machine stops there
-({func}`~braidpy.horn_gear.take_off.too_close`). Machines driven by a card,
+({func}`~braidpy.making.horn_gear.take_off.too_close`). Machines driven by a card,
 as lace machines are, swap two bobbins by passing one by the other, and are
 not looked at.
 

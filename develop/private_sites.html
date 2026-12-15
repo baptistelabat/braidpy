@@ -231,7 +231,7 @@ braidpy, nor its repository, nor its sponsoring.</p>
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># designer_braids/__init__.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.catalogs.entry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Entry</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.horn_gear.described</span><span class="w"> </span><span class="kn">import</span> <span class="n">machine_from_graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.horn_gear.described</span><span class="w"> </span><span class="kn">import</span> <span class="n">machine_from_graph</span>
 
 <span class="n">MACHINES</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"my_matrix"</span><span class="p">:</span> <span class="n">Entry</span><span class="p">(</span><span class="s2">"Matrix of gears"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">machine_from_graph</span><span class="p">(</span><span class="s2">"A0-A1 …"</span><span class="p">)),</span>
@@ -245,7 +245,7 @@ Braid Studio takes it is read by <code class="docutils literal notranslate"><spa
 notches threaded. A hexagonal machine likewise, under the name
 <code class="docutils literal notranslate"><span class="pre">hexagonal_machines</span></code>, making a <code class="docutils literal notranslate"><span class="pre">braidpy.catalogs.machines.HexagonalPlan</span></code>: its
 radius, its programme a line a step
-(<a class="reference internal" href="reference.html#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>), whether it has switches (two-slot rotors),
+(<a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.hexagonal" title="braidpy.making.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.hexagonal</span></code></a>), whether it has switches (two-slot rotors),
 and the notches threaded. Its machines are listed after
 braidpy’s, as if braidpy had them: shown, made, premade, catalogued by
 topology. A name braidpy has already is refused. The package imports from

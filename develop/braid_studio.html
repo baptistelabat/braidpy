@@ -241,7 +241,7 @@ other way; a ring goes clockwise from the gear whose name sorts first,
 whichever way the pairs are written. Every gear may also be placed,
 <code class="docutils literal notranslate"><span class="pre">A&#64;1.5,-2</span></code>, to keep the machine as placed rather than laid out. It starts
 from the machine chosen before, written so. braidpy works out the rest — which way each gear turns, where they
-meet, how it loads — as <a class="reference internal" href="reference.html#module-braidpy.horn_gear.described" title="braidpy.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.described</span></code></a> says, and
+meet, how it loads — as <a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.described" title="braidpy.making.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.described</span></code></a> says, and
 says why a graph cannot be a machine: a ring of an odd number of gears,
 gears in two separate machines.</p>
 <p>Or draw it, under the text, which follows as you go. <em>Snap next to the
@@ -277,12 +277,12 @@ said under the drawing, as braidpy says it.</p>
 gears, the contacts between them and every slot, its carriers on them,
 and its tracks, each in a colour of its own: the closed paths its
 carriers follow, as the demo draws them
-(<a class="reference internal" href="reference.html#braidpy.horn_gear.visualization.track_curves" title="braidpy.horn_gear.visualization.track_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">track_curves()</span></code></a>). A lace machine,
+(<a class="reference internal" href="reference.html#braidpy.making.horn_gear.visualization.track_curves" title="braidpy.making.horn_gear.visualization.track_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">track_curves()</span></code></a>). A lace machine,
 its gears turned by its card, has none.
 Click a slot to put a carrier on it or take it off, or type them in as
 <code class="docutils literal notranslate"><span class="pre">gear:slot</span></code>; <strong>Its own loading</strong> puts back the machine’s. Two carriers on
 the same point are ringed at once. Carriers that meet as the machine turns,
-or come to one point (<a class="reference internal" href="reference.html#braidpy.horn_gear.take_off.too_close" title="braidpy.horn_gear.take_off.too_close"><code class="xref py py-func docutils literal notranslate"><span class="pre">too_close()</span></code></a>),
+or come to one point (<a class="reference internal" href="reference.html#braidpy.making.horn_gear.take_off.too_close" title="braidpy.making.horn_gear.take_off.too_close"><code class="xref py py-func docutils literal notranslate"><span class="pre">too_close()</span></code></a>),
 stop the braiding there: the braid is what it made until then, the note
 says at which step and where, and the carriers that met are ringed where
 they started. Left as the machine loads itself, the loading is not
@@ -303,11 +303,11 @@ meet, or until stopped. Carriers that meet stop the handle, ringed, at the
 step they met. What is turned is always the loading at step 0 — what the
 machine braids with — so a carrier put on a slot at a later step is loaded
 on the slot at step 0 that brings it there; taken off, the same.
-braidpy does the turning (<code class="docutils literal notranslate"><span class="pre">braidpy.horn_gear.handle</span></code>) and says where every
+braidpy does the turning (<code class="docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.handle</span></code>) and says where every
 slot and carrier is through each step: the same places as its plotly
 animation, so the page and Python agree. In Python,
 <code class="docutils literal notranslate"><span class="pre">Handle(machine).turn(5).figure()</span></code> is the same handle, drawn with plotly.</p></li>
-<li><p>A <strong>Jacquard lace machine</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.horn_gear.jacquard</span></code>) is a ring of
+<li><p>A <strong>Jacquard lace machine</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.jacquard</span></code>) is a ring of
 gears driven by a punchcard rather than geared together: a bobbin sits in
 a notch, where two gears overlap, and the card says which gears turn at
 each step, the anticlockwise ones and then the clockwise ones. It is drawn,
@@ -343,7 +343,7 @@ panel.</p>
 </figcaption>
 </figure>
 </li>
-<li><p>A <strong>hexagonal braiding machine</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code>) is six-slot
+<li><p>A <strong>hexagonal braiding machine</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.hexagonal</span></code>) is six-slot
 gears on a hexagonal grid, driven by a programme, with or without a
 two-slot rotor at each switch, drawn among the gears
 (<a class="reference internal" href="making.html#hexagonal-braiding-machines"><span class="std std-ref">hexagonal machines</span></a>).
@@ -361,7 +361,7 @@ passes through it. A machine with nowhere for a core — a flat one, or a
 ring of four lace gears, whose bobbins cross its middle — says so.
 <strong>Axial yarns</strong> says where a horn gear machine’s cores are fed: up a
 gear’s hollow spindle, <code class="docutils literal notranslate"><span class="pre">B</span></code>, or down the hole of a ring of gears,
-<code class="docutils literal notranslate"><span class="pre">A-B-C-D</span></code> (<a class="reference internal" href="reference.html#braidpy.horn_gear.described.read_axials" title="braidpy.horn_gear.described.read_axials"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_axials()</span></code></a>). Every place
+<code class="docutils literal notranslate"><span class="pre">A-B-C-D</span></code> (<a class="reference internal" href="reference.html#braidpy.making.horn_gear.described.read_axials" title="braidpy.making.horn_gear.described.read_axials"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_axials()</span></code></a>). Every place
 there is room for one is drawn on the machine as a dashed ring; click one
 to load a spool there, filled grey, or take it off. Left as it is, the
 machine feeds its own. A
@@ -398,7 +398,7 @@ braid, by physics (<code class="docutils literal notranslate"><span class="pre">
 chain of beads, clamped at the fell and fed from a bobbin, the braid
 beaten up until its crossings jam — or made crossing by crossing, with
 friction; or, a machine’s, a hexagonal one’s too, by its carriers going round, each pulling its
-yarn up through a forming ring (<a class="reference internal" href="reference.html#module-braidpy.carried" title="braidpy.carried"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.carried</span></code></a>, in beta). The
+yarn up through a forming ring (<a class="reference internal" href="reference.html#module-braidpy.making.carried" title="braidpy.making.carried"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.carried</span></code></a>, in beta). The
 view follows each as it goes. Settled as beads — by physics, crossing by
 crossing, on a marudai or by its carriers — <strong>Beads</strong>, under View, shows
 the beads themselves with the braid, each as thick as the yarn — made on

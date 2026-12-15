@@ -104,7 +104,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="laying-out-a-horn-gear-machine">
 <h1>Laying out a horn gear machine<a class="headerlink" href="#laying-out-a-horn-gear-machine" title="Link to this heading"></a></h1>
 <p>A horn gear machine is written as the gears that mesh
-(<a class="reference internal" href="reference.html#module-braidpy.horn_gear.described" title="braidpy.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.described</span></code></a>). Which slots meet is all the simulation
+(<a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.described" title="braidpy.making.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.described</span></code></a>). Which slots meet is all the simulation
 needs, but everything drawn and laid from it — where each carrier is, the
 yarns it lays, the braid word read from them — comes from where the gears
 stand and how large they are. This page says how braidpy places them in a
@@ -120,7 +120,7 @@ hands over, and how large a machine must be for its bobbins.</p>
 <section id="gears-that-mesh-touch-no-others-overlap">
 <h2>Gears that mesh touch, no others overlap<a class="headerlink" href="#gears-that-mesh-touch-no-others-overlap" title="Link to this heading"></a></h2>
 <p>Gear <span class="math notranslate nohighlight">\(i\)</span> stands at <span class="math notranslate nohighlight">\(p_i\)</span> and is drawn with radius <span class="math notranslate nohighlight">\(r_i\)</span>, by convention
-<span class="math notranslate nohighlight">\(\sqrt{h_i}\)</span> for <span class="math notranslate nohighlight">\(h_i\)</span> horns (<a class="reference internal" href="reference.html#braidpy.horn_gear.layout.gear_radii" title="braidpy.horn_gear.layout.gear_radii"><code class="xref py py-func docutils literal notranslate"><span class="pre">gear_radii()</span></code></a>),
+<span class="math notranslate nohighlight">\(\sqrt{h_i}\)</span> for <span class="math notranslate nohighlight">\(h_i\)</span> horns (<a class="reference internal" href="reference.html#braidpy.making.horn_gear.layout.gear_radii" title="braidpy.making.horn_gear.layout.gear_radii"><code class="xref py py-func docutils literal notranslate"><span class="pre">gear_radii()</span></code></a>),
 a convention for drawing and not a constraint of the machine. Two gears that
 mesh should just touch, and two that do not should stay clear of each other:</p>
 <div class="math notranslate nohighlight">
@@ -141,7 +141,7 @@ through each other.</p>
 </section>
 <section id="relaxing-the-layout">
 <h2>Relaxing the layout<a class="headerlink" href="#relaxing-the-layout" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="reference.html#braidpy.horn_gear.layout.ring_geometry" title="braidpy.horn_gear.layout.ring_geometry"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_geometry()</span></code></a> starts from that layout,
+<p><a class="reference internal" href="reference.html#braidpy.making.horn_gear.layout.ring_geometry" title="braidpy.making.horn_gear.layout.ring_geometry"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_geometry()</span></code></a> starts from that layout,
 unshrunk, and relaxes it a round at a time.</p>
 <p><img alt="One round of the relaxation" src="_images/gear_layout_relax.svg" /></p>
 <p>For each pair of meshing gears, the error and the unit vector between them are</p>
@@ -195,7 +195,7 @@ of 3- and 4-slot gears they add up to <span class="math notranslate nohighlight"
 </ul>
 <p>So each contact hands over when a horn of each of its two gears comes round
 to it, a fraction of a step in
-(<a class="reference internal" href="reference.html#braidpy.horn_gear.model.Connection" title="braidpy.horn_gear.model.Connection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Connection</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">phase</span></code>). Gear <span class="math notranslate nohighlight">\(u\)</span>, of <span class="math notranslate nohighlight">\(n_u\)</span>
+(<a class="reference internal" href="reference.html#braidpy.making.horn_gear.model.Connection" title="braidpy.making.horn_gear.model.Connection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Connection</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">phase</span></code>). Gear <span class="math notranslate nohighlight">\(u\)</span>, of <span class="math notranslate nohighlight">\(n_u\)</span>
 slots a part, turning <span class="math notranslate nohighlight">\(d_u = \pm 1\)</span> and turned <span class="math notranslate nohighlight">\(\psi_u\)</span> to start with,
 brings its part <span class="math notranslate nohighlight">\(p_u\)</span> of <span class="math notranslate nohighlight">\(k_u\)</span> to a contact at angle <span class="math notranslate nohighlight">\(\alpha_u\)</span> at the times
 <span class="math notranslate nohighlight">\(t\)</span> with</p>
@@ -215,12 +215,12 @@ x_u - x_v \equiv \frac{d_u n_u \alpha_u - d_v n_v \alpha_v}{2\pi}
 <p>There is one <span class="math notranslate nohighlight">\(x\)</span> a gear and one equation a contact, so round each ring of
 gears one equation is left over, and the layout has to meet it. Round a
 single ring of gears alike it cancels: no gear moves.
-<a class="reference internal" href="reference.html#braidpy.horn_gear.layout.time_ring" title="braidpy.horn_gear.layout.time_ring"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_ring()</span></code></a> moves and sizes the gears
+<a class="reference internal" href="reference.html#braidpy.making.horn_gear.layout.time_ring" title="braidpy.making.horn_gear.layout.time_ring"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_ring()</span></code></a> moves and sizes the gears
 from the relaxed layout till every two that mesh touch, no two others come
 within <code class="docutils literal notranslate"><span class="pre">CLEARANCE</span></code>, and every contact’s two horns arrive at once: a
 least-squares fit of all three, by Levenberg–Marquardt with exact
 derivatives. A ring whose whole-slot contacts miss their horns by more than
-<code class="docutils literal notranslate"><span class="pre">OFF_HORN</span></code> is timed so (<a class="reference internal" href="reference.html#module-braidpy.horn_gear.described" title="braidpy.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">described</span></code></a>). Its carriers
+<code class="docutils literal notranslate"><span class="pre">OFF_HORN</span></code> is timed so (<a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.described" title="braidpy.making.horn_gear.described"><code class="xref py py-mod docutils literal notranslate"><span class="pre">described</span></code></a>). Its carriers
 make the same braid; they are only drawn, and handed over, where the horns
 are.</p>
 <section id="two-split-axles-meshing-twice">
@@ -233,7 +233,7 @@ opposite ways, so a horn of each comes round to the contact every half step,
 the parts in turn. A step is then two ticks, a pitch each: the <span class="math notranslate nohighlight">\(a\)</span> horns meet
 at the contact and hand over at the end of the step, the <span class="math notranslate nohighlight">\(b\)</span> horns half a
 step on, at the same point
-(<a class="reference internal" href="reference.html#braidpy.horn_gear.model.Connection" title="braidpy.horn_gear.model.Connection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Connection</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">phase</span></code>). The two bands share
+(<a class="reference internal" href="reference.html#braidpy.making.horn_gear.model.Connection" title="braidpy.making.horn_gear.model.Connection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Connection</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">phase</span></code>). The two bands share
 the contact, never there at the same time. With <span class="math notranslate nohighlight">\(k\)</span> parts a step is <span class="math notranslate nohighlight">\(k\)</span>
 ticks.</p>
 <p><img alt="The a horns meet at the contact, then the b horns" src="_images/split_axles_meet.svg" /></p>
@@ -257,12 +257,12 @@ alone: two matrices of 14 carriers joined so hold 28.</p>
 <section id="how-large-a-machine-must-be-for-its-bobbins">
 <h2>How large a machine must be for its bobbins<a class="headerlink" href="#how-large-a-machine-must-be-for-its-bobbins" title="Link to this heading"></a></h2>
 <p>The simulation stops a machine where two carriers would take one slot
-(<a class="reference internal" href="reference.html#braidpy.horn_gear.simulation.CollisionError" title="braidpy.horn_gear.simulation.CollisionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">CollisionError</span></code></a>). Two carriers in
+(<a class="reference internal" href="reference.html#braidpy.making.horn_gear.simulation.CollisionError" title="braidpy.making.horn_gear.simulation.CollisionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">CollisionError</span></code></a>). Two carriers in
 different slots can still come close in space. Drawn larger, gear sizes and
 places together, a machine keeps every two carriers further apart in
 proportion, so any two that do not come to one point clear each other on a
 machine large enough for its bobbins.
-<a class="reference internal" href="reference.html#braidpy.horn_gear.take_off.clearance" title="braidpy.horn_gear.take_off.clearance"><code class="xref py py-func docutils literal notranslate"><span class="pre">clearance()</span></code></a> follows the carriers as they
+<a class="reference internal" href="reference.html#braidpy.making.horn_gear.take_off.clearance" title="braidpy.making.horn_gear.take_off.clearance"><code class="xref py py-func docutils literal notranslate"><span class="pre">clearance()</span></code></a> follows the carriers as they
 are drawn and finds the closest two come, <span class="math notranslate nohighlight">\(d\)</span>. Bobbins of diameter <span class="math notranslate nohighlight">\(b\)</span> clear
 each other on the machine drawn <span class="math notranslate nohighlight">\(b / d\)</span> times as large, where the smallest
 gap between two neighbouring horns of a gear,</p>
@@ -278,7 +278,7 @@ large its horns, gears and deck come out.</p>
 <p>Two carriers closer than <code class="docutils literal notranslate"><span class="pre">MEET</span></code> of <span class="math notranslate nohighlight">\(g\)</span> are at one point, as far as the
 samples, <code class="docutils literal notranslate"><span class="pre">CLOSEST_SUBSTEPS</span></code> a step, can tell: they would hit on a machine of
 any size, and the machine stops there
-(<a class="reference internal" href="reference.html#braidpy.horn_gear.take_off.too_close" title="braidpy.horn_gear.take_off.too_close"><code class="xref py py-func docutils literal notranslate"><span class="pre">too_close()</span></code></a>). Machines driven by a card,
+(<a class="reference internal" href="reference.html#braidpy.making.horn_gear.take_off.too_close" title="braidpy.making.horn_gear.take_off.too_close"><code class="xref py py-func docutils literal notranslate"><span class="pre">too_close()</span></code></a>). Machines driven by a card,
 as lace machines are, swap two bobbins by passing one by the other, and are
 not looked at.</p>
 <p><img alt="How large each machine must be for its bobbins" src="_images/machine_size_survey.svg" /></p>

@@ -129,12 +129,12 @@ Whether braids are alike, and the braids braidpy knows.
 Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given braid on each.
 
 ```{eval-rst}
-.. automodule:: braidpy.kumihimo
+.. automodule:: braidpy.making.kumihimo
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.mobidai
+.. automodule:: braidpy.making.mobidai
    :members:
    :undoc-members:
    :show-inheritance:
@@ -149,7 +149,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.ashley_solid_sinnet
+.. automodule:: braidpy.making.ashley_solid_sinnet
    :members:
    :undoc-members:
    :show-inheritance:
@@ -159,81 +159,81 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.marudai
+.. automodule:: braidpy.making.marudai
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear
+.. automodule:: braidpy.making.horn_gear
    :no-members:
 
-.. automodule:: braidpy.horn_gear.model
+.. automodule:: braidpy.making.horn_gear.model
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.described
+.. automodule:: braidpy.making.horn_gear.described
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.layout
+.. automodule:: braidpy.making.horn_gear.layout
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.tracks
+.. automodule:: braidpy.making.horn_gear.tracks
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.loading
+.. automodule:: braidpy.making.horn_gear.loading
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.simulation
+.. automodule:: braidpy.making.horn_gear.simulation
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.word
+.. automodule:: braidpy.making.horn_gear.word
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.jacquard
+.. automodule:: braidpy.making.horn_gear.jacquard
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.hexagonal
+.. automodule:: braidpy.making.horn_gear.hexagonal
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.handle
+.. automodule:: braidpy.making.horn_gear.handle
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.multiband
+.. automodule:: braidpy.making.horn_gear.multiband
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.take_off
+.. automodule:: braidpy.making.horn_gear.take_off
    :members:
    :undoc-members:
    :show-inheritance:
    :exclude-members: YarnPaths
 
-.. automodule:: braidpy.horn_gear.visualization
+.. automodule:: braidpy.making.horn_gear.visualization
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.horn_gear.examples
+.. automodule:: braidpy.making.horn_gear.examples
    :members:
    :undoc-members:
    :show-inheritance:
@@ -243,7 +243,7 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.ring_program
+.. automodule:: braidpy.making.ring_program
    :members:
    :undoc-members:
    :show-inheritance:
@@ -342,7 +342,7 @@ Laying braids in 3D, drawing them, and settling their yarns.
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: braidpy.carried
+.. automodule:: braidpy.making.carried
    :members:
    :undoc-members:
    :show-inheritance:

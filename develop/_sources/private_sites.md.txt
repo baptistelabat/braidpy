@@ -120,7 +120,7 @@ machines = "designer_braids:MACHINES"
 ```python
 # designer_braids/__init__.py
 from braidpy.catalogs.entry import Entry
-from braidpy.horn_gear.described import machine_from_graph
+from braidpy.making.horn_gear.described import machine_from_graph
 
 MACHINES = {
     "my_matrix": Entry("Matrix of gears", lambda: machine_from_graph("A0-A1 …")),
@@ -134,7 +134,7 @@ Braid Studio takes it is read by `braidpy.making.lace.read_card`) and the
 notches threaded. A hexagonal machine likewise, under the name
 `hexagonal_machines`, making a `braidpy.catalogs.machines.HexagonalPlan`: its
 radius, its programme a line a step
-({mod}`braidpy.horn_gear.hexagonal`), whether it has switches (two-slot rotors),
+({mod}`braidpy.making.horn_gear.hexagonal`), whether it has switches (two-slot rotors),
 and the notches threaded. Its machines are listed after
 braidpy's, as if braidpy had them: shown, made, premade, catalogued by
 topology. A name braidpy has already is refused. The package imports from

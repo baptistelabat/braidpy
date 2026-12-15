@@ -114,7 +114,7 @@ braids, and comparing.</p>
 <h2>Neighbours swapping places round a ring<a class="headerlink" href="#neighbours-swapping-places-round-a-ring" title="Link to this heading"></a></h2>
 <p>A braid word, a kumihimo disk and a lace machine all make a braid by
 moving strands round a ring of places, two neighbours at a time. A
-<a class="reference internal" href="reference.html#braidpy.ring_program.RingProgram" title="braidpy.ring_program.RingProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">RingProgram</span></code></a> says so once, for all of them:</p>
+<a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram" title="braidpy.making.ring_program.RingProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">RingProgram</span></code></a> says so once, for all of them:</p>
 <ul class="simple">
 <li><p>the places round the ring, and which strand starts where — a place may be
 empty;</p></li>
@@ -139,7 +139,7 @@ positive swap of place <code class="docutils literal notranslate"><span class="p
 </ul>
 <p>A swap with an empty place crosses nothing, and its sign changes nothing.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Braid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.ring_program</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_braid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ring_program</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_braid</span>
 
 <span class="n">plait</span> <span class="o">=</span> <span class="n">Braid</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">program</span> <span class="o">=</span> <span class="n">from_braid</span><span class="p">(</span><span class="n">plait</span><span class="p">,</span> <span class="n">n_places</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>  <span class="c1"># three strands, three empty places</span>
@@ -148,7 +148,7 @@ positive swap of place <code class="docutils literal notranslate"><span class="p
 </pre></div>
 </div>
 <p>A braid word becomes a ring program crossing by crossing
-(<a class="reference internal" href="reference.html#braidpy.ring_program.from_braid" title="braidpy.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a>), the crossings packed into rows
+(<a class="reference internal" href="reference.html#braidpy.making.ring_program.from_braid" title="braidpy.making.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a>), the crossings packed into rows
 where they commute. It is read back as a disk braid is
 (<a class="reference internal" href="reference.html#braidpy.geometry.take_off.disk_annular_word" title="braidpy.geometry.take_off.disk_annular_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">disk_annular_word()</span></code></a>): a swap is the lifted strand
 moved over its neighbour, then the neighbour into the place it left.</p>
@@ -162,7 +162,7 @@ are for later.</p>
 </section>
 <section id="the-jacquard-lace-machine">
 <h2>The Jacquard lace machine<a class="headerlink" href="#the-jacquard-lace-machine" title="Link to this heading"></a></h2>
-<p>braidpy’s lace machine (<a class="reference internal" href="reference.html#braidpy.horn_gear.jacquard.jacquard_lace_ring" title="braidpy.horn_gear.jacquard.jacquard_lace_ring"><code class="xref py py-func docutils literal notranslate"><span class="pre">jacquard_lace_ring()</span></code></a>)
+<p>braidpy’s lace machine (<a class="reference internal" href="reference.html#braidpy.making.horn_gear.jacquard.jacquard_lace_ring" title="braidpy.making.horn_gear.jacquard.jacquard_lace_ring"><code class="xref py py-func docutils literal notranslate"><span class="pre">jacquard_lace_ring()</span></code></a>)
 is a ring of 2-slot gears. A bobbin sits in a <strong>notch</strong>, cut where two
 neighbouring gears overlap, and a gear’s half turn swaps the bobbins of its
 two notches: the notches are the ring’s places, a half turn a swap.</p>
@@ -270,10 +270,10 @@ the ring. A pass need not bring a strand home, only every threaded notch
 filled again, each perhaps by another strand: the card runs round and
 round. The same starts and seeded search are tried as for a word. Checked
 round the core, as the card’s own program counts round
-(<a class="reference internal" href="reference.html#braidpy.ring_program.RingProgram.ring_word" title="braidpy.ring_program.RingProgram.ring_word"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ring_word()</span></code></a>), a ring word comes
+(<a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram.ring_word" title="braidpy.making.ring_program.RingProgram.ring_word"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ring_word()</span></code></a>), a ring word comes
 back exactly, pass after pass.</p>
 <p>What a tube is made of is short: a tubular machine comes round long before
-its carriers are home. <a class="reference internal" href="reference.html#braidpy.horn_gear.word.ring_unit" title="braidpy.horn_gear.word.ring_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_unit()</span></code></a> finds the
+its carriers are home. <a class="reference internal" href="reference.html#braidpy.making.horn_gear.word.ring_unit" title="braidpy.making.horn_gear.word.ring_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_unit()</span></code></a> finds the
 fewest steps after which the carriers stand, step after step, where
 carriers stood, and reads them as a ring word round the core: 2 steps of
 the 16-carrier machine’s 16, whose 16 crossings repeated 8 times make its
@@ -312,7 +312,7 @@ gears, its pass a step a line.</p>
 </section>
 <section id="hexagonal-braiding-machines">
 <h2>Hexagonal braiding machines<a class="headerlink" href="#hexagonal-braiding-machines" title="Link to this heading"></a></h2>
-<p>A <strong>hexagonal machine</strong> (<a class="reference internal" href="reference.html#module-braidpy.horn_gear.hexagonal" title="braidpy.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.horn_gear.hexagonal</span></code></a>) is a lace
+<p>A <strong>hexagonal machine</strong> (<a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.hexagonal" title="braidpy.making.horn_gear.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.hexagonal</span></code></a>) is a lace
 machine spread over a grid: horn gears of six slots on a hexagon of cells,
 each slot facing a neighbour, their circles cutting each other’s as the lace
 machine’s do, and a bobbin’s place the <strong>notch</strong> two circles cut. A bobbin
@@ -321,7 +321,7 @@ a notch may not turn in one step. A programme drives the gears one by one, a
 line a step: each turns a slot anticlockwise (<code class="docutils literal notranslate"><span class="pre">+</span></code>), clockwise (<code class="docutils literal notranslate"><span class="pre">-</span></code>) or not
 (<code class="docutils literal notranslate"><span class="pre">.</span></code>). The bobbins move across the whole grid, not round a ring, so the
 braid they make is solid, braided through its thickness; its word is read as
-any machine’s is (<a class="reference internal" href="reference.html#braidpy.horn_gear.word.flat_word" title="braidpy.horn_gear.word.flat_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">flat_word()</span></code></a>), but seen from
+any machine’s is (<a class="reference internal" href="reference.html#braidpy.making.horn_gear.word.flat_word" title="braidpy.making.horn_gear.word.flat_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">flat_word()</span></code></a>), but seen from
 15° off the grid’s rows (<code class="docutils literal notranslate"><span class="pre">VIEW_ANGLE</span></code>): along them, notches lie level, one
 behind the other, and two bobbins passing level would be read as crossing
 or not by a hair.</p>
@@ -349,7 +349,7 @@ gears or more and none meet in thousands of steps, on 7, 19 and 37 gears;
 a bobbin in any other notch of a rotor between neighbours goes round its
 own gear for ever.</p></li>
 </ul>
-<p>Both are a <a class="reference internal" href="reference.html#braidpy.horn_gear.jacquard.ProgrammedMachine" title="braidpy.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a>, as the
+<p>Both are a <a class="reference internal" href="reference.html#braidpy.making.horn_gear.jacquard.ProgrammedMachine" title="braidpy.making.horn_gear.jacquard.ProgrammedMachine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgrammedMachine</span></code></a>, as the
 lace machine now is: a step is the gears and rotors turning, each a slot
 either way. <code class="docutils literal notranslate"><span class="pre">HexagonalMachine(radius,</span> <span class="pre">program,</span> <span class="pre">switches)</span></code> makes one, and
 <code class="docutils literal notranslate"><span class="pre">catalogs.machines.HEXAGONAL</span></code> lists the examples, seven gears each:
@@ -367,7 +367,7 @@ bobbins in its two notches across each other, a crossing, its sign the way
 the rotor turns. So a crossing <code class="docutils literal notranslate"><span class="pre">σᵢ^±1</span></code> is the gears of places <code class="docutils literal notranslate"><span class="pre">i</span></code> and
 <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">1</span></code> turned until their bobbins face each other across the rotor between
 them, then that rotor turned; crossings of no place in common are made at
-once, as <a class="reference internal" href="reference.html#braidpy.ring_program.from_braid" title="braidpy.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a> packs them. Any braid goes
+once, as <a class="reference internal" href="reference.html#braidpy.making.ring_program.from_braid" title="braidpy.making.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a> packs them. Any braid goes
 on a grid with a gear a strand: the rectangular braids, two tracks of seven
 and of ten, on 19 and 37 gears, in 31 and 39 steps. Read back off the
 machine, the braid is the word’s, its strands in another row
@@ -384,7 +384,7 @@ with <code class="docutils literal notranslate"><span class="pre">/</span></code
 </section>
 <section id="a-kumihimo-disk">
 <h2>A kumihimo disk<a class="headerlink" href="#a-kumihimo-disk" title="Link to this heading"></a></h2>
-<p>On a kumihimo disk (a mobidai, <a class="reference internal" href="reference.html#module-braidpy.mobidai" title="braidpy.mobidai"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.mobidai</span></code></a>) a move takes one
+<p>On a kumihimo disk (a mobidai, <a class="reference internal" href="reference.html#module-braidpy.making.mobidai" title="braidpy.making.mobidai"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.mobidai</span></code></a>) a move takes one
 strand from a slot to another, the short way round, lifted over every
 strand it passes. Each crossing becomes three moves, the strands kept two
 slots apart — strand <code class="docutils literal notranslate"><span class="pre">k</span></code> from slot <code class="docutils literal notranslate"><span class="pre">2k</span> <span class="pre">+</span> <span class="pre">3</span></code> — so every strand has an empty
@@ -433,7 +433,7 @@ empty slot beside each strand, some 2.2.</p>
 </section>
 <section id="ashley-s-stand">
 <h2>Ashley’s stand<a class="headerlink" href="#ashley-s-stand" title="Link to this heading"></a></h2>
-<p>On Ashley’s stand (<a class="reference internal" href="reference.html#module-braidpy.ashley_solid_sinnet" title="braidpy.ashley_solid_sinnet"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.ashley_solid_sinnet</span></code></a>) the strands lie in
+<p>On Ashley’s stand (<a class="reference internal" href="reference.html#module-braidpy.making.ashley_solid_sinnet" title="braidpy.making.ashley_solid_sinnet"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ashley_solid_sinnet</span></code></a>) the strands lie in
 spaces round the rim, and a move carries a strand from one space to another,
 over every strand it passes: not a swap of neighbours. From an odd space
 it goes to the right, from an even one to the left, unless the book says
