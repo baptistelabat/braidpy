@@ -28,6 +28,7 @@ export const catalogs = {
 "Clear": "Effacer",
 "Picture": "Image",
 "Braid": "Tresse",
+"times": "fois",
 "How many strands": "Combien de brins",
 "Strands": "Brins",
 "The loops its strands make when its ends are joined, by size": "Les boucles que font ses brins quand ses bouts sont joints, par taille",
