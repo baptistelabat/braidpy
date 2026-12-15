@@ -89,6 +89,7 @@ class SuperSummitSetTooLarge(Exception):
 
 
 def _normal_form(braid: Braid) -> NormalForm:
+    """The braid's left normal form, ``Δ^p A_1 … A_r``."""
     return artin_left_normal_form(braid.generators, braid.n_strands)
 
 
@@ -98,10 +99,13 @@ def _turned(a: Permutation, p: int) -> Permutation:
 
 
 def _word(x: NormalForm, n: int) -> list[int]:
+    """A normal form written out as a braid word on ``n`` strands."""
     return normal_form_word(x, n)
 
 
 def _inverse_form(x: NormalForm, n: int) -> NormalForm:
+    """The normal form of the inverse: the word read backwards, each
+    crossing the other way."""
     return artin_left_normal_form([-g for g in reversed(_word(x, n))], n)
 
 
@@ -155,10 +159,12 @@ def _summit(x: NormalForm, step, better) -> tuple[NormalForm, Conjugator]:
 
 
 def _inf(x: NormalForm) -> int:
+    """The infimum: the power of Δ the normal form starts with."""
     return x[0]
 
 
 def _sup(x: NormalForm) -> int:
+    """The supremum: the infimum and the number of factors after it."""
     return x[0] + len(x[1])
 
 
@@ -176,6 +182,9 @@ def _inversions(a: Permutation) -> set[tuple[int, int]]:
 
 
 def _from_inversions(n: int, crossed: set[tuple[int, int]]) -> Permutation:
+    """The permutation braid crossing just these strands, by where they
+    start (:func:`_inversions` back): each strand ends where it starts, less
+    the strands before it that cross it, more those after it it crosses."""
     return tuple(
         i
         - sum((j, i) in crossed for j in range(i))
