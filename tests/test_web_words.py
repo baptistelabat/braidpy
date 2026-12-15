@@ -37,11 +37,11 @@ def test_what_cannot_be_made_is_explained(spec, message):
     "word, n_strands",
     [("1", 2), ("1 2 3", 4), ("1 -2", 3), ("7 6 5 4 4 3 2 1 7 6 5 4 3 2 1", 8)],
 )
-def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
-    """Settled by physics, a word is laid round a ring as a disk braid is,
-    every crossing kept as two neighbours swapping places — none rolled
-    into a turn of the bobbins, which on a disk crosses nothing: read back
-    round the ring, it is the word, its twist and all."""
+def test_a_flat_word_round_a_ring_reads_back_as_it(word, n_strands):
+    """Laid round a ring as a disk braid is, as a ring word's braid is, a
+    flat word keeps every crossing as two neighbours swapping places — none
+    rolled into a turn of the bobbins, which on a disk crosses nothing:
+    read back round the ring, it is the word, its twist and all."""
     from braidpy.annulus_braid import solid_word
     from braidpy.apps.web.words import _ring_program, _ring_steps
     from braidpy.geometry.take_off import disk_annular_word
@@ -52,30 +52,39 @@ def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
     annular, n = disk_annular_word(start, steps, program["n_slots"], clockwise=True)
     assert list(solid_word(annular, n)) == flat
 
-    spec = {"source": "word", "word": word, "n_strands": n_strands, "repeat": 3}
-    laid = build({**spec, "settle": "physics"}, tighten=False)
-    row = build(spec, tighten=False)
-    assert laid["timeline"]["kind"] == "disk"
-    assert row["timeline"]["kind"] == "line"
-    # The same braid, made the same way on a marudai.
-    assert laid["info"]["word"] == row["info"]["word"]
-    assert [s["name"] for s in laid["strands"]] == [s["name"] for s in row["strands"]]
-    assert laid["disk"] == row["disk"]
+
+# Every way the page settles a braid: none changes how a word is laid.
+SETTLES = ["", "marudai", "sideways", "endless", "physics", "crossing"]
 
 
-def test_a_word_to_settle_by_physics_may_be_laid_in_a_line():
-    """Asked to lie in a line, as from a flat machine, a word to settle by
-    physics is laid as in a row: the same braid, and the same moves on a
-    marudai."""
-    spec = {"source": "word", "word": "1 -2 3", "n_strands": 4, "repeat": 3}
-    line = build({**spec, "settle": "physics", "laid": "line"}, tighten=False)
-    row = build(spec, tighten=False)
-    assert line["timeline"]["kind"] == "line"
-    assert line["info"]["word"] == row["info"]["word"]
-    assert line["strands"] == row["strands"]
-    assert line["disk"] == row["disk"]
-    with pytest.raises(ValueError, match="ring or in a line"):
-        build({**spec, "settle": "physics", "laid": "spiral"})
+def test_a_braid_word_is_laid_in_a_line_however_it_is_settled():
+    """A braid word, in a row or in band letters, is laid in a line, as from
+    a flat machine, whatever settles it: the same braid each time."""
+    for spec in (
+        {"source": "word", "word": "1 -2 3", "n_strands": 4, "repeat": 3},
+        {"source": "word", "layout": "band", "word": "3:1 1:2", "repeat": 2},
+    ):
+        made = [build({**spec, "settle": settle}, tighten=False) for settle in SETTLES]
+        assert {result["timeline"]["kind"] for result in made} == {"line"}
+        assert all(result["strands"] == made[0]["strands"] for result in made)
+
+
+def test_a_ring_word_is_laid_round_a_ring_however_it_is_settled():
+    """A ring word is laid round a ring, as from a disk, whatever settles
+    it, as the braid it makes, the turns' twist kept: the same braid each
+    time, and the same moves on a disk."""
+    for word in ("4", "1 -2 3"):
+        spec = {
+            "source": "word",
+            "layout": "ring",
+            "word": word,
+            "n_strands": 3,
+            "repeat": 3,
+        }
+        made = [build({**spec, "settle": settle}, tighten=False) for settle in SETTLES]
+        assert {result["timeline"]["kind"] for result in made} == {"disk"}
+        assert all(result["strands"] == made[0]["strands"] for result in made)
+        assert all(result["disk"] == made[0]["disk"] for result in made)
 
 
 def test_a_word_comes_with_its_moves_on_a_ring():
