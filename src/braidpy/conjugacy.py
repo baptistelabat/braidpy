@@ -31,6 +31,17 @@ side, ``σ_i`` read as ``σ_{n-i}``, need no asking: that is conjugation by
 The set can be large — exponential in the number of strands at worst —
 so the search stops at ``limit`` braids and says it could not tell.
 
+A braid's *roots* are found the same way (:func:`braid_root`,
+:func:`largest_root`): ``c`` with ``cᵏ = b``, the unit ``b`` repeats
+however ``b`` is written.  A braid's roots of one ``k`` are all conjugate
+(González-Meneses, *The nth root of a braid is unique up to conjugacy*,
+2003), so one is looked for in its own super summit set; there its half
+twists in front and its length are ``b``'s summit ones divided by ``k``,
+rounded down and up (Lee–Lee: a braid's summit inf and sup are its stable
+ones rounded so), and its crossings ``b``'s divided by ``k``.  That leaves
+finitely many left normal forms, each tried: a root is found if there is
+one, and none said to be only once all have been.
+
 A permutation braid is kept as in
 :mod:`braidpy.garside_canonical_form`: a tuple ``p``, ``p[j]`` the place
 strand ``j`` ends at; a product is read left to right.
@@ -38,7 +49,9 @@ strand ``j`` ends at; a product is read left to right.
 
 from __future__ import annotations
 
-from collections import deque
+from collections import Counter, deque
+from itertools import permutations
+from math import gcd
 
 from braidpy.braid import Braid
 from braidpy.garside_canonical_form import (
@@ -48,6 +61,7 @@ from braidpy.garside_canonical_form import (
     _flip,
     _inverse,
     _swap,
+    _weighted,
     artin_left_normal_form,
     left_weighted,
     permutation_word,
@@ -57,6 +71,8 @@ __all__ = [
     "NormalForm",
     "SuperSummitSetTooLarge",
     "are_conjugate",
+    "braid_root",
+    "largest_root",
     "same_braid",
     "same_pattern",
     "summit_conjugators",
@@ -342,3 +358,142 @@ def same_pattern(a: Braid, b: Braid, limit: int | None = 10000) -> bool:
 
 # The name it had: what it tells is the pattern (braidpy.braid_pattern).
 same_braid = same_pattern
+
+
+def _has_root_permutation(braid: Braid, k: int) -> bool:
+    """Whether the strands' permutation is a k-th power: a cycle of length
+    ``m`` taken to the k-th power splits into ``gcd(m, k)`` cycles, so the
+    cycles of each length ``L`` must come in groups of the part of ``k``
+    made of ``L``'s prime factors."""
+    from braidpy.pure_braid import cycles
+
+    counts = Counter(len(cycle) for cycle in cycles(braid))
+    for length, count in counts.items():
+        part, rest = 1, k
+        while (g := gcd(rest, length)) > 1:
+            part *= g
+            rest //= g
+        if count % part:
+            return False
+    return True
+
+
+def braid_root(braid: Braid, k: int, limit: int | None = 10000) -> Braid | None:
+    """A braid ``c`` with ``c^k`` the braid, or None if there is none; see
+    the module.
+
+    Every left normal form a root of the braid's conjugacy class could have
+    in its super summit set is tried, a root of a conjugate brought back to
+    the braid by the conjugation.  The root found is the braid's own:
+    ``root ** k == braid``, however written.
+
+    Args:
+        braid: The braid.
+        k: How many times the root repeats, 1 or more.
+        limit: The most braids of the braid's super summit set, and the most
+            normal forms, to try; None for no limit.
+
+    Returns:
+        A k-th root, or None if the braid has none.
+
+    Raises:
+        SuperSummitSetTooLarge: if it cannot tell within ``limit``.
+        ValueError: if ``k`` is less than 1.
+    """
+    if k < 1:
+        raise ValueError("A root is repeated once or more.")
+    n = braid.n_strands
+    total = braid.writhe()
+    if k == 1:
+        return braid
+    if total % k or not _has_root_permutation(braid, k):
+        return None
+    conjugates = summit_conjugators(braid, limit)
+    inf_b, sup_b = _inf(next(iter(conjugates))), _sup(next(iter(conjugates)))
+    inf_c, sup_c = inf_b // k, -(-sup_b // k)
+    half_twist = n * (n - 1) // 2
+    # The crossings the factors hold together, each between one and a half
+    # twist less one.
+    length = total // k - inf_c * half_twist
+    factors = [
+        p for p in permutations(range(n)) if 0 < _crossings(p) < half_twist
+    ]
+    size = {p: _crossings(p) for p in factors}
+    tried = 0
+    for form in _forms(inf_c, sup_c - inf_c, length, factors, size):
+        tried += 1
+        if limit is not None and tried > limit:
+            raise SuperSummitSetTooLarge(f"more than {limit} roots to try")
+        word = _word(form, n)
+        power, taken = _in_summit(artin_left_normal_form(word * k, n))
+        if power not in conjugates:
+            continue
+        # power = t⁻¹ (form^k) t and power = c⁻¹ braid c: the root is
+        # (c t⁻¹) form (t c⁻¹).
+        back = conjugates[power].generators + [-g for g in reversed(taken)]
+        # Written as short as is found, the same braid (Braid.shortened).
+        root = Braid(back + word + [-g for g in reversed(back)], n).shortened()
+        if root**k == braid:
+            return root
+    return None
+
+
+def _crossings(p: Permutation) -> int:
+    """How many crossings a permutation braid has: its inversions."""
+    return sum(1 for i in range(len(p)) for j in range(i + 1, len(p)) if p[i] > p[j])
+
+
+def _forms(inf: int, count: int, length: int, factors, size):
+    """Every left normal form ``Δ^inf · A_1 ⋯ A_count``, each ``A_i`` a
+    proper permutation braid, with ``length`` crossings in the factors."""
+    if count == 0:
+        if length == 0:
+            yield (inf, ())
+        return
+    biggest = max(size.values(), default=0)
+
+    def grow(chosen: tuple, left: int):
+        remaining = count - len(chosen)
+        if remaining == 0:
+            if left == 0:
+                yield (inf, chosen)
+            return
+        if not remaining <= left <= remaining * biggest:
+            return
+        for f in factors:
+            if chosen and _weighted(chosen[-1], f) is not None:
+                continue
+            yield from grow((*chosen, f), left - size[f])
+
+    yield from grow((), length)
+
+
+def largest_root(braid: Braid, limit: int | None = 10000) -> tuple[Braid, int]:
+    """The braid's root repeated the most times: ``(c, k)`` with ``c^k`` the
+    braid and ``k`` as large as can be, ``(braid, 1)`` if it is no power.
+
+    ``k`` divides the braid's crossings counted with their signs, so each
+    divisor is tried, the largest first (:func:`braid_root`).  A braid whose
+    crossings cancel has its ``k`` tried up to the crossings its word has.
+
+    Args:
+        braid: The braid.
+        limit: As for :func:`braid_root`.
+
+    Returns:
+        The root and how many times it repeats.
+
+    Raises:
+        SuperSummitSetTooLarge: if it cannot tell within ``limit``.
+    """
+    if braid.is_trivial():
+        return braid, 1
+    total = abs(braid.writhe())
+    most = total if total else len(braid.generators)
+    for k in range(most, 1, -1):
+        if total and total % k:
+            continue
+        root = braid_root(braid, k, limit)
+        if root is not None:
+            return root, k
+    return braid, 1
