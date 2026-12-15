@@ -402,7 +402,7 @@ The studio has a form and a 3D view.
   [Making](making.md#from-the-shape-it-is-to-take)). Its **Braid** list
   gives the braids grid by grid, each grid's first a single cell to draw
   your own from; the braid chosen sets the **Grid** and the **Shape**,
-  locked till another is chosen, and the shape then changes by its cells,
+  said as text, not fields, till another is chosen, and the shape then changes by its cells,
   on the drawing. The grid is
   square (lines at 0° and 90°), diamond (the same lines, the sides free to
   run at 45°), triangular (lines at 0°, 60° and 120°) or skewed (lines at
