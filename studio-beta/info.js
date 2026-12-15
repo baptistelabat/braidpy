@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=e48b114a26";
-import { englishText, tr } from "./i18n.js?v=e48b114a26";
-import { $, round } from "./page.js?v=e48b114a26";
-import { lastResult } from "./scene.js?v=e48b114a26";
-import { widestAcross } from "./section.js?v=e48b114a26";
-import { writeSpec } from "./spec.js?v=e48b114a26";
-import { pending, submit, worker } from "./workers.js?v=e48b114a26";
+import { catalog } from "./fields.js?v=9cb35a307b";
+import { englishText, tr } from "./i18n.js?v=9cb35a307b";
+import { $, round } from "./page.js?v=9cb35a307b";
+import { lastResult } from "./scene.js?v=9cb35a307b";
+import { widestAcross } from "./section.js?v=9cb35a307b";
+import { writeSpec } from "./spec.js?v=9cb35a307b";
+import { pending, submit, worker } from "./workers.js?v=9cb35a307b";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -196,7 +196,8 @@ export function showKin(kin) {
 // The braid made other ways (braidpy.making): its repeating unit as a
 // kumihimo disk's moves, to make here; as a lace machine's punchcard and as
 // a hexagonal machine's programme, to make here, copy or download; and,
-// when asked, as a sinnet on Ashley's stand, which is searched for.  None:
+// when asked, as a sinnet on Ashley's stand, which is searched for unless
+// the braid was made as one (making.stand).  None:
 // nothing shown.
 export function showMaking(making) {
   const box = $("making");
@@ -265,7 +266,13 @@ export function showMaking(making) {
     );
   }
 
-  const sinnet = item(
+  // A braid made as a sinnet is that sinnet on the stand, not searched for.
+  const stand = making.stand;
+  if (stand) {
+    const said = stand.counts ? ` this sinnet: spaces of ${stand.counts}, moves ${stand.moves}` : " this sinnet";
+    item(link("Ashley's stand", stand), muted(said));
+  }
+  const sinnet = stand ? null : item(
     document.createTextNode("Ashley's stand "),
     small("Find a sinnet", (button) => {
       button.disabled = true;

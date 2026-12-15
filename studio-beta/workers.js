@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=e48b114a26";
-import { showKin, showKind, showMaking } from "./info.js?v=e48b114a26";
+import { onChosen, rebase } from "./colours.js?v=9cb35a307b";
+import { showKin, showKind, showMaking } from "./info.js?v=9cb35a307b";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=e48b114a26";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=e48b114a26";
-import { unpack } from "./frames.js?v=e48b114a26";
-import { machineShapes, machineWanted } from "./machine.js?v=e48b114a26";
-import { $ } from "./page.js?v=e48b114a26";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=e48b114a26";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=e48b114a26";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=9cb35a307b";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=9cb35a307b";
+import { unpack } from "./frames.js?v=9cb35a307b";
+import { machineShapes, machineWanted } from "./machine.js?v=9cb35a307b";
+import { $ } from "./page.js?v=9cb35a307b";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=9cb35a307b";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=9cb35a307b";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=e48b114a26");
+  settler = new Worker("settle.js?v=9cb35a307b");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -353,7 +353,8 @@ export function submit() {
       // Shown settled at once; braidpy, when it is ready, finds its kin
       // and other ways from what is known of it.
       heard({ type: "result", id, result: made.settled, seconds: 0, premade: true });
-      worker.postMessage({ type: "build", id, spec, info: made.settled.info });
+      const stand = made.settled.ashley_shape?.stand;
+      worker.postMessage({ type: "build", id, spec, info: made.settled.info, stand });
     } else if (made?.laid) {
       worker.postMessage({ type: "build", id, spec, premade: made.laid });
     } else {
