@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Developer guide &mdash; braidpy 0.4.0 documentation</title>
+  <title>Developer guide &mdash; braidpy 0.5.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=6c02275b"></script>
+      <script src="_static/documentation_options.js?v=1dd76d02"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -372,7 +372,13 @@ failing stops the rest:</p>
 <code class="docutils literal notranslate"><span class="pre">server.json</span></code> (twice) and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> (<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">lock</span></code>), turns <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>’s
 “Unreleased” into the version and its date, and takes the
 documentation’s pictures of Braid Studio again
-(<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs-screenshots</span></code>), so that they show the release.</p></li>
+(<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs-screenshots</span></code>), so that they show the release. From
+anywhere the studio can’t be opened, name the branch
+<code class="docutils literal notranslate"><span class="pre">release-&lt;version&gt;</span></code>: the pull request’s build takes them
+(<code class="docutils literal notranslate"><span class="pre">braid_studio.yml</span></code>) and pushes them, one commit, to the branch
+<code class="docutils literal notranslate"><span class="pre">&lt;branch&gt;-pictures</span></code> (and keeps them as the run’s <code class="docutils literal notranslate"><span class="pre">docs-screenshots</span></code>
+artifact). Commit them to the pull request:
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">fetch</span> <span class="pre">origin</span> <span class="pre">&lt;branch&gt;-pictures</span> <span class="pre">&amp;&amp;</span> <span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">FETCH_HEAD</span> <span class="pre">--</span> <span class="pre">docs/source/screenshots</span></code>.</p></li>
 <li><p><strong>Merge <code class="docutils literal notranslate"><span class="pre">develop</span></code> into <code class="docutils literal notranslate"><span class="pre">main</span></code></strong> by a pull request from <code class="docutils literal notranslate"><span class="pre">develop</span></code>, merged
 with a merge commit, not squashed, so that <code class="docutils literal notranslate"><span class="pre">main</span></code> keeps <code class="docutils literal notranslate"><span class="pre">develop</span></code>’s
 history.</p></li>
