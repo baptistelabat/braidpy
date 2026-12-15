@@ -93,6 +93,8 @@ _NOMINAL_PLOT_PX = 700
 
 # Gears named in a track's label before it is trimmed.
 _TRACK_LABEL_GEARS = 8
+# Points along each arc of a track drawn round a gear.
+_ARC_POINTS = 60
 
 # How strongly the track channels show through behind the machine.
 _TRACK_OPACITY = 0.28
@@ -165,6 +167,12 @@ def _gear_state(direction: int, turning: bool) -> str:
     return "clockwise" if direction == -1 else "trigonometric"
 
 
+def turning_color(direction: int) -> str:
+    """The colour of a gear turning this way, as its disc's rim is drawn:
+    green clockwise (-1), red the other way."""
+    return _GEAR_COLORS[_gear_state(direction, True)][1]
+
+
 # ── Geometry helpers ───────────────────────────────────────────────────────────
 
 
@@ -186,29 +194,18 @@ def _slot_angle(
     return angles(machine.slot_angle(gear_name, slot, t, frac))
 
 
-def _arc_xy(
-    cx: float,
-    cy: float,
-    r: float,
-    theta_start: float,
-    theta_end: float,
-    direction: int,
-    n_points: int = 60,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Arc on a circle from theta_start to theta_end following rotation direction.
-
-    direction +1 → CCW (angle increases), -1 → CW (angle decreases).
-    Handles the wraparound so the arc always goes the "short" angular distance
-    in the rotation direction (which may be > π, e.g. for single-connection gears).
-    """
+def _arc_angles(theta_start: float, theta_end: float, direction: int) -> float:
+    """Where an arc from ``theta_start`` ends, following the rotation
+    direction: +1 CCW (angle increases), -1 CW (angle decreases).  It goes
+    the short way in that direction, which may be more than π, as for a gear
+    with a single connection."""
     if direction > 0:  # CCW: need theta_end > theta_start
         while theta_end <= theta_start:
             theta_end += 2 * math.pi
     else:  # CW: need theta_end < theta_start
         while theta_end >= theta_start:
             theta_end -= 2 * math.pi
-    angles = np.linspace(theta_start, theta_end, n_points)
-    return cx + r * np.cos(angles), cy + r * np.sin(angles)
+    return theta_end
 
 
 # ── Track run decomposition ────────────────────────────────────────────────────
@@ -303,18 +300,16 @@ def _carrier_marker_sizes(
     }
 
 
-def track_curves(
+def track_arcs(
     machine: BraidingMachine,
     layout: dict[str, tuple[float, float]],
     tracks: Optional[list[Track]] = None,
     scale: float = 1.0,
-) -> list[tuple[str, np.ndarray]]:
-    """Each carrier track as a closed run of arcs, seen from above.
-
-    A run of positions on the same gear is drawn as a single arc from the notch
-    the carrier came in by to the one it leaves by, following the gear's
-    rotation, at the radius the carriers actually ride at — so the tracks lie
-    under the carriers rather than beside them.
+) -> list[tuple[str, list[tuple[float, float, float, float, float]]]]:
+    """Each carrier track as the closed run of arcs it is, seen from above:
+    an arc round each gear it crosses, from the notch the carrier comes in by
+    to the one it leaves by, following the gear's rotation, at the radius the
+    carriers ride at, in the order the carriers go round.
 
     Tracks belong to the wiring, so they are the same at every step.  A
     machine driven by a programme has none.
@@ -327,7 +322,9 @@ def track_curves(
 
     Returns:
         Per distinct closed curve, a name — the loop of gears it runs round —
-        and its points, shape ``(n, 2)``, the first repeated at the end.
+        and its arcs, each ``(cx, cy, radius, start, end)``: the gear's
+        centre, the carriers' radius, and the angles the arc goes between,
+        ``end`` below ``start`` for a gear turning clockwise.
     """
     if not machine.has_fixed_tracks:
         return []
@@ -358,25 +355,20 @@ def track_curves(
         # Same loop entered at a different gear is still the same loop.
         paths.setdefault(min(runs[i:] + runs[:i] for i in range(len(runs))), None)
 
-    curves: list[tuple[str, np.ndarray]] = []
+    found = []
     for runs in paths:
-        xs_all: list = []
-        ys_all: list = []
+        arcs = []
         for gear_name, prev_gear, next_gear in runs:
             cx, cy = layout[gear_name]
-            xs, ys = _arc_xy(
-                cx,
-                cy,
-                radii[gear_name],
-                contact_angle(machine, layout, gear_name, prev_gear, scale),
+            start_angle = contact_angle(machine, layout, gear_name, prev_gear, scale)
+            end_angle = _arc_angles(
+                start_angle,
                 contact_angle(machine, layout, gear_name, next_gear, scale),
                 machine.gears[gear_name].direction,
             )
-            xs_all.extend(xs.tolist())
-            ys_all.extend(ys.tolist())
-        xs_all.append(xs_all[0])  # close the loop
-        ys_all.append(ys_all[0])
-
+            arcs.append(
+                (float(cx), float(cy), float(radii[gear_name]), start_angle, end_angle)
+            )
         # Name the curve by the loop of gears it runs round, trimmed when the
         # loop is a long one.  Counting the tracks that fall on it would be
         # misleading: a track can be walked either way, so which of the two
@@ -388,6 +380,64 @@ def track_curves(
             label = f"Track {shown}… ({len(visited)} crossings)"
         else:
             label = "Track " + "-".join(visited)
+        found.append((label, arcs))
+    return found
+
+
+def possible_tracks(
+    machine: BraidingMachine,
+    layout: dict[str, tuple[float, float]],
+    scale: float = 1.0,
+) -> list[tuple[str, float, float, float, tuple[int, ...]]]:
+    """The paths a machine driven by a programme lets its bobbins take: no
+    track of its own, but round each gear, at the radius its bobbins ride
+    at, whichever way the programme turns it
+    (:meth:`~braidpy.making.horn_gear.jacquard.ProgrammedMachine.turning_ways`).
+    None for a machine with fixed tracks (:func:`track_arcs`).
+
+    Returns:
+        Per gear, its name, its centre, the bobbins' radius round it, and
+        the ways the programme turns it, +1 anticlockwise, -1 clockwise.
+    """
+    if machine.has_fixed_tracks:
+        return []
+    ways = machine.turning_ways()  # type: ignore[attr-defined]
+    return [
+        (
+            name,
+            float(layout[name][0]),
+            float(layout[name][1]),
+            float(carrier_radius(machine, layout, name, scale)),
+            ways[name],
+        )
+        for name in machine.gears
+    ]
+
+
+def track_curves(
+    machine: BraidingMachine,
+    layout: dict[str, tuple[float, float]],
+    tracks: Optional[list[Track]] = None,
+    scale: float = 1.0,
+) -> list[tuple[str, np.ndarray]]:
+    """Each carrier track as a closed run of arcs, seen from above
+    (:func:`track_arcs`), drawn so the tracks lie under the carriers rather
+    than beside them.
+
+    Returns:
+        Per distinct closed curve, a name — the loop of gears it runs round —
+        and its points, shape ``(n, 2)``, the first repeated at the end.
+    """
+    curves: list[tuple[str, np.ndarray]] = []
+    for label, arcs in track_arcs(machine, layout, tracks, scale):
+        xs_all: list = []
+        ys_all: list = []
+        for cx, cy, r, start_angle, end_angle in arcs:
+            angles = np.linspace(start_angle, end_angle, _ARC_POINTS)
+            xs_all.extend((cx + r * np.cos(angles)).tolist())
+            ys_all.extend((cy + r * np.sin(angles)).tolist())
+        xs_all.append(xs_all[0])  # close the loop
+        ys_all.append(ys_all[0])
         curves.append((label, np.column_stack([xs_all, ys_all])))
     return curves
 
