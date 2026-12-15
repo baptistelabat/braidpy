@@ -12,6 +12,35 @@ What is known and left for later, each with enough said to pick it up.
 
 ## Later
 
+- **A braid word changed in place on Braid Studio**: buttons by the word
+  that rewrite it in the form, the braid made again from it.
+  - Three distinct buttons to *mirror*, *flip* and *return* the braid.
+    `Braid.inverse` is the mirror across the braid's length (order and
+    signs reversed) and `Braid.flip` the mirror across its width (strands
+    reversed left to right); which of the three a *return* is, upside
+    down, the word read backwards with its signs kept, is to settle. The
+    same operations could later apply to a horn gear machine's braid, a
+    kumihimo disk's, and the rest, rewriting what makes them.
+  - A button to take the handles away (`handles_reduction`: Dehornoy's
+    reduction, `dehornoy_reduce_core`).
+  - A button to write it in its normal form
+    (`garside_canonical_form.artin_left_normal_form`, as the card's
+    *Normal form* gives it).
+  - **Repeat until pure**: the word repeated till every strand comes
+    home (`pure_braid.closing_repeats`, the card's *Pure after*).
+  - **Reduce to the smallest repeating unit**: the word cut to the unit it
+    repeats (`pure_braid.repeating_unit`).
+
+- **Crossings made by clicking, on a grid below the braid**: a grid under
+  the drawing, a column between each two neighbouring strands, a row for
+  each step down the braid. A click on a cell crosses the two strands
+  there; a second click crosses them the other way round; a third takes
+  the crossing away. In front of each row, the row's generators, σi
+  written out. A row may hold several crossings, so long as no two share
+  a strand (σ1 and σ3, not σ1 and σ2): the word in layers (`Braid.layers`,
+  `Braid.layered`). The word field follows the grid, and the grid the
+  word.
+
 - **Ashley's method, from a shape**: what the book does that it does not.
   - The order of the moves of a square or an oblong on a corner (#3070,
     #3073 to #3075): the shape draws the book's lines, the book makes the
