@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=f3cad95cd9";
-import { attachEditor, attachShape } from "./editor.js?v=f3cad95cd9";
-import { attachMachine } from "./machine.js?v=f3cad95cd9";
-import { attachGears } from "./gears.js?v=f3cad95cd9";
-import { $, helpButton } from "./page.js?v=f3cad95cd9";
-import { submit } from "./workers.js?v=f3cad95cd9";
+import { attachDiagram } from "./diagram.js?v=0e1299a279";
+import { attachEditor, attachShape } from "./editor.js?v=0e1299a279";
+import { attachMachine } from "./machine.js?v=0e1299a279";
+import { attachGears } from "./gears.js?v=0e1299a279";
+import { $, helpButton } from "./page.js?v=0e1299a279";
+import { submit } from "./workers.js?v=0e1299a279";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -62,17 +62,6 @@ const FIELDS = {
       hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
     },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
-    {
-      name: "laid",
-      label: "Laid out",
-      kind: "choice",
-      choices: [
-        ["ring", "Round a ring, as from a disk: for a round braid"],
-        ["line", "In a line, as from a flat machine: for a flat braid"],
-      ],
-      hint: "Where the strands start before physics settles them.",
-      when: { settle: ["physics", "crossing"] },
-    },
   ],
   // A braid of braids (braidpy.apps.web.cables): every strand of a braid word a
   // bundle, laid, twisted or braided inside.
@@ -465,19 +454,17 @@ export function renderFields(source, values = {}) {
     }
   }
   // A field shown only while others have the values it is for, as a twisted
-  // bundle's half turns: hidden, it means nothing to the braid.  The others
-  // are the source's own fields, or the page's, as how it is settled.
-  const whenField = (name) => holder.querySelector(`[name=${name}]`) ?? $(name);
+  // bundle's half turns: hidden, it means nothing to the braid.
   const showWhen = () => {
     for (const [label, when] of shownWhen) {
       label.hidden = !Object.entries(when).every(([name, values]) =>
-        values.includes(whenField(name)?.value),
+        values.includes(holder.querySelector(`[name=${name}]`)?.value),
       );
     }
     fitRows(holder);
   };
   for (const name of new Set(shownWhen.flatMap(([, when]) => Object.keys(when)))) {
-    whenField(name)?.addEventListener("change", showWhen);
+    holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
   }
   showWhen();
   attachHelp(document);
