@@ -526,7 +526,8 @@ button:disabled {
 /* A link that makes another braid, underlined as a page's link is: on
  * the card, and under a shape's track plan. */
 .kin button.link,
-.editor button.link {
+.editor button.link,
+#fields button.link {
   padding: 0;
   border: 0;
   background: none;
