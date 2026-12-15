@@ -22,6 +22,12 @@ given, a field's help behind a ?.
 
 ### New
 
+- A braid word in a row rewritten in place on Braid Studio, by buttons
+  under its diagram, the braid made again: its mirror image across its
+  length or across its width, without its handles, in its normal form,
+  repeated until pure, or cut to its smallest repeating unit
+  (`apps.web.rewritten`). The normal form's word is
+  `garside_canonical_form.normal_form_word`.
 - Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
   a braid is **uniform** — its strands one curve at even phases, as
   carriers evenly spaced round one track — exactly when its repeating unit

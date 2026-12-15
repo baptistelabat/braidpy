@@ -244,3 +244,67 @@ def test_the_card_says_a_braid_splits_and_into_which_strands():
 
     assert _info._braid_info(parse_word("1 3"), 4)["split"] == [[1, 2], [3, 4]]
     assert "split" not in _info._braid_info(parse_word("1 2 3"), 4)
+
+
+def _braid_of(spec):
+    from braidpy.braid import Braid
+
+    return Braid(parse_word(spec["word"]) * spec["repeat"], spec["n_strands"])
+
+
+@pytest.mark.parametrize("how", ["handles", "normal", "unit"])
+def test_a_braid_word_rewritten_so_is_the_same_braid(how):
+    """Without its handles, in its normal form, or cut to its repeating unit,
+    a braid word is the same braid; the rest of its description is kept."""
+    from braidpy.apps.web import rewritten
+
+    spec = {
+        "source": "word",
+        "word": "1 2 -2 1 -1 3 1 2 -2 1 -1 3",
+        "n_strands": 4,
+        "repeat": 2,
+        "settle": "physics",
+    }
+    new = rewritten(spec, how)
+    assert _braid_of(new) == _braid_of(spec)
+    assert new["settle"] == "physics"
+
+
+def test_a_braid_word_mirrored_or_flipped_is_its_mirror_image():
+    """Mirrored, a word is read backwards, each crossing the other way;
+    flipped, its strands are taken right to left, each crossing turning the
+    other way too; either twice is the word again."""
+    from braidpy.apps.web import rewritten
+
+    spec = {"source": "word", "word": "1 2 -3", "n_strands": 4, "repeat": 3}
+    assert rewritten(spec, "mirror")["word"] == "3 -2 -1"
+    assert rewritten(spec, "flip")["word"] == "-3 -2 1"
+    for how in ("mirror", "flip"):
+        assert rewritten(rewritten(spec, how), how)["word"] == spec["word"]
+
+
+def test_a_braid_word_repeated_until_pure_or_cut_to_its_unit():
+    """Repeated until pure, the plait is made three times; cut to its unit,
+    a word written twice is made twice as often."""
+    from braidpy.apps.web import rewritten
+
+    plait = {"source": "word", "word": "1 -2", "n_strands": 3, "repeat": 6}
+    assert rewritten(plait, "pure")["repeat"] == 3
+    twice = {**plait, "word": "1 -2 1 -2", "repeat": 2}
+    assert rewritten(twice, "unit") == {**twice, "word": "1 -2", "repeat": 4}
+
+
+@pytest.mark.parametrize(
+    "spec, how, message",
+    [
+        ({"word": "1 -1", "n_strands": 2, "repeat": 1}, "handles", "trivial braid"),
+        ({"word": "1 2", "n_strands": 3, "layout": "ring"}, "mirror", "in a row"),
+        ({"word": "1 1 1 1", "n_strands": 2, "repeat": 20}, "unit", "over 50"),
+        ({"word": "1", "n_strands": 2}, "spin", "rewritten one of"),
+    ],
+)
+def test_a_braid_word_that_cannot_be_rewritten_says_so(spec, how, message):
+    from braidpy.apps.web import rewritten
+
+    with pytest.raises(ValueError, match=message):
+        rewritten({"source": "word", **spec}, how)

@@ -73,6 +73,16 @@ The studio has a form and a 3D view.
   A word drawn as it is typed.
   ```
 
+- Under the diagram, a braid word in a row is rewritten in place, and the
+  braid made again: **Mirror**, its mirror image across its length, the
+  word read backwards with each crossing the other way; **Flip**, across
+  its width, the strands taken right to left; **No handles**, its handles
+  taken away, Dehornoy's reduction; **Normal form**, its left normal form
+  written out; **Repeat until pure**, its repeats as many as bring every
+  strand home; **Smallest repeating unit**, the word cut to the unit it
+  repeats, made as many times more. The last four make the same braid
+  (`braidpy.apps.web.rewritten`).
+
 - A disk braid's or a sinnet's **moves** are typed, or clicked on a drawing
   of the disk or of Ashley's spaces. The drawing shows the strands with the
   moves made up to a cursor, the last of them as an arrow; ⏮ ◀ ▶ ⏭ step it
