@@ -4,8 +4,8 @@ title: braidpy
 abstract: >-
   An open-source Python library for the design, simulation and manufacturing
   of braids: from braid theory to the braids people make, by hand on a
-  kumihimo disk, a marudai or Ashley's stand, or on a braiding or lace
-  machine. It computes with braids as braid words, works
+  kumihimo disk, a marudai or Ashley's stand, or on a braiding, lace or
+  hexagonal machine. It computes with braids as braid words, works
   out their invariants and their normal forms, says how to make them, and
   lays and tightens them in 3D.
 authors:
@@ -24,5 +24,5 @@ keywords:
   - textile engineering
 license: MPL-2.0
 repository-code: "https://github.com/baptistelabat/braidpy"
-version: 0.4.0
-date-released: "2026-11-27"
+version: 0.5.0
+date-released: "2026-12-15"
