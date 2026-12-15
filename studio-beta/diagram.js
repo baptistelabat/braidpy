@@ -2,7 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=706e6627c7";
+import { PALETTE, strandColor } from "./colours.js?v=10cd836eb0";
+import { rewrite } from "./workers.js?v=10cd836eb0";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.
@@ -43,6 +44,18 @@ const WORD_HINTS = {
   ],
 };
 
+// What a braid word in a row may be rewritten as, in place, a button each
+// (braidpy.apps.web.rewritten, Word.rewrites): its name, and what it does.
+const REWRITES = [
+  ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
+  ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
+  ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
+  ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
+  ["normal", "Normal form", "Written in its left normal form: the same braid"],
+  ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
+  ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
+];
+
 export function attachDiagram(holder) {
   const wordField = holder.querySelector("[name=word]");
   const strandsField = holder.querySelector("[name=n_strands]");
@@ -70,6 +83,22 @@ export function attachDiagram(holder) {
   const caption = document.createElement("small");
   figure.append(scroller, caption);
   wordField.closest("label").after(figure);
+  // The word rewritten in place, as braidpy rewrites it, and made again:
+  // a braid word in a row only.
+  const rewrites = document.createElement("div");
+  rewrites.className = "examples word-rewrites";
+  for (const [how, text, title] of REWRITES) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.title = title;
+    button.addEventListener("click", () => rewrite(how));
+    rewrites.append(button);
+  }
+  figure.after(rewrites);
+  const showRewrites = () => (rewrites.hidden = layoutField.value !== "row");
+  layoutField.addEventListener("change", showRewrites);
+  showRewrites();
   const draw = () =>
     drawDiagram(
       canvas,

@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=706e6627c7";
-import { showKin, showKind, showMaking } from "./info.js?v=706e6627c7";
+import { onChosen, rebase } from "./colours.js?v=10cd836eb0";
+import { showKin, showKind, showMaking } from "./info.js?v=10cd836eb0";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=706e6627c7";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=706e6627c7";
-import { unpack } from "./frames.js?v=706e6627c7";
-import { machineShapes, machineWanted } from "./machine.js?v=706e6627c7";
-import { $ } from "./page.js?v=706e6627c7";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=706e6627c7";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=706e6627c7";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=10cd836eb0";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=10cd836eb0";
+import { unpack } from "./frames.js?v=10cd836eb0";
+import { machineShapes, machineWanted } from "./machine.js?v=10cd836eb0";
+import { $ } from "./page.js?v=10cd836eb0";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=10cd836eb0";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=10cd836eb0";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=706e6627c7");
+  settler = new Worker("settle.js?v=10cd836eb0");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -136,8 +136,9 @@ function heard(data) {
       if (makingOf.size > KEEP) makingOf.delete(makingOf.keys().next().value);
     }
     showMaking(data.making);
-  } else if (data.type === "b3d") {
-    // A braid3d design read: the form filled with it, and made.
+  } else if (data.type === "b3d" || data.type === "rewritten") {
+    // A braid3d design read, or a braid word rewritten: the form filled
+    // with it, and made.
     writeSpec(data.spec);
     submit();
   } else if (data.type === "sinnet") {
@@ -324,6 +325,12 @@ if (location.pathname.includes("/studio-beta/")) {
 // Braid: the braid described — made before, shown again; more of the one
 // on the marudai, made on from it; anything else made anew, stopping what
 // was being made.
+// A braid word rewritten in place, as a button by it asks: braidpy
+// rewrites it (braidpy.apps.web.rewritten), and it is made.
+export function rewrite(how) {
+  worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+}
+
 export function submit() {
   const spec = readSpec();
   pending += 1;
