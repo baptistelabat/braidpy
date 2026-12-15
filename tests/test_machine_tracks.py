@@ -88,12 +88,37 @@ def test_a_long_track_is_thinned_but_stays_closed():
     assert track[0] == track[-1]
 
 
-def test_a_machine_driven_by_a_programme_has_no_tracks():
-    assert machine_geometry("lace_dutch")["tracks"] == []
+def test_a_machine_driven_by_a_programme_shows_the_circles_its_bobbins_may_take():
+    """A lace machine has no tracks of its own: round each gear, in grey, the
+    circle its bobbins may go round, at their radius, with a whole turn — a
+    curved arrow on the page — each way its card turns it, in the colour of
+    a gear turning that way; none for a gear the card never turns.  The
+    view from above has them too."""
+    from braidpy.apps.web._settings import POSSIBLE_TRACK_COLOR
+    from braidpy.apps.web.machines import _machine
+    from braidpy.making.horn_gear.layout import carrier_radius
+    from braidpy.making.horn_gear.visualization import turning_color
+
+    machine = _machine("lace_dutch")
+    layout = compute_layout(machine)
+    shown = machine_geometry("lace_dutch")["tracks"]
+    ways = machine.turning_ways()
+    assert len(shown) == len(machine.gears)
+    for (name, gear), track in zip(machine.gears.items(), shown):
+        assert track["colour"] == POSSIBLE_TRACK_COLOR
+        r = carrier_radius(machine, layout, name)
+        assert np.allclose(
+            np.hypot(*(np.asarray(track["points"]) - layout[name]).T), r, atol=1e-3
+        )
+        assert [np.sign(end - start) for *_, start, end in track["turns"]] == list(
+            ways[name]
+        )
+        assert track["turn_colours"] == [turning_color(way) for way in ways[name]]
+    assert ways == {"A": (), "B": (-1,), "C": (1,), "D": ()}
     made = web.build(
         {"source": "lace", "name": "lace_dutch", "cycles": 1}, tighten=False
     )
-    assert "tracks" not in made["timeline"]
+    assert len(made["timeline"]["tracks"]) == len(machine.gears)
 
 
 def test_tracks_count_a_path_once_with_its_carriers_phases():

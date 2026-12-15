@@ -38,6 +38,7 @@ from braidpy.apps.web._settings import (
     DISK_ITERATIONS,
     OLD_CORES,
     OWN,
+    POSSIBLE_TRACK_COLOR,
     Carried,
     Hexagonal,
     Lace,
@@ -81,6 +82,11 @@ OWN_HEX = "hex:"
 # The most points a track is drawn with, seen from above: a long track, as
 # the flat braid of nine's round every gear, is thousands of arc points.
 _TRACK_POINTS = 600
+# Points round a gear's circle its bobbins may go round, on a machine driven
+# by a programme; and how far apart, in radians, the arrows of a gear the
+# programme turns both ways.
+_CIRCLE_POINTS = 60
+_WAYS_APART = 0.6
 
 
 def _machine(name: str) -> Any:
@@ -656,7 +662,7 @@ def _from_lace(spec: Spec) -> Result:
         names=[f"Core {k}" if k in cores else f"Bobbin {k}" for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine"),
+        timeline=_timeline(paths.trajectories, keys, "machine", tracks=tracks(machine)),
     )
     if Lace.settle.read(spec) == Carried.settle and n_steps is not None:
         _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)
@@ -735,7 +741,7 @@ def _from_hex(spec: Spec) -> Result:
         names=[f"Bobbin {k}" for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine"),
+        timeline=_timeline(paths.trajectories, keys, "machine", tracks=tracks(machine)),
     )
     if Hexagonal.settle.read(spec) == Carried.settle and n_steps is not None:
         _by_carriers(result, machine, carriers_at, n_steps, (), stopped)
@@ -851,8 +857,9 @@ def _geometry(name: str) -> MachineGeometry:
                 "colour": color,
                 "points": np.round(points, 4).tolist(),
                 "turns": np.round(turns, 4).tolist(),
+                "turn_colours": turn_colors,
             }
-            for color, points, turns in tracks(machine, layout)
+            for color, points, turns, turn_colors in tracks(machine, layout)
         ],
     }
 
@@ -866,13 +873,18 @@ def _graph(machine: Any) -> dict[str, Any]:
     return {"graph": graph, "n_slots": n_slots}
 
 
-def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any, Any]]:
+def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any, Any, list[str]]]:
     """A machine's carrier tracks, seen from above as the demo draws them
     (:func:`~braidpy.making.horn_gear.visualization.colored_tracks`), each in its
     colour, with fewer points, and the arcs it runs round the gears
     (:func:`~braidpy.making.horn_gear.visualization.track_arcs`), for the
-    page to show the way it turns round each: none for a machine driven by
-    a programme.
+    page to show the way it turns round each.  A machine driven by a
+    programme has none: its bobbins may go round each gear, a circle at
+    their radius (:func:`~braidpy.making.horn_gear.visualization.possible_tracks`),
+    each in ``POSSIBLE_TRACK_COLOR``, its arcs whole turns the ways the
+    programme turns it, about the side away from the machine's middle, each
+    in the colour of a gear turning that way
+    (:func:`~braidpy.making.horn_gear.visualization.turning_color`).
 
     Args:
         machine: The machine.
@@ -882,20 +894,59 @@ def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any, Any]]:
         Per track, its colour, its points, shape ``(n, 2)``, and its arcs,
         each ``(cx, cy, radius, start, end)``, in the order the carriers go
         round, ``end`` below ``start`` round a gear turning clockwise, in the
-        layout's plane — the carriers' too.
+        layout's plane — the carriers' too; and each arc's own colour,
+        none if each is the track's.
     """
     from braidpy.making.horn_gear.layout import compute_layout
-    from braidpy.making.horn_gear.visualization import colored_tracks, track_arcs
+    from braidpy.making.horn_gear.visualization import (
+        colored_tracks,
+        possible_tracks,
+        track_arcs,
+    )
 
     if layout is None:
         layout = compute_layout(machine)
-    found = []
+    if not machine.has_fixed_tracks:
+        return _possible(possible_tracks(machine, layout), layout)
+    found: list[tuple[str, Any, Any, list[str]]] = []
     arcs = track_arcs(machine, layout)
     for (_, color, points), (_, turns) in zip(colored_tracks(machine, layout), arcs):
         # One point in so many, the last kept: the track stays closed.
         every = max(1, math.ceil(len(points) / _TRACK_POINTS))
         kept = np.vstack([points[:-1:every], points[-1:]])
-        found.append((color, kept, np.array(turns, dtype=float).reshape(-1, 5)))
+        found.append((color, kept, np.array(turns, dtype=float).reshape(-1, 5), []))
+    return found
+
+
+def _possible(circles, layout) -> list[tuple[str, Any, Any, list[str]]]:
+    """Each gear's circle its bobbins may go round, as a track: its points,
+    and a whole turn for each way the programme turns it, in that way's
+    colour, centred on the
+    side of the gear away from the machine's middle — two ways a little
+    either side of it (``_WAYS_APART``), so as not to overlap."""
+    from braidpy.making.horn_gear.visualization import turning_color
+
+    middle = np.mean(np.asarray(list(layout.values()), dtype=float), axis=0)
+    angles = np.linspace(0.0, 2 * math.pi, _CIRCLE_POINTS + 1)
+    found: list[tuple[str, Any, Any, list[str]]] = []
+    for _, cx, cy, r, ways in circles:
+        out = np.array([cx, cy]) - middle
+        # The middle gear of a machine has no side away from it: its top.
+        away = math.atan2(out[1], out[0]) if np.hypot(*out) > 1e-9 else math.pi / 2
+        points = np.column_stack([cx + r * np.cos(angles), cy + r * np.sin(angles)])
+        turns = [
+            [cx, cy, r, mid - way * math.pi, mid + way * math.pi]
+            for k, way in enumerate(ways)
+            for mid in [away + (k - (len(ways) - 1) / 2) * _WAYS_APART]
+        ]
+        found.append(
+            (
+                POSSIBLE_TRACK_COLOR,
+                points,
+                np.array(turns, dtype=float).reshape(-1, 5),
+                [turning_color(way) for way in ways],
+            )
+        )
     return found
 
 

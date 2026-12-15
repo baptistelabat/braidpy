@@ -167,6 +167,12 @@ def _gear_state(direction: int, turning: bool) -> str:
     return "clockwise" if direction == -1 else "trigonometric"
 
 
+def turning_color(direction: int) -> str:
+    """The colour of a gear turning this way, as its disc's rim is drawn:
+    green clockwise (-1), red the other way."""
+    return _GEAR_COLORS[_gear_state(direction, True)][1]
+
+
 # ── Geometry helpers ───────────────────────────────────────────────────────────
 
 
@@ -376,6 +382,36 @@ def track_arcs(
             label = "Track " + "-".join(visited)
         found.append((label, arcs))
     return found
+
+
+def possible_tracks(
+    machine: BraidingMachine,
+    layout: dict[str, tuple[float, float]],
+    scale: float = 1.0,
+) -> list[tuple[str, float, float, float, tuple[int, ...]]]:
+    """The paths a machine driven by a programme lets its bobbins take: no
+    track of its own, but round each gear, at the radius its bobbins ride
+    at, whichever way the programme turns it
+    (:meth:`~braidpy.making.horn_gear.jacquard.ProgrammedMachine.turning_ways`).
+    None for a machine with fixed tracks (:func:`track_arcs`).
+
+    Returns:
+        Per gear, its name, its centre, the bobbins' radius round it, and
+        the ways the programme turns it, +1 anticlockwise, -1 clockwise.
+    """
+    if machine.has_fixed_tracks:
+        return []
+    ways = machine.turning_ways()  # type: ignore[attr-defined]
+    return [
+        (
+            name,
+            float(layout[name][0]),
+            float(layout[name][1]),
+            float(carrier_radius(machine, layout, name, scale)),
+            ways[name],
+        )
+        for name in machine.gears
+    ]
 
 
 def track_curves(

@@ -187,11 +187,13 @@ class Track(TypedDict):
     """A carrier track, seen from above: the closed curve the carriers on it
     follow, the colour braidpy draws it in, and the arcs it runs round the
     gears, in the order the carriers go, each ``[cx, cy, radius, start,
-    end]``, its angles going the way the gear turns."""
+    end]``, its angles going the way the gear turns, and each one's colour,
+    none if each is the track's."""
 
     colour: str
     points: list[Point]
     turns: list[list[float]]
+    turn_colours: list[str]
 
 
 class _Timeline(TypedDict):

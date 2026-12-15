@@ -13,7 +13,7 @@ import { MACHINE_UNIT, TRACK_WIDTH, TURN_OPACITY, TURN_WIDTH, machineTurns } fro
 // The carriers' tracks, each a closed curve in its colour, its points put
 // where they are drawn by ``at``, as a shape's track plan draws its tracks
 // (trackmarks.js): as thick, with a curved arrow outside each gear it turns
-// round, the way it turns.
+// round, the way it turns, in its own colour if braidpy gives one.
 export function drawTracks(ctx, tracks, at) {
   if (!tracks?.length) return;
   // The drawing's pixels to braidpy's unit, as ``at`` puts them.
@@ -43,7 +43,8 @@ export function drawTracks(ctx, tracks, at) {
     ctx.stroke();
     ctx.globalAlpha = TURN_OPACITY;
     ctx.lineWidth = TURN_WIDTH * unit;
-    for (const { arc, head } of machineTurns(turns)) {
+    for (const [k, { arc, head }] of machineTurns(turns).entries()) {
+      ctx.strokeStyle = ctx.fillStyle = track.turn_colours?.[k] ?? track.colour;
       line(arc);
       ctx.stroke();
       line(head);

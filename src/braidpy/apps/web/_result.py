@@ -221,7 +221,7 @@ def _timeline(
     kind: str,
     clock: Optional[Clock] = None,
     ring=None,
-    tracks: Sequence[tuple[str, Any, Any]] = (),
+    tracks: Sequence[tuple[str, Any, Any, list[str]]] = (),
 ) -> Timeline:
     """What made the braid, seen from above, over time: for the page to
     animate in step with the braid.
@@ -311,8 +311,9 @@ def _timeline(
                     + np.round([r, start, end], 4).tolist()
                     for cx, cy, r, start, end in turns
                 ],
+                "turn_colours": turn_colors,
             }
-            for color, points, turns in tracks
+            for color, points, turns, turn_colors in tracks
         ]
     return timeline
 
