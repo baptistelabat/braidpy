@@ -23,6 +23,8 @@
 //                {type: "ready", catalog, version}
 //                {type: "shape", id, shape}  a sinnet's shape, as Ashley
 //                  draws it, before its yarns are laid (web.shape_drawing)
+//                {type: "shape_of", id, shape}  the shape a sinnet is made
+//                  from, or null, before its yarns are laid (web.shape_of)
 //                {type: "laid", id, result, job, settle, twist}
 //                  the braid as laid, for settle.js to settle
 //                {type: "kin", id, kin}
@@ -143,6 +145,16 @@ async function build(id, spec) {
     try {
       const shape = await pyodide.runPythonAsync("json.dumps(web.shape_drawing(json.loads(spec_json)))");
       self.postMessage({ type: "shape", id, shape: JSON.parse(shape) });
+    } catch {
+      // The build below says what is wrong.
+    }
+  }
+  // A sinnet's shape, if a shape makes it, from its moves alone: offered
+  // at once (editor.js), not once the yarns are laid.
+  if (spec.source === "sinnet") {
+    try {
+      const found = await pyodide.runPythonAsync("json.dumps(web.shape_of(json.loads(spec_json)))");
+      self.postMessage({ type: "shape_of", id, shape: JSON.parse(found) });
     } catch {
       // The build below says what is wrong.
     }

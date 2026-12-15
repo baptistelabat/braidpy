@@ -122,11 +122,15 @@ export function attachEditor(source, holder) {
     shapeRow.append(fromShape);
     // Shown whether or not the moves are: it is the sinnet's, not theirs.
     box.before(shapeRow);
-    document.addEventListener("braid-laid", ({ detail }) => {
+    // Told from its moves before the yarns are laid, or with a braid made
+    // with the site, which comes whole.
+    const offer = (shape) => {
       if (!holder.isConnected) return;
-      shaped = detail?.shape_of ?? null;
+      shaped = shape ?? null;
       fromShape.hidden = !shaped;
-    });
+    };
+    document.addEventListener("braid-shape-of", ({ detail }) => offer(detail));
+    document.addEventListener("braid-laid", ({ detail }) => offer(detail?.shape_of));
   }
 
   let chosen = null;

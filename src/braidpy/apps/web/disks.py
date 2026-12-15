@@ -554,6 +554,20 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
 
 
 def _from_sinnet(spec: Spec) -> Result:
+    """An Ashley solid sinnet, catalogued or your own — the strands in each
+    space and its moves — made on its disk so many cycles, with the shape it
+    is made from, if a shape makes it (:func:`_shape_of`)."""
+    sinnet, name, called, cycles = _sinnet_asked(spec)
+    result = _sinnet_result(sinnet, spec, cycles, called)
+    shaped = _shape_of(sinnet, name, cycles)
+    if shaped is not None:
+        result["shape_of"] = shaped
+    return result
+
+
+def _sinnet_asked(spec: Spec) -> tuple[AshleySolidSinnet, str, str, int]:
+    """The sinnet asked for, catalogued or your own; its name, how the page
+    calls it, and how many cycles it is made."""
     from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
     sinnets = _sinnets()
@@ -575,12 +589,22 @@ def _from_sinnet(spec: Spec) -> Result:
     called = "Your own" if name == OWN else f"ABOK #{name.split('_')[1]},"
     # A catalogued sinnet's own number of cycles, if it has one.
     own = sinnets[name].cycles if name in sinnets else None
-    cycles = Sinnet.cycles.read(spec, own)
-    result = _sinnet_result(sinnet, spec, cycles, called)
-    shaped = _shape_of(sinnet, name, cycles)
-    if shaped is not None:
-        result["shape_of"] = shaped
-    return result
+    return sinnet, name, called, Sinnet.cycles.read(spec, own)
+
+
+def shape_of(spec: Spec) -> Spec | None:
+    """The shape a sinnet asked for is made from, from its moves alone,
+    without making it: for Braid Studio to offer at once, before the yarns
+    are laid (:func:`_shape_of`).
+
+    Args:
+        spec: Braid Studio's description of the sinnet (:class:`Sinnet`).
+
+    Returns:
+        The shape, as Braid Studio asks for it; None if no shape makes it.
+    """
+    sinnet, name, _, cycles = _sinnet_asked(spec)
+    return _shape_of(sinnet, name, cycles)
 
 
 def _shape_of(sinnet, name: str, cycles: int) -> Spec | None:

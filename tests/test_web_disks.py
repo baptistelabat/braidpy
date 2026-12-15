@@ -537,3 +537,13 @@ def test_a_sinnet_made_from_a_shape_gives_its_shape():
     assert "shape_of" not in build(
         {"source": "sinnet", "name": "abok_3079"}, tighten=False
     )
+
+
+def test_a_sinnet_s_shape_is_told_from_its_moves_before_it_is_made():
+    """``shape_of`` answers from the moves alone, as the made braid carries
+    it: for the page to offer the shape at once."""
+    from braidpy.apps.web import shape_of
+
+    spec = {"source": "sinnet", "name": "abok_3045"}
+    assert shape_of(spec) == build(spec, tighten=False)["shape_of"]
+    assert shape_of({"source": "sinnet", "name": "abok_3079"}) is None
