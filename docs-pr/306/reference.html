@@ -113,6 +113,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.artin_left_normal_form"><code class="docutils literal notranslate"><span class="pre">artin_left_normal_form()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.left_weighted"><code class="docutils literal notranslate"><span class="pre">left_weighted()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.permutation_word"><code class="docutils literal notranslate"><span class="pre">permutation_word()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word"><code class="docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.handles_reduction.HandleReducedButUnexpectedResult"><code class="docutils literal notranslate"><span class="pre">HandleReducedButUnexpectedResult</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.handles_reduction.HandleReductionMode"><code class="docutils literal notranslate"><span class="pre">HandleReductionMode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.handles_reduction.HandleReductionResults"><code class="docutils literal notranslate"><span class="pre">HandleReductionResults</span></code></a></li>
@@ -144,6 +145,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.similarity.same_fingerprint"><code class="docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge"><code class="docutils literal notranslate"><span class="pre">SuperSummitSetTooLarge</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.are_conjugate"><code class="docutils literal notranslate"><span class="pre">are_conjugate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.braid_root"><code class="docutils literal notranslate"><span class="pre">braid_root()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.largest_root"><code class="docutils literal notranslate"><span class="pre">largest_root()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_braid"><code class="docutils literal notranslate"><span class="pre">same_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_pattern"><code class="docutils literal notranslate"><span class="pre">same_pattern()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_conjugators"><code class="docutils literal notranslate"><span class="pre">summit_conjugators()</span></code></a></li>
@@ -638,6 +641,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.parse_word"><code class="docutils literal notranslate"><span class="pre">parse_word()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.premade"><code class="docutils literal notranslate"><span class="pre">premade()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.premade_specs"><code class="docutils literal notranslate"><span class="pre">premade_specs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.rewritten"><code class="docutils literal notranslate"><span class="pre">rewritten()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
@@ -648,6 +652,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.making.for_page"><code class="docutils literal notranslate"><span class="pre">for_page()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.making.sinnet_for_page"><code class="docutils literal notranslate"><span class="pre">sinnet_for_page()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.words.place_program"><code class="docutils literal notranslate"><span class="pre">place_program()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.words.rewritten"><code class="docutils literal notranslate"><span class="pre">rewritten()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-braidpy.utils">Utilities</a><ul>
@@ -1212,6 +1217,29 @@ Both order and signs are reversed.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid">Braid</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.turn_around">
+<span class="sig-name descname"><span class="pre">turn_around</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.turn_around" title="Link to this definition"></a></dt>
+<dd><p>The braid turned half a turn about its length, as seen from
+behind: each crossing at the same height, between the strands
+counted from the other side, the same way round (σᵢ becomes σₙ₋ᵢ).
+It is the braid conjugated by the half twist Δ, so the same braid
+once closed.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Braid</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">turn_around</span><span class="p">()</span><span class="o">.</span><span class="n">generators</span>
+<span class="go">[3, -2]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The braid turned around.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid">Braid</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2743,6 +2771,25 @@ into <code class="docutils literal notranslate"><span class="pre">k</span></code
 <dd><p>A positive word for a permutation braid: each pair crosses once at most.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.garside_canonical_form.normal_form_word">
+<span class="sig-prename descclassname"><span class="pre">braidpy.garside_canonical_form.</span></span><span class="sig-name descname"><span class="pre">normal_form_word</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.garside_canonical_form.normal_form_word" title="Link to this definition"></a></dt>
+<dd><p>The braid word of a left normal form, as <a class="reference internal" href="#braidpy.garside_canonical_form.artin_left_normal_form" title="braidpy.garside_canonical_form.artin_left_normal_form"><code class="xref py py-func docutils literal notranslate"><span class="pre">artin_left_normal_form()</span></code></a>
+gives it: Δ^k, the half twist written out (or its inverse, for k
+negative), then each permutation braid’s positive word.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>form</strong> – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">factors)</span></code>, the half twists and the permutation braids.</p></li>
+<li><p><strong>n_strands</strong> – The braid’s strands.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Signed generators, <code class="docutils literal notranslate"><span class="pre">+i</span></code> for σi and <code class="docutils literal notranslate"><span class="pre">-i</span></code> for its inverse.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p id="module-braidpy.handles_reduction">Dehornoy’s handle reduction: a braid word simplified, its handles
 removed, towards a form that tells braids apart.</p>
 <dl class="py exception">
@@ -3553,6 +3600,16 @@ side, <code class="docutils literal notranslate"><span class="pre">σ_i</span></
 <code class="docutils literal notranslate"><span class="pre">Δ</span></code>.
 The set can be large — exponential in the number of strands at worst —
 so the search stops at <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids and says it could not tell.</p>
+<p>A braid’s <em>roots</em> are found the same way (<a class="reference internal" href="#braidpy.conjugacy.braid_root" title="braidpy.conjugacy.braid_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_root()</span></code></a>,
+<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>): <code class="docutils literal notranslate"><span class="pre">c</span></code> with <code class="docutils literal notranslate"><span class="pre">cᵏ</span> <span class="pre">=</span> <span class="pre">b</span></code>, the unit <code class="docutils literal notranslate"><span class="pre">b</span></code> repeats
+however <code class="docutils literal notranslate"><span class="pre">b</span></code> is written.  A braid’s roots of one <code class="docutils literal notranslate"><span class="pre">k</span></code> are all conjugate
+(González-Meneses, <em>The nth root of a braid is unique up to conjugacy</em>,
+2003), so one is looked for in its own super summit set; there its half
+twists in front and its length are <code class="docutils literal notranslate"><span class="pre">b</span></code>’s summit ones divided by <code class="docutils literal notranslate"><span class="pre">k</span></code>,
+rounded down and up (Lee–Lee: a braid’s summit inf and sup are its stable
+ones rounded so), and its crossings <code class="docutils literal notranslate"><span class="pre">b</span></code>’s divided by <code class="docutils literal notranslate"><span class="pre">k</span></code>.  That leaves
+finitely many left normal forms, each tried: a root is found if there is
+one, and none said to be only once all have been.</p>
 <p>A permutation braid is kept as in
 <a class="reference internal" href="#module-braidpy.garside_canonical_form" title="braidpy.garside_canonical_form"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.garside_canonical_form</span></code></a>: a tuple <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">p[j]</span></code> the place
 strand <code class="docutils literal notranslate"><span class="pre">j</span></code> ends at; a product is read left to right.</p>
@@ -3581,6 +3638,60 @@ another starting point.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.braid_root">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">braid_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.conjugacy.braid_root" title="Link to this definition"></a></dt>
+<dd><p>A braid <code class="docutils literal notranslate"><span class="pre">c</span></code> with <code class="docutils literal notranslate"><span class="pre">c^k</span></code> the braid, or None if there is none; see
+the module.</p>
+<p>Every left normal form a root of the braid’s conjugacy class could have
+in its super summit set is tried, a root of a conjugate brought back to
+the braid by the conjugation.  The root found is the braid’s own:
+<code class="docutils literal notranslate"><span class="pre">root</span> <span class="pre">**</span> <span class="pre">k</span> <span class="pre">==</span> <span class="pre">braid</span></code>, however written.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>k</strong> – How many times the root repeats, 1 or more.</p></li>
+<li><p><strong>limit</strong> – The most braids of the braid’s super summit set, and the most
+normal forms, to try; None for no limit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A k-th root, or None if the braid has none.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <code class="docutils literal notranslate"><span class="pre">k</span></code> is less than 1.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.largest_root">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">largest_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.largest_root" title="Link to this definition"></a></dt>
+<dd><p>The braid’s root repeated the most times: <code class="docutils literal notranslate"><span class="pre">(c,</span> <span class="pre">k)</span></code> with <code class="docutils literal notranslate"><span class="pre">c^k</span></code> the
+braid and <code class="docutils literal notranslate"><span class="pre">k</span></code> as large as can be, <code class="docutils literal notranslate"><span class="pre">(braid,</span> <span class="pre">1)</span></code> if it is no power.</p>
+<p><code class="docutils literal notranslate"><span class="pre">k</span></code> divides the braid’s crossings counted with their signs, so each
+divisor is tried, the largest first (<a class="reference internal" href="#braidpy.conjugacy.braid_root" title="braidpy.conjugacy.braid_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_root()</span></code></a>).  A braid whose
+crossings cancel has its <code class="docutils literal notranslate"><span class="pre">k</span></code> tried up to the crossings its word has.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>limit</strong> – As for <a class="reference internal" href="#braidpy.conjugacy.braid_root" title="braidpy.conjugacy.braid_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">braid_root()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The root and how many times it repeats.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -17279,6 +17390,47 @@ source’s defaults is left to them.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.rewritten">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.rewritten" title="Link to this definition"></a></dt>
+<dd><p>A braid word in a row, rewritten in place, as the page’s buttons by the
+word ask: the description with its word, and its repeats, changed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – The braid word’s description, as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a>
+takes it.</p></li>
+<li><p><strong>how</strong> – One of <code class="docutils literal notranslate"><span class="pre">Word.rewrites</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;mirror&quot;</span></code>, the braid’s mirror
+image across its length (the word read backwards, each crossing
+the other way: <a class="reference internal" href="#braidpy.braid.Braid.inverse" title="braidpy.braid.Braid.inverse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">inverse()</span></code></a>);
+<code class="docutils literal notranslate"><span class="pre">&quot;flip&quot;</span></code>, across its width, the strands taken right to left
+(<a class="reference internal" href="#braidpy.braid.Braid.flip" title="braidpy.braid.Braid.flip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flip()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;turn&quot;</span></code>, turned half a
+turn about its length, seen from behind
+(<a class="reference internal" href="#braidpy.braid.Braid.turn_around" title="braidpy.braid.Braid.turn_around"><code class="xref py py-meth docutils literal notranslate"><span class="pre">turn_around()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;handles&quot;</span></code>, its handles
+taken away (<a class="reference internal" href="#braidpy.handles_reduction.dehornoy_reduce_core" title="braidpy.handles_reduction.dehornoy_reduce_core"><code class="xref py py-func docutils literal notranslate"><span class="pre">dehornoy_reduce_core()</span></code></a>);
+<code class="docutils literal notranslate"><span class="pre">&quot;normal&quot;</span></code>, its left normal form, written out
+(<a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word" title="braidpy.garside_canonical_form.normal_form_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a>);
+<code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, written out as many times as it takes for every
+strand to come home, the repeats kept
+(<a class="reference internal" href="#braidpy.pure_braid.closing_repeats" title="braidpy.pure_braid.closing_repeats"><code class="xref py py-func docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code>, cut to
+the unit it repeats, repeated as many times more: the word’s own
+(<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>), or the braid’s root
+repeated most (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however
+the word is written, if that is repeated more.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The description, its <code class="docutils literal notranslate"><span class="pre">word</span></code>, <code class="docutils literal notranslate"><span class="pre">n_strands</span></code> and <code class="docutils literal notranslate"><span class="pre">repeat</span></code> those of
+the rewritten braid.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If it is not a braid word in a row, or nothing is left
+    of it, or it would be repeated more than the page allows, or
+    it is pure already.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.shape_drawing">
 <span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">shape_drawing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ShapeDrawing</span></span></span><a class="headerlink" href="#braidpy.apps.web.shape_drawing" title="Link to this definition"></a></dt>
 <dd><p>A sinnet from a shape, drawn as Ashley draws it, without its braid:
@@ -17498,6 +17650,47 @@ empty place holds no bobbin: a strand beside it moves into it.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>What the disk does, strands by index.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.words.rewritten">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.words.rewritten" title="Link to this definition"></a></dt>
+<dd><p>A braid word in a row, rewritten in place, as the page’s buttons by the
+word ask: the description with its word, and its repeats, changed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – The braid word’s description, as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a>
+takes it.</p></li>
+<li><p><strong>how</strong> – One of <code class="docutils literal notranslate"><span class="pre">Word.rewrites</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;mirror&quot;</span></code>, the braid’s mirror
+image across its length (the word read backwards, each crossing
+the other way: <a class="reference internal" href="#braidpy.braid.Braid.inverse" title="braidpy.braid.Braid.inverse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">inverse()</span></code></a>);
+<code class="docutils literal notranslate"><span class="pre">&quot;flip&quot;</span></code>, across its width, the strands taken right to left
+(<a class="reference internal" href="#braidpy.braid.Braid.flip" title="braidpy.braid.Braid.flip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flip()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;turn&quot;</span></code>, turned half a
+turn about its length, seen from behind
+(<a class="reference internal" href="#braidpy.braid.Braid.turn_around" title="braidpy.braid.Braid.turn_around"><code class="xref py py-meth docutils literal notranslate"><span class="pre">turn_around()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;handles&quot;</span></code>, its handles
+taken away (<a class="reference internal" href="#braidpy.handles_reduction.dehornoy_reduce_core" title="braidpy.handles_reduction.dehornoy_reduce_core"><code class="xref py py-func docutils literal notranslate"><span class="pre">dehornoy_reduce_core()</span></code></a>);
+<code class="docutils literal notranslate"><span class="pre">&quot;normal&quot;</span></code>, its left normal form, written out
+(<a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word" title="braidpy.garside_canonical_form.normal_form_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a>);
+<code class="docutils literal notranslate"><span class="pre">&quot;pure&quot;</span></code>, written out as many times as it takes for every
+strand to come home, the repeats kept
+(<a class="reference internal" href="#braidpy.pure_braid.closing_repeats" title="braidpy.pure_braid.closing_repeats"><code class="xref py py-func docutils literal notranslate"><span class="pre">closing_repeats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code>, cut to
+the unit it repeats, repeated as many times more: the word’s own
+(<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>), or the braid’s root
+repeated most (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however
+the word is written, if that is repeated more.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The description, its <code class="docutils literal notranslate"><span class="pre">word</span></code>, <code class="docutils literal notranslate"><span class="pre">n_strands</span></code> and <code class="docutils literal notranslate"><span class="pre">repeat</span></code> those of
+the rewritten braid.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If it is not a braid word in a row, or nothing is left
+    of it, or it would be repeated more than the page allows, or
+    it is pure already.</p>
 </dd>
 </dl>
 </dd></dl>
