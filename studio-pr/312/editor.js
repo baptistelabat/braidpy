@@ -9,10 +9,10 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=31f11487d2";
-import { helpButton, inTime } from "./page.js?v=31f11487d2";
-import { writeSpec } from "./spec.js?v=31f11487d2";
-import { submit } from "./workers.js?v=31f11487d2";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=14b273b98d";
+import { helpButton, inTime } from "./page.js?v=14b273b98d";
+import { writeSpec } from "./spec.js?v=14b273b98d";
+import { submit } from "./workers.js?v=14b273b98d";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -951,7 +951,7 @@ export function attachShape(holder) {
       kept.push({ at: flip(point), r: radius }),
     );
     for (const [i, line] of shape.lines.entries()) {
-      const color = hue(line.track - 1, shape.tracks);
+      const color = shape.track_colors[line.track - 1];
       const [a, b] = segments[i];
       turning[line.source] = color;
       trackFrom[line.source] = line.track;
