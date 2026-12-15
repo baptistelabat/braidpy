@@ -89,6 +89,7 @@ PAGE = [
     "gears.js",
     "gearmodel.js",
     "editor.js",
+    "bobbins.js",
     "spec.js",
     "workers.js",
     "defaults.js",

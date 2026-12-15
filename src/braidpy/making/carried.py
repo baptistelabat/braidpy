@@ -70,7 +70,14 @@ if TYPE_CHECKING:
 else:
     go = lazy_module("plotly.graph_objects")
 
-__all__ = ["CarriedBraid", "braid_by_carriers", "carriers_job", "figure", "make"]
+__all__ = [
+    "CarriedBraid",
+    "braid_by_carriers",
+    "carriers_job",
+    "eyes_job",
+    "figure",
+    "make",
+]
 
 # ------------------------------------------------------------- the machine
 # In yarn diameters: 1100 dtex polyester, some 0.4 mm thick.
@@ -246,22 +253,85 @@ def carriers_job(
     substeps: int = SUBSTEPS,
     tied: str = "gathered",
 ) -> dict[str, Any]:
-    """What :func:`make` (and ``web/carried.js``) makes a braid from: each
-    carrier's eye at each moment, the yarns as they start, the ring, and
-    every setting, as plain data.
+    """What :func:`make` (and ``web/carried.js``) makes a machine's braid
+    from: each carrier's eye at each moment, going round its track
+    (:func:`eyes_job`), the machine at its real size.
 
     Args:
         machine: The machine.
         n_steps: Steps of the machine to make.
         carriers: The loading; the machine's own if None.
         gear_diameter: The machine's mean gear, across, in yarn diameters.
-        ring_height: The forming ring over the carriers' eyes.
+        ring_height, ring_radius, take_off, tension, friction, substeps,
+            tied: As :func:`eyes_job` takes them.
+
+    Returns:
+        The job (:func:`eyes_job`), its ``deck`` the machine's gears.
+    """
+    from braidpy.making.horn_gear import gear_radii
+    from braidpy.making.horn_gear.take_off import carrier_trajectories
+
+    if carriers is None:
+        carriers = machine.default_carriers()
+    radii = gear_radii(machine)
+    scale = gear_diameter / (2 * float(np.mean(list(radii.values()))))
+    traj = carrier_trajectories(machine, n_steps, carriers, n_substeps=substeps)
+    center = np.asarray(traj.center(), dtype=float)
+    keys = list(traj.xy)
+    eyes = np.stack([(traj.xy[k] - center) * scale for k in keys], axis=1)
+    own: dict[Any, str] = dict(machine.carrier_colors(carriers) or {})
+    deck = {
+        "gear_diameter": gear_diameter,
+        "centres": {
+            g: ((np.asarray(c) - center) * scale).tolist()
+            for g, c in traj.layout.items()
+        },
+        "radii": {g: r * scale for g, r in traj.radii.items()},
+    }
+    return eyes_job(
+        eyes,
+        [own.get(k) for k in keys],
+        deck,
+        ring_height=ring_height,
+        ring_radius=ring_radius,
+        take_off=take_off,
+        tension=tension,
+        friction=friction,
+        substeps=substeps,
+        tied=tied,
+    )
+
+
+def eyes_job(
+    eyes: np.ndarray,
+    colors: Sequence[Optional[str]],
+    deck: dict[str, Any],
+    ring_height: float = RING_HEIGHT,
+    ring_radius: Optional[float] = None,
+    take_off: float = TAKE_OFF,
+    tension: float = TENSION,
+    friction: float = FRICTION,
+    substeps: int = SUBSTEPS,
+    tied: str = "gathered",
+) -> dict[str, Any]:
+    """What :func:`make` (and ``web/carried.js``) makes a braid from: each
+    yarn's eye at each moment, whatever carries it — a machine's carrier
+    (:func:`carriers_job`), a bobbin round a track plan — the yarns as they
+    start, the ring, and every setting, as plain data.
+
+    Args:
+        eyes: Per moment, each yarn's eye ``[x, y]``, in yarn diameters,
+            about the braid's axis; shape ``(moments, yarns, 2)``.
+        colors: Each yarn's colour; the palette's where None.
+        deck: What the eyes go round, to draw it: ``centres`` and ``radii``
+            of circles, by name, in yarn diameters, as a machine's gears.
+        ring_height: The forming ring over the eyes.
         ring_radius: The ring's radius, to its wire's middle; by default as
             wide as the yarns' start, with ``RING_ROOM`` to spare.
         take_off: Braid drawn off, a step.
         tension: Each carrier's pull on its yarn.
         friction: mu, between yarns.
-        substeps: The carriers' places between settlings, a step.
+        substeps: The eyes' places between settlings, a step.
         tied: How the yarns start, tied together over the ring:
             ``"gathered"``, each where its carrier is, slid straight towards
             the deck's centre until it touches the centre or a yarn gathered
@@ -275,19 +345,10 @@ def carriers_job(
         each yarn's beads flat, the first made; ``ring``; ``settings``;
         ``substeps``; ``colours``; and the ``deck``, to draw it.
     """
-    from braidpy.making.horn_gear import gear_radii
-    from braidpy.making.horn_gear.take_off import carrier_trajectories
     from braidpy.utils import PALETTE
 
-    if carriers is None:
-        carriers = machine.default_carriers()
-    radii = gear_radii(machine)
-    scale = gear_diameter / (2 * float(np.mean(list(radii.values()))))
-    traj = carrier_trajectories(machine, n_steps, carriers, n_substeps=substeps)
-    center = np.asarray(traj.center(), dtype=float)
-    keys = list(traj.xy)
-    eyes = np.stack([(traj.xy[k] - center) * scale for k in keys], axis=1)
-    n_yarns = len(keys)
+    eyes = np.asarray(eyes, dtype=float)
+    n_yarns = eyes.shape[1]
 
     # The yarns start tied together, the ring round them with room to spare.
     if tied == "gathered":
@@ -322,7 +383,6 @@ def carriers_job(
             points += [a + (b - a) * (i / count) for i in range(1, count + 1)]
         starts.append([float(c) for p in points for c in p])
 
-    own: dict[Any, str] = dict(machine.carrier_colors(carriers) or {})
     return {
         "eyes": eyes.tolist(),
         "start": starts,
@@ -349,15 +409,10 @@ def carriers_job(
             "key": KEY,
             "fire": FIRE,
         },
-        "colours": [own.get(k, PALETTE[i % len(PALETTE)]) for i, k in enumerate(keys)],
-        "deck": {
-            "gear_diameter": gear_diameter,
-            "centres": {
-                g: ((np.asarray(c) - center) * scale).tolist()
-                for g, c in traj.layout.items()
-            },
-            "radii": {g: r * scale for g, r in traj.radii.items()},
-        },
+        "colours": [
+            color or PALETTE[i % len(PALETTE)] for i, color in enumerate(colors)
+        ],
+        "deck": deck,
     }
 
 

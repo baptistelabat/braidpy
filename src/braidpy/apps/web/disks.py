@@ -32,6 +32,7 @@ from braidpy.apps.web._settings import (
     DISK_ITERATIONS,
     DISK_YARN,
     OWN,
+    Carried,
     Kumihimo,
     Mobidai,
     Shape,
@@ -401,9 +402,29 @@ def _from_shape(spec: Spec) -> Result:
     (:func:`braidpy.making.ashley.sinnet_from_shape`), drawn as he draws
     it, its grid's cells beside, to change the shape by."""
     sinnet, drawing, called = _shape_sinnet(spec)
-    result = _sinnet_result(sinnet, spec, Shape.cycles.read(spec), called)
+    cycles = Shape.cycles.read(spec)
+    result = _sinnet_result(sinnet, spec, cycles, called)
     result["ashley_shape"] = drawing
+    if Shape.settle.read(spec) == Carried.settle:
+        _by_bobbins(result, drawing, cycles * len(drawing["lines"]))
     return result
+
+
+def _by_bobbins(result: Result, drawing: ShapeDrawing, n_moves: int) -> None:
+    """What the page needs to make the sinnet by its bobbins going round its
+    track plan (:func:`braidpy.making.track_plan.bobbins_job`), a move a
+    step, over at most ``Carried.most_steps`` moves, as a machine's carriers
+    are."""
+    from braidpy.making.track_plan import bobbins_job
+
+    moves = min(n_moves, Carried.most_steps)
+    colors = [strand["colour"] for strand in result["strands"]]
+    result["carriers"] = bobbins_job(drawing, moves, colors)
+    if moves < n_moves:
+        result["notes"] = [
+            *result["notes"],
+            f"Made by its bobbins over its first {moves} moves of {n_moves}.",
+        ]
 
 
 def shape_drawing(spec: Spec) -> ShapeDrawing:

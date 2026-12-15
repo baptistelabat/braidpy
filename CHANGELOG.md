@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- A sinnet from a shape made by its bobbins on Braid Studio: settled *by
+  its carriers*, each bobbin goes round the shape's track plan as the
+  drawing shows it, a move a step, and pulls its yarn up through a
+  forming ring into the braid, as a machine's carriers do, with no
+  marudai (`making.track_plan`: `bobbins_at`, `bobbin_trajectories`,
+  `bobbins_job`; `making.carried.eyes_job`, which a machine's
+  `carriers_job` now hands its carriers' eyes to). The drawing's bobbins
+  are worked out in `web/bobbins.js`, of which `making.track_plan` is a
+  port, checked against it.
+
 - Braid Studio's **Braid** button says how many times the braid is made,
   the number beside it: "Braid 6 times". It takes the place of each way
   of making's own field — Repeat, Cycles, Passes of the card or of the

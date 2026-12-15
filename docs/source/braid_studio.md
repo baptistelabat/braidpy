@@ -293,7 +293,10 @@ The studio has a form and a 3D view.
   chain of beads, clamped at the fell and fed from a bobbin, the braid
   beaten up until its crossings jam — or made crossing by crossing, with
   friction; or, a machine's, a hexagonal one's too, by its carriers going round, each pulling its
-  yarn up through a forming ring ({mod}`braidpy.making.carried`, in beta). The
+  yarn up through a forming ring ({mod}`braidpy.making.carried`, in beta) —
+  and a sinnet from a shape by its bobbins, going round its track plan as
+  the drawing shows them, a move a step, on a stand to scale
+  ({mod}`braidpy.making.track_plan`). The
   view follows each as it goes. Settled as beads — by physics, crossing by
   crossing, on a marudai or by its carriers — **Beads**, under View, shows
   the beads themselves with the braid, each as thick as the yarn — made on
