@@ -724,13 +724,17 @@ def _shape_entry() -> Source:
         "shapes": {grid: dict(shapes) for grid, shapes in Shape.shapes.items()},
         "orders": dict(Shape.orders),
         "examples": _shape_examples(),
+        "grouped_by": Shape.grouped_by,
     }
 
 
 def _shape_examples() -> list[Example]:
-    """The braids a sinnet from a shape offers: the book's that a shape
-    draws (:data:`braidpy.catalogs.solid_sinnets.DRAWN`), named as the
-    catalogue names them, then braidpy's own (``Shape.examples``)."""
+    """The braids a sinnet from a shape offers, grid by grid
+    (``Shape.grids``): on each, first, a single cell (``Shape.one_cell``),
+    then the book's that a shape draws
+    (:data:`braidpy.catalogs.solid_sinnets.DRAWN`), named as the catalogue
+    names them, then braidpy's own (``Shape.examples``).  A braid of the
+    book's drawing a single cell is that grid's first, as it is."""
     from braidpy.catalogs.solid_sinnets import DRAWN
 
     sinnets = _sinnets()
@@ -748,7 +752,23 @@ def _shape_examples() -> list[Example]:
             Example,
             {"title": title if drawn["makes"] else f"The lines of {title}", **made},
         )
-    return list(book.values()) + cast(list[Example], Shape.examples)
+    offered = list(book.values()) + cast(list[Example], Shape.examples)
+    grouped: list[Example] = []
+    for grid in Shape.grids:
+        on_grid = [e for e in offered if e["grid"] == grid]
+        one = cast(Example, {"grid": grid, **Shape.one_cell[grid]})
+        single = _cells_in(one)
+        same = [e for e in on_grid if _cells_in(e) == single]
+        grouped += same[:1] or [one]
+        grouped += [e for e in on_grid if e not in same[:1]]
+    return grouped
+
+
+def _cells_in(example: Example) -> set[str]:
+    """The cells a braid offered draws, by name."""
+    shown = {k: v for k, v in example.items() if k not in ("title", "cycles")}
+    spec = cast(Spec, {"source": "shape", **shown})
+    return {c["name"] for c in shape_drawing(spec)["cells"] if c["in"]}
 
 
 # Each source: its catalogue entry, and what builds it.
