@@ -2,8 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=db9087e3e5";
-import { rewrite } from "./workers.js?v=db9087e3e5";
+import { PALETTE, strandColor } from "./colours.js?v=3ccab668f1";
+import { rewrite } from "./workers.js?v=3ccab668f1";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.
@@ -49,9 +49,10 @@ const WORD_HINTS = {
 const REWRITES = [
   ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
   ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
+  ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
   ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
-  ["pure", "Repeat until pure", "Repeated until every strand comes home"],
+  ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
 
