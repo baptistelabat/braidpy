@@ -418,8 +418,9 @@ The studio has a form and a 3D view.
   turns by so many degrees and mirrors whose axis is at so many from
   across — and a cell is marked with its images, about the shape's centre:
   under each, and under all they make together, a third of a turn and a
-  mirror making all a triangle's (`making.ashley.cell_images`). A symmetry
-  taking no cell onto another about the shape's centre is greyed: the
+  mirror making all a triangle's (`making.ashley.cell_images`). The symmetries chosen are drawn on the shape: a mirror's
+  axis dashed through its centre, a turn as an arc round it, outside. A
+  symmetry taking no cell onto another about the shape's centre is greyed: the
   diagonal mirrors of an oblong on the square grid, which the diagonal
   grid, turned by 45°, allows. **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
