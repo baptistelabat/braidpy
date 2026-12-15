@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- A braiding machine's tracks drawn on Braid Studio as a shape's track
+  plan draws its tracks: as thick, with a curved arrow outside each gear
+  a track runs round, the way its carriers go there, in the panel and the
+  view from above. One drawing for both (`web/trackmarks.js`), and the arcs
+  a track runs round its gears given by braidpy
+  (`making.horn_gear.visualization.track_arcs`, which `track_curves` now
+  draws from).
+
 - Braid Studio's **Braid** button says how many times the braid is made,
   the number beside it: "Braid 6 times". It takes the place of each way
   of making's own field — Repeat, Cycles, Passes of the card or of the

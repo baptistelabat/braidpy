@@ -221,7 +221,7 @@ def _timeline(
     kind: str,
     clock: Optional[Clock] = None,
     ring=None,
-    tracks: Sequence[tuple[str, Any]] = (),
+    tracks: Sequence[tuple[str, Any, Any]] = (),
 ) -> Timeline:
     """What made the braid, seen from above, over time: for the page to
     animate in step with the braid.
@@ -238,9 +238,9 @@ def _timeline(
             at the fell is nearest its carrier — see
             :meth:`~braidpy.visualization.disk_animation.BraidGrowth.turn_at` — and how
             far it is turned is given at each instant, as ``turn``.
-        tracks: For a machine, its tracks, each a colour and its points
-            (:func:`braidpy.apps.web.machines.tracks`), in the trajectories'
-            plane.
+        tracks: For a machine, its tracks, each a colour, its points and
+            its arcs round the gears (:func:`braidpy.apps.web.machines.tracks`),
+            in the trajectories' plane.
     """
     times = np.asarray(trajectories.times, dtype=float)
     stride = max(1, math.ceil(len(times) / _MAX_TIMES))
@@ -301,7 +301,18 @@ def _timeline(
         timeline["turn"] = turn
     if tracks:
         timeline["tracks"] = [
-            {"colour": color, "points": plane(points)} for color, points in tracks
+            {
+                "colour": color,
+                "points": plane(points),
+                # Each arc's centre moved as the points are, its radius and
+                # angles as they are.
+                "turns": [
+                    [*np.round([cx - shift[0], cy - shift[1]], 3).tolist()]
+                    + np.round([r, start, end], 4).tolist()
+                    for cx, cy, r, start, end in turns
+                ],
+            }
+            for color, points, turns in tracks
         ]
     return timeline
 

@@ -284,7 +284,7 @@ def test_a_track_is_drawn_round_its_loop_once(name):
 
     machine = MACHINES[name].make()
     smallest = min(gear_radii(machine).values())
-    for _, points in tracks(machine):
+    for _, points, _ in tracks(machine):
         steps = [math.dist(p, q) for p, q in pairwise(points)]
         assert max(steps) < smallest / 2
 

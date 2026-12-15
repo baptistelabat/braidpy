@@ -11,7 +11,7 @@ from braidpy.apps import web
 from braidpy.apps.web.machines import machine_geometry
 from braidpy.catalogs.machines import CATALOG
 from braidpy.making.horn_gear.layout import compute_layout
-from braidpy.making.horn_gear.visualization import track_curves
+from braidpy.making.horn_gear.visualization import track_arcs, track_curves
 
 
 def test_a_tubular_braid_has_a_track_each_way_round_and_a_plait_one():
@@ -23,6 +23,33 @@ def test_a_tubular_braid_has_a_track_each_way_round_and_a_plait_one():
         assert len(curves) == count, name
         for _, points in curves:
             assert np.allclose(points[0], points[-1]), "closed"
+
+
+def test_a_track_runs_round_each_gear_the_way_the_gear_turns():
+    """A track is its arcs round the gears, one after another: each goes
+    the way its gear turns, and ends where the next starts, at a contact —
+    within a hundredth of a radius, each gear's carriers riding at their
+    own; the page draws a curved arrow outside each, the way it goes."""
+    for name in ("tubular_8", "flat_3"):
+        machine = CATALOG[name].make()
+        layout = compute_layout(machine)
+        directions = {
+            tuple(np.round(layout[g], 6)): gear.direction
+            for g, gear in machine.gears.items()
+        }
+        for _, arcs in track_arcs(machine, layout):
+            ends = []
+            for cx, cy, r, start, end in arcs:
+                assert np.sign(end - start) == directions[(round(cx, 6), round(cy, 6))]
+                ends.append(
+                    (
+                        (cx + r * np.cos(start), cy + r * np.sin(start)),
+                        (cx + r * np.cos(end), cy + r * np.sin(end)),
+                    )
+                )
+            near = 0.01 * min(r for _, _, r, _, _ in arcs)
+            for (_, out), (into, _) in zip(ends, ends[1:] + ends[:1]):
+                assert np.allclose(out, into, atol=near), name
 
 
 def test_a_track_lies_under_its_carriers():

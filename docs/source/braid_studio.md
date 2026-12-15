@@ -184,7 +184,10 @@ The studio has a form and a 3D view.
   gears, the contacts between them and every slot, its carriers on them,
   and its tracks, each in a colour of its own: the closed paths its
   carriers follow, as the demo draws them
-  ({func}`~braidpy.making.horn_gear.visualization.track_curves`). A lace machine,
+  ({func}`~braidpy.making.horn_gear.visualization.track_curves`), drawn as a
+  shape's track plan draws its tracks: as thick, with a curved arrow outside
+  each gear a track runs round, the way its carriers go there
+  ({func}`~braidpy.making.horn_gear.visualization.track_arcs`). A lace machine,
   its gears turned by its card, has none.
   Click a slot to put a carrier on it or take it off, or type them in as
   `gear:slot`; **Its own loading** puts back the machine's. Two carriers on

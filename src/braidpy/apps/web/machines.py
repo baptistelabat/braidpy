@@ -847,8 +847,12 @@ def _geometry(name: str) -> MachineGeometry:
         # A lace machine, turned by its card, is not written as a graph.
         "graph": _graph(machine) if machine.has_fixed_tracks else None,
         "tracks": [
-            {"colour": color, "points": np.round(points, 4).tolist()}
-            for color, points in tracks(machine, layout)
+            {
+                "colour": color,
+                "points": np.round(points, 4).tolist(),
+                "turns": np.round(turns, 4).tolist(),
+            }
+            for color, points, turns in tracks(machine, layout)
         ],
     }
 
@@ -862,30 +866,36 @@ def _graph(machine: Any) -> dict[str, Any]:
     return {"graph": graph, "n_slots": n_slots}
 
 
-def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any]]:
+def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any, Any]]:
     """A machine's carrier tracks, seen from above as the demo draws them
-    (:func:`~braidpy.making.horn_gear.visualization.coloured_tracks`), each in its
-    colour, with fewer points: none for a machine driven by a programme.
+    (:func:`~braidpy.making.horn_gear.visualization.colored_tracks`), each in its
+    colour, with fewer points, and the arcs it runs round the gears
+    (:func:`~braidpy.making.horn_gear.visualization.track_arcs`), for the
+    page to show the way it turns round each: none for a machine driven by
+    a programme.
 
     Args:
         machine: The machine.
         layout: Where its gears are; worked out if None.
 
     Returns:
-        Per track, its colour and its points, shape ``(n, 2)``, in the
+        Per track, its colour, its points, shape ``(n, 2)``, and its arcs,
+        each ``(cx, cy, radius, start, end)``, in the order the carriers go
+        round, ``end`` below ``start`` round a gear turning clockwise, in the
         layout's plane — the carriers' too.
     """
     from braidpy.making.horn_gear.layout import compute_layout
-    from braidpy.making.horn_gear.visualization import colored_tracks
+    from braidpy.making.horn_gear.visualization import colored_tracks, track_arcs
 
     if layout is None:
         layout = compute_layout(machine)
     found = []
-    for _, color, points in colored_tracks(machine, layout):
+    arcs = track_arcs(machine, layout)
+    for (_, color, points), (_, turns) in zip(colored_tracks(machine, layout), arcs):
         # One point in so many, the last kept: the track stays closed.
         every = max(1, math.ceil(len(points) / _TRACK_POINTS))
         kept = np.vstack([points[:-1:every], points[-1:]])
-        found.append((color, kept))
+        found.append((color, kept, np.array(turns, dtype=float).reshape(-1, 5)))
     return found
 
 
