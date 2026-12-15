@@ -587,7 +587,10 @@ The studio has a form and a 3D view.
   exactly, as a sinnet's does, is saved as one cycle and braid3dmin's
   repeat; any other, move by move, as braid3dmin's repeat would move its
   yarns back its own way.
-- **Braid** makes the braid described. Asking for another while one is
+- **Braid** makes the braid described, as many times as the number beside
+  it says — "Braid 6 times": a braid word's repeats, a disk's, sinnet's
+  or machine's cycles, a lace card's or a programme's passes, whatever the
+  way of making it repeats. Asking for another while one is
   being made stops it at once: the yarns are settled in a worker of their
   own (`web/settle.js`), apart from braidpy's, which is ended and started
   again without reloading Python. On the marudai, asking for more of the
