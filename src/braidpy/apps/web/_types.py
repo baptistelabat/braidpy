@@ -145,6 +145,12 @@ class Info(TypedDict, total=False):
     crossings: int
     exponent_sum: int
     permutation: list[int]
+    # Tracks: the slots, from 1, that a strand passes through, braid after
+    # braid, before it is home — one per separate piece of the braid's
+    # closure.  A track is home after as many repeats as it has slots, so
+    # the braid is pure after the least common multiple of their lengths
+    # (pure_after).
+    tracks: list[list[int]]
     # Split: the strands, from 1 by where they start, in groups that never
     # cross each other; only if there are two groups or more.
     split: list[list[int]]
