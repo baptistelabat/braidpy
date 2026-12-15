@@ -59,12 +59,14 @@ from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
 __all__ = [
     "CELL_PARTS",
+    "GRID_SYMMETRIES",
     "AshleySearch",
     "FoundShape",
     "MoveGroups",
     "ShapeLine",
     "ashley_moves",
     "ashley_sinnet",
+    "cell_images",
     "cell_outline",
     "corner_spaces",
     "grid_across",
@@ -76,6 +78,7 @@ __all__ = [
     "move_groups",
     "oblong",
     "regular_polygon",
+    "shape_center",
     "shape_diagram",
     "shape_lines",
     "shape_tracks",
@@ -1201,6 +1204,117 @@ def _cell_points(grid: str, cell: Cell) -> list[tuple[int, int]]:
 def cell_outline(grid: str, cell: Cell) -> list[tuple[float, float]]:
     """A cell's corners, anticlockwise, in spacings."""
     return [_point(_grid_point(grid, node)) for node in _cell_points(grid, cell)]
+
+
+# The symmetries a grid allows: what takes its cells onto its cells, about
+# a point of it: a turn by so many degrees, anticlockwise, or a mirror whose
+# axis is at so many degrees from across.  The square grid's quarter turns
+# and its mirrors across, up and on the diagonals, as the diagonal grid's;
+# the triangular grid's sixths of a turn and mirrors every twelfth; and the
+# skewed grid's half turn and the mirrors between its rhombs' sides.
+GRID_SYMMETRIES: dict[str, tuple[str, ...]] = {
+    "square": (
+        "turn 90",
+        "turn 180",
+        "mirror 0",
+        "mirror 45",
+        "mirror 90",
+        "mirror 135",
+    ),
+    "diagonal": (
+        "turn 90",
+        "turn 180",
+        "mirror 0",
+        "mirror 45",
+        "mirror 90",
+        "mirror 135",
+    ),
+    "triangle": (
+        "turn 60",
+        "turn 120",
+        "turn 180",
+        "mirror 0",
+        "mirror 30",
+        "mirror 60",
+        "mirror 90",
+        "mirror 120",
+        "mirror 150",
+    ),
+    "skew": ("turn 180", "mirror 60", "mirror 150"),
+}
+# Two cell centres this close, in spacings, are one.
+SAME_CENTER = 1e-6
+
+
+def _symmetry(name: str) -> tuple[tuple[float, float], tuple[float, float]]:
+    """A symmetry of ``GRID_SYMMETRIES``, as the matrix taking a point, from
+    the centre, to its image."""
+    kind, degrees = name.split()
+    t = math.radians(float(degrees))
+    if kind == "turn":
+        return ((math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t)))
+    return ((math.cos(2 * t), math.sin(2 * t)), (math.sin(2 * t), -math.cos(2 * t)))
+
+
+def _cell_center(grid: str, cell: Cell) -> tuple[float, float]:
+    """A cell's centre, the mean of its corners, in spacings."""
+    corners = cell_outline(grid, cell)
+    return (
+        sum(x for x, _ in corners) / len(corners),
+        sum(y for _, y in corners) / len(corners),
+    )
+
+
+def shape_center(grid: str, cells: Sequence[Cell]) -> tuple[float, float]:
+    """A shape's centre, the mean of its cells' centres, in spacings: what
+    its symmetries turn about and mirror through (:func:`cell_images`)."""
+    centers = [_cell_center(grid, cell) for cell in cells]
+    return (
+        sum(x for x, _ in centers) / len(centers),
+        sum(y for _, y in centers) / len(centers),
+    )
+
+
+def cell_images(
+    grid: str, cells: Sequence[Cell], among: Sequence[Cell]
+) -> dict[Cell, dict[str, Cell]]:
+    """Each cell's image under each symmetry the grid allows
+    (``GRID_SYMMETRIES``), about a shape's centre: a turn round it, a mirror
+    through it.  Symmetries chosen together take a cell onto its images
+    under each, and theirs, again and again: a shape kept as symmetric as
+    they make it.
+
+    Args:
+        grid: One of ``GRIDS``.
+        cells: The shape's cells, whose centre the symmetries are about.
+        among: The cells whose images are wanted, the shape's and those
+            beside it; an image is one of them, or none.
+
+    Returns:
+        For each cell of ``among``, by symmetry, the other cell of ``among``
+        it is taken onto; a symmetry taking it onto itself, or off them, is
+        left out.
+    """
+    center_of = {cell: _cell_center(grid, cell) for cell in {*cells, *among}}
+    center = shape_center(grid, cells)
+
+    def key(point) -> tuple[int, int]:
+        return tuple(round(c / SAME_CENTER) for c in point)
+
+    def turned(transform, point):
+        x, y = point[0] - center[0], point[1] - center[1]
+        (a, b), (c, d) = transform
+        return (center[0] + a * x + b * y, center[1] + c * x + d * y)
+
+    by_key = {key(center_of[cell]): cell for cell in among}
+    images: dict[Cell, dict[str, Cell]] = {cell: {} for cell in among}
+    for name in GRID_SYMMETRIES[grid]:
+        transform = _symmetry(name)
+        for cell in among:
+            image = by_key.get(key(turned(transform, center_of[cell])))
+            if image is not None and image != cell:
+                images[cell][name] = image
+    return images
 
 
 def grid_outline(grid: str, cells: Sequence[Cell]) -> list[list[tuple[float, float]]]:
