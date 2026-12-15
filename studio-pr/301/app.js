@@ -8,7 +8,8 @@
 // The page is in modules, each one part of it:
 //
 //   fields.js    the form: what each source asks for, and its examples
-//   diagram.js   a braid word drawn as it is typed
+//   diagram.js   a braid word drawn as it is typed, on a grid to click
+//   word.js      a braid word read in steps, and written back
 //   machine.js   a machine from above, loaded by hand
 //   editor.js    a disk or sinnet's moves, typed in or clicked
 //   spec.js      the braid asked for, in the form and in the address
@@ -25,17 +26,17 @@
 //
 // Each sets itself up as it loads, in this order.
 
-import "./elsewhere.js?v=d4e2826ff0";
-import "./i18n.js?v=d4e2826ff0";
-import "./fields.js?v=d4e2826ff0";
-import "./diagram.js?v=d4e2826ff0";
-import "./machine.js?v=d4e2826ff0";
-import "./editor.js?v=d4e2826ff0";
-import "./spec.js?v=d4e2826ff0";
-import "./workers.js?v=d4e2826ff0";
-import "./defaults.js?v=d4e2826ff0";
-import "./scene.js?v=d4e2826ff0";
-import "./insets.js?v=d4e2826ff0";
-import "./info.js?v=d4e2826ff0";
-import "./colours.js?v=d4e2826ff0";
-import "./controls.js?v=d4e2826ff0";
+import "./elsewhere.js?v=0ccfc0e118";
+import "./i18n.js?v=0ccfc0e118";
+import "./fields.js?v=0ccfc0e118";
+import "./diagram.js?v=0ccfc0e118";
+import "./machine.js?v=0ccfc0e118";
+import "./editor.js?v=0ccfc0e118";
+import "./spec.js?v=0ccfc0e118";
+import "./workers.js?v=0ccfc0e118";
+import "./defaults.js?v=0ccfc0e118";
+import "./scene.js?v=0ccfc0e118";
+import "./insets.js?v=0ccfc0e118";
+import "./info.js?v=0ccfc0e118";
+import "./colours.js?v=0ccfc0e118";
+import "./controls.js?v=0ccfc0e118";
