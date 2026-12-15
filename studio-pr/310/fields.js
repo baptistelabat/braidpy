@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=db9b6a71b9";
-import { attachEditor, attachShape } from "./editor.js?v=db9b6a71b9";
-import { attachMachine } from "./machine.js?v=db9b6a71b9";
-import { attachGears } from "./gears.js?v=db9b6a71b9";
-import { $, helpButton } from "./page.js?v=db9b6a71b9";
-import { submit } from "./workers.js?v=db9b6a71b9";
+import { attachDiagram } from "./diagram.js?v=d671e9f017";
+import { attachEditor, attachShape } from "./editor.js?v=d671e9f017";
+import { attachMachine } from "./machine.js?v=d671e9f017";
+import { attachGears } from "./gears.js?v=d671e9f017";
+import { $, helpButton } from "./page.js?v=d671e9f017";
+import { submit } from "./workers.js?v=d671e9f017";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -177,15 +177,17 @@ const FIELDS = {
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],
   shape: [
-    // A braid chosen sets its grid and shape; either changed, the braid is
-    // your own (attachExamples).
-    { name: "grid", label: "Grid", kind: "choice", from: "grids" },
+    // A braid chosen sets its grid and shape, locked till another is
+    // chosen: the braids are listed grid by grid (attachExamples), and a
+    // shape changes by its cells, on the drawing.
+    { name: "grid", label: "Grid", kind: "choice", from: "grids", locked: true },
     {
       name: "shape",
       label: "Shape",
       kind: "choice",
       from: "shapes",
       by: "grid",
+      locked: true,
     },
     {
       name: "cells",
@@ -441,6 +443,16 @@ export function renderFields(source, values = {}) {
     }
     if (defaults[field.name] !== undefined) input.value = defaults[field.name];
     label.append(input);
+    if (field.locked) {
+      // Said, not asked: the choice kept, unseen, for the braid asked for,
+      // and its title written out in its place.
+      input.style.display = "none";
+      label.classList.add("locked");
+      const said = document.createElement("div");
+      said.textContent = input.selectedOptions[0]?.text ?? input.value;
+      said.title = "Set by the braid chosen: choose another to change it";
+      label.append(said);
+    }
     if (field.hint) {
       const hint = document.createElement("small");
       hint.className = "hint";
@@ -568,10 +580,24 @@ function attachExamples(source, examples, holder) {
   title.textContent = "Braid";
   const list = document.createElement("select");
   list.id = "field-example";
-  list.replaceChildren(
-    ...examples.map((example, k) => new Option(example.title, String(k))),
-    new Option("Your own…", "custom"),
-  );
+  // Grouped as the source says, under the titles of that field's choices,
+  // as a sinnet from a shape's braids grid by grid.
+  const by = catalog[source].grouped_by;
+  const options = examples.map((example, k) => new Option(example.title, String(k)));
+  const groups = new Map();
+  if (by) {
+    const titles = catalog[source][FIELDS[source].find((f) => f.name === by).from];
+    examples.forEach((example, k) => {
+      const value = example[by];
+      if (!groups.has(value)) {
+        const group = document.createElement("optgroup");
+        group.label = titles[value] ?? value;
+        groups.set(value, group);
+      }
+      groups.get(value).append(options[k]);
+    });
+  }
+  list.replaceChildren(...(by ? groups.values() : options), new Option("Your own…", "custom"));
   label.append(title, list);
   // First: the braid chosen sets the fields below it.
   holder.prepend(label);
