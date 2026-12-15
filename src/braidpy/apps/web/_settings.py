@@ -63,6 +63,11 @@ class Word:
     samples = 24
     samples_up_to = 100
     fewest_samples = 6
+    # How a braid word in a row may be rewritten in place (words.rewritten):
+    # mirrored across its length, flipped across its width, its handles
+    # taken away, in its normal form, repeated until pure, cut to its
+    # smallest repeating unit.
+    rewrites = ("mirror", "flip", "turn", "handles", "normal", "pure", "unit")
     # What the page starts from; the words it offers are
     # braidpy.catalogs.braids.word_examples().
     starts: ClassVar[dict[str, Default]] = {"word": "1 -2", "n_strands": 3, "repeat": 6}

@@ -136,8 +136,9 @@ function heard(data) {
       if (makingOf.size > KEEP) makingOf.delete(makingOf.keys().next().value);
     }
     showMaking(data.making);
-  } else if (data.type === "b3d") {
-    // A braid3d design read: the form filled with it, and made.
+  } else if (data.type === "b3d" || data.type === "rewritten") {
+    // A braid3d design read, or a braid word rewritten: the form filled
+    // with it, and made.
     writeSpec(data.spec);
     submit();
   } else if (data.type === "sinnet") {
@@ -324,6 +325,12 @@ if (location.pathname.includes("/studio-beta/")) {
 // Braid: the braid described — made before, shown again; more of the one
 // on the marudai, made on from it; anything else made anew, stopping what
 // was being made.
+// A braid word rewritten in place, as a button by it asks: braidpy
+// rewrites it (braidpy.apps.web.rewritten), and it is made.
+export function rewrite(how) {
+  worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+}
+
 export function submit() {
   const spec = readSpec();
   pending += 1;
