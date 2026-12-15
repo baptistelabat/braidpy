@@ -64,6 +64,7 @@ from braidpy.garside_canonical_form import (
     _weighted,
     artin_left_normal_form,
     left_weighted,
+    normal_form_word,
     permutation_word,
 )
 
@@ -97,12 +98,7 @@ def _turned(a: Permutation, p: int) -> Permutation:
 
 
 def _word(x: NormalForm, n: int) -> list[int]:
-    p, factors = x
-    delta = permutation_word(_delta(n))
-    word = delta * p if p >= 0 else [-g for g in reversed(delta)] * -p
-    for f in factors:
-        word += permutation_word(f)
-    return word
+    return normal_form_word(x, n)
 
 
 def _inverse_form(x: NormalForm, n: int) -> NormalForm:
