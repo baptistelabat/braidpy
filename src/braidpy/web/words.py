@@ -20,7 +20,7 @@ from braidpy.web._types import DiskProgram, Example, Result, Source, Spec
 from braidpy.web.disks import _disk_in_step
 
 if TYPE_CHECKING:
-    from braidpy.ring_program import RingProgram
+    from braidpy.making.ring_program import RingProgram
 
 
 def _ring_program(moves: Sequence[int], n_strands: int, mirrored: bool) -> DiskProgram:
@@ -80,7 +80,7 @@ def _swapped(at: list, a: int, b: int, sign: int, slots: int) -> list[list[int]]
 
 
 def place_program(program: RingProgram, slots: int = 12) -> DiskProgram:
-    """A ring program (:class:`braidpy.ring_program.RingProgram`) as a disk
+    """A ring program (:class:`braidpy.making.ring_program.RingProgram`) as a disk
     program for the page: each place ``slots`` slots on from the last, each
     swap made as :func:`_swapped` makes it, the braid hanging free.  An
     empty place holds no bobbin: a strand beside it moves into it.

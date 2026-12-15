@@ -81,7 +81,7 @@ const cases = {
     return measure(make(JSON.parse(fs.readFileSync(process.argv[3], "utf8"))));
   },
 
-  // A braid made elsewhere — by braidpy.marudai — measured the same way.
+  // A braid made elsewhere — by braidpy.making.marudai — measured the same way.
   // Round a core, the last strand: the braid measured, and up it, the
   // widest gap the yarns leave round the core, and how far the core goes
   // from the axis.

@@ -11,16 +11,6 @@ import pytest
 
 from braidpy import Braid
 from braidpy.catalogs.machines import HEXAGONAL
-from braidpy.horn_gear.hexagonal import (
-    HexagonalMachine,
-    hexagonal_grid,
-    hexagonal_lace,
-    hexagonal_switched,
-)
-from braidpy.horn_gear.jacquard import JacquardProgramError
-from braidpy.horn_gear.layout import gear_radii
-from braidpy.horn_gear.simulation import simulate
-from braidpy.horn_gear.word import flat_word
 from braidpy.making.hexagonal import (
     DIRECTIONS,
     HEX_SLOTS,
@@ -31,6 +21,16 @@ from braidpy.making.hexagonal import (
     rotor_program,
     rotors,
 )
+from braidpy.making.horn_gear.hexagonal import (
+    HexagonalMachine,
+    hexagonal_grid,
+    hexagonal_lace,
+    hexagonal_switched,
+)
+from braidpy.making.horn_gear.jacquard import JacquardProgramError
+from braidpy.making.horn_gear.layout import gear_radii
+from braidpy.making.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.word import flat_word
 
 # Passes of the programme a machine is run for to be sure no two bobbins
 # meet: its gears come back square in a few steps, its bobbins much later.
@@ -235,8 +235,8 @@ def test_routed_programmes_read_one_after_the_other():
     programmes run one after the other read as anything but the braids of
     each, one after the other.  Seen off the rows, they do."""
     from braidpy import Braid
-    from braidpy.horn_gear import hexagonal_routed
-    from braidpy.horn_gear.word import flat_word
+    from braidpy.making.horn_gear import hexagonal_routed
+    from braidpy.making.horn_gear.word import flat_word
 
     def made(gens, angle=None):
         machine = hexagonal_routed(Braid(gens, 14))
@@ -258,9 +258,9 @@ def test_a_braid_routed_on_a_hexagonal_machine_is_made_by_it(gens, n):
     proven; no two bobbins meet."""
     from braidpy import Braid
     from braidpy.conjugacy import are_conjugate
-    from braidpy.horn_gear import hexagonal_routed
-    from braidpy.horn_gear.simulation import simulate
-    from braidpy.horn_gear.word import flat_word
+    from braidpy.making.horn_gear import hexagonal_routed
+    from braidpy.making.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.word import flat_word
 
     braid = Braid(gens, n)
     machine = hexagonal_routed(braid)
@@ -278,9 +278,9 @@ def test_the_rectangular_braids_routed_make_their_pattern(name):
     from braidpy import Braid
     from braidpy.braid_pattern import alike
     from braidpy.catalogs.braids import CATALOG
-    from braidpy.horn_gear import hexagonal_routed
-    from braidpy.horn_gear.simulation import simulate
-    from braidpy.horn_gear.word import flat_word
+    from braidpy.making.horn_gear import hexagonal_routed
+    from braidpy.making.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.word import flat_word
 
     braid = CATALOG[name].make()
     machine = hexagonal_routed(braid)
@@ -316,7 +316,7 @@ def test_a_hexagonal_machine_is_seen_off_its_grids_rows(name):
     and bobbins passing level are read as crossing or not by a hair: the
     view turned a hair either way reads another braid.  Seen from its own
     direction, off the rows, the braid is the same however it is nudged."""
-    from braidpy.horn_gear.hexagonal import VIEW_ANGLE
+    from braidpy.making.horn_gear.hexagonal import VIEW_ANGLE
 
     machine = HEXAGONAL[name].make().machine()
     n = len(machine.default_carriers())

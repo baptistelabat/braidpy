@@ -400,7 +400,7 @@ def mobidai_braid(
     """The braid a mobidai makes in ``n_cycles`` cycles — see :func:`disk_braid`.
 
     Args:
-        mobidai: A ``Mobidai`` or ``MobidaiConfig`` (see :mod:`braidpy.mobidai`).
+        mobidai: A ``Mobidai`` or ``MobidaiConfig`` (see :mod:`braidpy.making.mobidai`).
         yarn_diameter: Yarn diameter.
         n_cycles: Cycles to work.
         **kwargs: Passed on to :func:`disk_braid`.

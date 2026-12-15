@@ -7,18 +7,18 @@
     python examples/demo_hexagonal.py
 
 Braid Studio's catalogue has the seven-gear machines; the same programmes
-run on larger grids (:func:`~braidpy.horn_gear.hexagonal.hexagonal_lace`,
-:func:`~braidpy.horn_gear.hexagonal.hexagonal_switched`).  Each is run long
+run on larger grids (:func:`~braidpy.making.horn_gear.hexagonal.hexagonal_lace`,
+:func:`~braidpy.making.horn_gear.hexagonal.hexagonal_switched`).  Each is run long
 enough to be sure no two bobbins meet, its braid read off it, and the largest
 written to ``demo_hexagonal_machine.html``, drawn from above, rotors and all.
 See *Hexagonal braiding machines* in the documentation.
 """
 
 from braidpy import Braid
-from braidpy.horn_gear.hexagonal import hexagonal_lace, hexagonal_switched
-from braidpy.horn_gear.simulation import simulate
-from braidpy.horn_gear.visualization import visualize_machine
-from braidpy.horn_gear.word import flat_word
+from braidpy.making.horn_gear.hexagonal import hexagonal_lace, hexagonal_switched
+from braidpy.making.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.visualization import visualize_machine
+from braidpy.making.horn_gear.word import flat_word
 
 #: Grids run, as gears from the middle one to an edge: 7, 19 and 37 gears.
 RADII = (1, 2, 3)

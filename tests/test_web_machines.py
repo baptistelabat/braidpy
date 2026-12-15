@@ -279,7 +279,7 @@ def test_a_track_is_drawn_round_its_loop_once(name):
     import math
     from itertools import pairwise
 
-    from braidpy.horn_gear.layout import gear_radii
+    from braidpy.making.horn_gear.layout import gear_radii
     from braidpy.web.machines import tracks
 
     machine = MACHINES[name].make()

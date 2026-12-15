@@ -32,8 +32,8 @@ def test_braidpy_computes_without_its_drawing_libraries():
     out = _run(
         """
 from braidpy import Braid, tools, web
-from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import slot_cycles
+from braidpy.making.horn_gear.examples import tubular_braid_8
+from braidpy.making.horn_gear.tracks import slot_cycles
 from braidpy.catalogs.solid_sinnets import abok_3042
 b = Braid([1, 2, -1])
 b.draw()

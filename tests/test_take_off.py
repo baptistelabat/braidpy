@@ -34,8 +34,8 @@ from braidpy.geometry.take_off import (
     tighten_yarns,
     visualize_yarns,
 )
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import Mobidai, MobidaiConfig, Move, Strand
+from braidpy.making.kumihimo import Kumihimo
+from braidpy.making.mobidai import Mobidai, MobidaiConfig, Move, Strand
 
 
 class _Curve:

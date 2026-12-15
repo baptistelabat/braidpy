@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Programmes for the hexagonal braiding machines
-(:mod:`braidpy.horn_gear.hexagonal`): their grid of cells, their gears'
+(:mod:`braidpy.making.horn_gear.hexagonal`): their grid of cells, their gears'
 names, the three classes no two neighbours share, and the example
 programmes, written as text, a line a step.
 
@@ -38,7 +38,7 @@ HEX_SLOTS = 6
 
 #: The six neighbours of a cell in axial coordinates ``(q, r)``, in the order
 #: of the slots facing them: slot ``k`` faces direction ``k``, at ``60°·k``
-#: (:meth:`~braidpy.horn_gear.model.HornGear.angle_at_rotation`), a cell at
+#: (:meth:`~braidpy.making.horn_gear.model.HornGear.angle_at_rotation`), a cell at
 #: ``(q + r/2, r·√3/2)`` gear spacings across the deck.
 DIRECTIONS = ((1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1))
 
@@ -185,7 +185,7 @@ def rotor_program(radius: int) -> tuple[list[str], list[int]]:
 
     Returns:
         The programme's lines, as
-        :func:`~braidpy.horn_gear.hexagonal.read_program` reads them, and
+        :func:`~braidpy.making.horn_gear.hexagonal.read_program` reads them, and
         the notches threaded, by their index in :func:`rotor_notches`.
     """
     names = list(cell_names(radius).values())
@@ -229,7 +229,7 @@ def rotor_notches(radius: int) -> list[tuple[str, str, int, int]]:
 
 #: A rotor's half turn anticlockwise (``+``) makes a negative crossing of
 #: the two bobbins it takes across, as braidpy reads the machine
-#: (:func:`~braidpy.horn_gear.word.flat_word`); clockwise, a positive one.
+#: (:func:`~braidpy.making.horn_gear.word.flat_word`); clockwise, a positive one.
 ROTOR_CROSSING = -1
 
 
@@ -265,7 +265,7 @@ class RoutedProgram:
     Args:
         radius: The grid's, in gears from the middle one to an edge.
         lines: The programme, a line a step, as
-            :func:`~braidpy.horn_gear.hexagonal.read_program` reads it.
+            :func:`~braidpy.making.horn_gear.hexagonal.read_program` reads it.
         threaded: The notches a bobbin is put in, by their index in
             :func:`rotor_notches`: strand after strand.
     """
@@ -288,7 +288,7 @@ def routed_program(braid: Braid, radius: Optional[int] = None) -> RoutedProgram:
     ``σᵢ^±1`` is the gears of places ``i`` and ``i + 1`` turned, both at
     once, until their bobbins face each other across the rotor between them,
     and that rotor turned. Crossings of no place in common are made at once,
-    a row of them as :func:`braidpy.ring_program.from_braid` packs them; at
+    a row of them as :func:`braidpy.making.ring_program.from_braid` packs them; at
     the end each bobbin is turned back to where it started, so the programme
     runs round and round.
 
@@ -306,7 +306,7 @@ def routed_program(braid: Braid, radius: Optional[int] = None) -> RoutedProgram:
     Raises:
         ValueError: If the grid has fewer gears than the braid has strands.
     """
-    from braidpy.ring_program import from_braid
+    from braidpy.making.ring_program import from_braid
 
     n = braid.n_strands
     if radius is None:

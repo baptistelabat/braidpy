@@ -32,7 +32,7 @@ function spans(text) {
 }
 
 // Who is in each space of a sinnet once these moves are made, as
-// braidpy.ashley_solid_sinnet moves them: each space's strands, numbered
+// braidpy.making.ashley_solid_sinnet moves them: each space's strands, numbered
 // from 0 in the order the spaces start with them, the earliest at a
 // space's clockwise end; a move takes an odd space's last strand or an even
 // one's first, and puts it first in an odd space or last in an even one.

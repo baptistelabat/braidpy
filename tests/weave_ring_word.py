@@ -10,7 +10,7 @@ kept here rather than offered by braidpy.
 
 A weave over a tube whose strands all run from its top rim to its bottom
 one is a tubular braid, and is read as a machine's braid is
-(:class:`~braidpy.horn_gear.word.RingWord`): the strands in slots round the
+(:class:`~braidpy.making.horn_gear.word.RingWord`): the strands in slots round the
 axis, numbered clockwise seen from above from where they start at the top,
 the crossings taken level by level down the tube, each the two strands in
 neighbouring slots passing, the one in the lower-numbered slot outside —

@@ -93,13 +93,13 @@ def test_grow_puts_each_moment_of_the_making_back_as_it_was(tmp_path, spec):
 @pytest.mark.slow
 def test_a_machines_braid_is_made_by_its_carriers_in_the_page(tmp_path):
     """Asked to settle it by its carriers, the page makes the flat plait as
-    braidpy.carried does: its strands cross as the braid laid off the
+    braidpy.making.carried does: its strands cross as the braid laid off the
     machine, and the job is not kept in what the page shows."""
     import numpy as np
     from test_carried import _crossings
 
     from braidpy.catalogs.machines import CATALOG
-    from braidpy.horn_gear import yarn_paths
+    from braidpy.making.horn_gear import yarn_paths
     from braidpy.web import build
 
     cycles = 2

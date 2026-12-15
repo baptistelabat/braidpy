@@ -299,6 +299,6 @@ def _timeline(
 
 
 def _hues(n: int) -> list[str]:
-    from braidpy.ashley_solid_sinnet import strand_colors
+    from braidpy.making.ashley_solid_sinnet import strand_colors
 
     return strand_colors(n)

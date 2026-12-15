@@ -3,15 +3,15 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """The braids horn gear braiding machines make, the Jacquard lace machines
-(:mod:`braidpy.horn_gear.jacquard`) and the hexagonal machines
-(:mod:`braidpy.horn_gear.hexagonal`), as every catalogue lists its braids
+(:mod:`braidpy.making.horn_gear.jacquard`) and the hexagonal machines
+(:mod:`braidpy.making.horn_gear.hexagonal`), as every catalogue lists its braids
 (:mod:`braidpy.catalogs.entry`).
 
-A horn gear machine is one of :mod:`braidpy.horn_gear.examples`, written
+A horn gear machine is one of :mod:`braidpy.making.horn_gear.examples`, written
 there as its graph, as a machine of your own is
-(:func:`~braidpy.horn_gear.described.machine_from_graph`).  The machines
+(:func:`~braidpy.making.horn_gear.described.machine_from_graph`).  The machines
 that braid several bands at once are built by
-:mod:`braidpy.horn_gear.multiband`, as their line folds round and their
+:mod:`braidpy.making.horn_gear.multiband`, as their line folds round and their
 bands' colours are more than a graph says yet.
 
 Listing them loads nothing: a machine is only made, and the simulator and
@@ -27,16 +27,16 @@ from typing import TYPE_CHECKING, Any
 from braidpy.catalogs.entry import Entry, Link, extended
 
 if TYPE_CHECKING:
-    from braidpy.horn_gear.model import BraidingMachine
+    from braidpy.making.horn_gear.model import BraidingMachine
 
 __all__ = ["CATALOG", "HEXAGONAL", "LACE", "HexagonalPlan", "LaceRing"]
 
 
 def _multiband(name: str, **settings: Any) -> Callable[[], BraidingMachine]:
-    """Makes the machine :mod:`braidpy.horn_gear.multiband` names."""
+    """Makes the machine :mod:`braidpy.making.horn_gear.multiband` names."""
 
     def make() -> BraidingMachine:
-        from braidpy.horn_gear import multiband
+        from braidpy.making.horn_gear import multiband
 
         return getattr(multiband, name)(**settings)
 
@@ -44,11 +44,11 @@ def _multiband(name: str, **settings: Any) -> Callable[[], BraidingMachine]:
 
 
 def _example(name: str, **settings: Any) -> Callable[[], BraidingMachine]:
-    """Makes the machine :mod:`braidpy.horn_gear.examples` names, written
+    """Makes the machine :mod:`braidpy.making.horn_gear.examples` names, written
     there as its graph."""
 
     def make() -> BraidingMachine:
-        from braidpy.horn_gear import examples
+        from braidpy.making.horn_gear import examples
 
         return getattr(examples, name)(**settings)
 
@@ -136,7 +136,7 @@ class LaceRing:
 
     def machine(self) -> BraidingMachine:
         """The machine, its gears driven by the card."""
-        from braidpy.horn_gear.jacquard import jacquard_lace_ring
+        from braidpy.making.horn_gear.jacquard import jacquard_lace_ring
 
         return jacquard_lace_ring(
             self.n_gears, list(self.steps), threaded=self.threaded
@@ -200,7 +200,7 @@ LACE = extended("lace_machines", LACE)
 
 @dataclass(frozen=True)
 class HexagonalPlan:
-    """A hexagonal machine as data (:mod:`braidpy.horn_gear.hexagonal`):
+    """A hexagonal machine as data (:mod:`braidpy.making.horn_gear.hexagonal`):
     its radius in gears from the middle one, its programme a line a step,
     whether it has a rotor at each switch, and the notches threaded, every
     one if None.  Listed without making the machine, which needs networkx."""
@@ -212,7 +212,7 @@ class HexagonalPlan:
 
     def machine(self) -> BraidingMachine:
         """The machine, its gears driven by the programme."""
-        from braidpy.horn_gear.hexagonal import HexagonalMachine
+        from braidpy.making.horn_gear.hexagonal import HexagonalMachine
 
         return HexagonalMachine(
             self.radius, list(self.program), self.switches, self.threaded
@@ -221,7 +221,7 @@ class HexagonalPlan:
 
 def _hex_classes(radius: int) -> Callable[[], HexagonalPlan]:
     """A hexagonal machine without switches, its three classes of gears
-    turning in turn (:func:`~braidpy.horn_gear.hexagonal.turn_classes`), a
+    turning in turn (:func:`~braidpy.making.horn_gear.hexagonal.turn_classes`), a
     bobbin in every notch."""
 
     def make() -> HexagonalPlan:

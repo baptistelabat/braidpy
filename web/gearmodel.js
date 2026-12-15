@@ -6,7 +6,7 @@
 // each a gear or the parts of a split gear, where they stand, and which
 // parts mesh.  Read from what braidpy says of a machine
 // (braidpy.web.machines.machine_geometry), and written as the gears that
-// mesh (braidpy.horn_gear.described), places and all where they are kept.
+// mesh (braidpy.making.horn_gear.described), places and all where they are kept.
 // Nothing here draws.
 //
 // Places are in the layout's units, where a gear of n slots has radius √n,

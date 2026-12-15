@@ -988,7 +988,7 @@ def _wrapped(note: str) -> str:
 def _axles(machine) -> tuple[dict, dict, list]:
     """A machine's axles: each centre once, its radius, and the pairs of axles
     that mesh, the parts of a split gear being one axle."""
-    from braidpy.horn_gear.layout import compute_layout, gear_radii
+    from braidpy.making.horn_gear.layout import compute_layout, gear_radii
 
     centers, radii = compute_layout(machine), gear_radii(machine)
     axle = {name: name.rstrip("ab") if name[-1] in "ab" else name for name in centers}
@@ -1034,7 +1034,7 @@ def gear_layout_ladder(png_dir: Path | None) -> None:
     """The split ladder laid out as Kamada-Kawai shrunk left it, and relaxed."""
     import networkx as nx
 
-    from braidpy.horn_gear.described import machine_from_graph
+    from braidpy.making.horn_gear.described import machine_from_graph
 
     machine = machine_from_graph(SPLIT_LADDER, 4)
     at, size, meshes = _axles(machine)
@@ -1155,7 +1155,7 @@ def gear_layout_relax(png_dir: Path | None) -> None:
 def split_axles_meet(png_dir: Path | None) -> None:
     """Two split axles meshing twice: touching, the a horns meeting at the
     contact as a step begins, the b horns half a step on."""
-    from braidpy.horn_gear.described import machine_from_graph
+    from braidpy.making.horn_gear.described import machine_from_graph
 
     machine = machine_from_graph("A1-B1 A2-B2 A1+A2 B1+B2", 4)
     phases = {c.name: c.phase for c in machine.connections}
@@ -1211,10 +1211,10 @@ def split_axles_meet(png_dir: Path | None) -> None:
 def machine_size_survey(png_dir: Path | None) -> None:
     """How large every machine must be for its bobbins: its horn gap, in
     bobbin diameters, for the two carriers coming closest to clear."""
-    from braidpy.horn_gear.described import machine_from_graph
-    from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.take_off import clearance
     from braidpy.machine_catalog import CATALOG
+    from braidpy.making.horn_gear.described import machine_from_graph
+    from braidpy.making.horn_gear.simulation import state_period
+    from braidpy.making.horn_gear.take_off import clearance
 
     machines = {name: entry.make for name, entry in sorted(CATALOG.items())}
     machines.update(
@@ -2237,10 +2237,14 @@ def one_track_machines(png_dir: Path | None) -> None:
     """Machines from above, each track drawn in its colour and its carriers
     on it (horn_gear.tracks.tracks), the phases of a track no
     carrier takes drawn empty."""
-    from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4, tubular_braid_8
-    from braidpy.horn_gear.multiband import multiband_10_15_10
-    from braidpy.horn_gear.take_off import carrier_trajectories
-    from braidpy.horn_gear.tracks import tracks as machine_tracks
+    from braidpy.making.horn_gear.examples import (
+        flat_braid_3,
+        flat_braid_4,
+        tubular_braid_8,
+    )
+    from braidpy.making.horn_gear.multiband import multiband_10_15_10
+    from braidpy.making.horn_gear.take_off import carrier_trajectories
+    from braidpy.making.horn_gear.tracks import tracks as machine_tracks
     from braidpy.utils import PALETTE
 
     # The empty phases are drawn where they make the point: on the flat braid
@@ -2302,8 +2306,12 @@ def _hex_panel(ax, machine, title: str) -> None:
     """A hexagonal machine from above: each gear its circle and name, in its
     colour class's colour, each rotor a grey circle; each notch a dot where
     the two circles overlap, filled where a bobbin is."""
-    from braidpy.horn_gear.layout import compute_layout, contact_point, gear_radii
     from braidpy.making.hexagonal import color_classes
+    from braidpy.making.horn_gear.layout import (
+        compute_layout,
+        contact_point,
+        gear_radii,
+    )
     from braidpy.utils import PALETTE
 
     layout = compute_layout(machine)
@@ -2337,7 +2345,7 @@ def hexagonal_machines(png_dir: Path | None) -> None:
     """The two hexagonal machines from above: 7 gears without switches, a
     bobbin in every notch; 7 gears with a rotor at each of their 30
     switches, threaded as the example programme is."""
-    from braidpy.horn_gear.hexagonal import hexagonal_lace, hexagonal_switched
+    from braidpy.making.horn_gear.hexagonal import hexagonal_lace, hexagonal_switched
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 5))
     lace, switched = hexagonal_lace(1), hexagonal_switched(1)

@@ -2,15 +2,21 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A braid made by its carriers: braidpy.carried."""
+"""A braid made by its carriers: braidpy.making.carried."""
 
 import math
 
 import numpy as np
 import pytest
 
-from braidpy.carried import CLEAR, RADIUS, braid_by_carriers, carriers_job, figure
 from braidpy.catalogs.machines import CATALOG
+from braidpy.making.carried import (
+    CLEAR,
+    RADIUS,
+    braid_by_carriers,
+    carriers_job,
+    figure,
+)
 
 # Steps of the flat plait, enough for its first crossings to be taken off.
 STEPS = 8
@@ -55,7 +61,7 @@ def _crossings(yarns, n=4000):
 def test_the_plait_made_has_the_machines_crossings(plait):
     """Read above the ring, the braid the carriers made crosses as the braid
     laid off the machine does, crossing for crossing, its first ones made."""
-    from braidpy.horn_gear import yarn_paths
+    from braidpy.making.horn_gear import yarn_paths
 
     above = [y[y[:, 2] > plait.ring["height"] + 2 * RADIUS] for y in plait.yarns]
     made = _crossings(above)
@@ -95,7 +101,7 @@ def _pressed_job():
 
 
 def test_it_says_when_and_where_two_yarns_pressed_into_each_other():
-    from braidpy.carried import make
+    from braidpy.making.carried import make
 
     made = make(_pressed_job())
     assert made["deepest"] > 0
@@ -108,7 +114,7 @@ def test_it_says_when_and_where_two_yarns_pressed_into_each_other():
 def test_it_warns_when_two_yarns_may_have_passed_through_each_other(monkeypatch):
     """Pressed in as deep as PASSED, the braid made may not be the
     machine's: said so, with when and where."""
-    from braidpy import carried
+    from braidpy.making import carried
 
     job = _pressed_job()
     monkeypatch.setattr(carried, "carriers_job", lambda *args, **kwargs: job)

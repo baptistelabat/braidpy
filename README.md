@@ -140,10 +140,10 @@ closed paths they run on decide which carriers can ever meet — which is what
 decides the braid.
 
 ```python
-from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import slot_cycles, simulation_period
-from braidpy.horn_gear.loading import load_carriers
-from braidpy.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.examples import tubular_braid_8
+from braidpy.making.horn_gear.tracks import slot_cycles, simulation_period
+from braidpy.making.horn_gear.loading import load_carriers
+from braidpy.making.horn_gear.simulation import simulate
 
 machine = tubular_braid_8()
 len(slot_cycles(machine))  # 4 closed tracks

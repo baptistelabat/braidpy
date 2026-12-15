@@ -251,7 +251,11 @@ given, a field's help behind a ?.
   - and a braid's shape, `braidpy.geometry`: `parametric_strand`,
     `parametric_braid`, `symmetric_braid`, `crossing_strands`, `tubes`,
     `rope`, `form`, and the packages `take_off` and `weave`, each under
-    `geometry.` (`geometry.take_off.sources`…).
+    `geometry.` (`geometry.take_off.sources`…);
+  - and the making of braids, in `braidpy.making` with the ways of making
+    one already there: `horn_gear` (and each of its modules), `kumihimo`,
+    `mobidai`, `ashley_solid_sinnet`, `ring_program`, `marudai` and
+    `carried`, each under `making.` (`making.horn_gear.model`…).
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:

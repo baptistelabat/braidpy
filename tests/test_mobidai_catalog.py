@@ -12,7 +12,7 @@ therefore the check that matters: it exercises every slot and every move.
 import pytest
 
 from braidpy.catalogs.mobidai import CATALOG
-from braidpy.mobidai import Mobidai
+from braidpy.making.mobidai import Mobidai
 
 
 @pytest.mark.parametrize("name", sorted(CATALOG))

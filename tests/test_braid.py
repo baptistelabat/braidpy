@@ -586,7 +586,7 @@ def test_turning_a_kumihimo_disk_round_is_a_full_twist():
     """Four quarter turns of the disk: the cord turns once, nothing crosses."""
     import matplotlib
 
-    from braidpy.kumihimo import Kumihimo
+    from braidpy.making.kumihimo import Kumihimo
 
     matplotlib.use("Agg")
     turned = Braid(tuple(Kumihimo(8).move("RRRR").braid_word), n_strands=8)

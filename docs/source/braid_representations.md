@@ -83,17 +83,17 @@ the ring a slot. Kept as a strand, the core tells the two apart:
 `cored_word` is the braid word with the core as strand 1, `solid_word` the
 one with the middle filled.
 
-{func}`~braidpy.horn_gear.word.ring_word` reads a machine's braid as a ring
+{func}`~braidpy.making.horn_gear.word.ring_word` reads a machine's braid as a ring
 word round an axis: an axial, or any spot one could be fed at
-({func}`~braidpy.horn_gear.layout.axial_spots`), the core a machine braids
-round if not said ({func}`~braidpy.horn_gear.word.default_axis`). Round
+({func}`~braidpy.making.horn_gear.layout.axial_spots`), the core a machine braids
+round if not said ({func}`~braidpy.making.horn_gear.word.default_axis`). Round
 another axis the same machine makes another braid round its core.
 `shortened()` makes the word shorter, as {func}`~braidpy.shortening.shortened`
 does a braid word, the relations read round the ring:
 
 ```python
-from braidpy.horn_gear import examples
-from braidpy.horn_gear.word import ring_word
+from braidpy.making.horn_gear import examples
+from braidpy.making.horn_gear.word import ring_word
 
 word = ring_word(examples.tubular_braid_8())  # round the tube's hole
 len(word.moves), len(word.shortened().moves)  # 40, 32: the turns cancel

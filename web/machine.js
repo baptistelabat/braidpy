@@ -16,7 +16,7 @@ import { worker } from "./workers.js";
 // puts a carrier on it or takes it off; two carriers on the same point are
 // ringed at once, and where carriers met when it was made, too.
 //
-// Its handle turns it (braidpy.horn_gear.handle): what is turned is always
+// Its handle turns it (braidpy.making.horn_gear.handle): what is turned is always
 // the loading at step 0 — the carriers the machine braids with — so going
 // back is turning one step fewer, and a carrier put on a slot at a later
 // step is loaded where it would have come from.  braidpy says where every
@@ -49,7 +49,7 @@ function readLoading(text) {
     .map((m) => [m[1], Number(m[2])]);
 }
 
-// Where axial yarns are fed, as written (braidpy.horn_gear.described
+// Where axial yarns are fed, as written (braidpy.making.horn_gear.described
 // .read_axials): a gear, or a ring of gears in any order.
 function readAxials(text) {
   return String(text)

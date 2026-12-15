@@ -4,7 +4,7 @@
 
 """The Kumihimo disk: S and R moves, and the braid word they make.
 
-:class:`~braidpy.kumihimo.Kumihimo` keeps two accounts of the same thing — the
+:class:`~braidpy.making.kumihimo.Kumihimo` keeps two accounts of the same thing — the
 order the strands are in, and the braid word that got them there — and the
 account that matters is that those two agree.  A word that does not permute
 the strands the way the disk did is not the word of that braid, however
@@ -16,7 +16,7 @@ import pytest
 
 matplotlib.use("Agg")
 
-from braidpy.kumihimo import Kumihimo
+from braidpy.making.kumihimo import Kumihimo
 
 
 def permutation_of(word, n_strands):

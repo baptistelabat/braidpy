@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A braid as neighbours swapping places round a ring: braidpy.ring_program,
+"""A braid as neighbours swapping places round a ring: braidpy.making.ring_program,
 the step between a braid and the ways of making it."""
 
 import pytest
@@ -10,7 +10,7 @@ import pytest
 from braidpy import Braid
 from braidpy.braid_pattern import alike
 from braidpy.catalogs.braids import word_examples
-from braidpy.ring_program import RingProgram, Swap, from_braid
+from braidpy.making.ring_program import RingProgram, Swap, from_braid
 
 
 def _words():

@@ -3,12 +3,12 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Ashley's solid sinnets, from *The Ashley Book of Knots*: each its own
-:class:`~braidpy.ashley_solid_sinnet.AshleySolidSinnet`, named by its number
+:class:`~braidpy.making.ashley_solid_sinnet.AshleySolidSinnet`, named by its number
 in the book, and all of them in :data:`CATALOG`, as every catalogue lists
 its braids (:mod:`braidpy.catalogs.entry`)."""
 
-from braidpy.ashley_solid_sinnet import AshleySolidSinnet
 from braidpy.catalogs.entry import Entry, Link, ashley, extended
+from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
 """The simplest sinnets, worked the same way on the stand: Ashley's stand,
 like a marudai, makes the plait and the square and round sinnets as well

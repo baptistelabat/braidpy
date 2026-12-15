@@ -395,17 +395,17 @@ class Machine:
     yarn_diameter = Number("yarn_diameter", 0.2, low=0.01, high=10.0)
     of_gear_radius = 0.2
     # The bobbins it carries, in mm: the machine is sized so that the two
-    # carriers coming closest still pass (braidpy.horn_gear.take_off
+    # carriers coming closest still pass (braidpy.making.horn_gear.take_off
     # .Clearance), and its size said in a note.
     bobbin_diameter_mm = Number("bobbin_diameter_mm", 20.0, low=1.0, high=500.0)
     # How it is to be settled: by its carriers (Carried).
     settle = Text("settle", "")
     # Your own: the gears that mesh, as A-B B-C, and the slots of a gear
-    # the graph does not give its own (braidpy.horn_gear.described).
+    # the graph does not give its own (braidpy.making.horn_gear.described).
     graph = Text("graph", "")
     n_slots = Count("n_slots", 4, low=2, high=24)
     # Where it feeds axial yarns, as B or A-B-C-D: its own if not given,
-    # none if "none" (braidpy.horn_gear.described.read_axials).
+    # none if "none" (braidpy.making.horn_gear.described.read_axials).
     axials = Text("axials", "")
     no_axials = "none"
     shown = (name, core, cycles)
@@ -413,7 +413,7 @@ class Machine:
 
 class Carried:
     """A machine's braid made by its carriers going round, in the page
-    (braidpy.carried, web/carried.js): asked for as how to settle it."""
+    (braidpy.making.carried, web/carried.js): asked for as how to settle it."""
 
     settle = "carriers"
     # The most steps of the machine it is made over: a step takes about a
@@ -422,7 +422,7 @@ class Carried:
 
 
 class Hexagonal:
-    """A hexagonal braiding machine (:mod:`braidpy.horn_gear.hexagonal`), its
+    """A hexagonal braiding machine (:mod:`braidpy.making.horn_gear.hexagonal`), its
     programme run so many passes; threaded as it is, unless ``carriers`` says
     otherwise.  Yarns are a fifth of a gear radius, as on a horn gear machine
     (:class:`Machine`)."""

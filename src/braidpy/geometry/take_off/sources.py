@@ -246,7 +246,7 @@ def cycle_drift(
     Args:
         start_slots: The slots holding a strand at the start.
         moves: One cycle's moves, each with its ``from_slot`` and ``to_slot``
-            (:class:`~braidpy.mobidai.Move`).
+            (:class:`~braidpy.making.mobidai.Move`).
         n_slots: Slots round the disk.
         n_shift_after_cycle: How far the disk is turned after the moves.
 
@@ -272,7 +272,7 @@ def mobidai_steps(
     """A mobidai's cycles, as the start and steps :func:`disk_trajectories` takes.
 
     Reads either a ``Mobidai`` or its ``MobidaiConfig`` (see
-    :mod:`braidpy.mobidai`) without running it, and follows its rules: a move
+    :mod:`braidpy.making.mobidai`) without running it, and follows its rules: a move
     goes the short way round unless forced, a move from an empty slot does
     nothing, and the disk turns ``n_shift_after_cycle`` slots after each cycle.
 
@@ -281,7 +281,7 @@ def mobidai_steps(
     each time — and the braider simply repeats the same moves from where the
     strands now are: cycle ``c`` makes every move ``c * drift`` slots round
     from the first cycle's.  The drift is read off the cycle itself, as
-    :class:`~braidpy.mobidai.Mobidai` does (see
+    :class:`~braidpy.making.mobidai.Mobidai` does (see
     :func:`cycle_drift`).
 
     Args:
@@ -337,7 +337,7 @@ def mobidai_trajectories(
     """A mobidai worked for ``n_cycles`` cycles, as trajectories to lay.
 
     Args:
-        mobidai: A ``Mobidai`` or ``MobidaiConfig`` (see :mod:`braidpy.mobidai`).
+        mobidai: A ``Mobidai`` or ``MobidaiConfig`` (see :mod:`braidpy.making.mobidai`).
         n_cycles: Cycles to work.
         drift: Slots each cycle's moves are shifted from the one before; read
             off the cycle if None — see :func:`mobidai_steps`.
@@ -369,14 +369,14 @@ def kumihimo_steps(
 ) -> tuple[int, dict[Hashable, int], list[dict[Hashable, int]]]:
     """A kumihimo sequence, as the disk and steps :func:`disk_trajectories` takes.
 
-    Reads a :class:`~braidpy.kumihimo.Kumihimo` — its strand count and the
+    Reads a :class:`~braidpy.making.kumihimo.Kumihimo` — its strand count and the
     ``S`` and ``R`` moves it has recorded — or a pattern string such as
     ``"SRSR"`` for ``n_strands`` strands, without running anything.
 
     The disk is given twice as many slots as there are strands, so that a
     swap has somewhere to pass: position ``p`` is slot ``2p + 1``.  A swap of
     the top and bottom strands is then the move
-    :meth:`~braidpy.kumihimo.Kumihimo.swap_top_bottom` writes down — the top
+    :meth:`~braidpy.making.kumihimo.Kumihimo.swap_top_bottom` writes down — the top
     strand goes over every strand on its way to just past the bottom one, the
     bottom one comes back over the others to the top, and the first settles
     into its place.  A rotation turns the whole disk, a quarter turn
@@ -437,7 +437,7 @@ def kumihimo_trajectories(
     """A kumihimo sequence worked on its disk, as trajectories to lay.
 
     Positions are numbered anticlockwise from the top, as
-    :meth:`~braidpy.kumihimo.Kumihimo.plot_timeline` draws them.
+    :meth:`~braidpy.making.kumihimo.Kumihimo.plot_timeline` draws them.
 
     Args:
         kumihimo: A ``Kumihimo``, or a pattern of ``S`` and ``R``.

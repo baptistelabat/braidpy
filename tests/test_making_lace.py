@@ -315,7 +315,7 @@ def _made_round_the_core(card, passes):
     """The braid a card makes in so many passes round the ring's core, as
     the card's own program counts round (RingProgram.ring_word)."""
     from braidpy.annulus_braid import cored_word
-    from braidpy.ring_program import RingProgram
+    from braidpy.making.ring_program import RingProgram
 
     once = card.program
     moves, n = RingProgram(once.n_places, once.start, once.rows * passes).ring_word()
@@ -328,8 +328,8 @@ def test_a_tube_s_card_makes_it_round_its_core(name):
     the ring's core is the ring word's, pass after pass: a pass need not
     bring a strand home."""
     from braidpy.annulus_braid import cored_word
-    from braidpy.horn_gear import examples as ex
-    from braidpy.horn_gear.word import ring_unit
+    from braidpy.making.horn_gear import examples as ex
+    from braidpy.making.horn_gear.word import ring_unit
     from braidpy.making.lace import ring_card
 
     unit, _ = ring_unit(getattr(ex, name)())
@@ -344,7 +344,7 @@ def test_the_lace_tube_s_card_is_found_again():
     """Every gear turning, a bobbin in every notch: the ring word of a pass
     is made on as many gears, a step a line."""
     from braidpy.catalogs.machines import LACE
-    from braidpy.horn_gear.word import ring_unit
+    from braidpy.making.horn_gear.word import ring_unit
     from braidpy.making.lace import ring_card
 
     unit, per_pass = ring_unit(LACE["lace_tubular_8"].make().machine())

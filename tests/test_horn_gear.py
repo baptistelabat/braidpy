@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from braidpy.catalogs.machines import CATALOG as MACHINES
-from braidpy.horn_gear.examples import (
+from braidpy.making.horn_gear.examples import (
     diamond_braid,
     flat_braid_3,
     flat_braid_4,
@@ -24,13 +24,13 @@ from braidpy.horn_gear.examples import (
     tubular_braid_12,
     tubular_braid_16,
 )
-from braidpy.horn_gear.jacquard import (
+from braidpy.making.horn_gear.jacquard import (
     JacquardLaceMachine,
     JacquardProgramError,
     jacquard_lace_ring,
     notch_positions,
 )
-from braidpy.horn_gear.layout import (
+from braidpy.making.horn_gear.layout import (
     axial_clearance,
     axial_position,
     carrier_radius,
@@ -41,16 +41,16 @@ from braidpy.horn_gear.layout import (
     tube_axials,
     tube_rings,
 )
-from braidpy.horn_gear.loading import load_carriers
-from braidpy.horn_gear.model import Axial, BraidingMachine, Connection, HornGear
-from braidpy.horn_gear.simulation import (
+from braidpy.making.horn_gear.loading import load_carriers
+from braidpy.making.horn_gear.model import Axial, BraidingMachine, Connection, HornGear
+from braidpy.making.horn_gear.simulation import (
     carrier_places,
     initial_state,
     simulate,
     state_period,
     step,
 )
-from braidpy.horn_gear.tracks import (
+from braidpy.making.horn_gear.tracks import (
     NoFixedTracks,
     circulation,
     ring_order,
@@ -59,7 +59,7 @@ from braidpy.horn_gear.tracks import (
     slot_cycles_summary,
     walk,
 )
-from braidpy.horn_gear.visualization import animate, visualize_machine
+from braidpy.making.horn_gear.visualization import animate, visualize_machine
 
 # ── Model ─────────────────────────────────────────────────────────────────────
 
@@ -759,8 +759,8 @@ def test_animation_continuity(factory, n_steps):
     sub-frame).  This is already generous; the original bug produced jumps of a
     full slot (9× larger than a sub-frame arc), which triggers this test easily.
     """
-    from braidpy.horn_gear.layout import gear_radii
-    from braidpy.horn_gear.visualization import animate
+    from braidpy.making.horn_gear.layout import gear_radii
+    from braidpy.making.horn_gear.visualization import animate
 
     n_substeps = 9
     machine = factory()
@@ -833,7 +833,7 @@ def test_a_carrier_comes_home_to_a_place_not_to_a_slot():
     for the notches to match as well takes 180 steps and shows the same picture
     ten times over.
     """
-    from braidpy.horn_gear.visualization import animate
+    from braidpy.making.horn_gear.visualization import animate
 
     m = flat_braid_9()
     assert state_period(m) == 18
@@ -874,7 +874,7 @@ def test_the_loop_joins_up_as_smoothly_as_any_other_frame():
     This is what makes a looping page read as a machine running rather than as
     a clip restarting.
     """
-    from braidpy.horn_gear.layout import gear_radii
+    from braidpy.making.horn_gear.layout import gear_radii
 
     m = tubular_braid_8()
     fig = animate(m)
@@ -1208,7 +1208,7 @@ def test_programme_is_drawn_as_a_punchcard():
     The clockwise row of each step is offset half a punch from its
     trigonometric partner, because the two are driven one after the other.
     """
-    from braidpy.horn_gear.visualization import _punchcard_traces
+    from braidpy.making.horn_gear.visualization import _punchcard_traces
 
     m = jacquard_lace_ring(6, [("101010", "010101"), ("100010", "010001")])
     rows = m.program_rows()
@@ -1283,7 +1283,7 @@ def test_held_gears_are_gray():
 @pytest.mark.parametrize("factory", [tubular_braid_8, flat_braid_9, princess_braid])
 def test_wired_machines_get_no_punchcard(factory):
     """A machine with no programme has no punchcard to show."""
-    from braidpy.horn_gear.visualization import _punchcard_traces
+    from braidpy.making.horn_gear.visualization import _punchcard_traces
 
     m = factory()
     assert m.program_rows() is None
@@ -1409,7 +1409,7 @@ def test_a_track_is_drawn_once_however_many_cycles_share_it(factory, expected_pa
     claimed more paths than the machine has: a square braid drew four for the
     two — one each way round the ring — that its braid is actually made of.
     """
-    from braidpy.horn_gear.visualization import _track_traces
+    from braidpy.making.horn_gear.visualization import _track_traces
 
     m = factory()
     traces = _track_traces(m, compute_layout(m))
@@ -1428,7 +1428,7 @@ def test_a_track_is_drawn_once_however_many_cycles_share_it(factory, expected_pa
 
 def test_ring_braids_run_two_ways_round():
     """A tubular braid is two paths, one clockwise and one anticlockwise."""
-    from braidpy.horn_gear.visualization import _track_runs
+    from braidpy.making.horn_gear.visualization import _track_runs
 
     for factory in (tubular_braid_8, tubular_braid_12, tubular_braid_16):
         m = factory()
@@ -1450,7 +1450,7 @@ def _laps_per_carrier(m):
     Measured from where the carriers actually are, rather than inferred from
     the tracks, so it is independent of how tracks are computed or drawn.
     """
-    from braidpy.horn_gear.layout import carrier_radius, slot_angles
+    from braidpy.making.horn_gear.layout import carrier_radius, slot_angles
 
     layout = compute_layout(m)
     angles = slot_angles(m, layout)
@@ -1585,7 +1585,7 @@ def test_a_bobbin_fits_inside_its_notch(factory):
     size is worked out from the machine's own extent instead, and must come
     out under the notch it sits in but not vanishingly small.
     """
-    from braidpy.horn_gear.visualization import (
+    from braidpy.making.horn_gear.visualization import (
         _BOBBIN_FILL,
         _carrier_marker_sizes,
     )
@@ -1602,7 +1602,7 @@ def test_a_bobbin_fits_inside_its_notch(factory):
 
 def test_bobbins_and_notches_scale_together():
     """Halving the slot spacing must shrink bobbin and notch alike."""
-    from braidpy.horn_gear.visualization import _carrier_marker_sizes
+    from braidpy.making.horn_gear.visualization import _carrier_marker_sizes
 
     roomy_machine = soutache_braid(n_slots=5)
     roomy = _carrier_marker_sizes(
@@ -1627,7 +1627,7 @@ def test_tracks_are_drawn_as_wide_as_a_bobbin_and_stay_behind(factory):
     never wider than the notches it passes through — and faint, and drawn
     before everything else so it stays in the background.
     """
-    from braidpy.horn_gear.visualization import (
+    from braidpy.making.horn_gear.visualization import (
         _TRACK_OPACITY,
         _carrier_marker_sizes,
     )
@@ -1665,7 +1665,7 @@ def test_a_drawn_track_only_steps_between_connected_gears(factory):
     braid's track jump between its two end gears, which are not connected at
     all — the carrier walks all the way back down the chain in between.
     """
-    from braidpy.horn_gear.visualization import _track_runs
+    from braidpy.making.horn_gear.visualization import _track_runs
 
     m = factory()
     period = simulation_period(m)
@@ -1712,9 +1712,9 @@ def test_a_triaxial_braid_lays_each_axial_between_the_two_sets():
     axial, the carriers going round one way all pass it on one side, inside
     the braid or out, and those going the other way all on the other, so it
     lies between the two sets braided at plus and minus the braid angle."""
-    from braidpy.horn_gear.layout import axial_positions
-    from braidpy.horn_gear.take_off import carrier_trajectories
-    from braidpy.horn_gear.word import deck_center
+    from braidpy.making.horn_gear.layout import axial_positions
+    from braidpy.making.horn_gear.take_off import carrier_trajectories
+    from braidpy.making.horn_gear.word import deck_center
 
     m = triaxial_braid_16()
     plain = tubular_braid_16()
@@ -1744,8 +1744,8 @@ def test_a_triaxial_braid_lays_each_axial_between_the_two_sets():
 
 
 def test_trajectories_follow_the_animation_and_stay_continuous():
-    from braidpy.horn_gear.layout import carrier_xy
-    from braidpy.horn_gear.take_off import carrier_trajectories
+    from braidpy.making.horn_gear.layout import carrier_xy
+    from braidpy.making.horn_gear.take_off import carrier_trajectories
 
     m = tubular_braid_8()
     traj = carrier_trajectories(m, 8, n_substeps=6)
@@ -1754,7 +1754,7 @@ def test_trajectories_follow_the_animation_and_stay_continuous():
 
     # The last sample is where the simulation leaves the carrier.
     layout = compute_layout(m)
-    from braidpy.horn_gear.layout import slot_angles
+    from braidpy.making.horn_gear.layout import slot_angles
 
     angles = slot_angles(m, layout)
     riding = {g: carrier_radius(m, layout, g) for g in m.gears}
@@ -1777,7 +1777,7 @@ def test_a_carrier_is_handed_on_where_it_is(name):
     """At every transfer, the end of the step on the gear it leaves is where
     it starts on the gear it joins: no jump, even where a line of gears bends
     so that a gear's slots, turned rigidly, cannot meet both its contacts."""
-    from braidpy.horn_gear.layout import carrier_xy, slot_angles
+    from braidpy.making.horn_gear.layout import carrier_xy, slot_angles
 
     m = MACHINES[name].make()
     layout = compute_layout(m)
@@ -1815,7 +1815,7 @@ def test_a_machine_lays_its_braid_finely_enough_to_tighten(name):
     jumping as they were handed on did, and the three-band machine's bands
     came apart."""
     from braidpy.geometry.take_off import SAFE_STEP, longest_step
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
     from braidpy.web._settings import Machine
 
     m = MACHINES[name].make()
@@ -1826,7 +1826,7 @@ def test_a_machine_lays_its_braid_finely_enough_to_tighten(name):
 
 
 def test_yarns_are_laid_off_along_the_axis():
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     m = tubular_braid_8()
     paths = yarn_paths(m, n_steps=16, take_off=0.5, n_substeps=4)
@@ -1841,7 +1841,7 @@ def test_yarns_are_laid_off_along_the_axis():
 
 
 def test_tubular_yarns_wind_both_ways_round_the_axis():
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     m = tubular_braid_8()
     paths = yarn_paths(m)  # three full cycles
@@ -1857,7 +1857,7 @@ def test_tubular_yarns_wind_both_ways_round_the_axis():
 
 
 def test_yarn_paths_default_length_and_validation():
-    from braidpy.horn_gear.take_off import default_take_off, yarn_paths
+    from braidpy.making.horn_gear.take_off import default_take_off, yarn_paths
 
     m = flat_braid_3()
     cycle = state_period(m)
@@ -1869,7 +1869,7 @@ def test_yarn_paths_default_length_and_validation():
 
 
 def test_yarn_paths_as_parametric_braid():
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     paths = yarn_paths(flat_braid_3(), n_steps=6, take_off=1.0, n_substeps=3)
     braid = paths.to_parametric_braid()
@@ -1880,7 +1880,7 @@ def test_yarn_paths_as_parametric_braid():
 
 
 def test_visualize_yarns(tmp_path):
-    from braidpy.horn_gear.take_off import visualize_yarns, yarn_paths
+    from braidpy.making.horn_gear.take_off import visualize_yarns, yarn_paths
 
     m = tubular_braid_8()
     out = tmp_path / "yarns.html"
@@ -1903,7 +1903,7 @@ def test_visualize_yarns(tmp_path):
 
 
 def test_braiding_point_and_fell_circle():
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     m = tubular_braid_8()
     point = yarn_paths(m, n_steps=8, fell_radius=0.0, n_substeps=4, n_converge=5)
@@ -1929,7 +1929,7 @@ def test_braiding_point_and_fell_circle():
 
 
 def test_jammed_braid_just_touches():
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     m = tubular_braid_8()
     paths = yarn_paths(m, n_steps=16, yarn_diameter=0.4)
@@ -1941,7 +1941,7 @@ def test_jammed_braid_just_touches():
 
 
 def test_jammed_contraction_needs_room_in_height():
-    from braidpy.horn_gear.take_off import jammed_contraction
+    from braidpy.making.horn_gear.take_off import jammed_contraction
 
     # Two yarns through the same point one sample apart in height.
     rel = np.array([[[1.0, 0.0], [0.0, 0.0]], [[0.0, 0.0], [-1.0, 0.0]]])
@@ -1965,7 +1965,7 @@ def _windings(paths):
 
 
 def test_tightening_shortens_without_overlap_or_change_of_braid():
-    from braidpy.horn_gear.take_off import tighten_yarns, yarn_paths
+    from braidpy.making.horn_gear.take_off import tighten_yarns, yarn_paths
 
     m = tubular_braid_8()
     d = 0.4
@@ -2006,7 +2006,7 @@ def _cross_section(paths, fraction):
 
 def test_braid_settles_to_its_own_shape_whatever_the_fell():
     """Far from the fell, a braid's shape is set by its yarns, not the fell."""
-    from braidpy.horn_gear.take_off import tighten_yarns, yarn_paths
+    from braidpy.making.horn_gear.take_off import tighten_yarns, yarn_paths
 
     m = flat_braid_4()
     d = 0.2 * gear_radii(m)["A"]
@@ -2025,7 +2025,7 @@ def test_braid_settles_to_its_own_shape_whatever_the_fell():
 
 
 def test_fell_and_braid_sizes_are_separate():
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     m = tubular_braid_8()
     paths = yarn_paths(m, n_steps=16, yarn_diameter=0.4, fell_radius=0.0)
@@ -2041,7 +2041,7 @@ def test_fell_and_braid_sizes_are_separate():
 
 
 def test_tightening_respects_a_core():
-    from braidpy.horn_gear.take_off import tighten_yarns, yarn_paths
+    from braidpy.making.horn_gear.take_off import tighten_yarns, yarn_paths
 
     m = tubular_braid_8()
     paths = yarn_paths(m, n_steps=8, yarn_diameter=0.4)
@@ -2055,7 +2055,7 @@ def test_tightening_respects_a_core():
 
 
 def test_visualize_converging_yarns():
-    from braidpy.horn_gear.take_off import visualize_yarns, yarn_paths
+    from braidpy.making.horn_gear.take_off import visualize_yarns, yarn_paths
 
     m = flat_braid_3()
     fig = visualize_yarns(m, yarn_paths(m, n_steps=6, fell_radius=0.0))
@@ -2073,7 +2073,7 @@ def test_visualize_converging_yarns():
 def test_a_machine_lays_its_cores_only_when_asked():
     """Asked for, each axial core is laid as a yarn of its own, named after
     it, drawn in to the fell with the others."""
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     machine = soutache_braid()
     plain = yarn_paths(machine, n_cycles=1, yarn_diameter=0.2).points
@@ -2085,7 +2085,7 @@ def test_a_rigid_core_stays_straight_and_a_yarn_core_gives_way():
     """Tightened, a core held rigid does not move, and the yarns are pushed
     off it; tightened as a yarn, it gives way to them."""
     from braidpy.geometry.take_off import tighten_yarns
-    from braidpy.horn_gear.take_off import yarn_paths
+    from braidpy.making.horn_gear.take_off import yarn_paths
 
     machine = soutache_braid()
     paths = yarn_paths(
@@ -2102,7 +2102,7 @@ def test_a_rigid_core_stays_straight_and_a_yarn_core_gives_way():
 
 def _side_by_side(machine, copies):
     """The machine several times over, the copies sharing no contact."""
-    from braidpy.horn_gear.model import BraidingMachine, Connection, HornGear
+    from braidpy.making.horn_gear.model import BraidingMachine, Connection, HornGear
 
     gears, connections = [], []
     for k in range(copies):
@@ -2134,10 +2134,10 @@ def test_a_machine_in_parts_holds_what_its_parts_hold():
     the whole machine, so the loading stays exact instead of falling back on
     greedy and losing a third of the carriers.
     """
-    from braidpy.horn_gear.loading import _is_collision_free, _parts
-    from braidpy.horn_gear.multiband import multiband_band
-    from braidpy.horn_gear.simulation import simulate
-    from braidpy.horn_gear.tracks import simulation_period
+    from braidpy.making.horn_gear.loading import _is_collision_free, _parts
+    from braidpy.making.horn_gear.multiband import multiband_band
+    from braidpy.making.horn_gear.simulation import simulate
+    from braidpy.making.horn_gear.tracks import simulation_period
 
     band = multiband_band(0)
     own = len(load_carriers(band))
@@ -2158,7 +2158,7 @@ def test_a_machine_in_parts_holds_what_its_parts_hold():
 
 def test_one_part_is_what_an_ordinary_machine_has():
     """So loading a machine that does not split is unchanged."""
-    from braidpy.horn_gear.loading import _parts
+    from braidpy.making.horn_gear.loading import _parts
 
     for machine in (flat_braid_3(), flat_braid_9(), tubular_braid_8()):
         assert _parts(machine) == [sorted(machine.gears)]
@@ -2171,7 +2171,7 @@ def test_a_carrier_handed_on_twice_in_a_step_is_stopped_where_it_meets_another()
     through each other at that contact; comparing the gears before and
     after the step (A to C, C to B) does not see it, walking the step's
     hand-overs in their order does."""
-    from braidpy.horn_gear.simulation import CollisionError
+    from braidpy.making.horn_gear.simulation import CollisionError
 
     gears = [HornGear("A", 4, 1), HornGear("B", 4, -1), HornGear("C", 4, 1)]
     machine = BraidingMachine(

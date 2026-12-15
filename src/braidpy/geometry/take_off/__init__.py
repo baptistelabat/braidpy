@@ -13,7 +13,7 @@ in a plane, over time (:class:`StrandTrajectories`).  A horn gear machine,
 a braid word, a kumihimo disk: each says where its strands go, and from then
 on the braid is made the same way.
 
-- :func:`~braidpy.horn_gear.take_off.carrier_trajectories` follows the bobbins
+- :func:`~braidpy.making.horn_gear.take_off.carrier_trajectories` follows the bobbins
   of a horn gear machine.
 - :func:`parametric_trajectories` reads a
   :class:`~braidpy.geometry.parametric_braid.ParametricBraid`, and
