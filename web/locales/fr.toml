@@ -479,6 +479,7 @@
 "Word" = "Mot"
 "Shorter word" = "Mot plus court"
 "The same braid in band letters, any two strands crossing in front of those between" = "La même tresse en lettres de bande, deux brins quelconques se croisant devant ceux d'entre eux"
+"Written back in Artin's letters, neighbours crossing: the same braid, a braid word in a row" = "Réécrite en lettres d'Artin, les voisins se croisant : la même tresse, un mot de tresse en ligne"
 "Closest yarns" = "Fils les plus proches"
 "{#} for a yarn of {#}" = "{} pour un fil de {}"
 "Widest across" = "Le plus large"

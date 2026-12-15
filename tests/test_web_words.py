@@ -258,6 +258,11 @@ def test_a_braid_word_written_in_band_letters_is_a_band_word_of_the_same_braid()
     assert band["layout"] == "band" and band["repeat"] == 2
     made = Braid(artin_from_band(parse_band_word(band["word"])), 3)
     assert made == Braid([1, 2, 1], 3)
+    back = rewritten(band, "artin")
+    assert back["layout"] == "row" and back["repeat"] == 2
+    assert Braid([int(g) for g in back["word"].split()], 3) == Braid([1, 2, 1], 3)
+    with pytest.raises(ValueError, match="Only a band word"):
+        rewritten(spec, "artin")
 
 
 def test_the_card_says_a_braid_splits_and_into_which_strands():

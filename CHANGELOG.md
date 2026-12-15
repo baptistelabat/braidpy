@@ -91,7 +91,9 @@ What changed in each release of braidpy.
   a braid word's page shortens it, **No handles** and **Smallest repeating
   unit** — nor writes the braid in band letters: **Band word** is a button
   on a braid word's page, with the other ways of rewriting it
-  (`Word.rewrites`), the word written as a band word.
+  (`Word.rewrites`), the word written as a band word; and back, **Braid
+  word** by a band word writing it in Artin's letters
+  (`Word.band_rewrites`).
   `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed

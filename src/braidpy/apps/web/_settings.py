@@ -73,6 +73,9 @@ class Word:
         "pure",
         "unit",
     )
+    # A band word written back in Artin's letters, as a braid word in a row:
+    # the rewrite of a word in band letters.
+    band_rewrites = ("artin",)
     # The most braids, of a super summit set and of the roots to try, the
     # smallest repeating unit is looked for among (conjugacy.largest_root):
     # past them, the word's own unit is taken.

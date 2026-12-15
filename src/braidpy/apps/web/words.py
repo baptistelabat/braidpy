@@ -278,8 +278,9 @@ def _from_word(spec: Spec) -> Result:
 
 
 def rewritten(spec: Spec, how: str) -> Spec:
-    """A braid word in a row, rewritten in place, as the page's buttons by the
-    word ask: the description with its word, and its repeats, changed.
+    """A braid word in a row, or a band word, rewritten in place, as the
+    page's buttons by the word ask: the description with its word, and its
+    repeats, changed.
 
     Args:
         spec: The braid word's description, as :func:`braidpy.apps.web.build`
@@ -303,7 +304,10 @@ def rewritten(spec: Spec, how: str) -> Spec:
             the unit it repeats, repeated as many times more: the word's own
             (:func:`~braidpy.pure_braid.repeating_unit`), or the braid's root
             repeated most (:func:`~braidpy.conjugacy.largest_root`), however
-            the word is written, if that is repeated more.
+            the word is written, if that is repeated more.  Or, for a band
+            word, one of ``Word.band_rewrites``: ``"artin"``, written back in
+            Artin's letters (:func:`~braidpy.band_canonical_form.artin_from_band`),
+            a braid word in a row.
 
     Returns:
         The description, its ``word``, ``n_strands`` and ``repeat`` those of
@@ -314,15 +318,35 @@ def rewritten(spec: Spec, how: str) -> Spec:
             of it, or it would be repeated more than the page allows, or
             it is pure already.
     """
+    from braidpy.band_canonical_form import artin_from_band
     from braidpy.braid import Braid
+    from braidpy.braidword import parse_band_word
     from braidpy.conjugacy import SuperSummitSetTooLarge, largest_root
     from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
     from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
     from braidpy.pure_braid import closing_repeats, repeating_unit
+    from braidpy.shortening import free_reduced
 
+    if how in Word.band_rewrites:
+        if Word.layout.read(spec) != "band":
+            raise ValueError("Only a band word is written back as a braid word.")
+        # Each band letter spelled out, a crossing and its undoing side by
+        # side taken out (shortening.free_reduced): no search.
+        artin = free_reduced(artin_from_band(parse_band_word(Word.word.read(spec))))
+        if not artin:
+            raise ValueError("Give a band word, for example 1:3 3:2.")
+        return {
+            **spec,
+            "word": " ".join(str(g) for g in artin),
+            "n_strands": Word.n_strands.read(
+                spec, default=max(abs(g) for g in artin) + 1
+            ),
+            "layout": "row",
+        }
     if how not in Word.rewrites:
         raise ValueError(
-            f"A braid word is rewritten one of {', '.join(Word.rewrites)}."
+            "A braid word is rewritten one of "
+            f"{', '.join((*Word.rewrites, *Word.band_rewrites))}."
         )
     if Word.layout.read(spec) != "row":
         raise ValueError("Only a braid word in a row is rewritten.")

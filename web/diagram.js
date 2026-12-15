@@ -47,8 +47,10 @@ const LABEL_FONT = "12px system-ui, sans-serif";
 // σᵢ, or σᵢ⁻¹, as a row's label writes it.
 const named = (g) => `σ${Math.abs(g)}${g < 0 ? "⁻¹" : ""}`;
 
-// What a braid word in a row may be rewritten as, in place, a button each
-// (braidpy.apps.web.rewritten, Word.rewrites): its name, and what it does.
+// What a braid word may be rewritten as, in place, a button each
+// (braidpy.apps.web.rewritten, Word.rewrites and Word.band_rewrites): its
+// name, what it does, and the layouts of word it is offered for, a word in
+// a row's if none is said.
 const REWRITES = [
   ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
   ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
@@ -58,6 +60,7 @@ const REWRITES = [
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
+  ["artin", "Braid word", "Written back in Artin's letters, neighbours crossing: the same braid, a braid word in a row", ["band"]],
 ];
 
 export function attachDiagram(holder) {
@@ -100,19 +103,25 @@ export function attachDiagram(holder) {
   figure.append(title, help, scroller, caption);
   wordField.closest("label").after(figure);
   // The word rewritten in place, as braidpy rewrites it, and made again:
-  // a braid word in a row only.
+  // a braid word in a row, or a band word written back as one.
   const rewrites = document.createElement("div");
   rewrites.className = "examples word-rewrites";
-  for (const [how, text, title] of REWRITES) {
+  const offered = [];
+  for (const [how, text, title, layouts = ["row"]] of REWRITES) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = text;
     button.title = title;
     button.addEventListener("click", () => rewrite(how));
     rewrites.append(button);
+    offered.push([button, layouts]);
   }
   figure.after(rewrites);
-  const showRewrites = () => (rewrites.hidden = layoutField.value !== "row");
+  // Each button for the words it rewrites; none for a ring word.
+  const showRewrites = () => {
+    for (const [button, layouts] of offered) button.hidden = !layouts.includes(layoutField.value);
+    rewrites.hidden = offered.every(([button]) => button.hidden);
+  };
   layoutField.addEventListener("change", showRewrites);
   showRewrites();
   // The grid as last drawn, and the cell under the pointer.
