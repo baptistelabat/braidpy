@@ -19,7 +19,7 @@
 // is written as two steps, each less than half a turn the same way round,
 // breaking between two slots: kumihimo's strands across the disk.
 //
-// braidpy.b3d reads such a file back.  braid3dmin moves the yarn it finds
+// braidpy.apps.b3d reads such a file back.  braid3dmin moves the yarn it finds
 // at a move's angle, and a repeat step plays its steps again from where it
 // puts the yarns back to.  A braid
 // whose cycle comes round exactly — the same moves at the same angles, the

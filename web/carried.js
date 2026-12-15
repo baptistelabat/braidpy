@@ -5,15 +5,15 @@
 // A braid made by its carriers: each yarn drawn by its carrier going round
 // the machine, through a forming ring, into the braid taken off above.
 //
-// braidpy.carried's make, step for step: braidpy (carriers_job) works out
+// braidpy.making.carried's make, step for step: braidpy (carriers_job) works out
 // where each carrier's eye is at each moment, the yarns as they start, the
 // ring and every setting; this makes the braid from them, faster, in the
 // page.  The method is described there and in docs/source/rope_physics.md;
 // tests/test_carried_js.py runs both and compares them, bead for bead.
 //
 // The mechanics are rope.js's (stretching, bending, contact, FIRE) and
-// form.js's friction, as braidpy.carried uses braidpy.rope's and
-// braidpy.form's.
+// form.js's friction, as braidpy.making.carried uses braidpy.geometry.rope's and
+// braidpy.geometry.form's.
 
 (function (root) {
   "use strict";
@@ -25,7 +25,7 @@
   /**
    * The braid made from a job.
    *
-   * @param {Object} job  As braidpy.carried.carriers_job gives it: eyes,
+   * @param {Object} job  As braidpy.making.carried.carriers_job gives it: eyes,
    *     per moment each carrier's [x, y]; start, each yarn's beads flat, the
    *     first made; substeps; ring; settings.
    * @param {Object} [hooks]
@@ -285,7 +285,7 @@
 
   // The yarns' straight runs, each from its lowest bead down to its
   // carrier's eye, pressing on each other and on the other yarns' lowest
-  // beads, as braidpy.carried's _runs_touch has them: the push on a run
+  // beads, as braidpy.making.carried's _runs_touch has them: the push on a run
   // borne by its lowest bead as much as the eye does not bear it.  Notes in
   // now how deep their cores pressed, and where.
   function runsTouch(x, f, spans, eyes, st, now) {
@@ -331,7 +331,7 @@
 
   // How two segments, of yarns a and b, push each other apart, as two beads
   // would: [s, t, the push on the first], null if a diameter apart or more,
-  // as braidpy.carried's _pressed finds it.
+  // as braidpy.making.carried's _pressed finds it.
   function press(p1, d1, p2, d2, st, now, a, b) {
     const core = 1 - st.shell;
     const [s, t] = nearestOnSegments(p1, d1, p2, d2);
@@ -353,7 +353,7 @@
   }
 
   // Where two segments, p + s d for s from 0 to 1, come nearest: [s, t], as
-  // braidpy.carried's _nearest_on_segments finds them.
+  // braidpy.making.carried's _nearest_on_segments finds them.
   function nearestOnSegments(p1, d1, p2, d2) {
     const r = [p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]];
     const a = d1[0] * d1[0] + d1[1] * d1[1] + d1[2] * d1[2];

@@ -3,12 +3,12 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Ashley's solid sinnets, from *The Ashley Book of Knots*: each its own
-:class:`~braidpy.ashley_solid_sinnet.AshleySolidSinnet`, named by its number
+:class:`~braidpy.making.ashley_solid_sinnet.AshleySolidSinnet`, named by its number
 in the book, and all of them in :data:`CATALOG`, as every catalogue lists
 its braids (:mod:`braidpy.catalogs.entry`)."""
 
-from braidpy.ashley_solid_sinnet import AshleySolidSinnet
 from braidpy.catalogs.entry import Entry, Link, ashley, extended
+from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
 """The simplest sinnets, worked the same way on the stand: Ashley's stand,
 like a marudai, makes the plait and the square and round sinnets as well
@@ -1006,15 +1006,16 @@ https://www.facebook.com/photo?fbid=598774186878896&set=pcb.598774553545526
 # fmt: on
 
 
-# John Richings' posts of sinnets he made from the book, several to a post.
+# John Richings' posts of sinnets he made from the book, several to a post,
+# shared in the Ropeworks group on Facebook.
 _RICHINGS_1 = Link(
-    "John Richings, on Facebook",
+    "John Richings, Ropeworks group (Facebook)",
     "post",
     "https://www.facebook.com/johnrichings/posts/"
     "pfbid0pJh7t4KgQWMeJWx4SQHg18dqaT2G1Ho1YmmNqFJto2MraFz4muHhFSgWuZSr33ual",
 )
 _RICHINGS_2 = Link(
-    "John Richings, on Facebook",
+    "John Richings, Ropeworks group (Facebook)",
     "post",
     "https://www.facebook.com/johnrichings/posts/"
     "pfbid0sFpnjdzXANcj4NSp2ZK5B3C2vNpLnnWZ9X7ytgxx4e6aqxPwLto4NLsca6waPty4l",
@@ -1081,7 +1082,7 @@ LINKS: dict[str, tuple[Link, ...]] = {
     "abok_3074": (_RICHINGS_2,),
     "abok_3080": (
         Link(
-            "John Richings, on Facebook",
+            "John Richings, Ropeworks group (Facebook)",
             "post",
             "https://www.facebook.com/photo/?fbid=499834040106245&set=a.134484456641207",
         ),

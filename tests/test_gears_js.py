@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from braidpy.horn_gear.described import graph_of, machine_from_graph
-from braidpy.horn_gear.layout import compute_layout
-from braidpy.web.machines import machine_geometry
+from braidpy.apps.web.machines import machine_geometry
+from braidpy.making.horn_gear.described import graph_of, machine_from_graph
+from braidpy.making.horn_gear.layout import compute_layout
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
 

@@ -259,3 +259,25 @@ def permutation_word(a: Permutation) -> list:
                 word.append(i)
                 swapped = True
     return word
+
+
+def normal_form_word(
+    form: tuple[int, tuple[Permutation, ...]], n_strands: int
+) -> list[int]:
+    """The braid word of a left normal form, as :func:`artin_left_normal_form`
+    gives it: Δ^k, the half twist written out (or its inverse, for k
+    negative), then each permutation braid's positive word.
+
+    Args:
+        form: ``(k, factors)``, the half twists and the permutation braids.
+        n_strands: The braid's strands.
+
+    Returns:
+        Signed generators, ``+i`` for σi and ``-i`` for its inverse.
+    """
+    k, factors = form
+    delta = permutation_word(_delta(n_strands))
+    word = delta * k if k >= 0 else [-g for g in reversed(delta)] * -k
+    for factor in factors:
+        word += permutation_word(factor)
+    return word

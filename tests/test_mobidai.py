@@ -4,7 +4,13 @@
 
 import pytest
 
-from braidpy.mobidai import Mobidai, MobidaiConfig, Move, SlotAlreadyInUseError, Strand
+from braidpy.making.mobidai import (
+    Mobidai,
+    MobidaiConfig,
+    Move,
+    SlotAlreadyInUseError,
+    Strand,
+)
 
 
 def test_initialization():

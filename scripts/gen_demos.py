@@ -15,8 +15,14 @@ import sys
 
 sys.path.insert(0, "src")
 
-from braidpy.ashley_solid_sinnet import strand_colors
-from braidpy.horn_gear import (
+from braidpy.geometry.take_off import (
+    braid_word_trajectories,
+    lay_yarns,
+    mobidai_braid,
+)
+from braidpy.geometry.take_off import visualize_yarns as visualize_yarns_from
+from braidpy.making.ashley_solid_sinnet import strand_colors
+from braidpy.making.horn_gear import (
     BraidingMachine,
     animate,
     gear_radii,
@@ -29,7 +35,7 @@ from braidpy.horn_gear import (
     visualize_yarns,
     yarn_paths,
 )
-from braidpy.horn_gear.examples import (
+from braidpy.making.horn_gear.examples import (
     flat_braid_3,
     flat_braid_4,
     flat_braid_9,
@@ -41,12 +47,6 @@ from braidpy.horn_gear.examples import (
 )
 from braidpy.mobidai_catalog import KONGO_8
 from braidpy.solid_sinnets_catalog import abok_3042
-from braidpy.take_off import (
-    braid_word_trajectories,
-    lay_yarns,
-    mobidai_braid,
-)
-from braidpy.take_off import visualize_yarns as visualize_yarns_from
 from braidpy.visualization.disk_animation import (
     animate_kumihimo,
     animate_mobidai,

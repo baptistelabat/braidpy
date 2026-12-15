@@ -20,7 +20,7 @@ nothing to install.
 - [Drawing braids](https://baptistelabat.github.io/braidpy/develop/visualization.html): the console, 2D diagrams, 3D plots, animations.
 - [Braid Studio](https://baptistelabat.github.io/braidpy/develop/braid_studio.html): braidpy on a web page, how to use it.
 - [Making a braid](https://baptistelabat.github.io/braidpy/develop/making.html): from a braid word to a kumihimo disk's moves, a lace machine's punchcard, or Ashley's stand.
-- [braidpy for AI assistants](https://baptistelabat.github.io/braidpy/develop/ai_assistants.html): the front door `braidpy.tools` and the MCP server `braidpy-mcp`.
+- [braidpy for AI assistants](https://baptistelabat.github.io/braidpy/develop/ai_assistants.html): the front door `braidpy.apps.tools` and the MCP server `braidpy-mcp`.
 - [Glossary](https://baptistelabat.github.io/braidpy/develop/glossary.html): the words of braiding, in braidpy's sense.
 - [Reference](https://baptistelabat.github.io/braidpy/develop/reference.html): every module, its functions and their docstrings.
 - [Changelog](https://baptistelabat.github.io/braidpy/develop/changelog.html): what changed in each release.

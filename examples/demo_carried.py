@@ -9,13 +9,13 @@
 Writes ``demo_carried_braid.html``, the braid formed above the forming
 ring, its yarns as thick as they are, and ``demo_carried_machine.html``,
 everything to scale: the deck, the carriers, the yarns' runs up to the ring
-and the braid, as small as it is beside them.  See :mod:`braidpy.carried`.
+and the braid, as small as it is beside them.  See :mod:`braidpy.making.carried`.
 """
 
 import time
 
-from braidpy.carried import braid_by_carriers, figure
 from braidpy.catalogs.machines import CATALOG
+from braidpy.making.carried import braid_by_carriers, figure
 
 #: The machine, and its steps to make.
 MACHINE = "flat_3"

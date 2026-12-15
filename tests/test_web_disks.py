@@ -9,8 +9,8 @@ import math
 import pytest
 from web_checks import check
 
-from braidpy.web import build, catalog
-from braidpy.web._settings import Sinnet
+from braidpy.apps.web import build, catalog
+from braidpy.apps.web._settings import Sinnet
 
 
 def test_a_kumihimo_pattern():
@@ -43,7 +43,7 @@ def test_what_cannot_be_made_is_explained(spec, message):
 
 def test_a_disk_braid_is_made_in_step_with_its_crossings():
     from braidpy.catalogs.mobidai import KONGO_8
-    from braidpy.take_off import disk_crossing_steps, mobidai_steps
+    from braidpy.geometry.take_off import disk_crossing_steps, mobidai_steps
 
     result = build(
         {"source": "mobidai", "name": "KONGO_8", "cycles": 2, "iterations": 5}
@@ -224,7 +224,7 @@ def test_a_disk_braids_round_a_core_down_its_middle(source, core):
     and the marudai is told of the core, after the yarns."""
     import numpy as np
 
-    from braidpy.web._settings import CORE_COLOR
+    from braidpy.apps.web._settings import CORE_COLOR
 
     plain = build({"source": source})
     result = build({"source": source, "core": core})
@@ -250,7 +250,7 @@ def test_a_lace_braid_made_on_a_marudai_can_have_a_core(name):
     """Made from its card on a marudai, any lace braid can be made round a
     core, even one of four gears, which has no room for one on the machine:
     the core comes after its bobbins, grey, and the marudai is told of it."""
-    from braidpy.web._settings import CORE_COLOR
+    from braidpy.apps.web._settings import CORE_COLOR
 
     spec = {"source": "lace", "name": name, "settle": "marudai"}
     plain = build(spec)
@@ -378,7 +378,7 @@ def test_a_shape_s_cell_is_clickable_only_if_the_shape_stays_one():
     """A cell a click would take off, or add, leaving cells that meet at a
     point only is not offered: in a triangle, its middle cells pointing
     down; each other cell is, and toggling it makes a shape."""
-    from braidpy.web import shape_drawing
+    from braidpy.apps.web import shape_drawing
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
     cells = shape_drawing(spec)["cells"]
@@ -422,8 +422,43 @@ def test_a_braid_of_the_catalog_is_shown_long_enough_unless_asked_otherwise():
 def test_a_shape_is_drawn_without_its_braid():
     """The drawing Braid Studio shows at once, before the yarns are laid,
     is the one the whole braid comes with."""
-    from braidpy.web import shape_drawing
+    from braidpy.apps.web import shape_drawing
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
     whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)
     assert shape_drawing(spec) == whole["ashley_shape"]
+
+
+def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
+    """A triangle's corner cell is taken onto another corner by a third of a
+    turn, onto each of the others by the mirrors through them, and onto
+    itself by the mirror through it, left out; by the grid's other
+    symmetries, not the triangle's, onto a cell beside it.  An
+    oblong's corner onto its three others, across and up and by a half
+    turn, but not by a quarter turn nor a diagonal mirror, which take it
+    off the grid's cells about the oblong's centre; each image a cell of
+    the drawing, by name."""
+    from braidpy.apps.web import shape_drawing
+    from braidpy.making.ashley import GRID_SYMMETRIES
+
+    triangle = shape_drawing(
+        {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    )
+    assert triangle["symmetries"] == list(GRID_SYMMETRIES["triangle"])
+    images = {cell["name"]: cell["images"] for cell in triangle["cells"]}
+    corner = images["0,0^"]
+    assert "mirror 30" not in corner
+    assert [corner[name] for name in ("turn 120", "mirror 90", "mirror 150")] == [
+        "2,0^",
+        "2,0^",
+        "0,2^",
+    ]
+    inside = {cell["name"] for cell in triangle["cells"] if cell["in"]}
+    assert corner["turn 60"] not in inside
+    assert all(image in images for named in images.values() for image in named.values())
+    oblong = shape_drawing(
+        {"source": "shape", "grid": "square", "shape": "oblong", "size": 3, "height": 4}
+    )
+    corner = next(cell for cell in oblong["cells"] if cell["name"] == "0,0")["images"]
+    assert sorted(corner) == ["mirror 0", "mirror 90", "turn 180"]
+    assert len(set(corner.values())) == 3

@@ -12,7 +12,7 @@ CPython compiled to WebAssembly. The page draws what it computes with
 static files, published with the documentation.
 
 ```
- page (app.js) ── spec ──▶ worker (worker.js) ── braidpy.web.build(spec)
+ page (app.js) ── spec ──▶ worker (worker.js) ── braidpy.apps.web.build(spec)
      ▲                                                   │
      │      ◀──── the braid as laid, as points ──────────┘
      │                          │
@@ -21,7 +21,7 @@ static files, published with the documentation.
      three.js tubes                     form.js or marudai.js
 ```
 
-- `braidpy.web` is everything the page asks of braidpy: `catalog()`,
+- `braidpy.apps.web` is everything the page asks of braidpy: `catalog()`,
   what can be made, and `build(spec)`, the braid a description makes. Both
   answer in plain data, lists and numbers, so the page needs nothing of
   Python's to draw. It is a module per source — `disks`, `words`,
@@ -33,7 +33,7 @@ static files, published with the documentation.
   braidpy lays the yarns, the page shows them at once, and the settle
   worker, `web/settle.js`, settles them: sideways (`web/tighten.js`), on a
   marudai (`web/marudai.js`), or by physics (`web/rope.js`, `web/form.js`).
-- `web/tighten.js` is `braidpy.take_off.tighten_yarns`, step for step, in
+- `web/tighten.js` is `braidpy.geometry.take_off.tighten_yarns`, step for step, in
   JavaScript. Tightening is the one slow part of making a braid: its inner
   loop runs over a hundred thousand pairs of samples hundreds of times, and
   as numpy calls in WebAssembly each pass pays a price that compiled
@@ -43,7 +43,7 @@ static files, published with the documentation.
   clear as each other after hundreds.
 - The front page, `web/index.html` with `web/home.js`, is a table of
   braids, written by braidpy when the site is built
-  ({func}`~braidpy.web.braids`, `braids.json`), each with its picture
+  ({func}`~braidpy.apps.web.braids`, `braids.json`), each with its picture
   (`snapshots/`, below). It filters and sorts that table, and opens a braid
   in the studio, `web/make.html`. An address naming a braid
   (`studio/#source=…`), from before the front page, is sent on to the
@@ -151,7 +151,7 @@ one made when it is.
 
 Every braid the page offers as it comes — each catalogued braid, each braid
 word example — is also made once, when the site is built
-({func}`~braidpy.web.premade`), and kept with it, laid as braidpy lays it for
+({func}`~braidpy.apps.web.premade`), and kept with it, laid as braidpy lays it for
 the page to tighten. Chosen as it comes, such a braid is shown at once, before
 Python has started, and its kin and other ways follow when Python is ready;
 changed in any way, it is made in the page. That spares a visitor what the

@@ -32,7 +32,7 @@ function spans(text) {
 }
 
 // Who is in each space of a sinnet once these moves are made, as
-// braidpy.ashley_solid_sinnet moves them: each space's strands, numbered
+// braidpy.making.ashley_solid_sinnet moves them: each space's strands, numbered
 // from 0 in the order the spaces start with them, the earliest at a
 // space's clockwise end; a move takes an odd space's last strand or an even
 // one's first, and puts it first in an odd space or last in an even one.
@@ -393,7 +393,7 @@ export function attachEditor(source, holder) {
 }
 
 // A sinnet made from a shape, drawn as Ashley draws it once braidpy has
-// made it (braidpy.web's ashley_shape): its grid's cells, its lines,
+// made it (braidpy.apps.web's ashley_shape): its grid's cells, its lines,
 // coloured by track, each with an arrow the way its strands go, an arrow
 // round each space the way its track turns there, and its spaces, numbered.
 // Clicking a cell adds it to the shape or takes it off, a bobbin takes its
@@ -445,6 +445,16 @@ const TURN_STEPS = 16;
 const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
+// The symmetries kept, drawn over the shape: a mirror's axis as a dashed
+// line through the centre, a turn as an arc round it, outside the shape,
+// this far past its farthest corner, in spacings, with an arrowhead this
+// long at its end; turns chosen together, each this much further out.
+const TURN_CLEAR = 0.5;
+const TURN_ARROW = 0.25;
+const TURN_APART = 0.3;
+const AXIS_DASH = "0.12 0.08";
+// Their lines, as thick as two rims.
+const MARK_WIDTH = 2 * RIM_WIDTH;
 const CELL_OPACITY = 0.12;
 // A cell of the shape that can't be taken off alone, darker than the others;
 // a cell beside that can't be added alone, its thin rim dashed so long, in
@@ -458,6 +468,7 @@ const BESIDE_WIDTH_PX = 1;
 const SHAPE_ACTIONS = [
   "Click cells to mark them: in the shape, to take them off; drawn thin beside it, to add them. Then Change the shape makes it once for them all.",
   "A darker cell, or one dashed beside the shape, can't change alone: the cells would meet at a point only. Mark it with another.",
+  "With symmetries chosen under Keep it symmetric, a cell is marked with its images: by each, about the shape's centre, and by all they make together.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
   "Click an empty bobbin, outside a turn, to give its space a strand.",
@@ -707,7 +718,13 @@ export function attachShape(holder) {
   markedSay.className = "step";
   marking.append(apply, clear, markedSay);
   marking.hidden = true;
-  top.append(title, actions, marking);
+  // The shape kept symmetric: of the symmetries its grid allows, those
+  // chosen, a cell marked, or unmarked, with its images under them, and
+  // theirs, again and again (each cell's image under each, braidpy's).
+  const symmetries = document.createElement("div");
+  symmetries.className = "examples chips shape-symmetries";
+  const chosen = new Set();
+  top.append(title, actions, symmetries, marking);
   box.append(top, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
@@ -755,9 +772,87 @@ export function attachShape(holder) {
     marking.hidden = !marked.size;
     markedSay.textContent = `${marked.size} cell${marked.size === 1 ? "" : "s"} marked`;
   };
+  // The symmetries chosen, drawn on the shape: each mirror's axis, each
+  // turn's arc, about the shape's centre (braidpy's).
+  const axes = svg("g", { class: "shape-symmetry-marks", "stroke-width": MARK_WIDTH });
+  // The drawing's frame as draw() made it: left, top, width, height.
+  let framed = [0, 0, 1, 1];
+  axes.style.pointerEvents = "none";
+  const showAxes = () => {
+    axes.replaceChildren();
+    if (!last?.center) return;
+    const [cx, cy] = last.center;
+    // The drawing as draw() framed it, grown to hold the turns' arcs.
+    const [left, top, width, height] = framed;
+    const reach = Math.hypot(width, height);
+    const away = last.outline.map(([x, y]) => [Math.hypot(x - cx, y - cy), Math.atan2(y - cy, x - cx)]);
+    const farthest = Math.max(...away.map(([d]) => d));
+    // A turn's arc starts on a mirror's axis, the first chosen, or else on
+    // the line to the shape's farthest corner.
+    const mirror = [...chosen].find((symmetry) => symmetry.startsWith("mirror"));
+    const from = mirror
+      ? (Number(mirror.split(" ")[1]) * Math.PI) / 180
+      : away.find(([d]) => d === farthest)[1];
+    const turns = [...chosen].filter((symmetry) => symmetry.startsWith("turn"));
+    const outer = farthest + TURN_CLEAR + TURN_APART * Math.max(turns.length - 1, 0) + TURN_ARROW;
+    const [x0, y0] = [Math.min(left, cx - outer), Math.min(top, -cy - outer)];
+    const [x1, y1] = turns.length
+      ? [Math.max(left + width, cx + outer), Math.max(top + height, -cy + outer)]
+      : [left + width, top + height];
+    drawing.setAttribute("viewBox", `${turns.length ? x0 : left} ${turns.length ? y0 : top} ${x1 - (turns.length ? x0 : left)} ${y1 - (turns.length ? y0 : top)}`);
+    for (const symmetry of chosen) {
+      const [kind, degrees] = symmetry.split(" ");
+      const t = (Number(degrees) * Math.PI) / 180;
+      if (kind === "mirror") {
+        const [dx, dy] = [Math.cos(t) * reach, Math.sin(t) * reach];
+        const [a, b] = [flip([cx - dx, cy - dy]), flip([cx + dx, cy + dy])];
+        axes.append(
+          svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], "stroke-dasharray": AXIS_DASH }),
+        );
+        continue;
+      }
+      // Anticlockwise, as far as the turn goes, outside the shape.
+      const radius = farthest + TURN_CLEAR + TURN_APART * turns.indexOf(symmetry);
+      const at = (u, r = radius) => flip([cx + r * Math.cos(u), cy + r * Math.sin(u)]);
+      const [start, end] = [at(from), at(from + t)];
+      axes.append(
+        svg("path", {
+          d: `M ${start[0]} ${start[1]} A ${radius} ${radius} 0 ${t > Math.PI ? 1 : 0} 0 ${end[0]} ${end[1]}`,
+          fill: "none",
+        }),
+      );
+      // The arrowhead: back from the end along the arc, either side of it.
+      const back = TURN_ARROW / radius;
+      const [outside, inside] = [
+        at(from + t - back, radius + TURN_ARROW / 2),
+        at(from + t - back, radius - TURN_ARROW / 2),
+      ];
+      axes.append(svg("polygon", { points: [end, outside, inside].map((p) => p.join(",")).join(" "), stroke: "none" }));
+    }
+  };
+
+  // A cell's images under the symmetries chosen and all they make together.
+  const orbit = (cell) => {
+    const byName = new Map(last.cells.map((c) => [c.name, c]));
+    const found = new Set([cell.name]);
+    const queue = [cell];
+    while (queue.length) {
+      const from = queue.pop();
+      for (const symmetry of chosen) {
+        const to = from.images?.[symmetry];
+        if (!to || found.has(to) || !byName.has(to)) continue;
+        found.add(to);
+        queue.push(byName.get(to));
+      }
+    }
+    return found;
+  };
   const mark = (cell) => {
-    if (marked.has(cell.name)) marked.delete(cell.name);
-    else marked.add(cell.name);
+    const on = !marked.has(cell.name);
+    for (const name of orbit(cell)) {
+      if (on) marked.add(name);
+      else marked.delete(name);
+    }
     showMarks();
   };
   apply.addEventListener("click", () => {
@@ -836,8 +931,44 @@ export function attachShape(holder) {
     ask();
   });
 
+  // A turn by so many degrees, or a mirror whose axis is at so many from
+  // across, as braidpy names them.
+  const symmetryName = (symmetry) => {
+    const [kind, degrees] = symmetry.split(" ");
+    return kind === "turn" ? `Turn ${degrees}°` : `Mirror at ${degrees}°`;
+  };
+  const showSymmetries = (shape) => {
+    for (const symmetry of [...chosen]) if (!shape.symmetries.includes(symmetry)) chosen.delete(symmetry);
+    const say = document.createElement("span");
+    say.className = "step";
+    say.textContent = "Keep it symmetric:";
+    symmetries.replaceChildren(say);
+    for (const symmetry of shape.symmetries) {
+      const chip = button(
+        symmetryName(symmetry),
+        "Mark each cell with its image by this symmetry, about the shape's centre, and by those chosen with it",
+      );
+      // About this shape's centre, a symmetry may take no cell onto
+      // another of the grid's: a quarter turn of an oblong.
+      chip.disabled = !shape.cells.some((c) => c.images?.[symmetry]);
+      if (chip.disabled) {
+        chosen.delete(symmetry);
+        chip.title = "About this shape's centre, it takes no cell onto another of the grid";
+      }
+      chip.setAttribute("aria-pressed", String(chosen.has(symmetry)));
+      chip.addEventListener("click", () => {
+        if (chosen.has(symmetry)) chosen.delete(symmetry);
+        else chosen.add(symmetry);
+        chip.setAttribute("aria-pressed", String(chosen.has(symmetry)));
+        showAxes();
+      });
+      symmetries.append(chip);
+    }
+  };
+
   function draw(shape) {
     last = shape;
+    showSymmetries(shape);
     // Every space as large, as far as the most bobbins a space holds in a
     // round reach along its rim, unseen: the bobbins say how many it has.
     const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;
@@ -848,7 +979,8 @@ export function attachShape(holder) {
     const ys = [...shape.outline, ...shown].map(([, y]) => y);
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
     const [low, high] = [Math.min(...ys) - SHAPE_MARGIN, Math.max(...ys) + SHAPE_MARGIN];
-    drawing.setAttribute("viewBox", `${left} ${-high} ${right - left} ${high - low}`);
+    framed = [left, -high, right - left, high - low];
+    drawing.setAttribute("viewBox", framed.join(" "));
     // Made: what was marked is done.
     undo = null;
     for (const name of [...marked]) if (!shape.cells.some((c) => c.name === name)) marked.delete(name);
@@ -889,6 +1021,8 @@ export function attachShape(holder) {
         }),
       );
     }
+    drawing.append(axes);
+    showAxes();
     // Each space's colour and track, those of the line leaving it.
     const turning = {};
     const trackFrom = {};

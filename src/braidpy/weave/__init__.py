@@ -2,19 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Braids woven over a mesh: strands laid over the faces of any shape,
-crossing at its edges, over and under in turn (``docs/source/mesh_braids.md``).
+"""`braidpy.weave` is now `braidpy.geometry.weave`: kept so the older imports go on working, warning,
+for this release and the next."""
 
-One stage a module: the surface (:mod:`.mesh`), the strands it weaves
-(:mod:`.strands`), those strands in space, loose (:mod:`.geometry`) or snug
-on the surface (:mod:`.snug`), and, where they make a braid, its word
-(:mod:`.reading`); meshes to weave over in :mod:`.examples`.
-"""
+from braidpy._renamed import moved_module
 
-from .geometry import weave
-from .mesh import Edge, Mesh
-from .reading import woven_word
-from .snug import snug_weave
-from .strands import Strand, trace
-
-__all__ = ["Edge", "Mesh", "Strand", "snug_weave", "trace", "weave", "woven_word"]
+__getattr__ = moved_module(__name__, "braidpy.geometry.weave")

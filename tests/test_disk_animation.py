@@ -10,9 +10,9 @@ import matplotlib
 import numpy as np
 import pytest
 
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import MobidaiConfig, Move, Strand
-from braidpy.take_off import disk_trajectories
+from braidpy.geometry.take_off import disk_trajectories
+from braidpy.making.kumihimo import Kumihimo
+from braidpy.making.mobidai import MobidaiConfig, Move, Strand
 from braidpy.visualization.disk_animation import (
     BraidGrowth,
     animate_disk,
@@ -176,7 +176,7 @@ def test_strands_are_plain_svg_and_named_above_them():
 
 def test_the_braid_grows_below_the_disk_as_it_is_worked():
     from braidpy.catalogs.mobidai import KONGO_8
-    from braidpy.take_off import disk_crossing_steps, mobidai_steps
+    from braidpy.geometry.take_off import disk_crossing_steps, mobidai_steps
 
     config = KONGO_8.to_config()
     start, steps = mobidai_steps(config, 2)

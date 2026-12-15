@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-from braidpy.ashley_solid_sinnet import (
+from braidpy.making.ashley_solid_sinnet import (
     ashley_single_move_to_artin,
     ashley_to_artin_exact,
     flatten_spaces,
@@ -102,12 +102,12 @@ import numpy as np
 import pytest
 
 from braidpy import Braid
-from braidpy.ashley_solid_sinnet import AshleySolidSinnet, sinnet_disk
-from braidpy.take_off import (
+from braidpy.geometry.take_off import (
     disk_annular_word,
     disk_crossing_steps,
     mobidai_steps,
 )
+from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet, sinnet_disk
 
 
 def _catalog():
@@ -279,7 +279,7 @@ def test_the_animate_methods_moved_to_the_drawing_still_answer():
     """Drawn by braidpy.visualization.disk_animation, above them among braidpy's areas:
     the old methods answer for a release, warning, with the same figure."""
     from braidpy.catalogs.solid_sinnets import abok_3042
-    from braidpy.kumihimo import Kumihimo
+    from braidpy.making.kumihimo import Kumihimo
     from braidpy.visualization.disk_animation import animate_kumihimo, animate_sinnet
 
     with pytest.warns(

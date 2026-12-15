@@ -9,7 +9,7 @@ import math
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.parametric_strand import (
+from braidpy.geometry.parametric_strand import (
     LINEAR,
     SMOOTHSTEP,
     ParametricStrand,
@@ -104,7 +104,7 @@ def test_a_braided_strand_is_longer_than_the_axis_it_covers():
 
 def test_arc_length_is_right_where_it_can_be_checked():
     """A helix of radius R and one turn per unit is sqrt(1 + (2 pi R)^2) long."""
-    from braidpy.tubes import Helix
+    from braidpy.geometry.tubes import Helix
 
     helix = Helix(radius=0.3, turns=1.0, length=1)
     assert arc_length(helix, 20_000) == pytest.approx(
@@ -115,7 +115,7 @@ def test_arc_length_is_right_where_it_can_be_checked():
 def test_a_strand_finds_its_arc_as_looking_through_them_all_would():
     """Arcs are found by halving, not one by one: the same arc, the first
     that holds t, at every time — on a boundary, in a gap, at the ends."""
-    from braidpy.parametric_strand import combine_arcs
+    from braidpy.geometry.parametric_strand import combine_arcs
 
     def arc(k):
         return lambda t: (float(k), t, 0.0)

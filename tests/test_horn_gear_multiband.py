@@ -2,15 +2,15 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Split gears, and the three-band machine they make: braidpy.horn_gear.multiband."""
+"""Split gears, and the three-band machine they make: braidpy.making.horn_gear.multiband."""
 
 import itertools
 import math
 
 import pytest
 
-from braidpy.horn_gear.examples import flat_braid_9
-from braidpy.horn_gear.layout import (
+from braidpy.making.horn_gear.examples import flat_braid_9
+from braidpy.making.horn_gear.layout import (
     compute_layout,
     contact_angle,
     gear_radii,
@@ -18,8 +18,8 @@ from braidpy.horn_gear.layout import (
     slot_angles,
     slot_offsets,
 )
-from braidpy.horn_gear.loading import _fullest_loading
-from braidpy.horn_gear.multiband import (
+from braidpy.making.horn_gear.loading import _fullest_loading
+from braidpy.making.horn_gear.multiband import (
     MULTIBAND_10_15_10_LOADING,
     MULTIBAND_10_15_10_SLOTS,
     MULTIBAND_10_15_10_SPLIT,
@@ -29,8 +29,8 @@ from braidpy.horn_gear.multiband import (
     multiband_band,
     twin_plait,
 )
-from braidpy.horn_gear.simulation import simulate
-from braidpy.horn_gear.tracks import simulation_period, slot_cycles
+from braidpy.making.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.tracks import simulation_period, slot_cycles
 from braidpy.utils import PALETTE
 
 
@@ -275,8 +275,8 @@ def test_each_band_is_drawn_in_shades_of_one_color():
 
 
 def test_braid_studio_draws_the_bands_in_their_colors():
+    from braidpy.apps.web import build
     from braidpy.utils import bundle_colors
-    from braidpy.web import build
 
     made = build(
         {"source": "machine", "name": "twin_plait", "cycles": 1}, tighten=False
@@ -285,6 +285,6 @@ def test_braid_studio_draws_the_bands_in_their_colors():
 
 
 def test_an_ordinary_machine_leaves_its_colors_to_the_palette():
-    from braidpy.horn_gear.examples import flat_braid_9
+    from braidpy.making.horn_gear.examples import flat_braid_9
 
     assert flat_braid_9().carrier_colors() is None

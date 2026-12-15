@@ -17,7 +17,7 @@ braids, and comparing.
 
 A braid word, a kumihimo disk and a lace machine all make a braid by
 moving strands round a ring of places, two neighbours at a time. A
-{class}`~braidpy.ring_program.RingProgram` says so once, for all of them:
+{class}`~braidpy.making.ring_program.RingProgram` says so once, for all of them:
 
 - the places round the ring, and which strand starts where — a place may be
   empty;
@@ -44,7 +44,7 @@ A swap with an empty place crosses nothing, and its sign changes nothing.
 
 ```python
 from braidpy import Braid
-from braidpy.ring_program import from_braid
+from braidpy.making.ring_program import from_braid
 
 plait = Braid((1, -2) * 3, 3)
 program = from_braid(plait, n_places=6)  # three strands, three empty places
@@ -53,9 +53,9 @@ program.disk()  # the same, as a disk's moves
 ```
 
 A braid word becomes a ring program crossing by crossing
-({func}`~braidpy.ring_program.from_braid`), the crossings packed into rows
+({func}`~braidpy.making.ring_program.from_braid`), the crossings packed into rows
 where they commute. It is read back as a disk braid is
-({func}`~braidpy.take_off.disk_annular_word`): a swap is the lifted strand
+({func}`~braidpy.geometry.take_off.disk_annular_word`): a swap is the lifted strand
 moved over its neighbour, then the neighbour into the place it left.
 
 The ring has a seam, between its last place and its first. Strands carried
@@ -68,7 +68,7 @@ are for later.
 
 ## The Jacquard lace machine
 
-braidpy's lace machine ({func}`~braidpy.horn_gear.jacquard.jacquard_lace_ring`)
+braidpy's lace machine ({func}`~braidpy.making.horn_gear.jacquard.jacquard_lace_ring`)
 is a ring of 2-slot gears. A bobbin sits in a **notch**, cut where two
 neighbouring gears overlap, and a gear's half turn swaps the bobbins of its
 two notches: the notches are the ring's places, a half turn a swap.
@@ -180,11 +180,11 @@ the ring. A pass need not bring a strand home, only every threaded notch
 filled again, each perhaps by another strand: the card runs round and
 round. The same starts and seeded search are tried as for a word. Checked
 round the core, as the card's own program counts round
-({meth}`~braidpy.ring_program.RingProgram.ring_word`), a ring word comes
+({meth}`~braidpy.making.ring_program.RingProgram.ring_word`), a ring word comes
 back exactly, pass after pass.
 
 What a tube is made of is short: a tubular machine comes round long before
-its carriers are home. {func}`~braidpy.horn_gear.word.ring_unit` finds the
+its carriers are home. {func}`~braidpy.making.horn_gear.word.ring_unit` finds the
 fewest steps after which the carriers stand, step after step, where
 carriers stood, and reads them as a ring word round the core: 2 steps of
 the 16-carrier machine's 16, whose 16 crossings repeated 8 times make its
@@ -204,7 +204,7 @@ gears, its pass a step a line.
 
 ## Hexagonal braiding machines
 
-A **hexagonal machine** ({mod}`braidpy.horn_gear.hexagonal`) is a lace
+A **hexagonal machine** ({mod}`braidpy.making.horn_gear.hexagonal`) is a lace
 machine spread over a grid: horn gears of six slots on a hexagon of cells,
 each slot facing a neighbour, their circles cutting each other's as the lace
 machine's do, and a bobbin's place the **notch** two circles cut. A bobbin
@@ -213,7 +213,7 @@ a notch may not turn in one step. A programme drives the gears one by one, a
 line a step: each turns a slot anticlockwise (`+`), clockwise (`-`) or not
 (`.`). The bobbins move across the whole grid, not round a ring, so the
 braid they make is solid, braided through its thickness; its word is read as
-any machine's is ({func}`~braidpy.horn_gear.word.flat_word`), but seen from
+any machine's is ({func}`~braidpy.making.horn_gear.word.flat_word`), but seen from
 15° off the grid's rows (`VIEW_ANGLE`): along them, notches lie level, one
 behind the other, and two bobbins passing level would be read as crossing
 or not by a hair.
@@ -243,7 +243,7 @@ It comes in two kinds, as RWTH Aachen's Institut für Textiltechnik built it:
   a bobbin in any other notch of a rotor between neighbours goes round its
   own gear for ever.
 
-Both are a {class}`~braidpy.horn_gear.jacquard.ProgrammedMachine`, as the
+Both are a {class}`~braidpy.making.horn_gear.jacquard.ProgrammedMachine`, as the
 lace machine now is: a step is the gears and rotors turning, each a slot
 either way. `HexagonalMachine(radius, program, switches)` makes one, and
 `catalogs.machines.HEXAGONAL` lists the examples, seven gears each:
@@ -262,7 +262,7 @@ bobbins in its two notches across each other, a crossing, its sign the way
 the rotor turns. So a crossing `σᵢ^±1` is the gears of places `i` and
 `i + 1` turned until their bobbins face each other across the rotor between
 them, then that rotor turned; crossings of no place in common are made at
-once, as {func}`~braidpy.ring_program.from_braid` packs them. Any braid goes
+once, as {func}`~braidpy.making.ring_program.from_braid` packs them. Any braid goes
 on a grid with a gear a strand: the rectangular braids, two tracks of seven
 and of ten, on 19 and 37 gears, in 31 and 39 steps. Read back off the
 machine, the braid is the word's, its strands in another row
@@ -280,7 +280,7 @@ with `/` between.
 
 ## A kumihimo disk
 
-On a kumihimo disk (a mobidai, {mod}`braidpy.mobidai`) a move takes one
+On a kumihimo disk (a mobidai, {mod}`braidpy.making.mobidai`) a move takes one
 strand from a slot to another, the short way round, lifted over every
 strand it passes. Each crossing becomes three moves, the strands kept two
 slots apart — strand `k` from slot `2k + 3` — so every strand has an empty
@@ -329,7 +329,7 @@ moves.spec()  # the disk braid as Braid Studio makes it
 
 ## Ashley's stand
 
-On Ashley's stand ({mod}`braidpy.ashley_solid_sinnet`) the strands lie in
+On Ashley's stand ({mod}`braidpy.making.ashley_solid_sinnet`) the strands lie in
 spaces round the rim, and a move carries a strand from one space to another,
 over every strand it passes: not a swap of neighbours. From an odd space
 it goes to the right, from an even one to the left, unless the book says
@@ -529,5 +529,5 @@ makes it on your own lace machine
 ({meth}`~braidpy.making.lace.LaceCard.spec`) and to copy or download; and,
 when asked, a sinnet on Ashley's stand, searched for in the
 browser for a few seconds, a link that makes it — or the nearest, if no
-sinnet makes the braid ({func}`~braidpy.web.making.for_page`,
-{func}`~braidpy.web.making.sinnet_for_page`).
+sinnet makes the braid ({func}`~braidpy.apps.web.making.for_page`,
+{func}`~braidpy.apps.web.making.sinnet_for_page`).

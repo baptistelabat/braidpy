@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""web/carried.js against braidpy.carried, the reference.
+"""web/carried.js against braidpy.making.carried, the reference.
 
 - The same algorithm: given the same numbers from the maths library
   (``tests/js_maths.py``), both make the very same braid, bead for bead.
@@ -24,14 +24,14 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node
 
 CASES = Path(__file__).parent / "js" / "carried_cases.js"
 
-# Settlings a step, as braidpy.carried makes them; and steps of the plait
+# Settlings a step, as braidpy.making.carried makes them; and steps of the plait
 # for its first crossings to be taken off.
 SUBSTEPS = 60
 STEPS = 12
 
 
 def _job(steps, substeps):
-    from braidpy.carried import carriers_job
+    from braidpy.making.carried import carriers_job
 
     return carriers_job(CATALOG["flat_3"].make(), steps, substeps=substeps)
 
@@ -52,7 +52,8 @@ def _js(case, tmp_path, job):
 def test_the_page_makes_it_as_braidpy_does_bead_for_bead(tmp_path, monkeypatch):
     """A whole step of the flat plait: the same beads to the last digit,
     the same made, the same deepest press."""
-    from braidpy import carried, form, rope
+    from braidpy.geometry import form, rope
+    from braidpy.making import carried
 
     for module in (rope, form, carried):
         monkeypatch.setattr(module, "math", rounded_math())
@@ -72,8 +73,8 @@ def test_the_page_makes_the_plait_the_machine_lays(tmp_path):
     import numpy as np
     from test_carried import _crossings
 
-    from braidpy.carried import RADIUS
-    from braidpy.horn_gear import yarn_paths
+    from braidpy.making.carried import RADIUS
+    from braidpy.making.horn_gear import yarn_paths
 
     job = _job(STEPS, SUBSTEPS)
     js = _js("plain", tmp_path, job)
@@ -153,9 +154,9 @@ def test_carriers_far_apart_make_their_machines_braid(tmp_path, name):
     press on each other, the yarns pass through none, and the whole yarns,
     from where they were gathered, read from two directions, make the
     machine's own braid."""
-    from braidpy.carried import carriers_job
-    from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.word import flat_word
+    from braidpy.making.carried import carriers_job
+    from braidpy.making.horn_gear.simulation import state_period
+    from braidpy.making.horn_gear.word import flat_word
 
     machine = CATALOG[name].make()
     steps = state_period(machine)
@@ -177,9 +178,9 @@ def test_a_hexagonal_machines_carriers_make_their_braid(tmp_path):
     import numpy as np
 
     from braidpy import Braid
-    from braidpy.carried import carriers_job
+    from braidpy.apps.web._settings import Carried
     from braidpy.catalogs.machines import HEXAGONAL
-    from braidpy.web._settings import Carried
+    from braidpy.making.carried import carriers_job
 
     machine = HEXAGONAL["hex_lace_7"].make().machine()
     job = carriers_job(machine, Carried.most_steps)

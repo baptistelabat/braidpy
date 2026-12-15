@@ -8,11 +8,12 @@ braidpy.catalogs.mobidai
 
 Kumihimo braids transcribed from *Bracelets Kumihimo, technique des bracelets
 japonais* by Agnès Delage-Calvet, braids shared by Richard Buenger in the
-Kumihimo group on Facebook, and the disk patterns of mojikou.sakura.ne.jp,
+Kumihimo Braiders International group on Facebook, and the disk patterns of
+mojikou.sakura.ne.jp,
 read from ``data/kumihimo_disk_patterns.csv`` (:func:`mojikou`) (each entry
 says which).
 
-Each entry carries everything a :class:`~braidpy.mobidai.Mobidai` needs: how
+Each entry carries everything a :class:`~braidpy.making.mobidai.Mobidai` needs: how
 many slots the disk has, which colour starts in which slot, the moves of one
 cycle, and how far the disk is turned before the cycle repeats.  Call
 :meth:`CatalogedMobidai.to_config` to run one.  :data:`CATALOG` lists
@@ -64,16 +65,16 @@ class CatalogedMobidai:
         return len(self.initial_slots)
 
     def to_config(self, **overrides):
-        """A :class:`~braidpy.mobidai.MobidaiConfig` for this braid.
+        """A :class:`~braidpy.making.mobidai.MobidaiConfig` for this braid.
 
         Args:
             **overrides: Passed to the config, to vary a braid without
                 editing the catalogue.
 
         Returns:
-            MobidaiConfig: Ready to hand to :class:`~braidpy.mobidai.Mobidai`.
+            MobidaiConfig: Ready to hand to :class:`~braidpy.making.mobidai.Mobidai`.
         """
-        from braidpy.mobidai import MobidaiConfig, Move, Strand
+        from braidpy.making.mobidai import MobidaiConfig, Move, Strand
 
         settings = {
             "n_slots": self.n_slots,
@@ -164,9 +165,9 @@ SIXTEEN_STRANDS = CatalogedMobidai(
     moves=((1, 15), (17, 31), (29, 11), (13, 27), (25, 7), (9, 23), (21, 3), (5, 19)),
 )
 
-# Shared by Richard Buenger in the Kumihimo group on Facebook, as Braid
-# Studio links: the slots, moves and colours he set up there.
-BUENGER = "Richard Buenger, Kumihimo group (Facebook)"
+# Shared by Richard Buenger in the Kumihimo Braiders International group on
+# Facebook, as Braid Studio links: the slots, moves and colours he set up there.
+BUENGER = "Richard Buenger, Kumihimo Braiders International (Facebook)"
 
 EDO_YATSU = CatalogedMobidai(
     name="edo yatsu",

@@ -115,7 +115,7 @@ function download(name, href) {
 }
 
 // A design saved by braid3d or braid3dmin, whatever the source shown: read by
-// braidpy (braidpy.web.from_b3d) as your own disk braid, the form filled
+// braidpy (braidpy.apps.web.from_b3d) as your own disk braid, the form filled
 // with it and made.  The file is no part of a link.
 $("import-b3d").addEventListener("click", () => $("import-b3d-file").click());
 $("import-b3d-file").addEventListener("change", async (event) => {

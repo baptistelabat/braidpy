@@ -14,12 +14,10 @@ import numpy as np
 import pytest
 
 from braidpy import Braid
-from braidpy.kumihimo import Kumihimo
-from braidpy.mobidai import Mobidai, MobidaiConfig, Move, Strand
-from braidpy.parametric_braid import ParametricBraid
-from braidpy.parametric_strand import parametric_strands
-from braidpy.symmetric_braid import braid_word
-from braidpy.take_off import (
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
+from braidpy.geometry.symmetric_braid import braid_word
+from braidpy.geometry.take_off import (
     SAFE_STEP,
     StrandTrajectories,
     YarnPaths,
@@ -36,6 +34,8 @@ from braidpy.take_off import (
     tighten_yarns,
     visualize_yarns,
 )
+from braidpy.making.kumihimo import Kumihimo
+from braidpy.making.mobidai import Mobidai, MobidaiConfig, Move, Strand
 
 
 class _Curve:
@@ -430,7 +430,7 @@ def test_slot_offset_turns_the_numbering():
 
 
 def test_crossings_are_read_off_the_moves():
-    from braidpy.take_off import disk_crossings
+    from braidpy.geometry.take_off import disk_crossings
 
     # a moves from 1 to 5 over b and c; the disk turns, leaving a at 6, b at
     # 3 and c at 5; then c moves on to 7, over a.
@@ -457,7 +457,7 @@ def test_the_ring_keeps_the_mobidai_word(positions, moves):
     different strands are made side by side on the ring, and two of them in
     one row may be read in either order.
     """
-    from braidpy.take_off import disk_crossings, ring_trajectories
+    from braidpy.geometry.take_off import disk_crossings, ring_trajectories
 
     moves = [(a, b, 0) for a, b in moves]
     mobidai = Mobidai(_mobidai_config(moves, positions, n_slots=24))
@@ -472,7 +472,11 @@ def test_the_ring_keeps_the_mobidai_word(positions, moves):
 
 
 def test_crossings_are_timed_and_made_in_rows():
-    from braidpy.take_off import crossing_rows, disk_crossing_steps, disk_crossings
+    from braidpy.geometry.take_off import (
+        crossing_rows,
+        disk_crossing_steps,
+        disk_crossings,
+    )
 
     start = {"a": 1, "b": 2, "c": 4}
     steps = [{"a": 4}, {"a": 1, "b": 1, "c": 1}, {"c": 2}]
@@ -491,7 +495,7 @@ def test_crossings_are_timed_and_made_in_rows():
 
 
 def test_strands_sliding_together_cross_nobody():
-    from braidpy.take_off import disk_crossing_steps
+    from braidpy.geometry.take_off import disk_crossing_steps
 
     # b and c slide on a slot together; a moving alone crosses who it passes.
     _, crossings, _ = disk_crossing_steps(
@@ -507,7 +511,7 @@ def test_strands_sliding_together_cross_nobody():
 
 
 def test_the_annular_word_of_a_disk():
-    from braidpy.take_off import disk_annular_word
+    from braidpy.geometry.take_off import disk_annular_word
 
     # Clockwise over b then c: the mover is first of each pair, and inside.
     assert disk_annular_word({"a": 1, "b": 2, "c": 4}, [{"a": 4}], 8) == (
@@ -533,7 +537,7 @@ def test_the_annular_word_of_a_disk():
 
 
 def test_ring_refuses_crossings_of_strangers():
-    from braidpy.take_off import ring_trajectories
+    from braidpy.geometry.take_off import ring_trajectories
 
     with pytest.raises(ValueError, match="not neighbours"):
         ring_trajectories(["a", "b", "c", "d"], [("a", "c")])
@@ -541,7 +545,7 @@ def test_ring_refuses_crossings_of_strangers():
 
 def test_kongo_comes_out_round():
     from braidpy.catalogs.mobidai import KONGO_8
-    from braidpy.take_off import mobidai_braid
+    from braidpy.geometry.take_off import mobidai_braid
 
     d = 0.12
     braid = mobidai_braid(KONGO_8.to_config(), d, n_cycles=4, iterations=150)
@@ -557,7 +561,7 @@ def test_kongo_comes_out_round():
 
 
 def test_kumihimo_braid():
-    from braidpy.take_off import kumihimo_braid
+    from braidpy.geometry.take_off import kumihimo_braid
 
     braid = kumihimo_braid("SR" * 4, 0.12, n_strands=8, iterations=60)
     assert len(braid.points) == 8
@@ -579,7 +583,7 @@ def test_the_tension_step_solves_its_tridiagonal_system(n, hold_top, h):
     itself would solve it, every yarn at once."""
     import numpy as np
 
-    from braidpy.take_off import _tension_solver
+    from braidpy.geometry.take_off import _tension_solver
 
     # L: each inner sample pulled towards its two neighbours, (-1, 2, -1);
     # the last sample, and the first if held, fixed (a row of zeros); the
@@ -604,7 +608,7 @@ def test_yarns_passing_nearly_the_same_point_are_lifted_to_fit():
     it a sample later: the take-off only lifted yarns passing the very same
     point, and drawing in had to blow the braid up a hundredfold to part
     them.  Now the take-off lifts them till they fit undrawn."""
-    from braidpy.take_off.contact import jammed_contraction, least_take_off
+    from braidpy.geometry.take_off.contact import jammed_contraction, least_take_off
 
     times = np.arange(4.0)
     near = 0.01
@@ -625,7 +629,7 @@ def test_tightening_draws_no_yarn_into_a_kink():
     diameter, or past its length as laid: a yarn pushed one way above a level
     and the other below would otherwise kink there, till it jumped across
     another yarn between two samples, unseen."""
-    from braidpy.take_off import LONGEST_STEP
+    from braidpy.geometry.take_off import LONGEST_STEP
 
     d = 0.15
     traj = kumihimo_trajectories("SR" * 6, n_strands=8)

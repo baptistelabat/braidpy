@@ -8,10 +8,10 @@ import math
 import pytest
 
 from braidpy import Braid
-from braidpy.parametric_braid import (
+from braidpy.geometry.parametric_braid import (
     ParametricBraid,
 )
-from braidpy.parametric_strand import ParametricStrand, parametric_strands
+from braidpy.geometry.parametric_strand import ParametricStrand, parametric_strands
 
 
 def test_conversion():
@@ -80,8 +80,8 @@ def test_closest_approach_finds_the_tightest_spot():
     """
     import math
 
-    from braidpy.parametric_braid import closest_approach
-    from braidpy.tubes import lay_radius, rope_helices
+    from braidpy.geometry.parametric_braid import closest_approach
+    from braidpy.geometry.tubes import lay_radius, rope_helices
 
     diameter, lay = 0.4, 2.4
     touching = rope_helices(3, diameter=diameter, length=lay, turns=1.0)
@@ -105,9 +105,9 @@ def test_a_braid_can_be_drawn_as_yarn_rather_than_as_lines():
     A line drawing shows where the centres go and leaves whether the yarn
     touches or overlaps to be believed; this shows it.
     """
-    from braidpy.parametric_braid import ParametricBraid
-    from braidpy.parametric_strand import ParametricStrand
-    from braidpy.tubes import lay_radius, minimum_lay, rope_helices
+    from braidpy.geometry.parametric_braid import ParametricBraid
+    from braidpy.geometry.parametric_strand import ParametricStrand
+    from braidpy.geometry.tubes import lay_radius, minimum_lay, rope_helices
 
     diameter = 0.4
     lay = minimum_lay(3, diameter) * 2
@@ -141,7 +141,7 @@ def test_a_tube_is_everywhere_its_own_radius_from_the_centerline():
     """Which is what makes the picture a measurement rather than a suggestion."""
     import numpy as np
 
-    from braidpy.parametric_strand import tube_mesh
+    from braidpy.geometry.parametric_strand import tube_mesh
 
     radius = 0.2
     points = [(math.cos(t / 30), math.sin(t / 30), t / 40) for t in range(120)]
@@ -167,7 +167,7 @@ def test_the_two_renderings_are_of_the_same_tube():
     """
     import numpy as np
 
-    from braidpy.parametric_strand import tube_faces, tube_mesh, tube_rings
+    from braidpy.geometry.parametric_strand import tube_faces, tube_mesh, tube_rings
 
     points = [(math.cos(t / 30), math.sin(t / 30), t / 40) for t in range(60)]
     radius, n_around = 0.2, 12
@@ -194,7 +194,7 @@ def test_the_carried_frame_stays_square_to_itself():
     """Two vectors square to the curve and to each other, all the way along."""
     import numpy as np
 
-    from braidpy.parametric_strand import transported_frame
+    from braidpy.geometry.parametric_strand import transported_frame
 
     points = [(math.cos(t / 20), math.sin(t / 20) ** 3, t / 30) for t in range(80)]
     center, normal, binormal = transported_frame(points)
@@ -213,7 +213,7 @@ def test_a_tube_does_not_crease_where_the_strand_straightens():
     """
     import numpy as np
 
-    from braidpy.parametric_strand import tube_mesh
+    from braidpy.geometry.parametric_strand import tube_mesh
 
     # An S-bend: curvature passes through zero in the middle.
     points = [(t / 50, math.sin(t / 25) ** 3, 0.0) for t in range(-80, 81)]

@@ -7,11 +7,11 @@ them: on the machine to load, and in the view of it turning."""
 
 import numpy as np
 
-from braidpy import web
+from braidpy.apps import web
+from braidpy.apps.web.machines import machine_geometry
 from braidpy.catalogs.machines import CATALOG
-from braidpy.horn_gear.layout import compute_layout
-from braidpy.horn_gear.visualization import track_curves
-from braidpy.web.machines import machine_geometry
+from braidpy.making.horn_gear.layout import compute_layout
+from braidpy.making.horn_gear.visualization import track_curves
 
 
 def test_a_tubular_braid_has_a_track_each_way_round_and_a_plait_one():
@@ -75,9 +75,9 @@ def test_tracks_count_a_path_once_with_its_carriers_phases():
     figure of eight, twelve for the three-band machine.  Grouping the
     carriers by the points they pass gives one and three, and says where
     along it each carrier is."""
-    from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4
-    from braidpy.horn_gear.multiband import multiband_10_15_10
-    from braidpy.horn_gear.tracks import slot_cycles, tracks
+    from braidpy.making.horn_gear.examples import flat_braid_3, flat_braid_4
+    from braidpy.making.horn_gear.multiband import multiband_10_15_10
+    from braidpy.making.horn_gear.tracks import slot_cycles, tracks
 
     plait = flat_braid_3()
     assert len(slot_cycles(plait)) == 3
@@ -97,10 +97,14 @@ def test_a_flat_machine_s_track_is_its_braid_s():
     evenly spaced round one track make a braid of one uniform track, and
     unevenly spaced ones a braid that is not uniform."""
     from braidpy.braid import Braid
-    from braidpy.horn_gear.examples import flat_braid_3, flat_braid_4, flat_braid_9
-    from braidpy.horn_gear.simulation import state_period
-    from braidpy.horn_gear.tracks import tracks
-    from braidpy.horn_gear.word import flat_word
+    from braidpy.making.horn_gear.examples import (
+        flat_braid_3,
+        flat_braid_4,
+        flat_braid_9,
+    )
+    from braidpy.making.horn_gear.simulation import state_period
+    from braidpy.making.horn_gear.tracks import tracks
+    from braidpy.making.horn_gear.word import flat_word
     from braidpy.one_track import uniform_root
 
     for make in (flat_braid_3, flat_braid_4, flat_braid_9):
@@ -115,8 +119,8 @@ def test_a_flat_machine_s_track_is_its_braid_s():
 def test_slot_cycles_answer_to_their_old_names_warning():
     import pytest
 
-    from braidpy import horn_gear
-    from braidpy.horn_gear import tracks
+    from braidpy.making import horn_gear
+    from braidpy.making.horn_gear import tracks
 
     for module, old, new in (
         (tracks, "compute_tracks", "slot_cycles"),

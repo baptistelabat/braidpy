@@ -1,7 +1,7 @@
 # Settling a braid by physics
 
 Braid Studio can tighten a braid two ways. **Sideways** (`web/tighten.js`,
-the JavaScript twin of `braidpy.take_off.tighten_yarns`) moves each sample of
+the JavaScript twin of `braidpy.geometry.take_off.tighten_yarns`) moves each sample of
 each yarn sideways only, so every sample keeps the height it was laid at: the
 braid keeps the pitch it was laid with, and a braid laid loose stays loose —
 and round, whatever its pattern. A real braid is not made so. Each new crossing
@@ -111,8 +111,8 @@ apart could part the wrong way.
 - **The same rope, free to turn**: it untwists, as a frictionless rope must.
 - **A plait, free to turn**: it stays the same plait — the braid word read
   back off the settled yarns is the one laid — and barely turns. braidpy lays
-  the plait (`braidpy.parametric_strand.strand_paths`) and reads the word
-  back (`braidpy.symmetric_braid.braid_word`).
+  the plait (`braidpy.geometry.parametric_strand.strand_paths`) and reads the word
+  back (`braidpy.geometry.symmetric_braid.braid_word`).
 - **A sinnet beaten up, and one made crossing by crossing**: no yarn has
   passed through another. That is checked on the braid's closure, each
   yarn's top end joined round the outside to the bottom end beside it: the
@@ -126,7 +126,7 @@ The tests run the physics in Node and check its results with braidpy. ABOK
 #3044 over 4 cycles beats up from 55 to 11 diameters long in about 5 s in
 Node; a browser takes about the same.
 
-**In Python.** `braidpy.rope` and `braidpy.form` are `rope.js` and
+**In Python.** `braidpy.geometry.rope` and `braidpy.geometry.form` are `rope.js` and
 `form.js` in Python, step for step, to read and to check them by; pure
 Python, they are tens of times slower. Given the same numbers from the
 maths library — cos and sin rounded to single precision on both sides, and
@@ -220,7 +220,7 @@ Lengths in yarn diameters, times in Node. Seen from above, the yarns of
 the axis on average; the order beads are moved in changes a braid's length
 by a few per cent. It is faster for the reasons above.
 
-**In Python.** `braidpy.marudai` is the same algorithm in Python, step
+**In Python.** `braidpy.making.marudai` is the same algorithm in Python, step
 for step, to read and to check it by; it is pure Python and tens of times
 slower. Given the same numbers from the maths library — cos, sin, atan2 and
 asin rounded to single precision on both sides, and JavaScript's
@@ -338,7 +338,7 @@ in two halves, so it goes round the side braidpy's goes.
 ## Made by its carriers
 
 Made crossing by crossing, the braid is still made from the braid braidpy
-laid. {mod}`braidpy.carried` lays nothing: a machine's carriers, a horn gear
+laid. {mod}`braidpy.making.carried` lays nothing: a machine's carriers, a horn gear
 machine's or a hexagonal one's, go round their tracks, at the machine's real size, and each pulls its yarn, at
 a steady tension, up through a forming ring into the braid, which is taken
 off above at a steady rate. The yarns near the ring are beads, settled with

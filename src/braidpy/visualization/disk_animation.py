@@ -11,9 +11,9 @@ A braiding disk, animated as the braider sees it: from above.
 Each strand runs from its slot on the rim in to the middle, where the braid
 goes down through the hole — so it is drawn as a radial line from the centre
 to its carrier.  The carriers move continuously, step by step, along the
-paths :func:`~braidpy.take_off.disk_trajectories` gives them, so this is the
+paths :func:`~braidpy.geometry.take_off.disk_trajectories` gives them, so this is the
 same motion the braid is laid from, and what is seen here is what
-:func:`~braidpy.take_off.lay_yarns` builds on.
+:func:`~braidpy.geometry.take_off.lay_yarns` builds on.
 
 A strand lifted over the others passes *inside* the rim — over, seen from
 above — and is drawn on top of them while it does, so the picture says which
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 else:
     go = lazy_module("plotly.graph_objects")
 
-from braidpy.take_off import (
+from braidpy.geometry.take_off import (
     StrandTrajectories,
     crossing_rows,
     disk_crossing_steps,
@@ -84,7 +84,7 @@ class BraidGrowth:
     """The braid a disk is making, as it grows below it — for a side view.
 
     The braid is laid once, from its crossings round a ring and tightened
-    (see :func:`~braidpy.take_off.disk_braid`), and shown as the disk is
+    (see :func:`~braidpy.geometry.take_off.disk_braid`), and shown as the disk is
     worked: each crossing reaches the fell, just under the disk, as the
     strand making it passes the one it crosses on the disk, the older rows
     carried down by the take-off.  Rows are made in the order their
@@ -278,7 +278,7 @@ def animate_disk(
 
     Args:
         trajectories: Where the strands go — from
-            :func:`~braidpy.take_off.disk_trajectories` or a reader built on
+            :func:`~braidpy.geometry.take_off.disk_trajectories` or a reader built on
             it.  One unit of time is one step.
         step_labels: What each step is, shown on the slider as it is made.
         title: Figure title.
@@ -537,7 +537,7 @@ def kumihimo_step_labels(kumihimo, n_strands: Optional[int] = None) -> list[str]
     """What each disk step of a kumihimo sequence is, for the slider.
 
     A swap takes three steps on the disk (see
-    :func:`~braidpy.take_off.kumihimo_steps`); a rotation one.
+    :func:`~braidpy.geometry.take_off.kumihimo_steps`); a rotation one.
     """
     pattern = isinstance(kumihimo, str)
     moves = kumihimo if pattern else list(kumihimo.history)
@@ -566,7 +566,7 @@ def animate_kumihimo(
     """Animate a kumihimo sequence on its disk, seen from above.
 
     Args:
-        kumihimo: A :class:`~braidpy.kumihimo.Kumihimo`, or a pattern of ``S``
+        kumihimo: A :class:`~braidpy.making.kumihimo.Kumihimo`, or a pattern of ``S``
             and ``R`` for ``n_strands`` strands.
         n_strands: Strands, when given a pattern.
         output_html: If given, write the animation to this HTML file.
@@ -618,10 +618,10 @@ def animate_mobidai(
     """Animate a mobidai's cycles on its disk, seen from above.
 
     Args:
-        mobidai: A :class:`~braidpy.mobidai.Mobidai` or its configuration.
+        mobidai: A :class:`~braidpy.making.mobidai.Mobidai` or its configuration.
         n_cycles: Cycles to animate.
         drift: Slots each cycle's moves are shifted from the one before; read
-            off the cycle if None — see :func:`~braidpy.take_off.mobidai_steps`.
+            off the cycle if None — see :func:`~braidpy.geometry.take_off.mobidai_steps`.
         output_html: If given, write the animation to this HTML file.
         title: Figure title.
         samples_per_step: Frames per move.
@@ -685,11 +685,11 @@ def animate_sinnet(
 
     Every strand is followed from space to space, lifted over the strands
     it passes, and the strands of a space slide together to make room —
-    see :func:`~braidpy.ashley_solid_sinnet.sinnet_disk`.  Spaces are
+    see :func:`~braidpy.making.ashley_solid_sinnet.sinnet_disk`.  Spaces are
     numbered as the book draws them: anticlockwise from the left.
 
     Args:
-        sinnet: An :class:`~braidpy.ashley_solid_sinnet.AshleySolidSinnet`.
+        sinnet: An :class:`~braidpy.making.ashley_solid_sinnet.AshleySolidSinnet`.
         n_cycles: Times its moves are made.
         output_html: If given, write the animation to this HTML file.
         title: Figure title; says how many strands and spaces if None.
@@ -702,7 +702,7 @@ def animate_sinnet(
     Returns:
         The figure.
     """
-    from braidpy.ashley_solid_sinnet import sinnet_disk, strand_colors
+    from braidpy.making.ashley_solid_sinnet import sinnet_disk, strand_colors
 
     disk = sinnet_disk(sinnet, n_cycles)
     trajectories = disk_trajectories(

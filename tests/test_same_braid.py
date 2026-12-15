@@ -79,7 +79,7 @@ def test_alike_is_the_fingerprints_and_proven_the_proof():
     """Alike, as the ways of making a braid check theirs, is fast; proven
     is the conjugacy search; the old names say the same."""
     from braidpy.braid_pattern import alike
-    from braidpy.ring_program import same_braid as old
+    from braidpy.making.ring_program import same_braid as old
 
     a, b = Braid((1, 2), 3), Braid((2, 1), 3)
     assert alike(a, b) and a.pattern().alike(b.pattern())

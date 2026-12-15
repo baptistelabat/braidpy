@@ -7,7 +7,7 @@
 import pytest
 from web_checks import check
 
-from braidpy.web import build, parse_word
+from braidpy.apps.web import build, parse_word
 
 
 def test_a_word():
@@ -37,14 +37,14 @@ def test_what_cannot_be_made_is_explained(spec, message):
     "word, n_strands",
     [("1", 2), ("1 2 3", 4), ("1 -2", 3), ("7 6 5 4 4 3 2 1 7 6 5 4 3 2 1", 8)],
 )
-def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
-    """Settled by physics, a word is laid round a ring as a disk braid is,
-    every crossing kept as two neighbours swapping places — none rolled
-    into a turn of the bobbins, which on a disk crosses nothing: read back
-    round the ring, it is the word, its twist and all."""
+def test_a_flat_word_round_a_ring_reads_back_as_it(word, n_strands):
+    """Laid round a ring as a disk braid is, as a ring word's braid is, a
+    flat word keeps every crossing as two neighbours swapping places — none
+    rolled into a turn of the bobbins, which on a disk crosses nothing:
+    read back round the ring, it is the word, its twist and all."""
     from braidpy.annulus_braid import solid_word
-    from braidpy.take_off import disk_annular_word
-    from braidpy.web.words import _ring_program, _ring_steps
+    from braidpy.apps.web.words import _ring_program, _ring_steps
+    from braidpy.geometry.take_off import disk_annular_word
 
     flat = parse_word(word) * 3
     program = _ring_program(flat, n_strands, False)
@@ -52,30 +52,39 @@ def test_a_word_to_settle_by_physics_is_laid_round_a_ring(word, n_strands):
     annular, n = disk_annular_word(start, steps, program["n_slots"], clockwise=True)
     assert list(solid_word(annular, n)) == flat
 
-    spec = {"source": "word", "word": word, "n_strands": n_strands, "repeat": 3}
-    laid = build({**spec, "settle": "physics"}, tighten=False)
-    row = build(spec, tighten=False)
-    assert laid["timeline"]["kind"] == "disk"
-    assert row["timeline"]["kind"] == "line"
-    # The same braid, made the same way on a marudai.
-    assert laid["info"]["word"] == row["info"]["word"]
-    assert [s["name"] for s in laid["strands"]] == [s["name"] for s in row["strands"]]
-    assert laid["disk"] == row["disk"]
+
+# Every way the page settles a braid: none changes how a word is laid.
+SETTLES = ["", "marudai", "sideways", "endless", "physics", "crossing"]
 
 
-def test_a_word_to_settle_by_physics_may_be_laid_in_a_line():
-    """Asked to lie in a line, as from a flat machine, a word to settle by
-    physics is laid as in a row: the same braid, and the same moves on a
-    marudai."""
-    spec = {"source": "word", "word": "1 -2 3", "n_strands": 4, "repeat": 3}
-    line = build({**spec, "settle": "physics", "laid": "line"}, tighten=False)
-    row = build(spec, tighten=False)
-    assert line["timeline"]["kind"] == "line"
-    assert line["info"]["word"] == row["info"]["word"]
-    assert line["strands"] == row["strands"]
-    assert line["disk"] == row["disk"]
-    with pytest.raises(ValueError, match="ring or in a line"):
-        build({**spec, "settle": "physics", "laid": "spiral"})
+def test_a_braid_word_is_laid_in_a_line_however_it_is_settled():
+    """A braid word, in a row or in band letters, is laid in a line, as from
+    a flat machine, whatever settles it: the same braid each time."""
+    for spec in (
+        {"source": "word", "word": "1 -2 3", "n_strands": 4, "repeat": 3},
+        {"source": "word", "layout": "band", "word": "3:1 1:2", "repeat": 2},
+    ):
+        made = [build({**spec, "settle": settle}, tighten=False) for settle in SETTLES]
+        assert {result["timeline"]["kind"] for result in made} == {"line"}
+        assert all(result["strands"] == made[0]["strands"] for result in made)
+
+
+def test_a_ring_word_is_laid_round_a_ring_however_it_is_settled():
+    """A ring word is laid round a ring, as from a disk, whatever settles
+    it, as the braid it makes, the turns' twist kept: the same braid each
+    time, and the same moves on a disk."""
+    for word in ("4", "1 -2 3"):
+        spec = {
+            "source": "word",
+            "layout": "ring",
+            "word": word,
+            "n_strands": 3,
+            "repeat": 3,
+        }
+        made = [build({**spec, "settle": settle}, tighten=False) for settle in SETTLES]
+        assert {result["timeline"]["kind"] for result in made} == {"disk"}
+        assert all(result["strands"] == made[0]["strands"] for result in made)
+        assert all(result["disk"] == made[0]["disk"] for result in made)
 
 
 def test_a_word_comes_with_its_moves_on_a_ring():
@@ -209,7 +218,7 @@ def test_a_braid_says_which_of_periodic_reducible_or_pseudo_anosov_it_is(
 def test_a_kind_too_long_to_tell_is_left_unsaid(monkeypatch):
     """Told of braids of few strands and crossings, the super summit set
     looked through so far only: past that, the card says it cannot tell."""
-    from braidpy.web import _info
+    from braidpy.apps.web import _info
 
     assert _info._braid_info(parse_word("1 2 -3"), 4)["nielsen_thurston"] == (
         "pseudo-Anosov"
@@ -231,7 +240,95 @@ def test_a_long_word_is_cut_short_in_the_title():
 def test_the_card_says_a_braid_splits_and_into_which_strands():
     """σ₁σ₃ is two braids side by side: the card says so, by strand, from 1;
     a braid of one piece says nothing."""
-    from braidpy.web import _info
+    from braidpy.apps.web import _info
 
     assert _info._braid_info(parse_word("1 3"), 4)["split"] == [[1, 2], [3, 4]]
     assert "split" not in _info._braid_info(parse_word("1 2 3"), 4)
+
+
+def _braid_of(spec):
+    from braidpy.braid import Braid
+
+    return Braid(parse_word(spec["word"]) * spec["repeat"], spec["n_strands"])
+
+
+@pytest.mark.parametrize("how", ["handles", "normal", "unit"])
+def test_a_braid_word_rewritten_so_is_the_same_braid(how):
+    """Without its handles, in its normal form, or cut to its repeating unit,
+    a braid word is the same braid; the rest of its description is kept."""
+    from braidpy.apps.web import rewritten
+
+    spec = {
+        "source": "word",
+        "word": "1 2 -2 1 -1 3 1 2 -2 1 -1 3",
+        "n_strands": 4,
+        "repeat": 2,
+        "settle": "physics",
+    }
+    new = rewritten(spec, how)
+    assert _braid_of(new) == _braid_of(spec)
+    assert new["settle"] == "physics"
+
+
+def test_a_braid_word_mirrored_flipped_or_turned_around():
+    """Mirrored, a word is read backwards, each crossing the other way;
+    flipped, its strands are taken right to left, each crossing turning the
+    other way too; turned around, half a turn about its length, its strands
+    taken right to left, each crossing the same way, the same braid once
+    closed.  Any of them twice is the word again."""
+    from braidpy.apps.web import rewritten
+    from braidpy.braid import Braid
+    from braidpy.conjugacy import are_conjugate
+
+    spec = {"source": "word", "word": "1 2 -3", "n_strands": 4, "repeat": 3}
+    assert rewritten(spec, "mirror")["word"] == "3 -2 -1"
+    assert rewritten(spec, "flip")["word"] == "-3 -2 1"
+    turned = rewritten(spec, "turn")
+    assert turned["word"] == "3 2 -1"
+    assert are_conjugate(Braid([3, 2, -1], 4), Braid([1, 2, -3], 4))
+    for how in ("mirror", "flip", "turn"):
+        assert rewritten(rewritten(spec, how), how)["word"] == spec["word"]
+
+
+def test_a_braid_word_repeated_until_pure_or_cut_to_its_unit():
+    """Repeated until pure, the plait's word is written out three times,
+    made as often as before; cut to its unit, a word written twice is made
+    twice as often."""
+    from braidpy.apps.web import rewritten
+
+    plait = {"source": "word", "word": "1 -2", "n_strands": 3, "repeat": 6}
+    assert rewritten(plait, "pure") == {**plait, "word": "1 -2 1 -2 1 -2"}
+    twice = {**plait, "word": "1 -2 1 -2", "repeat": 2}
+    assert rewritten(twice, "unit") == {**twice, "word": "1 -2", "repeat": 4}
+
+
+def test_a_braid_word_s_unit_is_found_in_its_normal_form():
+    """The plait made three times, written in its normal form, hides its
+    unit from the word; the braid's root finds it, three times over."""
+    from braidpy.apps.web import rewritten
+    from braidpy.braid import Braid
+
+    spec = {"source": "word", "word": "1 -2 1 -2 1 -2", "n_strands": 3, "repeat": 2}
+    normal = rewritten(spec, "normal")
+    assert len(normal["word"].split()) > 6
+    unit = rewritten(normal, "unit")
+    assert unit["repeat"] == 6
+    root = Braid([int(g) for g in unit["word"].split()], 3)
+    assert root**3 == Braid([1, -2] * 3, 3)
+
+
+@pytest.mark.parametrize(
+    "spec, how, message",
+    [
+        ({"word": "1 -1", "n_strands": 2, "repeat": 1}, "handles", "trivial braid"),
+        ({"word": "1 2", "n_strands": 3, "layout": "ring"}, "mirror", "in a row"),
+        ({"word": "1 1 1 1", "n_strands": 2, "repeat": 20}, "unit", "over 50"),
+        ({"word": "1 1", "n_strands": 2}, "pure", "pure already"),
+        ({"word": "1", "n_strands": 2}, "spin", "rewritten one of"),
+    ],
+)
+def test_a_braid_word_that_cannot_be_rewritten_says_so(spec, how, message):
+    from braidpy.apps.web import rewritten
+
+    with pytest.raises(ValueError, match=message):
+        rewritten({"source": "word", **spec}, how)

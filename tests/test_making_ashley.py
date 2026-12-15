@@ -58,7 +58,7 @@ def test_the_search_stops_at_its_time_limit():
 
 
 def test_braid_studio_makes_the_sinnet_found():
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     square = Braid((-1, -2, -2, 3, 2, 2) * 4, 4)
     sinnet = ashley_sinnet(square).sinnet
@@ -500,9 +500,9 @@ def test_moves_whose_lines_do_not_cross_can_be_made_either_way_round(name):
     """Two moves made one after the other, swapped: the same braid exactly
     when their lines in Ashley's diagram do not cross, another when they
     do.  A group of parallel lines is so moves made in any order."""
-    from braidpy.ashley_solid_sinnet import AshleySolidSinnet
     from braidpy.catalogs import solid_sinnets as books
     from braidpy.making.ashley import _cross
+    from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
     sinnet = getattr(books, name)
     moves = list(sinnet.moves)

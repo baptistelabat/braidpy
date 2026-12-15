@@ -138,9 +138,15 @@ form {
   display: none;
 }
 
-.field > span {
+.field > span,
+.diagram-title {
   font-weight: 600;
   font-size: 13px;
+}
+
+.diagram-title {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .field small {
@@ -253,7 +259,18 @@ button:focus-visible {
   background: var(--field);
 }
 
-.editor.gears .chips button[aria-pressed="true"] {
+/* The symmetries kept, drawn over a shape: mirrors' axes, turns' arcs. */
+.shape-symmetry-marks {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.shape-symmetry-marks path,
+.shape-symmetry-marks line {
+  fill: none;
+}
+
+.editor .chips button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -281,7 +298,8 @@ button:focus-visible {
   margin-left: 4px;
 }
 
-.examples.handle[hidden] {
+.examples.handle[hidden],
+.word-rewrites[hidden] {
   display: none;
 }
 
@@ -349,6 +367,22 @@ button:disabled {
 
 .actions-row #build {
   flex: 1;
+}
+
+/* How many times the braid is made, by the button: "Braid 6 times". */
+.actions-row .times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.actions-row .times[hidden] {
+  display: none;
+}
+
+.actions-row .times input {
+  width: 4.5em;
 }
 
 #build {
@@ -760,6 +794,16 @@ footer {
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+/* A word that cannot be read is not drawn. */
+.diagram canvas[hidden] {
+  display: none;
+}
+
+/* Each cell of the grid under the strands can be clicked. */
+.diagram canvas {
+  cursor: pointer;
 }
 
 .diagram small {

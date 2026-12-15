@@ -4,7 +4,55 @@ What changed in each release of braidpy.
 
 ## Unreleased
 
-A release of wider braids and new machines. Hexagonal braiding machines
+### New
+
+- Braid Studio's **Braid** button says how many times the braid is made,
+  the number beside it: "Braid 6 times". It takes the place of each way
+  of making's own field — Repeat, Cycles, Passes of the card or of the
+  programme — the same in a link.
+
+- A shape kept symmetric while it is changed: under **Keep it symmetric**
+  on its track plan, the symmetries its grid allows — the square grid's
+  quarter and half turns and mirrors across, up and on the diagonals, the
+  triangular grid's sixths of a turn and mirrors every twelfth — chosen
+  one by one, and drawn on it, a mirror's axis dashed, a turn's arc
+  outside; a cell is marked with its images under them, about the
+  shape's centre, and under all they make together
+  (`making.ashley.GRID_SYMMETRIES`, `cell_images`, `shape_center`).
+
+- A braid word made by clicking on Braid Studio: its drawing sits on a
+  grid, a row a step and a column between each two neighbouring strands,
+  each row's σs in front of it; a cell clicked crosses its strands one
+  way, then the other, then not at all, the word following. A row holds
+  several crossings at once, written in parentheses, `(1 3) -2`, which
+  the page now reads as braidpy does (`braidword.parse_process`).
+
+- A braid's roots, the unit it repeats however it is written: a braid
+  ``c`` with ``cᵏ`` the braid, or proof there is none
+  (`conjugacy.braid_root`), and the root repeated most
+  (`conjugacy.largest_root`). Every left normal form a root's super summit
+  set could hold is tried, their half twists and length the braid's summit
+  ones divided by ``k`` (Lee–Lee), roots of one ``k`` being conjugate
+  (González-Meneses). Braid Studio's **Smallest repeating unit** finds it
+  so.
+
+- A braid word in a row rewritten in place on Braid Studio, by buttons
+  under its diagram, the braid made again: its mirror image across its
+  length or across its width, turned around (`Braid.turn_around`, half a
+  turn about its length), without its handles, in its normal form,
+  written out until pure, or cut to its smallest repeating unit
+  (`apps.web.rewritten`). The normal form's word is
+  `garside_canonical_form.normal_form_word`.
+
+### Fixed
+
+- A braid word the page cannot read is no longer drawn as the word before
+  it was.
+
+## 0.5.0 — 2026-12-15
+
+A release of wider braids and new machines, and of braidpy sorted into
+areas. Hexagonal braiding machines
 arrive, with and without switches — the lace machine's grid, and RWTH
 Aachen's and Herzog's — a braid made on them by a programme read off the
 strands, and Braid Studio's **Make it as…** writing that programme for any
@@ -18,7 +66,14 @@ among them — before the exact ones are asked. Carriers are followed round
 their machine and the yarns carried by them, the settling shown as beads;
 weaves lie snug on shapes, cubes and tubes that fork; and Braid Studio's
 form is drawn anew — your own machine click-drawn, its fields in the order
-given, a field's help behind a ?.
+given, a field's help behind a ?. Ashley's shapes are drawn as a track
+plan, its bobbins going round, cells marked and changed at once; and
+thirty-three kumihimo disk patterns of mojikou.sakura.ne.jp join the
+catalogue, 16-kongo's spirals among them. braidpy itself is sorted into
+areas, each a folder importing only from those below — `catalogs`,
+`visualization`, `geometry`, `making`, `apps` — the core, braids as words,
+staying where it was: what moved keeps its old name, warning, for this
+release and the next.
 
 ### New
 
@@ -159,14 +214,14 @@ given, a field's help behind a ?.
   from one build to the next by braidpy's code, and the front page's
   pictures shown as last taken (`snapshots.py --stale`) but by the night's
   build and a release's.
-- Woven strands drawn snug (`braidpy.weave.snug`, issue #217): lying on the
+- Woven strands drawn snug (`braidpy.geometry.weave.snug`, issue #217): lying on the
   shape as yarns drawn taut over it would — straight across each face, round
   each convex edge, the strand over riding on the one under, touching — laid
   in closed form from the weave's trace, without iteration. Braid Studio
   draws them so by default (**Drawn**), the loose drawing kept to compare;
   `weave()` is unchanged.
 - A weave over a tube that forks is read as a braid
-  (`braidpy.weave.woven_word`, `weave.examples.forked_tube`): every strand
+  (`braidpy.geometry.weave.woven_word`, `weave.examples.forked_tube`): every strand
   runs from the trunk's rim into one leg, and the word, read up the shape
   seen from the side, says which strands go into which leg and how they are
   interlaced above the fork. Braid Studio's **Woven over a shape** offers
@@ -177,17 +232,17 @@ given, a field's help behind a ?.
 - Braid Studio weaves over a shape (**Woven over a shape**, and **Weave
   over a shape** on the front page): over the regular solids, balls of
   squares and of triangles, a torus, a mat, a tube and a basket
-  (`braidpy.weave.examples.SURFACES`), or over cubes stacked into a shape —
+  (`braidpy.geometry.weave.examples.SURFACES`), or over cubes stacked into a shape —
   a cross in three dimensions, a staircase, a ring that is a torus, or your
   own, typed as `x y z` each — the braid woven over the surface
-  (`braidpy.weave.examples.cubes`, `CUBE_SHAPES`), drawn on it, smoothed
+  (`braidpy.geometry.weave.examples.cubes`, `CUBE_SHAPES`), drawn on it, smoothed
   (`weave.geometry.smoothed`, a Catmull–Rom spline through the strand's
   points). Two cubes touching along an edge only are refused, named.
   The strands are flat, as a basket's splints, lying on the surface
   (`weave.geometry.strand_normals`), wider than thick by the **Width /
   thickness** chosen; the **Yarn diameter** is how far apart they pass
   crossing.
-- Braids woven over a mesh (`braidpy.weave`): strands laid over the faces
+- Braids woven over a mesh (`braidpy.geometry.weave`): strands laid over the faces
   of any oriented mesh, one strip across every edge, crossing at its middle,
   over and under in turn — a plain weave — and drawn as a `ParametricBraid`
   (`weave`). The strands are the mesh's zigzags (`trace`): a tetrahedron
@@ -216,9 +271,26 @@ given, a field's help behind a ?.
   pairs, not every other slot swapped as the file had them, the S
   spiral's lost move restored. Those the file leaves to their diagrams
   wait.
+- Ashley's shapes drawn as a track plan, as the cover of Claudia Wollny's
+  book draws one: each track in its colour, an arrow along each line, kept
+  clear of the others, and a curved arrow round each space the way its
+  track turns, the spaces numbered outside the figure. The bobbins go
+  round their tracks, move by move or played round after round. A click
+  on a curved arrow turns its track the other way; on a bobbin, takes its
+  strand off, and on the empty one beside a turn, gives that space one,
+  the braid then your own (`-3` in **Strands more or less in spaces** for
+  a strand taken off space 3). Cells are marked by clicks, in the shape to
+  take off and beside it to add, and changed at once by **Change the
+  shape**: a cell that can't change alone, the others then meeting at a
+  point only, changes with another. A **?** by **Track plan** says all a
+  click does.
 
 ### Changed
 
+- However it is settled, a braid word, in a row or in band letters, is
+  laid in a line, as from a flat machine, and a ring word round a ring, as
+  from a disk. A braid word settled by physics was laid round a ring, and
+  a ring word settled otherwise in a line.
 - braidpy is sorted into **areas**, each importing only from those below:
   applications (Braid Studio, the MCP server, the catalogue by topology),
   catalogs, visualization, manufacturing, geometry, core and foundation,
@@ -226,15 +298,15 @@ given, a field's help behind a ?.
   in the wrong area moved, its old name still answering, with a
   `DeprecationWarning`, for this release and the next:
   - drawing a braid is `visualization.diagram.draw_diagram(braid)`, its strands as
-    curves `parametric_strand.parametric_strands(braid)`: `Braid.plot` and
+    curves `geometry.parametric_strand.parametric_strands(braid)`: `Braid.plot` and
     `Braid.to_parametric_strands` go (`Braid.draw`, in the console, stays);
   - a kumihimo or a sinnet is animated by
     `visualization.disk_animation.animate_kumihimo` and `animate_sinnet`, as a mobidai
     already was: `Kumihimo.animate` and `AshleySolidSinnet.animate` go;
   - the shapes of a laid rope and a braided tube (`lay_radius`,
     `rope_helices`, `tubular_braid`, `tubular_braid_radius` and their kin)
-    are `braidpy.tubes`'; `annulus_braid` keeps the ring's words;
-  - `Track.laid_period(d)` is `parametric_braid.laid_period(track, d)`;
+    are `braidpy.geometry.tubes`'; `annulus_braid` keeps the ring's words;
+  - `Track.laid_period(d)` is `geometry.parametric_braid.laid_period(track, d)`;
   - looking among the catalogue's braids is `catalogs.braids.similar` and
     `catalog_braids`; `similarity.nearest` ranks the braids it is given;
   - Braid Studio's own ways of making a braid, `making.for_page` and
@@ -247,7 +319,20 @@ given, a field's help behind a ?.
     (`machine_catalog` is still read, with a warning);
   - drawing braids is one package too, `braidpy.visualization`:
     `braid_diagram` is `visualization.diagram`, `disk_animation`
-    `visualization.disk_animation`.
+    `visualization.disk_animation`;
+  - and a braid's shape, `braidpy.geometry`: `parametric_strand`,
+    `parametric_braid`, `symmetric_braid`, `crossing_strands`, `tubes`,
+    `rope`, `form`, and the packages `take_off` and `weave`, each under
+    `geometry.` (`geometry.take_off.sources`…);
+  - and the making of braids, in `braidpy.making` with the ways of making
+    one already there: `horn_gear` (and each of its modules), `kumihimo`,
+    `mobidai`, `ashley_solid_sinnet`, `ring_program`, `marudai` and
+    `carried`, each under `making.` (`making.horn_gear.model`…);
+  - and what braidpy is used through, `braidpy.apps`: `web` (Braid
+    Studio's side, and each of its modules), `tools`, `mcp_server`, `b3d`
+    and `topology_catalog`, each under `apps.`; the `braidpy-mcp` command
+    runs `apps.mcp_server`. The core, braids as words, stays where it was:
+    `braidpy.braid`, `braidpy.similarity` and their kin.
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:
@@ -311,6 +396,9 @@ given, a field's help behind a ?.
 
 ### Fixed
 
+- Woven braids are pictured for the front page as soon as they are drawn,
+  rather than waited on till the time allowed ran out: the pictures' step
+  of a build takes seconds, not twenty-five minutes.
 - A gear added to a machine, drawn, had as many slots as "Slots per gear"
   said, and none where it said nothing: an empty field — as it is until
   braidpy has said what the machine chosen before is — drew the ghost

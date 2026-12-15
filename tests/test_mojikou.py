@@ -8,7 +8,7 @@ into the disk braids' catalogue."""
 from collections import Counter
 
 from braidpy.catalogs.mobidai import CATALOG, _mojikou_cycle, mojikou
-from braidpy.mobidai import Mobidai
+from braidpy.making.mobidai import Mobidai
 
 
 def test_the_patterns_that_run_as_given_are_cataloged():

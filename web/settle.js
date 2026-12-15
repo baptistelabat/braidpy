@@ -249,7 +249,7 @@ const UNBRAIDED =
 // into it; then the whole settled by its own physics (rope.js), as above,
 // from that start rather than from the braid as laid.
 // The braid made by its carriers going round (carried.js), from what
-// braidpy worked out for it (braidpy.carried.carriers_job): the braid
+// braidpy worked out for it (braidpy.making.carried.carriers_job): the braid
 // formed over the forming ring, the yarns at their heights there, shown as
 // it grows.
 function byCarriers(id, result, job) {

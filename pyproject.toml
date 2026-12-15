@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "braidpy"
-version = "0.4.0"
+version = "0.5.0"
 description = "An open-source Python library for the design, simulation and manufacturing of braids"
 keywords = [
     "braid",
@@ -61,11 +61,11 @@ viz = [
     "plotly>=6.1.2",
     "imageio>=2.37.2",
 ]
-# braidpy as an MCP server, for AI assistants (braidpy.mcp_server).
+# braidpy as an MCP server, for AI assistants (braidpy.apps.mcp_server).
 mcp = ["mcp>=2"]
 
 [project.scripts]
-braidpy-mcp = "braidpy.mcp_server:main"
+braidpy-mcp = "braidpy.apps.mcp_server:main"
 
 [dependency-groups]
 dev = [
@@ -109,11 +109,11 @@ root_package = "braidpy"
 name = "braidpy's areas"
 type = "layers"
 layers = [
-    "braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
+    "braidpy.apps : braidpy.web : braidpy.mcp_server : braidpy.tools : braidpy.b3d : braidpy.topology_catalog",
     "braidpy.catalogs : braidpy.catalogue : braidpy.catalog : braidpy.braid_catalog : braidpy.machine_catalog : braidpy.mobidai_catalog : braidpy.solid_sinnets_catalog",
     "braidpy.visualization : braidpy.braid_diagram : braidpy.disk_animation",
-    "braidpy.horn_gear : braidpy.making : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
-    "braidpy.take_off : braidpy.tubes : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
+    "braidpy.making : braidpy.horn_gear : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
+    "braidpy.geometry : braidpy.take_off : braidpy.tubes : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
     "braidpy.braid : braidpy.braidword : braidpy.braid_word : braidpy.artin_generators : braidpy.garside_canonical_form : braidpy.band_canonical_form : braidpy.handles_reduction : braidpy.shortening : braidpy.conjugacy : braidpy.annulus_braid : braidpy.pure_braid : braidpy.closed_braid : braidpy.braid_pattern : braidpy.linking : braidpy.properties : braidpy.similarity : braidpy.cabling : braidpy.one_track",
     "braidpy._renamed : braidpy.utils",
 ]

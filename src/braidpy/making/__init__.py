@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """How to make a braid, by hand or on a machine: each through a
-:class:`~braidpy.ring_program.RingProgram`, and each checked by reading the
+:class:`~braidpy.making.ring_program.RingProgram`, and each checked by reading the
 braid back off what it made.  See ``docs/source/making.md``.
 
 - :mod:`braidpy.making.lace`: the Jacquard lace machine's punchcard;
@@ -12,11 +12,11 @@ braid back off what it made.  See ``docs/source/making.md``.
 - :mod:`braidpy.making.ashley`: a sinnet on Ashley's stand, by searching.
 """
 
-# Braid Studio's own, moved to braidpy.web.making: answered there, warning.
+# Braid Studio's own, moved to braidpy.apps.web.making: answered there, warning.
 from braidpy._renamed import moved_globals
 
 __getattr__ = moved_globals(
     __name__,
-    "braidpy.web.making",
+    "braidpy.apps.web.making",
     ["for_page", "sinnet_for_page", "TUBE_CORE"],
 )

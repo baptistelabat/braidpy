@@ -586,7 +586,7 @@ def test_turning_a_kumihimo_disk_round_is_a_full_twist():
     """Four quarter turns of the disk: the cord turns once, nothing crosses."""
     import matplotlib
 
-    from braidpy.kumihimo import Kumihimo
+    from braidpy.making.kumihimo import Kumihimo
 
     matplotlib.use("Agg")
     turned = Braid(tuple(Kumihimo(8).move("RRRR").braid_word), n_strands=8)
@@ -650,8 +650,8 @@ def test_a_layered_diagram_is_the_same_braid_in_fewer_heights(n):
     many heights as its depth: read back off the curves."""
     import random
 
-    from braidpy.parametric_strand import strand_paths
-    from braidpy.symmetric_braid import braid_word
+    from braidpy.geometry.parametric_strand import strand_paths
+    from braidpy.geometry.symmetric_braid import braid_word
 
     rng = random.Random(n)
     for _ in range(10):

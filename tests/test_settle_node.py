@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from braidpy.web import build
+from braidpy.apps.web import build
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
 
@@ -28,7 +28,7 @@ def _site_build():
 
 
 def _made(site, specs):
-    """A site's braids made with it, laid as braidpy.web.premade lays them."""
+    """A site's braids made with it, laid as braidpy.apps.web.premade lays them."""
     made = site / "made"
     made.mkdir(parents=True)
     index = []

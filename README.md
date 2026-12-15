@@ -75,7 +75,7 @@ Using it:
 
 - [x] Braid Studio: all of the above on a web page, braidpy running in the
       browser
-- [x] For AI assistants: a short front door (`braidpy.tools`) and an MCP
+- [x] For AI assistants: a short front door (`braidpy.apps.tools`) and an MCP
       server
 
 Not yet:
@@ -117,8 +117,8 @@ from braidpy.visualization.diagram import draw_diagram
 draw_diagram(result)
 
 # Convert to parametric braid before plotting in 3D.
-from braidpy.parametric_braid import ParametricBraid
-from braidpy.parametric_strand import parametric_strands
+from braidpy.geometry.parametric_braid import ParametricBraid
+from braidpy.geometry.parametric_strand import parametric_strands
 
 strands = parametric_strands(result)
 
@@ -140,10 +140,10 @@ closed paths they run on decide which carriers can ever meet — which is what
 decides the braid.
 
 ```python
-from braidpy.horn_gear.examples import tubular_braid_8
-from braidpy.horn_gear.tracks import slot_cycles, simulation_period
-from braidpy.horn_gear.loading import load_carriers
-from braidpy.horn_gear.simulation import simulate
+from braidpy.making.horn_gear.examples import tubular_braid_8
+from braidpy.making.horn_gear.tracks import slot_cycles, simulation_period
+from braidpy.making.horn_gear.loading import load_carriers
+from braidpy.making.horn_gear.simulation import simulate
 
 machine = tubular_braid_8()
 len(slot_cycles(machine))  # 4 closed tracks
@@ -196,7 +196,7 @@ reason is not want of effort.
 
 ```python
 import math
-from braidpy.tubes import lay_radius, packing_radius, tubular_braid_radius
+from braidpy.geometry.tubes import lay_radius, packing_radius, tubular_braid_radius
 
 packing_radius(3, 0.4)  # 0.231 — the zero-lay limit
 lay_radius(3, 0.4, lay=2.0)  # 0.259 — where it really settles
@@ -218,7 +218,7 @@ compares braids by their topology, and says how to make one by hand or on a
 machine:
 
 ```python
-from braidpy import tools
+from braidpy.apps import tools
 
 tools.compare_braids("1 -2", "-2 1")  # {'same_braid': True, 'distance': 0.0}
 ways = tools.ways_to_make("1 -2")  # a kumihimo disk's moves, a lace punchcard,
@@ -231,7 +231,7 @@ explain how.
 
 ## For AI assistants
 
-`braidpy.tools` answers the common questions in plain data, and
+`braidpy.apps.tools` answers the common questions in plain data, and
 `braidpy-mcp` offers it to an assistant such as Claude as an MCP server:
 
 ```sh

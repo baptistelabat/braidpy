@@ -124,7 +124,7 @@ ALSO_MADE = [("word", "1 -2"), ("name", "flat_3")]
 
 # A small design as braid3d saves it, imported on the mobidai page: four
 # yarns a quarter turn apart, two of them moving three eighths round, and
-# how many yarns it should draw (braidpy.b3d).
+# how many yarns it should draw (braidpy.apps.b3d).
 B3D_DESIGN = {
     "nThreads": 4,
     "threadStates": [{"colour": c} for c in (0xE41A1C, 0x377EB8, 0x4DAF4A, 0x984EA3)],
@@ -247,6 +247,38 @@ def _typed_gears(browser, base: str, query: str) -> bool:
         errors.append(str(error).splitlines()[0])
     print(
         f"{'ok  ' if ok else 'FAIL'} typed gears: a machine typed in is made of it"
+        + (f"  errors: {errors}" if errors else "")
+    )
+    page.close()
+    return ok
+
+
+def _rewritten_word(browser, base: str, query: str) -> bool:
+    """A braid word rewritten in place: a button by the word has braidpy
+    rewrite it (braidpy.apps.web.rewritten), the form filled with what it
+    gives, and the braid made again.  Mirrored, 1 2 -3 is 3 -2 -1."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    spec = {"source": "word", "word": "1 2 -3", "n_strands": 4, "repeat": 1}
+    made = "() => document.getElementById('status').textContent.startsWith('Made')"
+    try:
+        page.goto(base + "make.html" + query + "#" + urlencode(spec))
+        page.wait_for_function(made, timeout=300000)
+        page.click(".word-rewrites button:text-is('Mirror')")
+        page.wait_for_function(
+            "() => document.querySelector('[name=word]').value === '3 -2 -1'",
+            timeout=120000,
+        )
+        page.wait_for_function(made, timeout=300000)
+        ok = not errors
+    except PlaywrightTimeout as error:
+        ok = False
+        errors.append(str(error).splitlines()[0])
+    print(
+        f"{'ok  ' if ok else 'FAIL'} rewritten word: mirrored in place, and made"
         + (f"  errors: {errors}" if errors else "")
     )
     page.close()
@@ -435,6 +467,7 @@ def main() -> int:
                 page.screenshot(path=args.screenshots / f"{name}.png")
             page.close()
         failures += not _typed_gears(browser, base, query)
+        failures += not _rewritten_word(browser, base, query)
         browser.close()
     server.shutdown()
     return 1 if failures else 0

@@ -13,8 +13,8 @@ from braidpy.catalogs.entry import Entry
 CATALOGS = {
     "braidpy.catalogs.braids": "braidpy.braid.Braid",
     "braidpy.catalogs.mobidai": "braidpy.catalogs.mobidai.CatalogedMobidai",
-    "braidpy.catalogs.solid_sinnets": "braidpy.ashley_solid_sinnet.AshleySolidSinnet",
-    "braidpy.catalogs.machines": "braidpy.horn_gear.model.BraidingMachine",
+    "braidpy.catalogs.solid_sinnets": "braidpy.making.ashley_solid_sinnet.AshleySolidSinnet",
+    "braidpy.catalogs.machines": "braidpy.making.horn_gear.model.BraidingMachine",
 }
 
 

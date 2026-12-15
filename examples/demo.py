@@ -3,10 +3,10 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from braidpy import Braid
-from braidpy.parametric_braid import (
+from braidpy.geometry.parametric_braid import (
     ParametricBraid,
 )
-from braidpy.parametric_strand import parametric_strands
+from braidpy.geometry.parametric_strand import parametric_strands
 from braidpy.visualization.diagram import draw_diagram
 
 # Create a braid using list of Artin's generator

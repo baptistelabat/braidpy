@@ -6,7 +6,10 @@
 
 import pytest
 
-from braidpy.ashley_solid_sinnet import AshleySolidSinnet, ashley_single_move_to_artin
+from braidpy.making.ashley_solid_sinnet import (
+    AshleySolidSinnet,
+    ashley_single_move_to_artin,
+)
 
 
 def _catalog():

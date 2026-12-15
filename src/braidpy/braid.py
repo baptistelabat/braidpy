@@ -526,6 +526,25 @@ class Braid:
         """
         return Braid(self.process, n_strands)
 
+    def turn_around(self) -> "Braid":
+        """The braid turned half a turn about its length, as seen from
+        behind: each crossing at the same height, between the strands
+        counted from the other side, the same way round (σᵢ becomes σₙ₋ᵢ).
+        It is the braid conjugated by the half twist Δ, so the same braid
+        once closed.
+
+        Example:
+            >>> Braid([1, -2], 4).turn_around().generators
+            [3, -2]
+
+        Returns:
+            Braid: The braid turned around.
+        """
+        return Braid(
+            [int(np.sign(g)) * (self.n_strands - abs(g)) for g in self.generators],
+            self.n_strands,
+        )
+
     def flip(self) -> "Braid":
         """
         Flip the braid
@@ -1097,7 +1116,7 @@ class Braid:
 
         It says nothing about which strand passed over which: that is the
         sign of the generator, and it is read separately — see
-        :func:`~braidpy.parametric_strand.strand_paths`.
+        :func:`~braidpy.geometry.parametric_strand.strand_paths`.
 
         Returns:
             A list of ``len(generators) + 1`` rows; row ``m`` holds the slot
@@ -1122,7 +1141,8 @@ class Braid:
     # braidpy's core: the functions are the way in, these answer for a
     # release, warning.
     to_parametric_strands = moved_method(
-        "Braid.to_parametric_strands", "braidpy.parametric_strand.parametric_strands"
+        "Braid.to_parametric_strands",
+        "braidpy.geometry.parametric_strand.parametric_strands",
     )
     plot = moved_method(
         "Braid.plot", "braidpy.visualization.diagram.draw_diagram", chain=True
