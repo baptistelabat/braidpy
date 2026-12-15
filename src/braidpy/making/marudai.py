@@ -92,21 +92,27 @@ def _wrap(a: float) -> float:
 
 
 def _cx(x: float) -> int:
+    """The grid column a bead across the braid at ``x`` (or ``z``) is in."""
     return min(NXZ - 1, max(0, math.floor((x + OXZ) / CELL)))
 
 
 def _cy(y: float) -> int:
+    """The grid row a bead at height ``y`` is in, wrapping round."""
     return math.floor(y / CELL) & (NY - 1)
 
 
 def _cell_at(x: float, y: float, z: float) -> int:
+    """The grid cell a bead at this point is in, numbered once."""
     return (_cx(x) * NXZ + _cx(z)) * NY + _cy(y)
 
 
 class _Thread:
+    """A yarn: its beads, from the braid down, and which way it leans."""
+
     __slots__ = ("beads", "dir", "tx", "ty", "tz")
 
     def __init__(self) -> None:
+        """A yarn with no bead yet."""
         self.beads: list[int] = []
         self.dir = 0.0
         self.tx = self.ty = self.tz = 0.0
@@ -125,6 +131,8 @@ class Machine:
     def __init__(
         self, n_threads: int, turning: bool = True, core: Optional[str] = None
     ) -> None:
+        """So many yarns, the bobbins turning round the braid together or
+        not, round a core of yarn or rigid, or none."""
         self.n = n_threads
         self.core = core
         # While the bobbins turn round the braid, together: held, and the
@@ -173,9 +181,11 @@ class Machine:
         self.twisted = held
 
     def _last(self, t: int) -> int:
+        """The last bead of a yarn: the one nearest its bobbin."""
         return self.threads[t].beads[-1]
 
     def _prev_of(self, b: int) -> int:
+        """The bead before this one on its yarn, towards the braid; -1 if none."""
         return (
             self.threads[self.owner[b]].beads[self.place[b] - 1]
             if self.place[b] > 0
@@ -183,15 +193,18 @@ class Machine:
         )
 
     def _next_of(self, b: int) -> int:
+        """The bead after this one on its yarn, towards the bobbin; -1 if none."""
         beads = self.threads[self.owner[b]].beads
         return beads[self.place[b] + 1] if self.place[b] + 1 < len(beads) else -1
 
     def _seen(self, what: str, t: int) -> None:
+        """Tell the watcher, if any and not quiet, what happened to a yarn."""
         if self.watcher and not self.quiet:
             self.watcher(what, t)
 
     # ------------------------------------------------------------ the grid
     def _unlink(self, b: int) -> None:
+        """Take a bead out of its grid cell's list."""
         c = self.cell_of[b]
         if c < 0:
             return
@@ -204,6 +217,7 @@ class Machine:
         self.cell_of[b] = -1
 
     def _link(self, b: int) -> None:
+        """Put a bead in the list of the grid cell it is in, if it moved cell."""
         c = _cell_at(self.X[b], self.Y[b], self.Z[b])
         if c == self.cell_of[b]:
             return
@@ -216,6 +230,7 @@ class Machine:
         self.head[c] = b
 
     def _move_to(self, b: int, x: float, y: float, z: float) -> None:
+        """Move a bead, kept in its grid cell unless it is fixed and unlinked."""
         self.X[b], self.Y[b], self.Z[b] = x, y, z
         if self.cell_of[b] >= 0 or not self.fixed[b]:
             self._link(b)
@@ -238,6 +253,7 @@ class Machine:
 
     # ------------------------------------------------------------ beads
     def _add_bead(self, t: int, x: float, y: float, z: float) -> int:
+        """A bead added at the end of a yarn, a freed one used again if any."""
         if self.free:
             b = self.free.pop()
         else:
@@ -265,6 +281,7 @@ class Machine:
         return b
 
     def _drop_last(self, t: int) -> None:
+        """Take a yarn's last bead off, freed to be used again."""
         b = self.threads[t].beads.pop()
         self._unlink(b)
         self.fixed[b] = 1
@@ -272,6 +289,7 @@ class Machine:
         self.free.append(b)
 
     def _enqueue(self, b: int) -> None:
+        """Queue a free bead to be relaxed, once."""
         if b < 0 or self.queued[b] or self.fixed[b]:
             return
         self.queued[b] = 1
@@ -279,11 +297,14 @@ class Machine:
 
     # ------------------------------------------------------------ heights
     def _hm_clear(self) -> None:
+        """The height map emptied: no yarn anywhere."""
         self.hm_h = [-2.0] * (HW * HW)
         self.hm_t = [-1] * (HW * HW)
         self.highest = 0.0
 
     def _hm_put(self, x: float, y: float, z: float, t: int) -> None:
+        """Mark a bead in the height map: the highest yarn over each square
+        about it, a yarn's width round, a little lower at the edge."""
         c, l_ = _round(x * 2 - 0.5), _round(z * 2 - 0.5)
         self.highest = max(self.highest, y)
         for f in range(-1, 3):
@@ -299,6 +320,7 @@ class Machine:
 
     @staticmethod
     def _hm_at(x: float, z: float) -> int:
+        """The height map's square over this point; -1 off the map."""
         i, k = _round(x * 2) + HM, _round(z * 2) + HM
         if i < 0 or k < 0 or i >= HW or k >= HW:
             return -1
@@ -506,6 +528,8 @@ class Machine:
             items[i], items[j] = items[j], items[i]
 
     def _relax_bead(self, b: int) -> None:
+        """Move a free bead as the forces on it say: its neighbours on its
+        yarn, the yarns it touches, and its weight."""
         if self.fixed[b]:
             return
         X, Y, Z, owner, place = self.X, self.Y, self.Z, self.owner, self.place
@@ -619,6 +643,7 @@ class Machine:
         self._seen("settled", -1)
 
     def _trim(self, t: int) -> None:
+        """Take off a yarn's free beads beyond the mirror's reach."""
         beads = self.threads[t].beads
         while beads and not self.fixed[self._last(t)]:
             b = self._last(t)
@@ -628,6 +653,7 @@ class Machine:
                 break
 
     def _heights(self) -> None:
+        """The height map made again from each yarn's last beads."""
         self._hm_clear()
         for t in range(self.n):
             beads = self.threads[t].beads
@@ -638,6 +664,7 @@ class Machine:
                 i -= 1
 
     def _find_tip(self) -> None:
+        """Where the braid's tip is: the mean height of the yarns there."""
         s = 0.0
         for thread in self.threads[: self.n]:
             s += self.Y[thread.beads[max(0, len(thread.beads) - TAIL)]]

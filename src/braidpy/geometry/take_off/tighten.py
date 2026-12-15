@@ -154,6 +154,7 @@ class Periodic:
     partner: tuple[int, ...]
 
     def __post_init__(self) -> None:
+        """The partners as plain ints, checked to be a permutation."""
         order = tuple(int(a) for a in self.partner)
         object.__setattr__(self, "partner", order)
         if sorted(order) != list(range(len(order))):
