@@ -57,6 +57,12 @@ What is known and left for later, each with enough said to pick it up.
   lines of one direction, which never cross) made at the same time, as
   the user chooses.
 
+- **An Ashley sinnet's making straight from its shape**: a shape is
+  already a sinnet (`making.ashley.sinnet_from_shape`), so its making on
+  Ashley's stand, as *Make it as…* gives it, could be had from the shape at
+  once, without the braid laid and settled first: a button in the left
+  panel, by the track plan, rather than waiting on the card.
+
 - **A shape's symmetry kept while it is changed**: on the track plan, a
   choice to keep the shape symmetric, so that a cell added or taken off
   is added or taken off with its images too: across its mirror, or round
