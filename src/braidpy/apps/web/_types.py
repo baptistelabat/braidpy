@@ -267,11 +267,18 @@ class DrawnLine(TypedDict):
 
 # A cell of the grid a shape is drawn on: its name, as a link gives it, its
 # corners, whether it is in the shape or beside it, to add, and whether a
-# click may take it off or add it, the shape left in one piece ("in" is a
-# keyword: hence the functional form).
+# click may take it off or add it, the shape left in one piece, and the
+# cells it is taken onto by the shape's symmetries (making.ashley.cell_images),
+# by name ("in" is a keyword: hence the functional form).
 GridCell = TypedDict(
     "GridCell",
-    {"name": str, "points": list[Point], "in": bool, "clickable": bool},
+    {
+        "name": str,
+        "points": list[Point],
+        "in": bool,
+        "clickable": bool,
+        "images": list[str],
+    },
 )
 
 

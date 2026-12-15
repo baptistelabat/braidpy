@@ -458,6 +458,7 @@ const BESIDE_WIDTH_PX = 1;
 const SHAPE_ACTIONS = [
   "Click cells to mark them: in the shape, to take them off; drawn thin beside it, to add them. Then Change the shape makes it once for them all.",
   "A darker cell, or one dashed beside the shape, can't change alone: the cells would meet at a point only. Mark it with another.",
+  "With Keep it symmetric ticked, a cell is marked with its images, across the shape's mirrors and round its centre.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
   "Click an empty bobbin, outside a turn, to give its space a strand.",
@@ -707,7 +708,15 @@ export function attachShape(holder) {
   markedSay.className = "step";
   marking.append(apply, clear, markedSay);
   marking.hidden = true;
-  top.append(title, actions, marking);
+  // The shape kept symmetric: a cell marked, or unmarked, with its images
+  // under the shape's symmetries (each cell's images, braidpy's).
+  const symmetric = document.createElement("input");
+  symmetric.type = "checkbox";
+  const keepSymmetric = document.createElement("label");
+  keepSymmetric.className = "check";
+  keepSymmetric.title = "Mark a cell with its images: across the shape's mirrors and round its centre, as the shape is symmetric";
+  keepSymmetric.append(symmetric, " Keep it symmetric");
+  top.append(title, actions, keepSymmetric, marking);
   box.append(top, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
@@ -756,8 +765,11 @@ export function attachShape(holder) {
     markedSay.textContent = `${marked.size} cell${marked.size === 1 ? "" : "s"} marked`;
   };
   const mark = (cell) => {
-    if (marked.has(cell.name)) marked.delete(cell.name);
-    else marked.add(cell.name);
+    const on = !marked.has(cell.name);
+    for (const name of [cell.name, ...(symmetric.checked ? (cell.images ?? []) : [])]) {
+      if (on) marked.add(name);
+      else marked.delete(name);
+    }
     showMarks();
   };
   apply.addEventListener("click", () => {

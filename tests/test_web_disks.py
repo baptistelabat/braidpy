@@ -427,3 +427,23 @@ def test_a_shape_is_drawn_without_its_braid():
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
     whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)
     assert shape_drawing(spec) == whole["ashley_shape"]
+
+
+def test_a_shape_s_cells_come_with_their_images_under_its_symmetries():
+    """A triangle's corner cell is taken onto the other two corners, by its
+    turns and mirrors; a cell beside it onto five others; an oblong's corner
+    onto its three others; each image a cell of the drawing, by name."""
+    from braidpy.apps.web import shape_drawing
+
+    triangle = shape_drawing(
+        {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    )
+    images = {cell["name"]: cell["images"] for cell in triangle["cells"]}
+    assert sorted(images["0,0^"]) == ["0,2^", "2,0^"]
+    assert len(images["-1,0v"]) == 5
+    assert all(image in images for names in images.values() for image in names)
+    oblong = shape_drawing(
+        {"source": "shape", "grid": "square", "shape": "oblong", "size": 3, "height": 4}
+    )
+    corner = next(cell for cell in oblong["cells"] if cell["name"] == "0,0")
+    assert len(corner["images"]) == 3

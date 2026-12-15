@@ -413,7 +413,10 @@ The studio has a form and a 3D view.
   triangle, its cells pointing down, comes out with a cell beside each.
   Cells braidpy can't make a shape of are left as they were, still
   marked. The **?** by the
-  drawing's title, **Track plan**, lists all a click does. **At each corner** adds
+  drawing's title, **Track plan**, lists all a click does. With **Keep it
+  symmetric** ticked, a cell is marked with its images, across the shape's
+  mirrors and round its centre, as the shape is symmetric: the shape
+  changed stays so (`making.ashley.cell_images`). **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

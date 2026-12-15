@@ -65,6 +65,7 @@ __all__ = [
     "ShapeLine",
     "ashley_moves",
     "ashley_sinnet",
+    "cell_images",
     "cell_outline",
     "corner_spaces",
     "grid_across",
@@ -1201,6 +1202,71 @@ def _cell_points(grid: str, cell: Cell) -> list[tuple[int, int]]:
 def cell_outline(grid: str, cell: Cell) -> list[tuple[float, float]]:
     """A cell's corners, anticlockwise, in spacings."""
     return [_point(_grid_point(grid, node)) for node in _cell_points(grid, cell)]
+
+
+# The turns tried for a shape's symmetries: every rotation by a multiple
+# of this angle, and every mirror whose axis is at a multiple of it — the
+# triangular grid's sixths and twelfths of a turn, the square grid's eighths,
+# all among them.
+SYMMETRY_STEP = math.pi / 12
+# Two cell centres this close, in spacings, are one.
+SAME_CENTER = 1e-6
+
+
+def cell_images(
+    grid: str, cells: Sequence[Cell], among: Sequence[Cell]
+) -> dict[Cell, list[Cell]]:
+    """Each cell's images under a shape's symmetries: the rotations about its
+    centre, and the mirrors through it, that take its cells onto themselves.
+
+    Args:
+        grid: One of ``GRIDS``.
+        cells: The shape's cells, whose symmetries these are.
+        among: The cells whose images are wanted, the shape's and those
+            beside it; an image is one of them, or none.
+
+    Returns:
+        For each cell of ``among``, the others of ``among`` it is taken
+        onto, each once, in the order the symmetries are tried.
+    """
+    center_of = {
+        cell: tuple(sum(c) / len(c) for c in zip(*cell_outline(grid, cell)))
+        for cell in {*cells, *among}
+    }
+    center = tuple(
+        sum(c) / len(cells) for c in zip(*(center_of[cell] for cell in cells))
+    )
+
+    def key(point) -> tuple[int, int]:
+        return tuple(round(c / SAME_CENTER) for c in point)
+
+    def turned(transform, point):
+        x, y = point[0] - center[0], point[1] - center[1]
+        (a, b), (c, d) = transform
+        return (center[0] + a * x + b * y, center[1] + c * x + d * y)
+
+    steps = round(2 * math.pi / SYMMETRY_STEP)
+    transforms = []
+    for k in range(1, steps):
+        t = k * SYMMETRY_STEP
+        transforms.append(((math.cos(t), -math.sin(t)), (math.sin(t), math.cos(t))))
+    for k in range(steps // 2):
+        t = 2 * k * SYMMETRY_STEP
+        transforms.append(((math.cos(t), math.sin(t)), (math.sin(t), -math.cos(t))))
+    shape = {key(center_of[cell]) for cell in cells}
+    kept = [
+        transform
+        for transform in transforms
+        if {key(turned(transform, center_of[cell])) for cell in cells} == shape
+    ]
+    by_key = {key(center_of[cell]): cell for cell in among}
+    images: dict[Cell, list[Cell]] = {}
+    for cell in among:
+        found = [by_key.get(key(turned(t, center_of[cell]))) for t in kept]
+        images[cell] = list(
+            dict.fromkeys(c for c in found if c is not None and c != cell)
+        )
+    return images
 
 
 def grid_outline(grid: str, cells: Sequence[Cell]) -> list[list[tuple[float, float]]]:
