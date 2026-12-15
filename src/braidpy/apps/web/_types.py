@@ -280,7 +280,8 @@ class ShapeDrawing(TypedDict):
     (:func:`braidpy.making.ashley.shape_diagram`): its outline and its
     holes', its lines,
     each a move, its bights, space 1 first, and the strands each starts
-    with."""
+    with; and the sinnet as your own on Ashley's stand, to make there
+    (:func:`braidpy.making.ashley.sinnet_spec`)."""
 
     outline: list[Point]
     holes: list[list[Point]]
@@ -289,6 +290,7 @@ class ShapeDrawing(TypedDict):
     counts: list[int]
     tracks: int
     cells: list[GridCell]
+    stand: dict[str, Any]
 
 
 class _Result(TypedDict):

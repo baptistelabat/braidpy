@@ -413,7 +413,10 @@ The studio has a form and a 3D view.
   triangle, its cells pointing down, comes out with a cell beside each.
   Cells braidpy can't make a shape of are left as they were, still
   marked. The **?** by the
-  drawing's title, **Track plan**, lists all a click does. **At each corner** adds
+  drawing's title, **Track plan**, lists all a click does. **On Ashley's
+  stand**, under the drawing, opens the shape's sinnet as your own on
+  Ashley's stand at once, its moves to make and change there: the same
+  braid, with no searching for it (*Make it as…*). **At each corner** adds
   strands at every corner at once, as the book sharpens a shape's edges: a
   triangle of four lines a side with one is #3049. **Order of the moves**
   is the book's, alternating where it can, or space by space: a triangle of

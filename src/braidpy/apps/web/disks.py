@@ -435,6 +435,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         shape_diagram,
         shape_tracks,
         sinnet_from_shape,
+        sinnet_spec,
     )
 
     grid = Shape.grid.read(spec)
@@ -506,6 +507,8 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         "spaces": [list(bight) for bight in bights],
         "counts": list(sinnet.initial_counts_per_space),
         "tracks": len(set(track_of.values())),
+        # The same sinnet as your own on Ashley's stand, as many cycles.
+        "stand": sinnet_spec(sinnet, cycles=Shape.cycles.read(spec)),
         "cells": [
             {
                 "name": _cell_text(grid, cell),

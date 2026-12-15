@@ -10,6 +10,8 @@
 // out the one at it.
 
 import { helpButton, inTime } from "./page.js";
+import { writeSpec } from "./spec.js";
+import { submit } from "./workers.js";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -708,7 +710,19 @@ export function attachShape(holder) {
   marking.append(apply, clear, markedSay);
   marking.hidden = true;
   top.append(title, actions, marking);
-  box.append(top, drawing, stepper, help);
+  // The shape's sinnet on Ashley's stand, at once: the same braid, as your
+  // own sinnet, its moves to make and change there (the drawing's stand).
+  const onStand = button("On Ashley's stand", "This sinnet as your own on Ashley's stand: its moves, to make there and change");
+  onStand.disabled = true;
+  onStand.addEventListener("click", () => {
+    if (!last?.stand) return;
+    writeSpec(last.stand);
+    submit();
+  });
+  const standRow = document.createElement("div");
+  standRow.className = "examples";
+  standRow.append(onStand);
+  box.append(top, drawing, stepper, standRow, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
   for (const name of ["grid", "shape", "size", "height"]) {
@@ -838,6 +852,7 @@ export function attachShape(holder) {
 
   function draw(shape) {
     last = shape;
+    onStand.disabled = !shape.stand;
     // Every space as large, as far as the most bobbins a space holds in a
     // round reach along its rim, unseen: the bobbins say how many it has.
     const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;

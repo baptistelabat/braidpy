@@ -22,6 +22,10 @@ given, a field's help behind a ?.
 
 ### New
 
+- A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
+  stand** under its track plan: the same braid as your own sinnet, its
+  moves to make and change, with no searching for it. The shape's drawing
+  carries it (`stand`, `making.ashley.sinnet_spec`).
 - Braids of one track (`braidpy.one_track`, docs: *Braids of one track*):
   a braid is **uniform** — its strands one curve at even phases, as
   carriers evenly spaced round one track — exactly when its repeating unit
