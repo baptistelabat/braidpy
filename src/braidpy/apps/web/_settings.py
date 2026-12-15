@@ -185,6 +185,9 @@ class Cabled:
 CORE = Text("core", "own")
 CORE_KINDS = ("own", "none", "yarn", "rigid")
 CORE_COLOR = "#8a857c"
+# A machine driven by a programme has no tracks, only the circles its
+# bobbins may go round, each gear's, drawn in a grey of their own.
+POSSIBLE_TRACK_COLOR = "#a8a39a"
 # Links made before: the stiffness, yarn or rigid, of a machine's own cores.
 OLD_CORES = Text("cores", "yarn")
 # A disk has no core of its own: none, or one down its middle.

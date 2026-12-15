@@ -95,6 +95,7 @@ PAGE = [
     "scene.js",
     "frames.js",
     "insets.js",
+    "trackmarks.js",
     "info.js",
     "section.js",
     "colours.js",

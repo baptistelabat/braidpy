@@ -11,7 +11,7 @@ from braidpy.apps import web
 from braidpy.apps.web.machines import machine_geometry
 from braidpy.catalogs.machines import CATALOG
 from braidpy.making.horn_gear.layout import compute_layout
-from braidpy.making.horn_gear.visualization import track_curves
+from braidpy.making.horn_gear.visualization import track_arcs, track_curves
 
 
 def test_a_tubular_braid_has_a_track_each_way_round_and_a_plait_one():
@@ -23,6 +23,33 @@ def test_a_tubular_braid_has_a_track_each_way_round_and_a_plait_one():
         assert len(curves) == count, name
         for _, points in curves:
             assert np.allclose(points[0], points[-1]), "closed"
+
+
+def test_a_track_runs_round_each_gear_the_way_the_gear_turns():
+    """A track is its arcs round the gears, one after another: each goes
+    the way its gear turns, and ends where the next starts, at a contact —
+    within a hundredth of a radius, each gear's carriers riding at their
+    own; the page draws a curved arrow outside each, the way it goes."""
+    for name in ("tubular_8", "flat_3"):
+        machine = CATALOG[name].make()
+        layout = compute_layout(machine)
+        directions = {
+            tuple(np.round(layout[g], 6)): gear.direction
+            for g, gear in machine.gears.items()
+        }
+        for _, arcs in track_arcs(machine, layout):
+            ends = []
+            for cx, cy, r, start, end in arcs:
+                assert np.sign(end - start) == directions[(round(cx, 6), round(cy, 6))]
+                ends.append(
+                    (
+                        (cx + r * np.cos(start), cy + r * np.sin(start)),
+                        (cx + r * np.cos(end), cy + r * np.sin(end)),
+                    )
+                )
+            near = 0.01 * min(r for _, _, r, _, _ in arcs)
+            for (_, out), (into, _) in zip(ends, ends[1:] + ends[:1]):
+                assert np.allclose(out, into, atol=near), name
 
 
 def test_a_track_lies_under_its_carriers():
@@ -61,12 +88,40 @@ def test_a_long_track_is_thinned_but_stays_closed():
     assert track[0] == track[-1]
 
 
-def test_a_machine_driven_by_a_programme_has_no_tracks():
-    assert machine_geometry("lace_dutch")["tracks"] == []
+def test_a_machine_driven_by_a_programme_shows_the_circles_its_bobbins_may_take():
+    """A lace machine has no tracks of its own: round each gear, in grey, the
+    circle its bobbins may go round, at their radius, with a whole turn — a
+    curved arrow on the page — each way its card turns it, in the colour of
+    a gear turning that way; none for a gear the card never turns.  The
+    view from above has them too."""
+    from braidpy.apps.web._settings import POSSIBLE_TRACK_COLOR
+    from braidpy.apps.web.machines import _machine
+    from braidpy.making.horn_gear.layout import carrier_radius
+    from braidpy.making.horn_gear.visualization import turning_color
+
+    machine = _machine("lace_dutch")
+    layout = compute_layout(machine)
+    shown = machine_geometry("lace_dutch")["tracks"]
+    ways = machine.turning_ways()
+    assert len(shown) == len(machine.gears)
+    for (name, gear), track in zip(machine.gears.items(), shown):
+        assert track["colour"] == POSSIBLE_TRACK_COLOR
+        r = carrier_radius(machine, layout, name)
+        assert np.allclose(
+            np.hypot(*(np.asarray(track["points"]) - layout[name]).T), r, atol=1e-3
+        )
+        assert [np.sign(end - start) for *_, start, end in track["turns"]] == list(
+            ways[name]
+        )
+        assert track["turn_colours"] == [turning_color(way) for way in ways[name]]
+    assert ways == {"A": (), "B": (-1,), "C": (1,), "D": ()}
+    assert machine_geometry("lace_dutch")["tracks_possible"]
+    assert not machine_geometry("tubular_8")["tracks_possible"]
     made = web.build(
         {"source": "lace", "name": "lace_dutch", "cycles": 1}, tighten=False
     )
-    assert "tracks" not in made["timeline"]
+    assert len(made["timeline"]["tracks"]) == len(machine.gears)
+    assert made["timeline"]["tracks_possible"]
 
 
 def test_tracks_count_a_path_once_with_its_carriers_phases():
