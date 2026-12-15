@@ -8,7 +8,8 @@ braidpy.catalogs.mobidai
 
 Kumihimo braids transcribed from *Bracelets Kumihimo, technique des bracelets
 japonais* by Agnès Delage-Calvet, braids shared by Richard Buenger in the
-Kumihimo group on Facebook, and the disk patterns of mojikou.sakura.ne.jp,
+Kumihimo Braiders International group on Facebook, and the disk patterns of
+mojikou.sakura.ne.jp,
 read from ``data/kumihimo_disk_patterns.csv`` (:func:`mojikou`) (each entry
 says which).
 
@@ -164,9 +165,9 @@ SIXTEEN_STRANDS = CatalogedMobidai(
     moves=((1, 15), (17, 31), (29, 11), (13, 27), (25, 7), (9, 23), (21, 3), (5, 19)),
 )
 
-# Shared by Richard Buenger in the Kumihimo group on Facebook, as Braid
-# Studio links: the slots, moves and colours he set up there.
-BUENGER = "Richard Buenger, Kumihimo group (Facebook)"
+# Shared by Richard Buenger in the Kumihimo Braiders International group on
+# Facebook, as Braid Studio links: the slots, moves and colours he set up there.
+BUENGER = "Richard Buenger, Kumihimo Braiders International (Facebook)"
 
 EDO_YATSU = CatalogedMobidai(
     name="edo yatsu",
