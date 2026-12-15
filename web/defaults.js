@@ -71,6 +71,9 @@ const SETTLES = {
   // marudai makes that.  Its carriers pull their yarns up through a forming
   // ring as a horn gear machine's do.
   hexagonal: ["sideways", "endless", "physics", "crossing", "carriers"],
+  // A sinnet from a shape, seen as its track plan: its bobbins go over
+  // the crown, which no marudai nor carriers on a deck make (yet).
+  shape: ["sideways", "endless", "physics", "crossing"],
   // Woven over a surface, the braid has the shape the surface gives it:
   // nothing to tighten or settle, only its yarn's diameter to choose.
   weave: [],

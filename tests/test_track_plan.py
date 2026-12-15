@@ -2,13 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A sinnet's bobbins going round its shape's track plan, and the braid
-made by them as a machine's is by its carriers."""
-
-import math
+"""A sinnet's bobbins going round its shape's track plan, as Braid Studio
+shows them, and what the braid would be made from by them."""
 
 import numpy as np
-import pytest
 
 from braidpy.apps.web import build, shape_drawing
 from braidpy.making.track_plan import (
@@ -17,6 +14,7 @@ from braidpy.making.track_plan import (
     bobbins_at,
     bobbins_job,
     sinnet_moved,
+    track_paths,
 )
 
 TRIANGLE = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 3}
@@ -53,28 +51,33 @@ def test_a_moment_s_bobbins_are_where_the_drawing_has_them():
     np.testing.assert_allclose(rows[0], [(x, -y) for x, y in at])
 
 
-def test_the_page_gets_the_bobbins_job_when_made_by_its_carriers():
-    """Settled by its carriers, a shape's result carries the bobbins' job:
-    an eye a strand, a move a step, the stand to scale, the spaces its
-    deck, the yarns in the braid's colours."""
-    spec = {**TRIANGLE, "cycles": 1, "settle": "carriers"}
+def test_a_shape_is_seen_from_above_as_its_track_plan_and_not_on_a_marudai():
+    """Its timeline is its bobbins going round its tracks, a move a unit of
+    time, as many moves as it makes, in step with the braid laid from its
+    moves; its tracks in their colours, its spaces numbered; no marudai."""
+    spec = {**TRIANGLE, "cycles": 2}
     result = build(spec, tighten=False)
-    job = result["carriers"]
     shape = result["ashley_shape"]
-    eyes = np.asarray(job["eyes"])
-    assert eyes.shape[1] == len(result["strands"]) == sum(shape["counts"])
-    assert eyes.shape[0] == len(shape["lines"]) * job["substeps"] + 1
-    assert set(job["deck"]["centres"]) == {
+    seen = result["timeline"]
+    n_moves = 2 * len(shape["lines"])
+    assert seen["kind"] == "machine"
+    assert seen["times"][-1] == n_moves
+    assert seen["clock"]["source"][-1] == n_moves
+    assert seen["clock"]["source"] == sorted(seen["clock"]["source"])
+    assert [t["colour"] for t in seen["tracks"]] == shape["track_colors"]
+    assert [name for *_, name in seen["slots"]] == [
         str(k + 1) for k in range(len(shape["spaces"]))
-    }
-    assert job["colours"] == [s["colour"] for s in result["strands"]]
-    # To scale: the spaces as far apart as the lines on the stand.
-    centers = np.asarray(list(job["deck"]["centres"].values()))
-    middles = np.asarray(shape["spaces"])
-    assert math.dist(centers[0], centers[1]) == pytest.approx(
-        math.dist(middles[0] * LINE_SPACING, middles[1] * LINE_SPACING)
-    )
-    assert "carriers" not in build({**TRIANGLE, "cycles": 1}, tighten=False)
+    ]
+    assert len(seen["strands"]) == sum(shape["counts"])
+    assert "disk" not in result and "carriers" not in result
+
+
+def test_each_track_goes_round_its_lines_and_turns_closed():
+    shape = shape_drawing(TRIANGLE)
+    paths = track_paths(shape)
+    assert sorted(paths) == list(range(1, shape["tracks"] + 1))
+    for points in paths.values():
+        np.testing.assert_allclose(points[0], points[-1])
 
 
 def test_the_job_s_eyes_go_round_the_middle_of_the_spaces():

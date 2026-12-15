@@ -282,9 +282,6 @@ class Shape:
     # the page opens on it, chosen in the list of the book's braids.
     cycles = Count("cycles", 8, low=1, high=12)
     most_strands = Sinnet.most_strands
-    # How it is to be settled: by its bobbins going round the track plan,
-    # as a machine's carriers (Carried), a move a step.
-    settle = Text("settle", "")
     # The grids (making.ashley.GRIDS) and the shapes to start from on each
     # (making.ashley.grid_shape), and the orders of the moves
     # (making.ashley.ORDERS), with their titles.

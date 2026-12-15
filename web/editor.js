@@ -951,7 +951,7 @@ export function attachShape(holder) {
       kept.push({ at: flip(point), r: radius }),
     );
     for (const [i, line] of shape.lines.entries()) {
-      const color = hue(line.track - 1, shape.tracks);
+      const color = shape.track_colors[line.track - 1];
       const [a, b] = segments[i];
       turning[line.source] = color;
       trackFrom[line.source] = line.track;

@@ -41,6 +41,12 @@ LINE_SPACING = 100.0
 Point = tuple[float, float]
 
 
+def track_color(k: int, n: int) -> str:
+    """The colour of a shape's track ``k`` (from 0) of ``n``, as its track
+    plan draws it: hues evenly round the wheel."""
+    return f"hsl({360 * k / max(n, 1):g}, 100%, 50%)"
+
+
 def flip(point: Sequence[float]) -> Point:
     """A point of the shape as the page draws it: y down, the book's y up."""
     return (float(point[0]), -float(point[1]))
@@ -230,6 +236,37 @@ def bobbin_trajectories(
     return np.asarray(rows, dtype=float)
 
 
+def track_paths(shape: Mapping[str, Any]) -> dict[int, np.ndarray]:
+    """Each track of the shape as the bobbins on it go round it: its lines
+    one after another, the way the moves go, each joined to the next round
+    the turn at the space between them; closed, y up as the book draws it.
+
+    Returns:
+        Per track, by number, its points, shape ``(n, 2)``, the first
+        repeated at the end.
+    """
+    lines = shape["lines"]
+    leaving = {line["source"]: line for line in lines}
+    found: dict[int, np.ndarray] = {}
+    for first in lines:
+        track = first["track"]
+        if track in found:
+            continue
+        points: list[Point] = []
+        line = first
+        while True:
+            points += [flip(line["start"]), flip(line["end"])]
+            turn = turn_of(shape, line["target"] - 1)
+            if turn is not None:
+                points += [turn.at(i / TURN_STEPS) for i in range(TURN_STEPS + 1)]
+            line = leaving.get(line["target"])
+            if line is None or line is first:
+                break
+        points.append(points[0])
+        found[track] = np.asarray([flip(p) for p in points], dtype=float)
+    return found
+
+
 def bobbins_job(
     shape: Mapping[str, Any],
     n_moves: int,
@@ -283,5 +320,7 @@ __all__ = [
     "bobbins_job",
     "flip",
     "sinnet_moved",
+    "track_color",
+    "track_paths",
     "turn_of",
 ]

@@ -293,10 +293,7 @@ The studio has a form and a 3D view.
   chain of beads, clamped at the fell and fed from a bobbin, the braid
   beaten up until its crossings jam — or made crossing by crossing, with
   friction; or, a machine's, a hexagonal one's too, by its carriers going round, each pulling its
-  yarn up through a forming ring ({mod}`braidpy.making.carried`, in beta) —
-  and a sinnet from a shape by its bobbins, going round its track plan as
-  the drawing shows them, a move a step, on a stand to scale
-  ({mod}`braidpy.making.track_plan`). The
+  yarn up through a forming ring ({mod}`braidpy.making.carried`, in beta). The
   view follows each as it goes. Settled as beads — by physics, crossing by
   crossing, on a marudai or by its carriers — **Beads**, under View, shows
   the beads themselves with the braid, each as thick as the yarn — made on
@@ -429,7 +426,12 @@ The studio has a form and a 3D view.
   outside of each of its spaces, a loop, and each bobbin waits on its
   space's turn; the buttons under the drawing make the moves a step at a
   time, or play them round after round, each bobbin going smoothly along
-  its track. As a horn gear machine's core
+  its track ({mod}`braidpy.making.track_plan`). Made, the braid is seen
+  from above as its track plan, as a machine is, its bobbins going round
+  their tracks, in step with the braid: no marudai, whose moves the
+  sinnet's are not, a moving strand going over the crown of the braid.
+  It is laid from the sinnet's moves, and tightened sideways or settled by
+  physics. As a horn gear machine's core
   is offered, an empty bobbin, dashed and of no colour, just outside each space's
   turn gives it a strand more from the start, and clicking a bobbin takes
   it off, the braid then your own: one of the shape's own taken off is

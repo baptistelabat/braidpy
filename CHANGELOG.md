@@ -6,15 +6,17 @@ What changed in each release of braidpy.
 
 ### New
 
-- A sinnet from a shape made by its bobbins on Braid Studio: settled *by
-  its carriers*, each bobbin goes round the shape's track plan as the
-  drawing shows it, a move a step, and pulls its yarn up through a
-  forming ring into the braid, as a machine's carriers do, with no
-  marudai (`making.track_plan`: `bobbins_at`, `bobbin_trajectories`,
-  `bobbins_job`; `making.carried.eyes_job`, which a machine's
-  `carriers_job` now hands its carriers' eyes to). The drawing's bobbins
-  are worked out in `web/bobbins.js`, of which `making.track_plan` is a
-  port, checked against it.
+- A sinnet from a shape seen from above as its track plan on Braid
+  Studio, as a machine is: its bobbins going round the shape's tracks, as
+  the drawing shows them, in step with the braid; and no marudai, whose
+  moves the sinnet's are not, a moving strand going over the crown
+  (`making.track_plan`: `bobbins_at`, `bobbin_trajectories`,
+  `track_paths`). The drawing's bobbins are worked out in
+  `web/bobbins.js`, of which `making.track_plan` is a port, checked
+  against it. To make the braid by its bobbins (`bobbins_job`, and
+  `making.carried.eyes_job`, which a machine's `carriers_job` now hands
+  its carriers' eyes to), the moving bobbin is still to be lifted over the
+  crown: the bobbins going round on the deck do not make the sinnet.
 
 - A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
   stand** under its track plan: the same braid as your own sinnet, its
