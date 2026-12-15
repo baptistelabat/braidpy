@@ -663,6 +663,8 @@ class _RingMoves:
     each time round — so that how far round each goes is kept."""
 
     def __init__(self, gears: int, start: Sequence[int]) -> None:
+        """Strands in these notches, in order, round a ring of so many
+        gears; no swap made yet."""
         self.gears = gears
         self.at = list(start)
         self.held: list[int | None] = [None] * gears
@@ -671,6 +673,7 @@ class _RingMoves:
         self.swaps: list[Swap] = []
 
     def _empty(self, notch: int) -> bool:
+        """Whether a notch, counted on past the seam, holds no strand."""
         return self.held[notch % self.gears] is None
 
     def _step(self, strand: int, way: int) -> None:
@@ -683,6 +686,7 @@ class _RingMoves:
         self.at[strand] += way
 
     def _walk(self, strand: int, to: int) -> None:
+        """A strand moved notch by notch to ``to``, through empty notches."""
         while self.at[strand] != to:
             self._step(strand, 1 if to > self.at[strand] else -1)
 
@@ -863,6 +867,8 @@ class _Moves:
         rng: Optional[random.Random] = None,
         next_nearest: float = 0.0,
     ) -> None:
+        """Strands in these notches, in order, round a ring of so many
+        gears, in the order of the word from the left; no swap made yet."""
         self.gears = gears
         self.rng = rng
         self.next_nearest = next_nearest
@@ -1222,6 +1228,8 @@ def ring_braid(machine, threading: Optional[Mapping[int, Position]] = None) -> B
 
 
 def _notches(machine) -> list[tuple[str, int]]:
+    """A lace machine's notches, as (gear, slot), in the order of their
+    contacts."""
     from braidpy.making.horn_gear.jacquard import notch_positions
 
     notches = notch_positions(machine)
