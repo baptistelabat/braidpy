@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's **Braid** button says how many times the braid is made,
+  the number beside it: "Braid 6 times". It takes the place of each way
+  of making's own field — Repeat, Cycles, Passes of the card or of the
+  programme — the same in a link.
+
 - A shape kept symmetric while it is changed: under **Keep it symmetric**
   on its track plan, the symmetries its grid allows — the square grid's
   quarter and half turns and mirrors across, up and on the diagonals, the
