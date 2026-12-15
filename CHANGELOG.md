@@ -16,6 +16,14 @@ What changed in each release of braidpy.
   are worked out in `web/bobbins.js`, of which `making.track_plan` is a
   port, checked against it.
 
+- Ashley's method, from a shape, on Braid Studio: the **Braid** list
+  gives the braids grid by grid, each grid's first a single cell (the
+  book's #3070 on squares, #3045 on triangles) to draw your own from;
+  the braid chosen sets the **Grid** and **Shape**, said as plain text
+  till another is chosen. A slanted L, U and hollow rhomb join the skewed grid's
+  braids, so that every shape has one (`Shape.one_cell`,
+  `Shape.grouped_by`).
+
 - Braid Studio's **Braid** button says how many times the braid is made,
   the number beside it: "Braid 6 times". It takes the place of each way
   of making's own field — Repeat, Cycles, Passes of the card or of the
