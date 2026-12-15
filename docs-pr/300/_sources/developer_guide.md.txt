@@ -128,7 +128,13 @@ failing stops the rest:
    `server.json` (twice) and `uv.lock` (`uv lock`), turns `CHANGELOG.md`'s
    "Unreleased" into the version and its date, and takes the
    documentation's pictures of Braid Studio again
-   (`make docs-screenshots`), so that they show the release.
+   (`make docs-screenshots`), so that they show the release. From
+   anywhere the studio can't be opened, name the branch
+   `release-<version>`: the pull request's build takes them
+   (`braid_studio.yml`) and pushes them, one commit, to the branch
+   `<branch>-pictures` (and keeps them as the run's `docs-screenshots`
+   artifact). Commit them to the pull request:
+   `git fetch origin <branch>-pictures && git checkout FETCH_HEAD -- docs/source/screenshots`.
 2. **Merge `develop` into `main`** by a pull request from `develop`, merged
    with a merge commit, not squashed, so that `main` keeps `develop`'s
    history.
