@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { PALETTE, strandColor } from "./colours.js";
+import { catalog } from "./fields.js";
 import { helpButton } from "./page.js";
 import { parseSteps, writeSteps } from "./word.js";
 import { rewrite } from "./workers.js";
@@ -48,19 +49,16 @@ const LABEL_FONT = "12px system-ui, sans-serif";
 const named = (g) => `σ${Math.abs(g)}${g < 0 ? "⁻¹" : ""}`;
 
 // What a braid word may be rewritten as, in place, a button each
-// (braidpy.apps.web.rewritten, Word.rewrites and Word.band_rewrites): its
-// name, what it does, and the layouts of word it is offered for, a word in
-// a row's if none is said.
+// (braidpy.apps.web.rewritten): its name and what it does; braidpy says
+// the layouts of word each is offered for (Word.rewrites, in the catalog).
 const REWRITES = [
   ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
   ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
   ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
   ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
-  ["band", "Band word", "The same braid in band letters, any two strands crossing in front of those between"],
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
-  ["artin", "Braid word", "Written back in Artin's letters, neighbours crossing: the same braid, a braid word in a row", ["band"]],
 ];
 
 export function attachDiagram(holder) {
@@ -74,6 +72,25 @@ export function attachDiagram(holder) {
     wordLabel.querySelector("span").firstChild.data = title;
     wordLabel.querySelector("small").textContent = hint;
   };
+  // Another layout chosen, the word is written in it, the same braid
+  // (braidpy.apps.web.rewritten): asked of braidpy with the word as it is
+  // written now, and the form filled again with what comes back. An empty
+  // word is only read in the layout chosen.
+  let layoutNow = layoutField.value;
+  layoutField.addEventListener(
+    "change",
+    (event) => {
+      const chosen = layoutField.value;
+      if (!wordField.value.trim() || chosen === layoutNow) {
+        layoutNow = chosen;
+        return;
+      }
+      event.stopImmediatePropagation();
+      layoutField.value = layoutNow;
+      rewrite(chosen);
+    },
+    { capture: true },
+  );
   layoutField.addEventListener("change", () => {
     titled();
     draw();
@@ -102,12 +119,13 @@ export function attachDiagram(holder) {
   title.append(helpButton(help, "How the diagram is clicked"));
   figure.append(title, help, scroller, caption);
   wordField.closest("label").after(figure);
-  // The word rewritten in place, as braidpy rewrites it, and made again:
-  // a braid word in a row, or a band word written back as one.
+  // The word rewritten in place, as braidpy rewrites it, and made again,
+  // in its own layout.
   const rewrites = document.createElement("div");
   rewrites.className = "examples word-rewrites";
   const offered = [];
-  for (const [how, text, title, layouts = ["row"]] of REWRITES) {
+  for (const [how, text, title] of REWRITES) {
+    const layouts = catalog?.word?.rewrites?.[how] ?? [];
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = text;
@@ -117,7 +135,7 @@ export function attachDiagram(holder) {
     offered.push([button, layouts]);
   }
   figure.after(rewrites);
-  // Each button for the words it rewrites; none for a ring word.
+  // Each button for the words it rewrites, as braidpy says.
   const showRewrites = () => {
     for (const [button, layouts] of offered) button.hidden = !layouts.includes(layoutField.value);
     rewrites.hidden = offered.every(([button]) => button.hidden);

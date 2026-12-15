@@ -277,85 +277,119 @@ def _from_word(spec: Spec) -> Result:
     return result
 
 
+def _as_row(spec: Spec) -> tuple[list[int], int]:
+    """A braid word, in whichever layout it is written, as a word in a row
+    of Artin's letters, and its strands, the same braid once: a band word
+    spelled out, each crossing and its undoing side by side taken out
+    (:func:`~braidpy.shortening.free_reduced`); a ring word laid flat, its
+    hole filled (:func:`~braidpy.annulus_braid.solid_word`)."""
+    from braidpy.annulus_braid import solid_word
+    from braidpy.band_canonical_form import artin_from_band
+    from braidpy.braidword import parse_band_word
+    from braidpy.shortening import free_reduced
+
+    layout = Word.layout.read(spec)
+    text = Word.word.read(spec)
+    if layout == "band":
+        word = list(free_reduced(artin_from_band(parse_band_word(text))))
+    else:
+        word = parse_word(text)
+    if not word:
+        raise ValueError("Give a braid word, for example 1 -2.")
+    top = max(abs(g) for g in word)
+    if layout == "ring":
+        n_strands = Word.n_strands.read(spec, default=max(top, 2))
+        return list(solid_word(word, n_strands)), n_strands
+    return word, Word.n_strands.read(spec, default=top + 1)
+
+
+def _written(word: Sequence[int], layout: str) -> str:
+    """A word in a row of Artin's letters written in a layout, the same
+    braid: as it is, in a row or round a ring, where no crossing is of the
+    seam's; or read as band letters as it stands, never longer
+    (:func:`~braidpy.band_canonical_form.band_letters`)."""
+    from braidpy.band_canonical_form import band_letters, band_text
+
+    if layout == "band":
+        return band_text(band_letters(list(word)))
+    return " ".join(str(g) for g in word)
+
+
 def rewritten(spec: Spec, how: str) -> Spec:
-    """A braid word in a row, or a band word, rewritten in place, as the
-    page's buttons by the word ask: the description with its word, and its
-    repeats, changed.
+    """A braid word, in a row, round a ring or in band letters, rewritten in
+    place, as the page's buttons by the word ask: the description with its
+    word, and its repeats, changed.  Each is worked on the braid, and the
+    braid written back in the word's own layout (:func:`_as_row`,
+    :func:`_written`); the word's own letters are kept where the rewrite is
+    of them, repeated or cut to the unit it repeats.
 
     Args:
         spec: The braid word's description, as :func:`braidpy.apps.web.build`
             takes it.
-        how: One of ``Word.rewrites``: ``"mirror"``, the braid's mirror
+        how: A layout, ``"row"``, ``"ring"`` or ``"band"``: the same braid
+            written in that layout instead.  Or one of ``Word.rewrites``,
+            each for the layouts it names: ``"mirror"``, the braid's mirror
             image across its length (the word read backwards, each crossing
             the other way: :meth:`~braidpy.braid.Braid.inverse`);
             ``"flip"``, across its width, the strands taken right to left
             (:meth:`~braidpy.braid.Braid.flip`); ``"turn"``, turned half a
             turn about its length, seen from behind
-            (:meth:`~braidpy.braid.Braid.turn_around`); ``"handles"``, its handles
-            taken away (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`);
-            ``"band"``, in band letters, any two strands crossing in
-            front of those between (:meth:`~braidpy.braid.Braid.band_word`),
-            its layout made ``band``;
-            ``"normal"``, its left normal form, written out
-            (:func:`~braidpy.garside_canonical_form.normal_form_word`);
-            ``"pure"``, written out as many times as it takes for every
-            strand to come home, the repeats kept
-            (:func:`~braidpy.pure_braid.closing_repeats`); ``"unit"``, cut to
-            the unit it repeats, repeated as many times more: the word's own
-            (:func:`~braidpy.pure_braid.repeating_unit`), or the braid's root
-            repeated most (:func:`~braidpy.conjugacy.largest_root`), however
-            the word is written, if that is repeated more.  Or, for a band
-            word, one of ``Word.band_rewrites``: ``"artin"``, written back in
-            Artin's letters (:func:`~braidpy.band_canonical_form.artin_from_band`),
-            a braid word in a row.
+            (:meth:`~braidpy.braid.Braid.turn_around`); ``"handles"``, its
+            handles taken away
+            (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`);
+            ``"normal"``, its left normal form, written out: Garside's in a
+            row (:func:`~braidpy.garside_canonical_form.normal_form_word`),
+            Birman, Ko and Lee's in band letters
+            (:meth:`~braidpy.braid.Braid.band_word`); ``"pure"``, written
+            out as many times as it takes for every strand to come home,
+            the repeats kept (:func:`~braidpy.pure_braid.closing_repeats`);
+            ``"unit"``, cut to the unit it repeats, repeated as many times
+            more: the word's own (:func:`~braidpy.pure_braid.repeating_unit`),
+            or the braid's root repeated most
+            (:func:`~braidpy.conjugacy.largest_root`), however the word is
+            written, if that is repeated more.
 
     Returns:
         The description, its ``word``, ``n_strands`` and ``repeat`` those of
-        the rewritten braid.
+        the rewritten braid, and its ``layout`` the one asked for.
 
     Raises:
-        ValueError: If it is not a braid word in a row, or nothing is left
-            of it, or it would be repeated more than the page allows, or
-            it is pure already.
+        ValueError: If the rewrite is not offered for the word's layout, or
+            nothing is left of it, or it would be repeated more than the
+            page allows, or it is pure already.
     """
-    from braidpy.band_canonical_form import artin_from_band
+    from braidpy.band_canonical_form import band_text
     from braidpy.braid import Braid
-    from braidpy.braidword import parse_band_word
     from braidpy.conjugacy import SuperSummitSetTooLarge, largest_root
     from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
     from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
     from braidpy.pure_braid import closing_repeats, repeating_unit
-    from braidpy.shortening import free_reduced
 
-    if how in Word.band_rewrites:
-        if Word.layout.read(spec) != "band":
-            raise ValueError("Only a band word is written back as a braid word.")
-        # Each band letter spelled out, a crossing and its undoing side by
-        # side taken out (shortening.free_reduced): no search.
-        artin = free_reduced(artin_from_band(parse_band_word(Word.word.read(spec))))
-        if not artin:
-            raise ValueError("Give a band word, for example 1:3 3:2.")
+    layout = Word.layout.read(spec)
+    if layout not in Word.layouts:
+        raise ValueError("Strands are in a row, round a ring, or in band letters.")
+    word, n_strands = _as_row(spec)
+    braid = Braid(word, n_strands)
+    repeat = Word.repeat.read(spec)
+    if how in Word.layouts:
+        # The same braid in another layout: its repeats are those of the
+        # word as written, the same braid again each time.
         return {
             **spec,
-            "word": " ".join(str(g) for g in artin),
-            "n_strands": Word.n_strands.read(
-                spec, default=max(abs(g) for g in artin) + 1
-            ),
-            "layout": "row",
+            "word": _written(word, how),
+            "n_strands": n_strands,
+            "layout": how,
         }
     if how not in Word.rewrites:
         raise ValueError(
-            "A braid word is rewritten one of "
-            f"{', '.join((*Word.rewrites, *Word.band_rewrites))}."
+            f"A braid word is rewritten one of {', '.join(Word.rewrites)}, or "
+            f"written {', '.join(Word.layouts)}."
         )
-    if Word.layout.read(spec) != "row":
-        raise ValueError("Only a braid word in a row is rewritten.")
-    word = parse_word(Word.word.read(spec))
-    if not word:
-        raise ValueError("Give a braid word, for example 1 -2.")
-    n_strands = Word.n_strands.read(spec, default=max(abs(g) for g in word) + 1)
-    repeat = Word.repeat.read(spec)
-    braid = Braid(word, n_strands)
+    if layout not in Word.rewrites[how]:
+        raise ValueError(f"A word {_LAYOUT_SAID[layout]} is not rewritten so.")
+    # The word's own letters: band letters, ring moves or crossings.
+    letters = Word.word.read(spec).split()
+    text: str | None = None
     if how == "mirror":
         new = list(braid.inverse().generators)
     elif how == "flip":
@@ -363,22 +397,13 @@ def rewritten(spec: Spec, how: str) -> Spec:
     elif how == "turn":
         new = list(braid.turn_around().generators)
     elif how == "handles":
-        new = list(
-            dehornoy_reduce_core(list(word), HandleReductionMode.FULL).generators
-        )
-    elif how == "band":
-        # In band letters, any two strands crossing in front of those
-        # between: a word of its own layout.
-        from braidpy.band_canonical_form import band_text
-
-        return {
-            **spec,
-            "word": band_text(braid.band_word()),
-            "n_strands": n_strands,
-            "layout": "band",
-        }
+        new = list(dehornoy_reduce_core(word, HandleReductionMode.FULL).generators)
     elif how == "normal":
-        new = normal_form_word(artin_left_normal_form(list(word), n_strands), n_strands)
+        if layout == "band":
+            new = word
+            text = band_text(braid.band_word())
+        else:
+            new = normal_form_word(artin_left_normal_form(word, n_strands), n_strands)
     elif how == "pure":
         # The word itself made pure, written out as many times as that
         # takes; the braid made repeats it as often as before.
@@ -390,18 +415,20 @@ def rewritten(spec: Spec, how: str) -> Spec:
         if times == 1:
             raise ValueError("It is pure already: every strand comes home.")
         new = word * times
+        text = " ".join(letters * times)
     else:
-        # The unit as the word repeats it, or else the braid's own root
-        # repeated more times (conjugacy.largest_root), however the word
-        # is written: a normal form, handles and all.
-        new = repeating_unit(list(word))
-        times = len(word) // len(new)
+        # The unit as the word repeats it, letter by letter, or else the
+        # braid's own root repeated more times (conjugacy.largest_root),
+        # however the word is written: a normal form, handles and all.
+        unit = repeating_unit(letters)
+        times = len(letters) // len(unit)
+        new, text = word, " ".join(unit)
         try:
             root, most = largest_root(braid, limit=Word.root_search)
         except SuperSummitSetTooLarge:
             root, most = braid, 1
         if most > times:
-            new, times = [int(g) for g in root.generators], most
+            new, times, text = [int(g) for g in root.generators], most, None
         repeat *= times
     if not new:
         raise ValueError("Nothing is left of the word: it is the trivial braid.")
@@ -409,10 +436,14 @@ def rewritten(spec: Spec, how: str) -> Spec:
         raise ValueError(f"That would be repeated over {Word.repeat.high} times.")
     return {
         **spec,
-        "word": " ".join(str(g) for g in new),
+        "word": text if text is not None else _written(new, layout),
         "n_strands": n_strands,
         "repeat": repeat,
     }
+
+
+# How the page says a layout, in an error.
+_LAYOUT_SAID = {"row": "in a row", "ring": "round a ring", "band": "in band letters"}
 
 
 def _word_entry() -> Source:
@@ -422,6 +453,7 @@ def _word_entry() -> Source:
         "title": "Braid word",
         "defaults": dict(Word.starts),
         "examples": cast(list[Example], word_examples()),
+        "rewrites": {how: list(layouts) for how, layouts in Word.rewrites.items()},
     }
 
 

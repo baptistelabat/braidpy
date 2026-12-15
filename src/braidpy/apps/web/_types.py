@@ -381,6 +381,9 @@ class Source(_Source, total=False):
 
     entries: list[Entry]
     examples: list[Example]
+    # How a braid word may be rewritten in place, and the layouts of word
+    # each is offered for (Word.rewrites).
+    rewrites: dict[str, list[str]]
     # The grids a sinnet's shape is drawn on, the shapes on each, and the
     # orders of its moves, by name, with their titles.
     grids: dict[str, str]

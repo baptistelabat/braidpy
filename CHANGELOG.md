@@ -97,11 +97,15 @@ What changed in each release of braidpy.
   seconds for a word of some hundreds of crossings (4.5 s of the 4.8 s
   #3045 took to lay, more in a browser) before the braid could be shown —
   a braid word's page shortens it, **No handles** and **Smallest repeating
-  unit** — nor writes the braid in band letters: **Band word** is a button
-  on a braid word's page, with the other ways of rewriting it
-  (`Word.rewrites`), the word written as a band word; and back, **Braid
-  word** by a band word writing it in Artin's letters
-  (`Word.band_rewrites`).
+  unit** — nor writes the braid in band letters: choosing **band** as a
+  word's layout does.
+- Braid Studio's layout control converts a word typed: the same braid
+  written in a row, round a ring or in band letters, instead of the text
+  read anew. The rewrites under the diagram apply to every layout, each
+  worked on the braid and written back in the word's own; **Normal form**
+  is Garside's in a row, Birman, Ko and Lee's in band letters, and not
+  offered round a ring. Which layouts each rewrite is offered for is data,
+  `Word.rewrites`, sent to the page in the catalogue.
   `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed

@@ -63,19 +63,19 @@ class Word:
     # mirrored across its length, flipped across its width, its handles
     # taken away, in its normal form, repeated until pure, cut to its
     # smallest repeating unit.
-    rewrites = (
-        "mirror",
-        "flip",
-        "turn",
-        "handles",
-        "band",
-        "normal",
-        "pure",
-        "unit",
-    )
-    # A band word written back in Artin's letters, as a braid word in a row:
-    # the rewrite of a word in band letters.
-    band_rewrites = ("artin",)
+    # How a braid word may be rewritten in place (braidpy.apps.web.rewritten),
+    # and the layouts of word each is offered for: a normal form is had in
+    # a row and in band letters, none round a ring.  A word is also written
+    # in another layout, the same braid, as its layout is changed.
+    rewrites: ClassVar[dict[str, tuple[str, ...]]] = {
+        "mirror": layouts,
+        "flip": layouts,
+        "turn": layouts,
+        "handles": layouts,
+        "normal": ("row", "band"),
+        "pure": layouts,
+        "unit": layouts,
+    }
     # The most braids, of a super summit set and of the roots to try, the
     # smallest repeating unit is looked for among (conjugacy.largest_root):
     # past them, the word's own unit is taken.

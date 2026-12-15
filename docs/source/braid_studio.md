@@ -81,21 +81,29 @@ The studio has a form and a 3D view.
   A word drawn as it is typed.
   ```
 
-- Under the diagram, a braid word in a row is rewritten in place, and the
-  braid made again: **Mirror**, its mirror image across its length, the
+- Choosing another layout for a word already typed writes the same braid
+  in it, rather than reading the text anew: a braid word in a row becomes
+  a ring word letter for letter, or a band word in Birman, Ko and Lee's
+  letters, never longer; a ring word laid in a row fills its hole
+  (`braidpy.annulus_braid.solid_word`); a band word is written in Artin's
+  letters again.
+
+- Under the diagram, a word is rewritten in place, in its own layout, and
+  the braid made again: **Mirror**, its mirror image across its length, the
   word read backwards with each crossing the other way; **Flip**, across
   its width, the strands taken right to left; **Turn around**, half a turn
   about its length, seen from behind, σᵢ becoming σₙ₋ᵢ, the same braid
   once closed; **No handles**, its handles taken away, Dehornoy's
-  reduction; **Band word**, the braid in
-  band letters, any two strands crossing in front of those between,
-  written as a band word; **Normal form**, its left normal form written out; **Repeat
-  until pure**, the word written out as many times as bring every strand
-  home, the repeats kept; **Smallest repeating unit**, the braid cut to the
-  unit it repeats, made as many times more: found however the word is
-  written — in normal form, with handles — as the braid's root repeated
-  most (`braidpy.conjugacy.largest_root`). No handles, Normal form and
-  Smallest repeating unit make the same braid
+  reduction; **Normal form**, its left normal form written out, Garside's
+  for a braid word in a row, Birman, Ko and Lee's for a band word, none for
+  a ring word; **Repeat until pure**, the word written out as many times as
+  bring every strand home, the repeats kept; **Smallest repeating unit**,
+  the braid cut to the unit it repeats, made as many times more: found
+  however the word is written — in normal form, with handles — as the
+  braid's root repeated most (`braidpy.conjugacy.largest_root`). No
+  handles, Normal form and Smallest repeating unit make the same braid.
+  Each is worked on the braid and written back in the word's layout; which
+  layouts each is offered for is `Word.rewrites`
   (`braidpy.apps.web.rewritten`).
 
 - A disk braid's or a sinnet's **moves** are typed, or clicked on a drawing
@@ -131,8 +139,6 @@ The studio has a form and a 3D view.
 - Or a **band word**, its strands round a circle, any two crossing in front
   of those between: `4:1` crosses strands 4 and 1, `1:4` the other way
   ([in band generators](braid_representations.md#in-band-generators)).
-  **Braid word** writes it back in Artin's letters, a braid word in a row,
-  as **Band word** by a braid word writes it in band letters.
 
   ```{screenshot} band_word
   A band word: any two strands crossing in front of those between.
