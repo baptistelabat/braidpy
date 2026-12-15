@@ -9,9 +9,9 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=e49caf90a2";
-import { writeSpec } from "./spec.js?v=e49caf90a2";
-import { submit } from "./workers.js?v=e49caf90a2";
+import { helpButton, inTime } from "./page.js?v=bb43b4ab5d";
+import { writeSpec } from "./spec.js?v=bb43b4ab5d";
+import { submit } from "./workers.js?v=bb43b4ab5d";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -20,7 +20,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=e49caf90a2";
+} from "./trackmarks.js?v=bb43b4ab5d";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
