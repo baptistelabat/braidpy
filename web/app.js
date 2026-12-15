@@ -8,7 +8,8 @@
 // The page is in modules, each one part of it:
 //
 //   fields.js    the form: what each source asks for, and its examples
-//   diagram.js   a braid word drawn as it is typed
+//   diagram.js   a braid word drawn as it is typed, on a grid to click
+//   word.js      a braid word read in steps, and written back
 //   machine.js   a machine from above, loaded by hand
 //   editor.js    a disk or sinnet's moves, typed in or clicked
 //   spec.js      the braid asked for, in the form and in the address

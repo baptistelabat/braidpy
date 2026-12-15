@@ -138,9 +138,15 @@ form {
   display: none;
 }
 
-.field > span {
+.field > span,
+.diagram-title {
   font-weight: 600;
   font-size: 13px;
+}
+
+.diagram-title {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .field small {
@@ -777,6 +783,16 @@ footer {
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+/* A word that cannot be read is not drawn. */
+.diagram canvas[hidden] {
+  display: none;
+}
+
+/* Each cell of the grid under the strands can be clicked. */
+.diagram canvas {
+  cursor: pointer;
 }
 
 .diagram small {
