@@ -292,7 +292,8 @@ button:focus-visible {
   margin-left: 4px;
 }
 
-.examples.handle[hidden] {
+.examples.handle[hidden],
+.word-rewrites[hidden] {
   display: none;
 }
 

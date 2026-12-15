@@ -277,6 +277,93 @@ def _from_word(spec: Spec) -> Result:
     return result
 
 
+def rewritten(spec: Spec, how: str) -> Spec:
+    """A braid word in a row, rewritten in place, as the page's buttons by the
+    word ask: the description with its word, and its repeats, changed.
+
+    Args:
+        spec: The braid word's description, as :func:`braidpy.apps.web.build`
+            takes it.
+        how: One of ``Word.rewrites``: ``"mirror"``, the braid's mirror
+            image across its length (the word read backwards, each crossing
+            the other way: :meth:`~braidpy.braid.Braid.inverse`);
+            ``"flip"``, across its width, the strands taken right to left
+            (:meth:`~braidpy.braid.Braid.flip`); ``"turn"``, turned half a
+            turn about its length, seen from behind
+            (:meth:`~braidpy.braid.Braid.turn_around`); ``"handles"``, its handles
+            taken away (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`);
+            ``"normal"``, its left normal form, written out
+            (:func:`~braidpy.garside_canonical_form.normal_form_word`);
+            ``"pure"``, written out as many times as it takes for every
+            strand to come home, the repeats kept
+            (:func:`~braidpy.pure_braid.closing_repeats`); ``"unit"``, cut to
+            the unit it repeats (:func:`~braidpy.pure_braid.repeating_unit`),
+            repeated as many times more.
+
+    Returns:
+        The description, its ``word``, ``n_strands`` and ``repeat`` those of
+        the rewritten braid.
+
+    Raises:
+        ValueError: If it is not a braid word in a row, or nothing is left
+            of it, or it would be repeated more than the page allows, or
+            it is pure already.
+    """
+    from braidpy.braid import Braid
+    from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
+    from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
+    from braidpy.pure_braid import closing_repeats, repeating_unit
+
+    if how not in Word.rewrites:
+        raise ValueError(
+            f"A braid word is rewritten one of {', '.join(Word.rewrites)}."
+        )
+    if Word.layout.read(spec) != "row":
+        raise ValueError("Only a braid word in a row is rewritten.")
+    word = parse_word(Word.word.read(spec))
+    if not word:
+        raise ValueError("Give a braid word, for example 1 -2.")
+    n_strands = Word.n_strands.read(spec, default=max(abs(g) for g in word) + 1)
+    repeat = Word.repeat.read(spec)
+    braid = Braid(word, n_strands)
+    if how == "mirror":
+        new = list(braid.inverse().generators)
+    elif how == "flip":
+        new = list(braid.flip().generators)
+    elif how == "turn":
+        new = list(braid.turn_around().generators)
+    elif how == "handles":
+        new = list(
+            dehornoy_reduce_core(list(word), HandleReductionMode.FULL).generators
+        )
+    elif how == "normal":
+        new = normal_form_word(artin_left_normal_form(list(word), n_strands), n_strands)
+    elif how == "pure":
+        # The word itself made pure, written out as many times as that
+        # takes; the braid made repeats it as often as before.
+        times = closing_repeats(braid, limit=Word.repeat.high)
+        if times is None:
+            raise ValueError(
+                f"Its strands come home only after over {Word.repeat.high} repeats."
+            )
+        if times == 1:
+            raise ValueError("It is pure already: every strand comes home.")
+        new = word * times
+    else:
+        new = repeating_unit(list(word))
+        repeat *= len(word) // len(new)
+    if not new:
+        raise ValueError("Nothing is left of the word: it is the trivial braid.")
+    if not 1 <= repeat <= Word.repeat.high:
+        raise ValueError(f"That would be repeated over {Word.repeat.high} times.")
+    return {
+        **spec,
+        "word": " ".join(str(g) for g in new),
+        "n_strands": n_strands,
+        "repeat": repeat,
+    }
+
+
 def _word_entry() -> Source:
     from braidpy.catalogs.braids import word_examples
 
