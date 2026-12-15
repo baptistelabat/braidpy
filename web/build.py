@@ -84,6 +84,7 @@ PAGE = [
     "page.js",
     "fields.js",
     "diagram.js",
+    "word.js",
     "machine.js",
     "gears.js",
     "gearmodel.js",
