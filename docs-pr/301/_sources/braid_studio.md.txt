@@ -81,8 +81,10 @@ The studio has a form and a 3D view.
   once closed; **No handles**, its handles taken away, Dehornoy's
   reduction; **Normal form**, its left normal form written out; **Repeat
   until pure**, the word written out as many times as bring every strand
-  home, the repeats kept; **Smallest repeating unit**, the word cut to the
-  unit it repeats, made as many times more. No handles, Normal form and
+  home, the repeats kept; **Smallest repeating unit**, the braid cut to the
+  unit it repeats, made as many times more: found however the word is
+  written — in normal form, with handles — as the braid's root repeated
+  most (`braidpy.conjugacy.largest_root`). No handles, Normal form and
   Smallest repeating unit make the same braid
   (`braidpy.apps.web.rewritten`).
 
