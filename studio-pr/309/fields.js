@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=8d4bcf359d";
-import { attachEditor, attachShape } from "./editor.js?v=8d4bcf359d";
-import { attachMachine } from "./machine.js?v=8d4bcf359d";
-import { attachGears } from "./gears.js?v=8d4bcf359d";
-import { $, helpButton } from "./page.js?v=8d4bcf359d";
-import { submit } from "./workers.js?v=8d4bcf359d";
+import { attachDiagram } from "./diagram.js?v=a5f5c04b86";
+import { attachEditor, attachShape } from "./editor.js?v=a5f5c04b86";
+import { attachMachine } from "./machine.js?v=a5f5c04b86";
+import { attachGears } from "./gears.js?v=a5f5c04b86";
+import { $, helpButton } from "./page.js?v=a5f5c04b86";
+import { submit } from "./workers.js?v=a5f5c04b86";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -442,11 +442,17 @@ export function renderFields(source, values = {}) {
       input.id = `field-${field.name}`;
     }
     if (defaults[field.name] !== undefined) input.value = defaults[field.name];
-    if (field.locked) {
-      input.disabled = true;
-      input.title = "Set by the braid chosen: choose another to change it";
-    }
     label.append(input);
+    if (field.locked) {
+      // Said, not asked: the choice kept, unseen, for the braid asked for,
+      // and its title written out in its place.
+      input.style.display = "none";
+      label.classList.add("locked");
+      const said = document.createElement("div");
+      said.textContent = input.selectedOptions[0]?.text ?? input.value;
+      said.title = "Set by the braid chosen: choose another to change it";
+      label.append(said);
+    }
     if (field.hint) {
       const hint = document.createElement("small");
       hint.className = "hint";

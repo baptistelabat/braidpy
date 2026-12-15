@@ -5,8 +5,8 @@
 // Settings left empty, and choices not made, take the braid's own: shown
 // greyed with "default" once it is made.
 
-import { englishText } from "./i18n.js?v=8d4bcf359d";
-import { $, round } from "./page.js?v=8d4bcf359d";
+import { englishText } from "./i18n.js?v=a5f5c04b86";
+import { $, round } from "./page.js?v=a5f5c04b86";
 
 // A setting left empty takes the braid's own default, shown greyed with
 // "default" once the braid is made.  Going into the field puts the default

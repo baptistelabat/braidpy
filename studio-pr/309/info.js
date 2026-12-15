@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=8d4bcf359d";
-import { englishText, tr } from "./i18n.js?v=8d4bcf359d";
-import { $, round } from "./page.js?v=8d4bcf359d";
-import { lastResult } from "./scene.js?v=8d4bcf359d";
-import { widestAcross } from "./section.js?v=8d4bcf359d";
-import { writeSpec } from "./spec.js?v=8d4bcf359d";
-import { pending, submit, worker } from "./workers.js?v=8d4bcf359d";
+import { catalog } from "./fields.js?v=a5f5c04b86";
+import { englishText, tr } from "./i18n.js?v=a5f5c04b86";
+import { $, round } from "./page.js?v=a5f5c04b86";
+import { lastResult } from "./scene.js?v=a5f5c04b86";
+import { widestAcross } from "./section.js?v=a5f5c04b86";
+import { writeSpec } from "./spec.js?v=a5f5c04b86";
+import { pending, submit, worker } from "./workers.js?v=a5f5c04b86";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
