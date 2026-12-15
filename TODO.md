@@ -41,6 +41,22 @@ What is known and left for later, each with enough said to pick it up.
   `Braid.layered`). The word field follows the grid, and the grid the
   word.
 
+- **A machine's tracks drawn as Ashley's track plan is**: the carriers'
+  tracks under a horn gear machine's slots (`drawTracks` in
+  `web/machine.js`) drawn as the shape's track plan draws its tracks
+  (`attachShape` in `web/editor.js`): thicker lines, and a curved arrow
+  the way each track turns wherever it turns round a gear. One way of
+  drawing a track for both, not two.
+
+- **An Ashley sinnet made in 3D from its track plan, as a machine's
+  braid is**: the bobbins going round the shape's tracks, as the track
+  plan animates them, pull their yarns into the braid, with no marudai:
+  each yarn drawn by its bobbin, as `carried` makes a horn gear machine's
+  braid by its carriers. The braid taken off at a speed that varies with
+  the moves, or the moves of one group (`making.ashley.move_groups`, the
+  lines of one direction, which never cross) made at the same time, as
+  the user chooses.
+
 - **Ashley's method, from a shape**: what the book does that it does not.
   - The order of the moves of a square or an oblong on a corner (#3070,
     #3073 to #3075): the shape draws the book's lines, the book makes the
