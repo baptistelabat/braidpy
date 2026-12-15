@@ -8,29 +8,60 @@
 import { tr } from "./i18n.js";
 import { $ } from "./page.js";
 import { braid } from "./scene.js";
-
-// How a machine's tracks are drawn from above, under its carriers: thin
-// and see-through, so the slots and carriers on them stay clear.
-const TRACK_WIDTH = 2;
-const TRACK_ALPHA = 0.45;
+import {
+  MACHINE_UNIT,
+  POSSIBLE_DASH,
+  POSSIBLE_WIDTH,
+  TRACK_WIDTH,
+  TURN_OPACITY,
+  TURN_WIDTH,
+  machineTurns,
+} from "./trackmarks.js";
 
 // The carriers' tracks, each a closed curve in its colour, its points put
-// where they are drawn by ``at``.
-export function drawTracks(ctx, tracks, at) {
+// where they are drawn by ``at``, as a shape's track plan draws its tracks
+// (trackmarks.js): as thick, with a curved arrow outside each gear it turns
+// round, the way it turns, in its own colour if braidpy gives one; only
+// those a machine's carriers may take, ``possible``, thin and dashed.
+export function drawTracks(ctx, tracks, at, possible = false) {
   if (!tracks?.length) return;
-  ctx.save();
-  ctx.lineWidth = TRACK_WIDTH;
-  ctx.globalAlpha = TRACK_ALPHA;
-  ctx.lineJoin = "round";
-  for (const track of tracks) {
-    ctx.strokeStyle = track.colour;
+  // The drawing's pixels to braidpy's unit, as ``at`` puts them.
+  const [x0, y0] = at([0, 0]);
+  const [x1, y1] = at([1, 0]);
+  const pixels = Math.hypot(x1 - x0, y1 - y0);
+  const line = (points) => {
     ctx.beginPath();
-    track.points.forEach((p, i) => {
+    points.forEach((p, i) => {
       const [x, y] = at(p);
       if (i) ctx.lineTo(x, y);
       else ctx.moveTo(x, y);
     });
+  };
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  for (const track of tracks) {
+    const turns = track.turns ?? [];
+    // The track's unit: half the radius its carriers ride at.
+    const radius = turns.length ? turns.reduce((sum, t) => sum + t[2], 0) / turns.length : 1;
+    const unit = MACHINE_UNIT * radius * pixels;
+    ctx.strokeStyle = ctx.fillStyle = track.colour;
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = TRACK_WIDTH * unit * (possible ? POSSIBLE_WIDTH : 1);
+    ctx.setLineDash(possible ? [POSSIBLE_DASH * ctx.lineWidth, POSSIBLE_DASH * ctx.lineWidth] : []);
+    line(track.points);
     ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = TURN_OPACITY;
+    ctx.lineWidth = TURN_WIDTH * unit;
+    for (const [k, { arc, head }] of machineTurns(turns).entries()) {
+      ctx.strokeStyle = ctx.fillStyle = track.turn_colours?.[k] ?? track.colour;
+      line(arc);
+      ctx.stroke();
+      line(head);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -138,7 +169,7 @@ export function drawTop(now, partly) {
     ctx.stroke();
   }
   // A machine's tracks, under its carriers, as in the panel.
-  drawTracks(ctx, view.tracks, (p) => [x(p), y(p)]);
+  drawTracks(ctx, view.tracks, (p) => [x(p), y(p)], view.tracks_possible);
   ctx.fillStyle = ink;
   ctx.font = "10px system-ui, sans-serif";
   ctx.textAlign = "center";

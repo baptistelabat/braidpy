@@ -194,6 +194,16 @@ class ProgrammedMachine(BraidingMachine):
 
     # ── How the gears are driven ──────────────────────────────────────────
 
+    def turning_ways(self) -> dict[str, tuple[int, ...]]:
+        """The ways the programme turns each gear over a pass: +1
+        anticlockwise, -1 clockwise, anticlockwise first; none for a gear it
+        never turns."""
+        ways: dict[str, set[int]] = {name: set() for name in self.gears}
+        for turning in self._phases:
+            for name, turn in turning.items():
+                ways[name].add(turn)
+        return {name: tuple(sorted(way, reverse=True)) for name, way in ways.items()}
+
     def turning_gears(self, step: int) -> frozenset[str]:
         """Gears turning in the step running from ``step`` to ``step + 1``."""
         return frozenset(self._phases[step % len(self._phases)])

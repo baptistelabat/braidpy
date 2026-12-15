@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Hashable, Sequence
-from typing import TYPE_CHECKING, Optional, cast
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 import numpy as np
 
@@ -453,8 +453,9 @@ def _track_plan_timeline(drawing: ShapeDrawing, disk, keys, clock, n_moves: int)
         "source": [in_moves(t) for t in clock["source"]],
         "braid": clock["braid"],
     }
-    tracks = [
-        (drawing["track_colors"][track - 1], points)
+    # Its tracks as a machine's are, with no turns of a gear to arrow.
+    tracks: list[tuple[str, Any, Any, list[str]]] = [
+        (drawing["track_colors"][track - 1], points, np.zeros((0, 5)), [])
         for track, points in sorted(track_paths(drawing).items())
     ]
     return _timeline(traj, keys, "machine", told, tracks=tracks)
