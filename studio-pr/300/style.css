@@ -259,7 +259,18 @@ button:focus-visible {
   background: var(--field);
 }
 
-.editor.gears .chips button[aria-pressed="true"] {
+/* The symmetries kept, drawn over a shape: mirrors' axes, turns' arcs. */
+.shape-symmetry-marks {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.shape-symmetry-marks path,
+.shape-symmetry-marks line {
+  fill: none;
+}
+
+.editor .chips button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -356,6 +367,22 @@ button:disabled {
 
 .actions-row #build {
   flex: 1;
+}
+
+/* How many times the braid is made, by the button: "Braid 6 times". */
+.actions-row .times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.actions-row .times[hidden] {
+  display: none;
+}
+
+.actions-row .times input {
+  width: 4.5em;
 }
 
 #build {
