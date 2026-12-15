@@ -6,6 +6,13 @@ What changed in each release of braidpy.
 
 ### New
 
+- A braid word made by clicking on Braid Studio: its drawing sits on a
+  grid, a row a step and a column between each two neighbouring strands,
+  each row's σs in front of it; a cell clicked crosses its strands one
+  way, then the other, then not at all, the word following. A row holds
+  several crossings at once, written in parentheses, `(1 3) -2`, which
+  the page now reads as braidpy does (`braidword.parse_process`).
+
 - A braid's roots, the unit it repeats however it is written: a braid
   ``c`` with ``cᵏ`` the braid, or proof there is none
   (`conjugacy.braid_root`), and the root repeated most
@@ -22,6 +29,11 @@ What changed in each release of braidpy.
   written out until pure, or cut to its smallest repeating unit
   (`apps.web.rewritten`). The normal form's word is
   `garside_canonical_form.normal_form_word`.
+
+### Fixed
+
+- A braid word the page cannot read is no longer drawn as the word before
+  it was.
 
 ## 0.5.0 — 2026-12-15
 
