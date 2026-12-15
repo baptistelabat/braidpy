@@ -279,12 +279,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      # This workflow's own scripts, whatever was built.
-      # The scripts of the branch it went into: a closed pull request has
-      # no merge to check out.
+      # This workflow's own scripts, from the commit built: never a closed
+      # pull request's (build skips those), so its merge is there to check
+      # out.  Not the base branch's: main has none until the release that
+      # brings them merges, and its pull request is built all the same.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.ref }}
           sparse-checkout: |
             .github/gh_pages.sh
             .github/pages_index.py
