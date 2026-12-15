@@ -129,8 +129,16 @@ def _disk_in_step(
     if not crossings:
         raise ValueError("These moves cross no strands: there is no braid.")
     rows = crossing_rows(order, crossings, in_turn=True)
-    ring = ring_trajectories(order, crossings, diameter, clockwise=clockwise, rows=rows)
     cores = [] if core == "none" else [CORE_NAME]
+    # The core a yarn as thick as the others.
+    ring = ring_trajectories(
+        order,
+        crossings,
+        diameter,
+        clockwise=clockwise,
+        rows=rows,
+        core_diameter=diameter if cores else 0.0,
+    )
     laid = _with_core(ring, CORE_NAME) if cores else ring
     paths = lay_yarns(laid, take_off=1.5 * diameter, yarn_diameter=diameter)
     paths = _place_cores(paths, cores)
