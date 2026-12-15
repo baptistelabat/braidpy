@@ -404,17 +404,19 @@ class Shape:
     ]
     # The braids of each grid are offered together, the grid and the shape
     # set by the braid chosen; first on each, the smallest shape, a single
-    # cell (named as making.ashley names it), to draw your own from.
+    # cell, to draw your own from: a shape of the fewest lines, or on the
+    # diamond grid, whose smallest square holds eight, a cell by its name
+    # (as making.ashley names it).
     grouped_by = "grid"
     one_cell: ClassVar[dict[str, dict[str, Default]]] = {
-        "square": {"title": "One square", "shape": "oblong", "cells": "0,0"},
+        "square": {"title": "One square", "shape": "oblong", "size": 2, "height": 2},
         "diagonal": {
             "title": "A quarter of a square",
             "shape": "square",
             "cells": "0,0b",
         },
-        "triangle": {"title": "One triangle", "shape": "triangle", "cells": "0,0^"},
-        "skew": {"title": "One rhomb", "shape": "oblong", "cells": "0,0"},
+        "triangle": {"title": "One triangle", "shape": "triangle", "size": 2},
+        "skew": {"title": "One rhomb", "shape": "oblong", "size": 2, "height": 2},
     }
 
 

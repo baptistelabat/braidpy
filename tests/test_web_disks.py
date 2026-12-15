@@ -479,6 +479,6 @@ def test_a_shapes_braids_are_listed_grid_by_grid_from_a_single_cell():
     assert grids == sorted(grids, key=list(Shape.grids).index)
     for grid in Shape.grids:
         first = next(e for e in examples if e["grid"] == grid)
-        assert _cells_in(first) == {Shape.one_cell[grid]["cells"]}
+        assert len(_cells_in(first)) == 1
     offered = {(e["grid"], e["shape"]) for e in examples}
     assert offered == {(g, s) for g, shapes in Shape.shapes.items() for s in shapes}

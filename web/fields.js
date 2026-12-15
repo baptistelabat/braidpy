@@ -442,11 +442,17 @@ export function renderFields(source, values = {}) {
       input.id = `field-${field.name}`;
     }
     if (defaults[field.name] !== undefined) input.value = defaults[field.name];
-    if (field.locked) {
-      input.disabled = true;
-      input.title = "Set by the braid chosen: choose another to change it";
-    }
     label.append(input);
+    if (field.locked) {
+      // Said, not asked: the choice kept, unseen, for the braid asked for,
+      // and its title written out in its place.
+      input.style.display = "none";
+      label.classList.add("locked");
+      const said = document.createElement("div");
+      said.textContent = input.selectedOptions[0]?.text ?? input.value;
+      said.title = "Set by the braid chosen: choose another to change it";
+      label.append(said);
+    }
     if (field.hint) {
       const hint = document.createElement("small");
       hint.className = "hint";
