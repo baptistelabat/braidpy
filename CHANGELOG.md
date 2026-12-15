@@ -46,6 +46,13 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- A braid of a few strands made on a marudai round a core — a lace
+  machine's card, or a disk's moves — is laid on a ring wide enough for
+  the core (`ring_trajectories(core_diameter=...)`). Three strands passed
+  inside almost over the axis, so the braid was blown up tenfold to clear
+  the core and laid in steps of three diameters, too long for tightening
+  to keep its yarns apart.
+
 - A braid word the page cannot read is no longer drawn as the word before
   it was.
 
