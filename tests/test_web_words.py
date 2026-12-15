@@ -237,6 +237,29 @@ def test_a_long_word_is_cut_short_in_the_title():
     assert len(title) < 50
 
 
+def test_the_card_looks_for_no_shorter_word_nor_band_word():
+    """Searching for a shorter word takes seconds for a long one: the card
+    does not, nor writes the band word; the word's page shortens it, and
+    writes it in band letters, when asked (``rewritten``)."""
+    from braidpy.apps.web import _info
+
+    info = _info._braid_info(parse_word("1 2 -2 1 -1 3"), 4)
+    assert "shorter_word" not in info and "band_word" not in info
+
+
+def test_a_braid_word_written_in_band_letters_is_a_band_word_of_the_same_braid():
+    from braidpy.apps.web import rewritten
+    from braidpy.band_canonical_form import artin_from_band
+    from braidpy.braid import Braid
+    from braidpy.braidword import parse_band_word
+
+    spec = {"source": "word", "word": "1 2 1", "n_strands": 3, "repeat": 2}
+    band = rewritten(spec, "band")
+    assert band["layout"] == "band" and band["repeat"] == 2
+    made = Braid(artin_from_band(parse_band_word(band["word"])), 3)
+    assert made == Braid([1, 2, 1], 3)
+
+
 def test_the_card_says_a_braid_splits_and_into_which_strands():
     """σ₁σ₃ is two braids side by side: the card says so, by strand, from 1;
     a braid of one piece says nothing."""

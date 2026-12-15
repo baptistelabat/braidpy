@@ -87,7 +87,9 @@ The studio has a form and a 3D view.
   its width, the strands taken right to left; **Turn around**, half a turn
   about its length, seen from behind, σᵢ becoming σₙ₋ᵢ, the same braid
   once closed; **No handles**, its handles taken away, Dehornoy's
-  reduction; **Normal form**, its left normal form written out; **Repeat
+  reduction; **Band word**, the braid in
+  band letters, any two strands crossing in front of those between,
+  written as a band word; **Normal form**, its left normal form written out; **Repeat
   until pure**, the word written out as many times as bring every strand
   home, the repeats kept; **Smallest repeating unit**, the braid cut to the
   unit it repeats, made as many times more: found however the word is
@@ -503,11 +505,10 @@ The studio has a form and a 3D view.
   the braid: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
-  braid, its band word where that is shorter, and a shorter word for the same braid when one is found:
-  {doc}`braid_algebra`, *Shortening a word*), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
+  braid), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
   normal form and full twists, how close the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
-  its own word, ring word or band word, as a braid word — the same braid, made on the
+  its own word or ring word, as a braid word — the same braid, made on the
   marudai much as the disk made it — and **Copy** copies it. Under them,
   **Also made as** lists every other way the catalogues make the same braid
   — the plait typed as a word is also the three-carrier flat machine's — and

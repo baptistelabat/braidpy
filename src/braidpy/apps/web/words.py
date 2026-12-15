@@ -292,6 +292,9 @@ def rewritten(spec: Spec, how: str) -> Spec:
             turn about its length, seen from behind
             (:meth:`~braidpy.braid.Braid.turn_around`); ``"handles"``, its handles
             taken away (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`);
+            ``"band"``, in band letters, any two strands crossing in
+            front of those between (:meth:`~braidpy.braid.Braid.band_word`),
+            its layout made ``band``;
             ``"normal"``, its left normal form, written out
             (:func:`~braidpy.garside_canonical_form.normal_form_word`);
             ``"pure"``, written out as many times as it takes for every
@@ -339,6 +342,17 @@ def rewritten(spec: Spec, how: str) -> Spec:
         new = list(
             dehornoy_reduce_core(list(word), HandleReductionMode.FULL).generators
         )
+    elif how == "band":
+        # In band letters, any two strands crossing in front of those
+        # between: a word of its own layout.
+        from braidpy.band_canonical_form import band_text
+
+        return {
+            **spec,
+            "word": band_text(braid.band_word()),
+            "n_strands": n_strands,
+            "layout": "band",
+        }
     elif how == "normal":
         new = normal_form_word(artin_left_normal_form(list(word), n_strands), n_strands)
     elif how == "pure":

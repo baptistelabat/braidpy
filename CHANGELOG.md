@@ -59,6 +59,17 @@ What changed in each release of braidpy.
   (`apps.web.rewritten`). The normal form's word is
   `garside_canonical_form.normal_form_word`.
 
+### Changed
+
+- Braid Studio's card no longer looks for a shorter word, which took
+  seconds for a word of some hundreds of crossings (4.5 s of the 4.8 s
+  #3045 took to lay, more in a browser) before the braid could be shown —
+  a braid word's page shortens it, **No handles** and **Smallest repeating
+  unit** — nor writes the braid in band letters: **Band word** is a button
+  on a braid word's page, with the other ways of rewriting it
+  (`Word.rewrites`), the word written as a band word.
+  `MOST_CROSSINGS_SHORTENED` goes.
+
 ### Fixed
 
 - A braid of a few strands made on a marudai round a core — a lace

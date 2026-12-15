@@ -28,10 +28,6 @@ ITERATIONS = Count("iterations", 150, low=0, high=2000)
 # can be recoloured, so this belongs to none of the sources in particular.
 COLORS = Colors("colours")
 
-# The longest braid word a shorter one is looked for, in crossings, for the
-# info card of any braid (braidpy.shortening): a second or so in a browser.
-MOST_CROSSINGS_SHORTENED = 300
-
 # The most braids of a super summit set looked through, for the info card to
 # say which of periodic, reducible or pseudo-Anosov a braid is
 # (Braid.is_reducible): past it, the card says it cannot tell.
@@ -67,7 +63,16 @@ class Word:
     # mirrored across its length, flipped across its width, its handles
     # taken away, in its normal form, repeated until pure, cut to its
     # smallest repeating unit.
-    rewrites = ("mirror", "flip", "turn", "handles", "normal", "pure", "unit")
+    rewrites = (
+        "mirror",
+        "flip",
+        "turn",
+        "handles",
+        "band",
+        "normal",
+        "pure",
+        "unit",
+    )
     # The most braids, of a super summit set and of the roots to try, the
     # smallest repeating unit is looked for among (conjugacy.largest_root):
     # past them, the word's own unit is taken.
