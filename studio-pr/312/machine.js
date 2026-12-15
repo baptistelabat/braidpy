@@ -6,10 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=14b273b98d";
-import { drawTracks } from "./insets.js?v=14b273b98d";
-import { inTime } from "./page.js?v=14b273b98d";
-import { worker } from "./workers.js?v=14b273b98d";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=ad554a4b1f";
+import { drawTracks } from "./insets.js?v=ad554a4b1f";
+import { inTime } from "./page.js?v=ad554a4b1f";
+import { worker } from "./workers.js?v=ad554a4b1f";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
@@ -65,6 +65,9 @@ const AXIAL_SIZE = 1.6;
 const AXIAL_DASH = [3, 3];
 const AXIAL_REACH = 1.2;
 
+// A gear's outline, in pixels: over the tracks, bolder than a hairline, so
+// the gears show among them.
+const GEAR_WIDTH = 1.5;
 // A step, turned smoothly: how long it takes, and how long Run waits
 // between steps.
 const SWEEP_MS = 360;
@@ -447,15 +450,21 @@ export function attachMachine(holder) {
     const X = (x) => width / 2 + (x - cx) * scale;
     const Y = (y) => height / 2 - (y - cy) * scale;
     const dot = Math.max(4, Math.min(8, scale * 0.14));
-    ctx.lineWidth = 1;
+    // The gears, and the carriers' tracks over them, under the slots, each
+    // in braidpy's colour for it, along the gears' rims; a machine driven by
+    // a programme has only those its carriers may take, thin and dashed
+    // inside its intersecting gears, which are drawn over them.
+    const tracksDrawn = () =>
+      drawTracks(ctx, known.tracks, (p) => [X(p[0]), Y(p[1])], known.tracks_possible);
+    if (known.tracks_possible) tracksDrawn();
+    ctx.lineWidth = GEAR_WIDTH;
     for (const g of known.gears) {
       ctx.strokeStyle = line;
       ctx.beginPath();
       ctx.arc(X(g.x), Y(g.y), g.radius * scale, 0, 2 * Math.PI);
       ctx.stroke();
     }
-    // The carriers' tracks, under the slots, each in braidpy's colour for it.
-    drawTracks(ctx, known.tracks, (p) => [X(p[0]), Y(p[1])]);
+    if (!known.tracks_possible) tracksDrawn();
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();
