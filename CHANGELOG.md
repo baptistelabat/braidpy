@@ -14,6 +14,18 @@ What changed in each release of braidpy.
   (`making.ashley.shapes_from_moves`), kept only if that shape's sinnet
   is the same, move for move.
 
+- A braiding machine's tracks drawn on Braid Studio as a shape's track
+  plan draws its tracks: as thick, with a curved arrow outside each gear
+  a track runs round, the way its carriers go there, in the panel and the
+  view from above. One drawing for both (`web/trackmarks.js`), and the arcs
+  a track runs round its gears given by braidpy
+  (`making.horn_gear.visualization.track_arcs`, which `track_curves` now
+  draws from). A lace or hexagonal machine, driven by its card, has no
+  tracks: inside each of its intersecting gears, thin and dashed in grey,
+  the circle its bobbins may go round, at their radius, with a curved
+  arrow each way the card turns it
+  (`possible_tracks`, `ProgrammedMachine.turning_ways`).
+
 - A shape's sinnet opened on Ashley's stand at once, by **On Ashley's
   stand** under its track plan: the same braid as your own sinnet, its
   moves to make and change, with no searching for it. The shape's drawing
