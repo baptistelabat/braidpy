@@ -14,6 +14,18 @@ What changed in each release of braidpy.
   (`making.ashley.shapes_from_moves`), kept only if that shape's sinnet
   is the same, move for move.
 
+- A sinnet from a shape seen from above as its track plan on Braid
+  Studio, as a machine is: its bobbins going round the shape's tracks, as
+  the drawing shows them, in step with the braid; and no marudai, whose
+  moves the sinnet's are not, a moving strand going over the crown
+  (`making.track_plan`: `bobbins_at`, `bobbin_trajectories`,
+  `track_paths`). The drawing's bobbins are worked out in
+  `web/bobbins.js`, of which `making.track_plan` is a port, checked
+  against it. To make the braid by its bobbins (`bobbins_job`, and
+  `making.carried.eyes_job`, which a machine's `carriers_job` now hands
+  its carriers' eyes to), the moving bobbin is still to be lifted over the
+  crown: the bobbins going round on the deck do not make the sinnet.
+
 - A braiding machine's tracks drawn on Braid Studio as a shape's track
   plan draws its tracks: as thick, with a curved arrow outside each gear
   a track runs round, the way its carriers go there, in the panel and the

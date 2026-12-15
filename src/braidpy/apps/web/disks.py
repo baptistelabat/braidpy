@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Hashable, Sequence
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 import numpy as np
 
@@ -39,6 +39,7 @@ from braidpy.apps.web._settings import (
 )
 from braidpy.apps.web._spec import _moves_text, _numbers, defaults, parse_moves
 from braidpy.apps.web._types import (
+    Clock,
     DiskProgram,
     DrawnLine,
     Entry,
@@ -419,9 +420,55 @@ def _from_shape(spec: Spec) -> Result:
     (:func:`braidpy.making.ashley.sinnet_from_shape`), drawn as he draws
     it, its grid's cells beside, to change the shape by."""
     sinnet, drawing, called = _shape_sinnet(spec)
-    result = _sinnet_result(sinnet, spec, Shape.cycles.read(spec), called)
+    result = _sinnet_result(sinnet, spec, Shape.cycles.read(spec), called, drawing)
     result["ashley_shape"] = drawing
     return result
+
+
+def _track_plan_timeline(drawing: ShapeDrawing, disk, keys, clock, n_moves: int):
+    """A sinnet from a shape seen from above as its track plan: each strand
+    its bobbin going round the shape's tracks
+    (:func:`braidpy.making.track_plan.bobbin_trajectories`), a move a unit
+    of time; the tracks in their colours, the spaces numbered, the shape's
+    outline under them; and the clock of the braid laid from its disk
+    (:func:`_disk_in_step`), its disk's steps told in moves, the slides
+    after a move taking none."""
+    from braidpy.geometry.take_off import StrandTrajectories
+    from braidpy.making.track_plan import bobbin_trajectories, track_paths
+
+    places = bobbin_trajectories(drawing, n_moves, _TRACK_PLAN_SUBSTEPS)
+    order = sorted(keys, key=lambda k: int(k))
+    traj = StrandTrajectories(
+        times=np.arange(len(places)) / _TRACK_PLAN_SUBSTEPS,
+        xy={k: places[:, i] for i, k in enumerate(order)},
+        outlines=tuple(
+            np.asarray([*loop, loop[0]], dtype=float)
+            for loop in [drawing["outline"], *drawing["holes"]]
+        ),
+        axis=tuple(np.mean(np.asarray(drawing["spaces"], dtype=float), axis=0)),
+        slots=tuple(
+            (float(x), float(y), str(k + 1))
+            for k, (x, y) in enumerate(drawing["spaces"])
+        ),
+    )
+    # How many moves are made before each of the disk's steps.
+    before = np.cumsum([0, *(" → " in label for label in disk.labels)])
+
+    def in_moves(t: float) -> float:
+        step = min(int(t), len(disk.labels) - 1)
+        moving = " → " in disk.labels[step]
+        return float(before[step] + (min(t - step, 1.0) if moving else 0.0))
+
+    told: Clock = {
+        "source": [in_moves(t) for t in clock["source"]],
+        "braid": clock["braid"],
+    }
+    # Its tracks as a machine's are, with no turns of a gear to arrow.
+    tracks: list[tuple[str, Any, Any, list[str]]] = [
+        (drawing["track_colors"][track - 1], points, np.zeros((0, 5)), [])
+        for track, points in sorted(track_paths(drawing).items())
+    ]
+    return _timeline(traj, keys, "machine", told, tracks=tracks)
 
 
 def shape_drawing(spec: Spec) -> ShapeDrawing:
@@ -458,6 +505,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         sinnet_from_shape,
         sinnet_spec,
     )
+    from braidpy.making.track_plan import track_color
 
     grid = Shape.grid.read(spec)
     if grid not in Shape.grids:
@@ -530,6 +578,10 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         "spaces": [list(bight) for bight in bights],
         "counts": list(sinnet.initial_counts_per_space),
         "tracks": len(set(track_of.values())),
+        "track_colors": [
+            track_color(k, len(set(track_of.values())))
+            for k in range(len(set(track_of.values())))
+        ],
         # The same sinnet as your own on Ashley's stand, as many cycles.
         "stand": sinnet_spec(sinnet, cycles=Shape.cycles.read(spec)),
         "cells": [
@@ -671,8 +723,17 @@ def _shape_of(sinnet, name: str, cycles: int) -> Spec | None:
     return None
 
 
-def _sinnet_result(sinnet, spec: Spec, cycles: int, called: str) -> Result:
-    """A sinnet made on its disk, so many cycles, called so."""
+def _sinnet_result(
+    sinnet,
+    spec: Spec,
+    cycles: int,
+    called: str,
+    drawing: Optional[ShapeDrawing] = None,
+) -> Result:
+    """A sinnet made on its disk, so many cycles, called so.  From a shape,
+    its ``drawing``: laid as on its disk, the braid being the sinnet's, but
+    seen from above as its track plan (:func:`_track_plan_timeline`) and not
+    made on a marudai, whose moves it has not."""
     from braidpy.geometry.take_off import disk_trajectories
     from braidpy.making.ashley_solid_sinnet import strand_colors
 
@@ -727,11 +788,18 @@ def _sinnet_result(sinnet, spec: Spec, cycles: int, called: str) -> Result:
         colors=[strand_colors(sinnet.n_strands)[int(k) - 1] for k in paths.points],
         info=info,
         notes=notes,
-        timeline=_timeline(seen, list(paths.points), "disk", clock, ring),
+        timeline=(
+            _timeline(seen, list(paths.points), "disk", clock, ring)
+            if drawing is None
+            else _track_plan_timeline(
+                drawing, disk, list(paths.points), clock, cycles * len(sinnet.moves)
+            )
+        ),
     )
-    result["disk"] = _disk_program(
-        disk.start, disk.steps, disk.n_slots, False, list(paths.points)
-    )
+    if drawing is None:
+        result["disk"] = _disk_program(
+            disk.start, disk.steps, disk.n_slots, False, list(paths.points)
+        )
     result["info"]["made"] = cycles
     return result
 
@@ -876,6 +944,10 @@ def _cells_in(example: Example) -> set[str]:
     shown = {k: v for k, v in example.items() if k not in ("title", "cycles")}
     spec = cast(Spec, {"source": "shape", **shown})
     return {c["name"] for c in shape_drawing(spec)["cells"] if c["in"]}
+
+
+# A sinnet from a shape seen from above: its bobbins' places a move.
+_TRACK_PLAN_SUBSTEPS = 16
 
 
 # Each source: its catalogue entry, and what builds it.
