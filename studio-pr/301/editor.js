@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=4ef0accdf4";
+import { helpButton, inTime } from "./page.js?v=ad25477178";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -458,7 +458,7 @@ const BESIDE_WIDTH_PX = 1;
 const SHAPE_ACTIONS = [
   "Click cells to mark them: in the shape, to take them off; drawn thin beside it, to add them. Then Change the shape makes it once for them all.",
   "A darker cell, or one dashed beside the shape, can't change alone: the cells would meet at a point only. Mark it with another.",
-  "With Keep it symmetric ticked, a cell is marked with its images, across the shape's mirrors and round its centre.",
+  "With symmetries chosen under Keep it symmetric, a cell is marked with its images: by each, about the shape's centre, and by all they make together.",
   "Click a curved arrow to turn its track the other way.",
   "Click a bobbin to take its strand off.",
   "Click an empty bobbin, outside a turn, to give its space a strand.",
@@ -708,15 +708,13 @@ export function attachShape(holder) {
   markedSay.className = "step";
   marking.append(apply, clear, markedSay);
   marking.hidden = true;
-  // The shape kept symmetric: a cell marked, or unmarked, with its images
-  // under the shape's symmetries (each cell's images, braidpy's).
-  const symmetric = document.createElement("input");
-  symmetric.type = "checkbox";
-  const keepSymmetric = document.createElement("label");
-  keepSymmetric.className = "check";
-  keepSymmetric.title = "Mark a cell with its images: across the shape's mirrors and round its centre, as the shape is symmetric";
-  keepSymmetric.append(symmetric, " Keep it symmetric");
-  top.append(title, actions, keepSymmetric, marking);
+  // The shape kept symmetric: of the symmetries its grid allows, those
+  // chosen, a cell marked, or unmarked, with its images under them, and
+  // theirs, again and again (each cell's image under each, braidpy's).
+  const symmetries = document.createElement("div");
+  symmetries.className = "examples chips shape-symmetries";
+  const chosen = new Set();
+  top.append(title, actions, symmetries, marking);
   box.append(top, drawing, stepper, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
   // A shape started from afresh, or resized, is no longer the cells changed.
@@ -764,9 +762,25 @@ export function attachShape(holder) {
     marking.hidden = !marked.size;
     markedSay.textContent = `${marked.size} cell${marked.size === 1 ? "" : "s"} marked`;
   };
+  // A cell's images under the symmetries chosen and all they make together.
+  const orbit = (cell) => {
+    const byName = new Map(last.cells.map((c) => [c.name, c]));
+    const found = new Set([cell.name]);
+    const queue = [cell];
+    while (queue.length) {
+      const from = queue.pop();
+      for (const symmetry of chosen) {
+        const to = from.images?.[symmetry];
+        if (!to || found.has(to) || !byName.has(to)) continue;
+        found.add(to);
+        queue.push(byName.get(to));
+      }
+    }
+    return found;
+  };
   const mark = (cell) => {
     const on = !marked.has(cell.name);
-    for (const name of [cell.name, ...(symmetric.checked ? (cell.images ?? []) : [])]) {
+    for (const name of orbit(cell)) {
       if (on) marked.add(name);
       else marked.delete(name);
     }
@@ -848,8 +862,43 @@ export function attachShape(holder) {
     ask();
   });
 
+  // A turn by so many degrees, or a mirror whose axis is at so many from
+  // across, as braidpy names them.
+  const symmetryName = (symmetry) => {
+    const [kind, degrees] = symmetry.split(" ");
+    return kind === "turn" ? `Turn ${degrees}°` : `Mirror at ${degrees}°`;
+  };
+  const showSymmetries = (shape) => {
+    for (const symmetry of [...chosen]) if (!shape.symmetries.includes(symmetry)) chosen.delete(symmetry);
+    const say = document.createElement("span");
+    say.className = "step";
+    say.textContent = "Keep it symmetric:";
+    symmetries.replaceChildren(say);
+    for (const symmetry of shape.symmetries) {
+      const chip = button(
+        symmetryName(symmetry),
+        "Mark each cell with its image by this symmetry, about the shape's centre, and by those chosen with it",
+      );
+      // About this shape's centre, a symmetry may take no cell onto
+      // another of the grid's: a quarter turn of an oblong.
+      chip.disabled = !shape.cells.some((c) => c.images?.[symmetry]);
+      if (chip.disabled) {
+        chosen.delete(symmetry);
+        chip.title = "About this shape's centre, it takes no cell onto another of the grid";
+      }
+      chip.setAttribute("aria-pressed", String(chosen.has(symmetry)));
+      chip.addEventListener("click", () => {
+        if (chosen.has(symmetry)) chosen.delete(symmetry);
+        else chosen.add(symmetry);
+        chip.setAttribute("aria-pressed", String(chosen.has(symmetry)));
+      });
+      symmetries.append(chip);
+    }
+  };
+
   function draw(shape) {
     last = shape;
+    showSymmetries(shape);
     // Every space as large, as far as the most bobbins a space holds in a
     // round reach along its rim, unseen: the bobbins say how many it has.
     const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;
