@@ -9,7 +9,7 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { helpButton, inTime } from "./page.js?v=ad25477178";
+import { helpButton, inTime } from "./page.js?v=d4e2826ff0";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -445,6 +445,16 @@ const TURN_STEPS = 16;
 const NUMBER_OUT = 0.3;
 // The outline, faint beside the lines, and the grid's cells fainter still.
 const OUTLINE_OPACITY = 0.4;
+// The symmetries kept, drawn over the shape: a mirror's axis as a dashed
+// line through the centre, a turn as an arc round it, outside the shape,
+// this far past its farthest corner, in spacings, with an arrowhead this
+// long at its end; turns chosen together, each this much further out.
+const TURN_CLEAR = 0.5;
+const TURN_ARROW = 0.25;
+const TURN_APART = 0.3;
+const AXIS_DASH = "0.12 0.08";
+// Their lines, as thick as two rims.
+const MARK_WIDTH = 2 * RIM_WIDTH;
 const CELL_OPACITY = 0.12;
 // A cell of the shape that can't be taken off alone, darker than the others;
 // a cell beside that can't be added alone, its thin rim dashed so long, in
@@ -762,6 +772,65 @@ export function attachShape(holder) {
     marking.hidden = !marked.size;
     markedSay.textContent = `${marked.size} cell${marked.size === 1 ? "" : "s"} marked`;
   };
+  // The symmetries chosen, drawn on the shape: each mirror's axis, each
+  // turn's arc, about the shape's centre (braidpy's).
+  const axes = svg("g", { class: "shape-symmetry-marks", "stroke-width": MARK_WIDTH });
+  // The drawing's frame as draw() made it: left, top, width, height.
+  let framed = [0, 0, 1, 1];
+  axes.style.pointerEvents = "none";
+  const showAxes = () => {
+    axes.replaceChildren();
+    if (!last?.center) return;
+    const [cx, cy] = last.center;
+    // The drawing as draw() framed it, grown to hold the turns' arcs.
+    const [left, top, width, height] = framed;
+    const reach = Math.hypot(width, height);
+    const away = last.outline.map(([x, y]) => [Math.hypot(x - cx, y - cy), Math.atan2(y - cy, x - cx)]);
+    const farthest = Math.max(...away.map(([d]) => d));
+    // A turn's arc starts on a mirror's axis, the first chosen, or else on
+    // the line to the shape's farthest corner.
+    const mirror = [...chosen].find((symmetry) => symmetry.startsWith("mirror"));
+    const from = mirror
+      ? (Number(mirror.split(" ")[1]) * Math.PI) / 180
+      : away.find(([d]) => d === farthest)[1];
+    const turns = [...chosen].filter((symmetry) => symmetry.startsWith("turn"));
+    const outer = farthest + TURN_CLEAR + TURN_APART * Math.max(turns.length - 1, 0) + TURN_ARROW;
+    const [x0, y0] = [Math.min(left, cx - outer), Math.min(top, -cy - outer)];
+    const [x1, y1] = turns.length
+      ? [Math.max(left + width, cx + outer), Math.max(top + height, -cy + outer)]
+      : [left + width, top + height];
+    drawing.setAttribute("viewBox", `${turns.length ? x0 : left} ${turns.length ? y0 : top} ${x1 - (turns.length ? x0 : left)} ${y1 - (turns.length ? y0 : top)}`);
+    for (const symmetry of chosen) {
+      const [kind, degrees] = symmetry.split(" ");
+      const t = (Number(degrees) * Math.PI) / 180;
+      if (kind === "mirror") {
+        const [dx, dy] = [Math.cos(t) * reach, Math.sin(t) * reach];
+        const [a, b] = [flip([cx - dx, cy - dy]), flip([cx + dx, cy + dy])];
+        axes.append(
+          svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], "stroke-dasharray": AXIS_DASH }),
+        );
+        continue;
+      }
+      // Anticlockwise, as far as the turn goes, outside the shape.
+      const radius = farthest + TURN_CLEAR + TURN_APART * turns.indexOf(symmetry);
+      const at = (u, r = radius) => flip([cx + r * Math.cos(u), cy + r * Math.sin(u)]);
+      const [start, end] = [at(from), at(from + t)];
+      axes.append(
+        svg("path", {
+          d: `M ${start[0]} ${start[1]} A ${radius} ${radius} 0 ${t > Math.PI ? 1 : 0} 0 ${end[0]} ${end[1]}`,
+          fill: "none",
+        }),
+      );
+      // The arrowhead: back from the end along the arc, either side of it.
+      const back = TURN_ARROW / radius;
+      const [outside, inside] = [
+        at(from + t - back, radius + TURN_ARROW / 2),
+        at(from + t - back, radius - TURN_ARROW / 2),
+      ];
+      axes.append(svg("polygon", { points: [end, outside, inside].map((p) => p.join(",")).join(" "), stroke: "none" }));
+    }
+  };
+
   // A cell's images under the symmetries chosen and all they make together.
   const orbit = (cell) => {
     const byName = new Map(last.cells.map((c) => [c.name, c]));
@@ -891,6 +960,7 @@ export function attachShape(holder) {
         if (chosen.has(symmetry)) chosen.delete(symmetry);
         else chosen.add(symmetry);
         chip.setAttribute("aria-pressed", String(chosen.has(symmetry)));
+        showAxes();
       });
       symmetries.append(chip);
     }
@@ -909,7 +979,8 @@ export function attachShape(holder) {
     const ys = [...shape.outline, ...shown].map(([, y]) => y);
     const [left, right] = [Math.min(...xs) - SHAPE_MARGIN, Math.max(...xs) + SHAPE_MARGIN];
     const [low, high] = [Math.min(...ys) - SHAPE_MARGIN, Math.max(...ys) + SHAPE_MARGIN];
-    drawing.setAttribute("viewBox", `${left} ${-high} ${right - left} ${high - low}`);
+    framed = [left, -high, right - left, high - low];
+    drawing.setAttribute("viewBox", framed.join(" "));
     // Made: what was marked is done.
     undo = null;
     for (const name of [...marked]) if (!shape.cells.some((c) => c.name === name)) marked.delete(name);
@@ -950,6 +1021,8 @@ export function attachShape(holder) {
         }),
       );
     }
+    drawing.append(axes);
+    showAxes();
     // Each space's colour and track, those of the line leaving it.
     const turning = {};
     const trackFrom = {};
