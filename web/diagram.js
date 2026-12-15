@@ -49,9 +49,10 @@ const WORD_HINTS = {
 const REWRITES = [
   ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
   ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
+  ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
   ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
-  ["pure", "Repeat until pure", "Repeated until every strand comes home"],
+  ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
 

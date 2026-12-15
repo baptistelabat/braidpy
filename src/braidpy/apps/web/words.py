@@ -288,11 +288,14 @@ def rewritten(spec: Spec, how: str) -> Spec:
             image across its length (the word read backwards, each crossing
             the other way: :meth:`~braidpy.braid.Braid.inverse`);
             ``"flip"``, across its width, the strands taken right to left
-            (:meth:`~braidpy.braid.Braid.flip`); ``"handles"``, its handles
+            (:meth:`~braidpy.braid.Braid.flip`); ``"turn"``, turned half a
+            turn about its length, seen from behind
+            (:meth:`~braidpy.braid.Braid.turn_around`); ``"handles"``, its handles
             taken away (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`);
             ``"normal"``, its left normal form, written out
             (:func:`~braidpy.garside_canonical_form.normal_form_word`);
-            ``"pure"``, repeated until every strand comes home
+            ``"pure"``, written out as many times as it takes for every
+            strand to come home, the repeats kept
             (:func:`~braidpy.pure_braid.closing_repeats`); ``"unit"``, cut to
             the unit it repeats (:func:`~braidpy.pure_braid.repeating_unit`),
             repeated as many times more.
@@ -303,7 +306,8 @@ def rewritten(spec: Spec, how: str) -> Spec:
 
     Raises:
         ValueError: If it is not a braid word in a row, or nothing is left
-            of it, or it would be repeated more than the page allows.
+            of it, or it would be repeated more than the page allows, or
+            it is pure already.
     """
     from braidpy.braid import Braid
     from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
@@ -326,6 +330,8 @@ def rewritten(spec: Spec, how: str) -> Spec:
         new = list(braid.inverse().generators)
     elif how == "flip":
         new = list(braid.flip().generators)
+    elif how == "turn":
+        new = list(braid.turn_around().generators)
     elif how == "handles":
         new = list(
             dehornoy_reduce_core(list(word), HandleReductionMode.FULL).generators
@@ -333,8 +339,16 @@ def rewritten(spec: Spec, how: str) -> Spec:
     elif how == "normal":
         new = normal_form_word(artin_left_normal_form(list(word), n_strands), n_strands)
     elif how == "pure":
-        new = list(word)
-        repeat = closing_repeats(braid, limit=Word.repeat.high) or 0
+        # The word itself made pure, written out as many times as that
+        # takes; the braid made repeats it as often as before.
+        times = closing_repeats(braid, limit=Word.repeat.high)
+        if times is None:
+            raise ValueError(
+                f"Its strands come home only after over {Word.repeat.high} repeats."
+            )
+        if times == 1:
+            raise ValueError("It is pure already: every strand comes home.")
+        new = word * times
     else:
         new = repeating_unit(list(word))
         repeat *= len(word) // len(new)

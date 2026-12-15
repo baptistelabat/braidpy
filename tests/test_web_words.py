@@ -270,26 +270,34 @@ def test_a_braid_word_rewritten_so_is_the_same_braid(how):
     assert new["settle"] == "physics"
 
 
-def test_a_braid_word_mirrored_or_flipped_is_its_mirror_image():
+def test_a_braid_word_mirrored_flipped_or_turned_around():
     """Mirrored, a word is read backwards, each crossing the other way;
     flipped, its strands are taken right to left, each crossing turning the
-    other way too; either twice is the word again."""
+    other way too; turned around, half a turn about its length, its strands
+    taken right to left, each crossing the same way, the same braid once
+    closed.  Any of them twice is the word again."""
     from braidpy.apps.web import rewritten
+    from braidpy.braid import Braid
+    from braidpy.conjugacy import are_conjugate
 
     spec = {"source": "word", "word": "1 2 -3", "n_strands": 4, "repeat": 3}
     assert rewritten(spec, "mirror")["word"] == "3 -2 -1"
     assert rewritten(spec, "flip")["word"] == "-3 -2 1"
-    for how in ("mirror", "flip"):
+    turned = rewritten(spec, "turn")
+    assert turned["word"] == "3 2 -1"
+    assert are_conjugate(Braid([3, 2, -1], 4), Braid([1, 2, -3], 4))
+    for how in ("mirror", "flip", "turn"):
         assert rewritten(rewritten(spec, how), how)["word"] == spec["word"]
 
 
 def test_a_braid_word_repeated_until_pure_or_cut_to_its_unit():
-    """Repeated until pure, the plait is made three times; cut to its unit,
-    a word written twice is made twice as often."""
+    """Repeated until pure, the plait's word is written out three times,
+    made as often as before; cut to its unit, a word written twice is made
+    twice as often."""
     from braidpy.apps.web import rewritten
 
     plait = {"source": "word", "word": "1 -2", "n_strands": 3, "repeat": 6}
-    assert rewritten(plait, "pure")["repeat"] == 3
+    assert rewritten(plait, "pure") == {**plait, "word": "1 -2 1 -2 1 -2"}
     twice = {**plait, "word": "1 -2 1 -2", "repeat": 2}
     assert rewritten(twice, "unit") == {**twice, "word": "1 -2", "repeat": 4}
 
@@ -300,6 +308,7 @@ def test_a_braid_word_repeated_until_pure_or_cut_to_its_unit():
         ({"word": "1 -1", "n_strands": 2, "repeat": 1}, "handles", "trivial braid"),
         ({"word": "1 2", "n_strands": 3, "layout": "ring"}, "mirror", "in a row"),
         ({"word": "1 1 1 1", "n_strands": 2, "repeat": 20}, "unit", "over 50"),
+        ({"word": "1 1", "n_strands": 2}, "pure", "pure already"),
         ({"word": "1", "n_strands": 2}, "spin", "rewritten one of"),
     ],
 )
