@@ -15,6 +15,8 @@
 //                {type: "sinnet", id}
 //                {type: "turn", id, name, loading, time}
 //                {type: "origin", name, place, time}
+//                {type: "rewrite", how, spec}
+//                  a braid word rewritten in place, as a button by it asks
 //                {type: "b3d", text}
 //                  a design saved by braid3d, to read as your own mobidai
 // Messages out:  {type: "status", text}
@@ -35,6 +37,8 @@
 //                {type: "geometry", name, shape}
 //                {type: "b3d", spec}
 //                  the design read, as a description to make
+//                {type: "rewritten", spec}
+//                  the word rewritten (web.rewritten), as a description to make
 //                {type: "turned", id, turned}
 //                  a machine's handle turned by hand (web.machine_turned)
 //                {type: "origin", origin}
@@ -299,6 +303,23 @@ json.dumps(web.machine_turned(job["name"], job["loading"], job["time"]))
   self.postMessage({ type: "turned", id: message.id, turned });
 }
 
+// A braid word rewritten in place, as the buttons by it ask
+// (braidpy.apps.web.rewritten): mirrored, flipped, without its handles…
+async function rewrite(message) {
+  pyodide.globals.set("rewrite_job", JSON.stringify(message));
+  try {
+    const spec = JSON.parse(
+      await pyodide.runPythonAsync(`
+job = json.loads(rewrite_job)
+json.dumps(web.rewritten(job["spec"], job["how"]))
+`),
+    );
+    self.postMessage({ type: "rewritten", spec });
+  } catch (error) {
+    self.postMessage({ type: "error", message: pythonMessage(error) });
+  }
+}
+
 // A design saved by braid3d, as your own mobidai braid (braidpy.apps.web.from_b3d).
 async function b3d(text) {
   pyodide.globals.set("b3d_text", text);
@@ -364,6 +385,7 @@ self.onmessage = (event) => {
       else if (message.type === "sinnet") await sinnet(message.id);
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
+      else if (message.type === "rewrite") await rewrite(message);
     } catch (error) {
       self.postMessage({
         type: "error",
