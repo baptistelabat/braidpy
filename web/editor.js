@@ -729,7 +729,9 @@ export function attachShape(holder) {
   top.append(title, actions, symmetries, marking);
   // The shape's sinnet on Ashley's stand, at once: the same braid, as your
   // own sinnet, its moves to make and change there (the drawing's stand).
+  // A link, as the card's are: it opens another page of the studio.
   const onStand = button("On Ashley's stand", "This sinnet as your own on Ashley's stand: its moves, to make there and change");
+  onStand.className = "link";
   onStand.disabled = true;
   onStand.addEventListener("click", () => {
     if (!last?.stand) return;
@@ -737,7 +739,6 @@ export function attachShape(holder) {
     submit();
   });
   const standRow = document.createElement("div");
-  standRow.className = "examples";
   standRow.append(onStand);
   box.append(top, drawing, stepper, standRow, help);
   holder.querySelector("[name=shape]").closest("label").after(box);
