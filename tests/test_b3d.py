@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from braidpy.b3d import Design, read_b3d, write_b3d
-from braidpy.web import build
+from braidpy.apps.b3d import Design, read_b3d, write_b3d
+from braidpy.apps.web import build
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
 
@@ -127,11 +127,11 @@ def test_a_sinnet_comes_round_and_is_saved_as_one_cycle_and_a_repeat(tmp_path):
     ],
 )
 def test_a_braid_saved_for_braid3d_reads_back_as_the_same_braid(tmp_path, spec):
-    """Saved for braid3d and read back (braidpy.b3d), a disk braid or a
+    """Saved for braid3d and read back (braidpy.apps.b3d), a disk braid or a
     sinnet is the same braid, crossing for crossing: its yarns sliding
     along together in a step, and a sinnet's repeat, read as made."""
-    from braidpy.topology_catalog import braid_of
-    from braidpy.web import from_b3d
+    from braidpy.apps.topology_catalog import braid_of
+    from braidpy.apps.web import from_b3d
 
     laid, _, saved = _saved(tmp_path, spec)
     back = build(from_b3d(write_b3d(saved)), tighten=False)
@@ -145,11 +145,11 @@ def test_a_kumihimo_braid_reads_back_as_made_with_the_disk_turning_along(tmp_pat
     turns out — each strand taken across the disk going the long way round
     it went, in two steps: the braid braidpy's own word gives with its turns
     left out, by every measure of its fingerprint."""
+    from braidpy.apps.topology_catalog import braid_of
+    from braidpy.apps.web import from_b3d
+    from braidpy.apps.web._info import _disk_info
     from braidpy.geometry.take_off import kumihimo_steps
     from braidpy.similarity import fingerprint, same_fingerprint
-    from braidpy.topology_catalog import braid_of
-    from braidpy.web import from_b3d
-    from braidpy.web._info import _disk_info
 
     _, _, saved = _saved(tmp_path, {"source": "kumihimo", "n_strands": 8, "repeat": 2})
     back = braid_of(build(from_b3d(write_b3d(saved)), tighten=False)["info"])

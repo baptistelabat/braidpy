@@ -7,23 +7,23 @@ same as that one?" or "how do I make it on a kumihimo disk?" is spread across
 several of them. So there is now one front door, kept as readable for a
 person as for an assistant, and an MCP server that offers it as tools.
 
-## The front door: `braidpy.tools`
+## The front door: `braidpy.apps.tools`
 
 A handful of questions, each a function taking and giving only text, numbers,
 lists and dicts — JSON as it is:
 
 | Function | Answers |
 |---|---|
-| {func}`~braidpy.tools.list_braids` | the braids braidpy knows by name, by what makes them |
-| {func}`~braidpy.tools.describe_braid` | a braid word's strands, permutation, purity, closure, normal form |
-| {func}`~braidpy.tools.compare_braids` | whether two words make the same braid, and how unlike they are |
-| {func}`~braidpy.tools.similar_braids` | the catalogue's braids nearest one, with every way of making each |
-| {func}`~braidpy.tools.ways_to_make` | a kumihimo disk's moves, a lace machine's punchcard, Ashley's stand |
-| {func}`~braidpy.tools.make_braid` | a braid made as Braid Studio makes it, told in words |
-| {func}`~braidpy.tools.studio_link` | the Braid Studio link that shows a braid in 3D |
+| {func}`~braidpy.apps.tools.list_braids` | the braids braidpy knows by name, by what makes them |
+| {func}`~braidpy.apps.tools.describe_braid` | a braid word's strands, permutation, purity, closure, normal form |
+| {func}`~braidpy.apps.tools.compare_braids` | whether two words make the same braid, and how unlike they are |
+| {func}`~braidpy.apps.tools.similar_braids` | the catalogue's braids nearest one, with every way of making each |
+| {func}`~braidpy.apps.tools.ways_to_make` | a kumihimo disk's moves, a lace machine's punchcard, Ashley's stand |
+| {func}`~braidpy.apps.tools.make_braid` | a braid made as Braid Studio makes it, told in words |
+| {func}`~braidpy.apps.tools.studio_link` | the Braid Studio link that shows a braid in 3D |
 
 ```python
-from braidpy import tools
+from braidpy.apps import tools
 
 tools.describe_braid("1 -2")["permutation"]  # [2, 3, 1]
 tools.compare_braids("1 2 3 -6 -5 -4", "3 2 1 -4 -5 -6", n_strands=7)
@@ -54,7 +54,7 @@ client that reaches the server across the network — a hosted one, a
 registry's runner — is served over streamable HTTP instead:
 `braidpy-mcp --http 0.0.0.0:8000` (127.0.0.1 if no host is given). The
 catalogue of braids by topology, which
-{func}`~braidpy.tools.similar_braids` uses, takes a minute or so to make: the
+{func}`~braidpy.apps.tools.similar_braids` uses, takes a minute or so to make: the
 server starts making it as it starts.
 
 The server is declared in `server.json`, at the root of the repository, as

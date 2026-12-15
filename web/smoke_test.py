@@ -124,7 +124,7 @@ ALSO_MADE = [("word", "1 -2"), ("name", "flat_3")]
 
 # A small design as braid3d saves it, imported on the mobidai page: four
 # yarns a quarter turn apart, two of them moving three eighths round, and
-# how many yarns it should draw (braidpy.b3d).
+# how many yarns it should draw (braidpy.apps.b3d).
 B3D_DESIGN = {
     "nThreads": 4,
     "threadStates": [{"colour": c} for c in (0xE41A1C, 0x377EB8, 0x4DAF4A, 0x984EA3)],

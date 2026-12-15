@@ -136,7 +136,7 @@ SHARED = {
 def test_a_shared_braid_is_the_braid_its_link_makes(name):
     """Picked from the catalog, each braid is the braid made from its link:
     the same strands, laid the same way, in the same colours."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     slots, moves, colors = SHARED[name]
     link = {"source": "mobidai", "name": "custom", "slots": slots, "moves": moves}
@@ -158,9 +158,9 @@ def test_edo_yatsu_is_not_ashleys_8_strand_square():
     writhe and linking numbers, and their Alexander polynomials both vanish;
     but the Burau polynomials of their braids differ, so they are not the
     same braid however written, and are not listed as each other's."""
+    from braidpy.apps.topology_catalog import braid_of
+    from braidpy.apps.web import build
     from braidpy.braid_pattern import alike
-    from braidpy.topology_catalog import braid_of
-    from braidpy.web import build
 
     def braid(spec):
         return braid_of(build({**spec, "cycles": 1}, tighten=False)["info"])

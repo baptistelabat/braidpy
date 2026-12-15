@@ -206,7 +206,7 @@ def test_the_rotor_programme_s_bobbins_travel_and_the_others_would_not():
 def test_braid_studio_draws_the_rotors_among_the_gears():
     """With switches, the machine Braid Studio draws has its thirty rotors,
     two-slot and smaller, beside its seven gears; without, none."""
-    from braidpy.web.machines import machine_geometry
+    from braidpy.apps.web.machines import machine_geometry
 
     drawn = machine_geometry("hex_switched_7")["gears"]
     assert sorted(g["slots"] for g in drawn) == [2] * 30 + [6] * 7
@@ -219,8 +219,8 @@ def test_a_hexagonal_braid_can_be_made_by_its_carriers():
     """Asked so, braidpy hands the page what it makes the braid from by its
     carriers, over the steps the page makes (tests/test_carried_js.py makes
     it); not asked, nothing."""
-    from braidpy.web import build
-    from braidpy.web._settings import Carried
+    from braidpy.apps.web import build
+    from braidpy.apps.web._settings import Carried
 
     spec = {"source": "hexagonal", "name": "hex_lace_7", "cycles": 2}
     job = build({**spec, "settle": "carriers"}, tighten=False)["carriers"]

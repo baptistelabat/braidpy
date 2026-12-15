@@ -61,7 +61,7 @@ def _js(case, path):
 
 
 def _disk(tmp_path, spec):
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     disk = build(spec, tighten=False)["disk"]
     path = tmp_path / "disk.json"

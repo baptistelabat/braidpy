@@ -857,6 +857,7 @@ def rope_results(png_dir: Path | None) -> None:
     if shutil.which("node") is None:
         print("  rope_results: skipped, needs Node.js")
         return
+    from braidpy.apps.web import build
     from braidpy.braid import Braid
     from braidpy.geometry.parametric_strand import (
         SMOOTHSTEP,
@@ -864,7 +865,6 @@ def rope_results(png_dir: Path | None) -> None:
         strand_paths,
     )
     from braidpy.linking import yarn_linking
-    from braidpy.web import build
 
     # A plait, laid by braidpy as the rope tests lay it.
     plait = strand_paths(
@@ -1658,9 +1658,9 @@ def algebra_conjugate_repeated(png_dir: Path | None) -> None:
 def algebra_cabling(png_dir: Path | None) -> None:
     """The plait, and the plait laid double, its bundles found again."""
     from braidpy import Braid
+    from braidpy.apps.web._settings import Cabled
     from braidpy.cabling import cable, find_cabling
     from braidpy.utils import PALETTE, bundle_colors
-    from braidpy.web._settings import Cabled
 
     plait = Braid([1, -2], 3)
     double = cable(plait, 2)

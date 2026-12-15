@@ -31,7 +31,8 @@ def test_braidpy_computes_without_its_drawing_libraries():
     ways of making them and Braid Studio's braids need nothing that draws."""
     out = _run(
         """
-from braidpy import Braid, tools, web
+from braidpy import Braid
+from braidpy.apps import tools, web
 from braidpy.making.horn_gear.examples import tubular_braid_8
 from braidpy.making.horn_gear.tracks import slot_cycles
 from braidpy.catalogs.solid_sinnets import abok_3042
@@ -65,7 +66,7 @@ def test_the_mcp_server_without_the_mcp_extra_says_what_to_install():
     out = _run(
         """
 sys.modules["mcp"] = None
-from braidpy import mcp_server
+from braidpy.apps import mcp_server
 try:
     mcp_server.main()
 except SystemExit as stopped:

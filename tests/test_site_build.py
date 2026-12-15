@@ -194,7 +194,7 @@ def test_a_site_s_package_adds_its_machines_where_the_build_reads_them(tmp_path)
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text)
     script = (
-        "import json; from braidpy import web; "
+        "import json; from braidpy.apps import web; "
         "print(json.dumps([e['name'] for e in web.catalog()['machine']['entries']]))"
     )
     names = json.loads(build._braidpy(script, [str(tmp_path)]).stdout)

@@ -12,11 +12,11 @@ braid back off what it made.  See ``docs/source/making.md``.
 - :mod:`braidpy.making.ashley`: a sinnet on Ashley's stand, by searching.
 """
 
-# Braid Studio's own, moved to braidpy.web.making: answered there, warning.
+# Braid Studio's own, moved to braidpy.apps.web.making: answered there, warning.
 from braidpy._renamed import moved_globals
 
 __getattr__ = moved_globals(
     __name__,
-    "braidpy.web.making",
+    "braidpy.apps.web.making",
     ["for_page", "sinnet_for_page", "TUBE_CORE"],
 )

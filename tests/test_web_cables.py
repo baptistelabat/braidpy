@@ -2,16 +2,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Braid Studio's braids of braids (braidpy.web.cables)."""
+"""Braid Studio's braids of braids (braidpy.apps.web.cables)."""
 
 import pytest
 
+from braidpy.apps.web import build
+from braidpy.apps.web._settings import Cabled
+from braidpy.apps.web.cables import cabled_word
 from braidpy.braid import Braid
 from braidpy.cabling import cable, cable_each
 from braidpy.utils import PALETTE, shaded
-from braidpy.web import build
-from braidpy.web._settings import Cabled
-from braidpy.web.cables import cabled_word
 
 PLAIT = Braid([1, -2], 3)
 

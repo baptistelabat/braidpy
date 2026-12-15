@@ -255,7 +255,12 @@ given, a field's help behind a ?.
   - and the making of braids, in `braidpy.making` with the ways of making
     one already there: `horn_gear` (and each of its modules), `kumihimo`,
     `mobidai`, `ashley_solid_sinnet`, `ring_program`, `marudai` and
-    `carried`, each under `making.` (`making.horn_gear.model`…).
+    `carried`, each under `making.` (`making.horn_gear.model`…);
+  - and what braidpy is used through, `braidpy.apps`: `web` (Braid
+    Studio's side, and each of its modules), `tools`, `mcp_server`, `b3d`
+    and `topology_catalog`, each under `apps.`; the `braidpy-mcp` command
+    runs `apps.mcp_server`. The core, braids as words, stays where it was:
+    `braidpy.braid`, `braidpy.similarity` and their kin.
 
 - A horn gear machine's slots, as a carrier set off from each at step 0
   goes round them, are its **slot cycles**, not its tracks:

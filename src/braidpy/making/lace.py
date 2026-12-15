@@ -229,7 +229,7 @@ class LaceCard:
 
     def spec(self, cycles: int = 1) -> dict[str, Any]:
         """The card as Braid Studio makes your own lace machine
-        (:func:`braidpy.web.build`): its gears, the card as typed and the
+        (:func:`braidpy.apps.web.build`): its gears, the card as typed and the
         bobbins in their notches.
 
         Args:

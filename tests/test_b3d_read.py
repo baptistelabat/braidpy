@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""A braid3d design read as a mobidai braid (braidpy.b3d)."""
+"""A braid3d design read as a mobidai braid (braidpy.apps.b3d)."""
 
 import json
 import math
@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from braidpy import web
-from braidpy.b3d import mobidai_from_b3d
+from braidpy.apps import web
+from braidpy.apps.b3d import mobidai_from_b3d
+from braidpy.apps.topology_catalog import braid_of
 from braidpy.similarity import fingerprint, same_fingerprint
-from braidpy.topology_catalog import braid_of
 
 # Ashley's #3054, designed in braid3d by hand.
 ABOK_3054 = Path(__file__).parent / "abok3054.b3d"
@@ -73,7 +73,7 @@ def test_a_braid_designed_in_braid3d_is_the_braid_ashley_draws():
 
 def test_a_design_is_written_as_it_was_read():
     """Read and written again, a braid3d file holds the same design."""
-    from braidpy.b3d import read_b3d, write_b3d
+    from braidpy.apps.b3d import read_b3d, write_b3d
 
     data = read_b3d(ABOK_3054.read_text())
     assert read_b3d(write_b3d(data)) == data

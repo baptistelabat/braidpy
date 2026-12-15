@@ -275,8 +275,8 @@ def test_each_band_is_drawn_in_shades_of_one_color():
 
 
 def test_braid_studio_draws_the_bands_in_their_colors():
+    from braidpy.apps.web import build
     from braidpy.utils import bundle_colors
-    from braidpy.web import build
 
     made = build(
         {"source": "machine", "name": "twin_plait", "cycles": 1}, tighten=False

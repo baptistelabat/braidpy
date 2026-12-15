@@ -160,7 +160,7 @@ def test_a_sinnet_beaten_up_is_the_same_braid(tmp_path):
     """ABOK #3044, laid by braidpy and beaten up as the page beats it up:
     far shorter, and no yarn has passed through another — its closure's
     loops link each other as they did."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     spec = {"source": "sinnet", "name": "abok_3044", "cycles": 2, "settle": "physics"}
     job = tmp_path / "job.json"
@@ -184,7 +184,7 @@ def test_a_sinnet_made_crossing_by_crossing_is_the_same_braid(tmp_path):
     """ABOK #3044, made row by row with friction as the page makes it, then
     settled: far shorter at each stage, and its closure's loops link each
     other as the laid braid's did."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     spec = {"source": "sinnet", "name": "abok_3044", "cycles": 2, "settle": "crossing"}
     job = tmp_path / "job.json"
@@ -211,7 +211,7 @@ def test_a_machine_braid_on_its_fell_ring_settles_as_the_same_braid(
     far shorter, no yarn has passed through another — its closure's loops
     link each other as they did.  Soutache's cores, of yarn, settle as
     yarns."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     spec = {"source": "machine", "name": name, "cycles": 2, "settle": "physics"}
     job = tmp_path / "job.json"

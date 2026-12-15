@@ -58,7 +58,7 @@ def test_the_search_stops_at_its_time_limit():
 
 
 def test_braid_studio_makes_the_sinnet_found():
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     square = Braid((-1, -2, -2, 3, 2, 2) * 4, 4)
     sinnet = ashley_sinnet(square).sinnet

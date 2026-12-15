@@ -178,9 +178,9 @@ def test_a_hexagonal_machines_carriers_make_their_braid(tmp_path):
     import numpy as np
 
     from braidpy import Braid
+    from braidpy.apps.web._settings import Carried
     from braidpy.catalogs.machines import HEXAGONAL
     from braidpy.making.carried import carriers_job
-    from braidpy.web._settings import Carried
 
     machine = HEXAGONAL["hex_lace_7"].make().machine()
     job = carriers_job(machine, Carried.most_steps)

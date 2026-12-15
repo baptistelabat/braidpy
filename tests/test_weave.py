@@ -146,7 +146,7 @@ def test_braid_studio_weaves_over_cubes():
     """The page's source: a shape offered, or your own cubes typed; every
     strand drawn through as many points, nothing left for the page to
     tighten."""
-    from braidpy.web import build, catalog
+    from braidpy.apps.web import build, catalog
 
     about = catalog()["weave"]
     assert about["entries"][-1]["name"] == "custom"
@@ -195,7 +195,7 @@ def test_every_surface_offered_is_woven_over_from_outside(name):
     """Each surface the page offers is woven plain — every edge between two
     faces crossed once over and once under, every strand alternating — its
     faces turned out, so that over is outside; and the page makes it."""
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     mesh = SURFACES[name][1]()
     middle = mesh.vertices.mean(axis=0)
@@ -282,9 +282,9 @@ def test_only_a_weave_that_runs_rim_to_rim_is_read_as_a_braid():
     """A closed shape's strands close, a mat's run across it: neither is a
     braid up z, and says why; the page gives a braid word only where there
     is one."""
+    from braidpy.apps.web import build
     from braidpy.geometry.weave.examples import mat
     from braidpy.geometry.weave.reading import woven_word
-    from braidpy.web import build
 
     with pytest.raises(ValueError, match="closes"):
         woven_word(cube())
@@ -408,8 +408,8 @@ def test_a_snug_strand_runs_straight_across_each_face():
 def test_a_snug_tube_still_runs_rim_to_rim_and_the_page_draws_either_way():
     """Open strands drawn snug still end at the rims, the two ending at each
     rim edge side by side; Braid Studio draws snug, or loose to compare."""
+    from braidpy.apps.web import build
     from braidpy.geometry.weave.snug import snug_weave
-    from braidpy.web import build
 
     mesh = quad_cylinder(4, 2)
     d = 0.144

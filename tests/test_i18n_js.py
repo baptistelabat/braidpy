@@ -138,7 +138,7 @@ def test_the_pages_are_all_in_french(page, tmp_path):
 
 
 def test_every_braid_the_studio_offers_is_named_in_french(tmp_path):
-    from braidpy import web
+    from braidpy.apps import web
 
     texts = []
 

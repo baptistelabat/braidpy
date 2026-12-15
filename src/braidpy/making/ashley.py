@@ -213,7 +213,7 @@ def ashley_moves(braid: Braid) -> AshleySolidSinnet:
 
 
 def sinnet_spec(sinnet: AshleySolidSinnet, cycles: int = 4):
-    """A sinnet as Braid Studio makes your own (:func:`braidpy.web.build`).
+    """A sinnet as Braid Studio makes your own (:func:`braidpy.apps.web.build`).
 
     Args:
         sinnet: The sinnet.

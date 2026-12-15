@@ -43,7 +43,7 @@ def test_a_crossing_is_three_moves_and_only_the_first_crosses():
 
 
 def test_braid_studio_makes_the_disk_s_moves():
-    from braidpy.web import build
+    from braidpy.apps.web import build
 
     plait = Braid((1, -2) * 3, 3)
     made = build({**disk_moves(plait).spec(), "iterations": 0}, tighten=False)
@@ -74,8 +74,8 @@ def test_a_disk_braid_takes_fewer_moves_in_band_letters():
     never takes more than three moves a crossing."""
     import random
 
-    from braidpy.web import build
-    from braidpy.web.making import _unit
+    from braidpy.apps.web import build
+    from braidpy.apps.web.making import _unit
 
     info = build(
         {"source": "mobidai", "name": "KONGO_8", "iterations": 0}, tighten=False

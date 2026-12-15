@@ -99,7 +99,7 @@ def test_where_carriers_met_is_ringed_in_plotly():
 
 
 def test_braid_studio_turns_a_cataloged_machine():
-    from braidpy.web import machine_geometry, machine_origin, machine_turned
+    from braidpy.apps.web import machine_geometry, machine_origin, machine_turned
 
     loading = machine_geometry("flat_9")["loading"]
     turned = machine_turned("flat_9", loading, 5, frames=3)

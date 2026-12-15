@@ -21,7 +21,7 @@ loops its strands make when its ends are joined (one, several, or one per
 strand, a pure braid), and by its writhe, its crossings counted with their
 signs (see {mod}`braidpy.similarity` for what each says). Each row says
 what else makes the same braid (the catalogue of braids by topology,
-{mod}`braidpy.topology_catalog`), and where the braid comes from and is
+{mod}`braidpy.apps.topology_catalog`), and where the braid comes from and is
 shown made: the book, videos, pages ({class}`braidpy.catalogs.entry.Link`).
 Clicking a braid opens it in the studio, at once.
 
@@ -33,7 +33,7 @@ A braid made round cores — a machine's axial yarns, held straight up
 through it, as soutache's two cords or a triaxial braid's eight — counts
 each core as a strand standing still, which the other yarns pass in front
 of or behind. A lace machine's braid has no figures yet: it has a word,
-but the catalogue of braids by topology ({mod}`braidpy.topology_catalog`)
+but the catalogue of braids by topology ({mod}`braidpy.apps.topology_catalog`)
 does not take lace machines yet.
 
 ## What it does
@@ -534,7 +534,7 @@ The studio has a form and a 3D view.
   shown, reads a `.b3d` file saved by braid3d (the designer braid3dmin runs)
   or saved here for braid3dmin, as your own mobidai braid: its yarns in their
   colours, its moves, and its repeat as cycles, on a disk of as few slots
-  as hold its yarns ({mod}`braidpy.b3d` says how). It is the braid the
+  as hold its yarns ({mod}`braidpy.apps.b3d` says how). It is the braid the
   design makes, crossing for crossing; only the spacing round the disk may
   differ. A move of exactly half a turn, whose way round a file from
   braid3d does not say, goes up the slots, as any mobidai move of half a
