@@ -157,6 +157,10 @@ def _own_gears(spec: Spec) -> int:
 
 
 def _from_machine(spec: Spec) -> Result:
+    """A horn gear braiding machine's braid, catalogued or your own: its
+    carriers loaded as asked, run so many cycles round its cores, read off
+    the machine, as a ring or flat braid as it makes one; stopped where
+    carriers meet; made by its carriers if asked."""
     from braidpy.catalogs.machines import CATALOG as machines
     from braidpy.making.horn_gear import gear_radii
     from braidpy.making.horn_gear.tracks import ring_order
@@ -330,6 +334,8 @@ def _cored(machine: Any, spec: Spec) -> tuple[Any, dict[str, Any], bool]:
 
 
 def _core_note(rigid: bool, n_cores: int = 1) -> str:
+    """What the card says of a braid made round cores: how many, and whether
+    rigid or of yarn, and that its word counts them as strands."""
     if n_cores == 1:
         kind = (
             "rigid, it stays straight"
@@ -428,6 +434,8 @@ def _collision(stopped: Any, loading: list[tuple[str, int]]) -> Collision:
 
 
 def _stopped_note(stopped: Any, n_steps: int | None) -> str:
+    """What the card says of a machine whose carriers met, or came to one
+    point: where and when, and that the braiding stopped there."""
     from braidpy.making.horn_gear.take_off import TooCloseError
 
     if isinstance(stopped, TooCloseError):
@@ -1039,6 +1047,8 @@ def machine_origin(name: str, place: list[Any], time: int) -> list[Any] | None:
 
 
 def _machine_entry() -> Source:
+    """What Braid Studio offers for a horn gear machine: the catalogued ones
+    and your own."""
     from braidpy.catalogs.machines import CATALOG
 
     # Your own starts from the machine drawn before, written as its graph
@@ -1055,6 +1065,8 @@ def _machine_entry() -> Source:
 
 
 def _lace_entry() -> Source:
+    """What Braid Studio offers for a Jacquard lace machine: the catalogued
+    ones, each with its gears and card, to show and change; and your own."""
     from braidpy.catalogs.machines import LACE
     from braidpy.making.lace import card_names
 
@@ -1076,6 +1088,9 @@ def _lace_entry() -> Source:
 
 
 def _hex_entry() -> Source:
+    """What Braid Studio offers for a hexagonal machine: the catalogued
+    ones, each with its radius, switches and programme, to show and change;
+    and your own."""
     from braidpy.catalogs.machines import HEXAGONAL
 
     entries: list[Any] = []

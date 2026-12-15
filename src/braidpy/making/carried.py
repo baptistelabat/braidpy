@@ -133,6 +133,9 @@ FIRE = {
 
 @dataclass
 class _Yarn:
+    """A yarn as it is made: the beads in the braid, and the free ones down
+    to its carrier."""
+
     # Made beads, their heights less the braid's take-off so far.
     made: list[_Bead]
     # Free beads, from the braid down towards the carrier.

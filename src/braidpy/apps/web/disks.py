@@ -55,12 +55,15 @@ if TYPE_CHECKING:
 
 
 def _sinnets():
+    """The catalogue of Ashley's solid sinnets, by name, read when asked."""
     from braidpy.catalogs.solid_sinnets import CATALOG
 
     return CATALOG
 
 
 def _mobidais():
+    """The catalogue of kumihimo disk (mobidai) braids, by name, read when
+    asked."""
     from braidpy.catalogs.mobidai import CATALOG
 
     return CATALOG
@@ -177,6 +180,8 @@ def _cored(result: Result, core: str, keys: Sequence[Hashable], program) -> Resu
 
 
 def _kumihimo_cycles(pattern: str, n_strands: int):
+    """A kumihimo pattern's disk: where its strands start, its steps and how
+    many slots it has, in the order :func:`_disk_unit` takes them."""
     from braidpy.geometry.take_off import kumihimo_steps
 
     n_slots, start, steps = kumihimo_steps(pattern, n_strands)
@@ -184,6 +189,8 @@ def _kumihimo_cycles(pattern: str, n_strands: int):
 
 
 def _from_kumihimo(spec: Spec) -> Result:
+    """A kumihimo pattern of S and R moves, repeated so many times on so
+    many strands, made on its disk, round a core if asked."""
     from braidpy.geometry.take_off import kumihimo_steps, kumihimo_trajectories
 
     pattern = re.sub(r"\s+", "", Kumihimo.pattern.read(spec)).upper()
@@ -227,6 +234,9 @@ def _from_kumihimo(spec: Spec) -> Result:
 
 
 def _from_mobidai(spec: Spec) -> Result:
+    """A kumihimo disk (mobidai) braid, catalogued or your own — its slots,
+    the slots its strands start in, its moves and the shift after each
+    cycle — made so many cycles, round a core if asked."""
     from braidpy.catalogs.mobidai import CatalogedMobidai
     from braidpy.geometry.take_off import mobidai_steps, mobidai_trajectories
 
@@ -606,6 +616,9 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
 
 
 def _from_sinnet(spec: Spec) -> Result:
+    """An Ashley solid sinnet, catalogued or your own — the strands in each
+    space and its moves — made on its disk so many cycles, with the shape it
+    is made from, if a shape makes it (:func:`_shape_of`)."""
     from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
     sinnets = _sinnets()
@@ -732,6 +745,8 @@ def _with_sectors(seen, disk):
 
 
 def _kumihimo_entry() -> Source:
+    """What Braid Studio offers for a kumihimo pattern: its title and
+    defaults."""
     return {
         "title": "Kumihimo (S/R moves)",
         "defaults": defaults(*Kumihimo.shown),
@@ -739,6 +754,9 @@ def _kumihimo_entry() -> Source:
 
 
 def _mobidai_entry() -> Source:
+    """What Braid Studio offers for a kumihimo disk braid: the catalogued
+    ones, each with what it is made of, to show and change, and its own
+    cycles; and your own."""
     entries: list[Entry] = [
         {
             "name": key,
@@ -764,6 +782,9 @@ def _mobidai_entry() -> Source:
 
 
 def _sinnet_entry() -> Source:
+    """What Braid Studio offers for an Ashley solid sinnet: the catalogued
+    ones, each with its shape, the strands in its spaces and its moves, to
+    show and change, and its own cycles; and your own."""
     entries: list[Entry] = [
         {
             "name": name,
@@ -788,6 +809,9 @@ def _sinnet_entry() -> Source:
 
 
 def _shape_entry() -> Source:
+    """What Braid Studio offers for a sinnet from a shape: the grids, the
+    shapes on each, the orders of the moves, and the braids made so, grid
+    by grid (:func:`_shape_examples`)."""
     return {
         "title": "Ashley's method, from a shape",
         "defaults": defaults(*Shape.shown),
