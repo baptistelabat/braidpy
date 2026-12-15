@@ -115,10 +115,13 @@ def test_a_machine_driven_by_a_programme_shows_the_circles_its_bobbins_may_take(
         )
         assert track["turn_colours"] == [turning_color(way) for way in ways[name]]
     assert ways == {"A": (), "B": (-1,), "C": (1,), "D": ()}
+    assert machine_geometry("lace_dutch")["tracks_possible"]
+    assert not machine_geometry("tubular_8")["tracks_possible"]
     made = web.build(
         {"source": "lace", "name": "lace_dutch", "cycles": 1}, tighten=False
     )
     assert len(made["timeline"]["tracks"]) == len(machine.gears)
+    assert made["timeline"]["tracks_possible"]
 
 
 def test_tracks_count_a_path_once_with_its_carriers_phases():

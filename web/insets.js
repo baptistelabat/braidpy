@@ -8,13 +8,22 @@
 import { tr } from "./i18n.js";
 import { $ } from "./page.js";
 import { braid } from "./scene.js";
-import { MACHINE_UNIT, TRACK_WIDTH, TURN_OPACITY, TURN_WIDTH, machineTurns } from "./trackmarks.js";
+import {
+  MACHINE_UNIT,
+  POSSIBLE_DASH,
+  POSSIBLE_WIDTH,
+  TRACK_WIDTH,
+  TURN_OPACITY,
+  TURN_WIDTH,
+  machineTurns,
+} from "./trackmarks.js";
 
 // The carriers' tracks, each a closed curve in its colour, its points put
 // where they are drawn by ``at``, as a shape's track plan draws its tracks
 // (trackmarks.js): as thick, with a curved arrow outside each gear it turns
-// round, the way it turns, in its own colour if braidpy gives one.
-export function drawTracks(ctx, tracks, at) {
+// round, the way it turns, in its own colour if braidpy gives one; only
+// those a machine's carriers may take, ``possible``, thin and dashed.
+export function drawTracks(ctx, tracks, at, possible = false) {
   if (!tracks?.length) return;
   // The drawing's pixels to braidpy's unit, as ``at`` puts them.
   const [x0, y0] = at([0, 0]);
@@ -38,9 +47,11 @@ export function drawTracks(ctx, tracks, at) {
     const unit = MACHINE_UNIT * radius * pixels;
     ctx.strokeStyle = ctx.fillStyle = track.colour;
     ctx.globalAlpha = 1;
-    ctx.lineWidth = TRACK_WIDTH * unit;
+    ctx.lineWidth = TRACK_WIDTH * unit * (possible ? POSSIBLE_WIDTH : 1);
+    ctx.setLineDash(possible ? [POSSIBLE_DASH * ctx.lineWidth, POSSIBLE_DASH * ctx.lineWidth] : []);
     line(track.points);
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.globalAlpha = TURN_OPACITY;
     ctx.lineWidth = TURN_WIDTH * unit;
     for (const [k, { arc, head }] of machineTurns(turns).entries()) {
@@ -158,7 +169,7 @@ export function drawTop(now, partly) {
     ctx.stroke();
   }
   // A machine's tracks, under its carriers, as in the panel.
-  drawTracks(ctx, view.tracks, (p) => [x(p), y(p)]);
+  drawTracks(ctx, view.tracks, (p) => [x(p), y(p)], view.tracks_possible);
   ctx.fillStyle = ink;
   ctx.font = "10px system-ui, sans-serif";
   ctx.textAlign = "center";

@@ -10,8 +10,12 @@
 // are in the drawing's unit: a shape's spacing between lines, a machine's
 // half carrier radius (MACHINE_UNIT).
 
-// The track's width.
+// The track's width; a path a machine's carriers may take, where it has
+// no track of its own, so thin a share of it, dashed so many widths on and
+// off, under the gears it goes round.
 export const TRACK_WIDTH = 0.08;
+export const POSSIBLE_WIDTH = 0.4;
+export const POSSIBLE_DASH = 4;
 // The curved arrow at a turn: how far out from the turn, how wide, its
 // head's length and width (a share of the length), its length along its
 // arc, centred on the turn's middle, and how faint.

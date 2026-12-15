@@ -13,8 +13,9 @@ What changed in each release of braidpy.
   a track runs round its gears given by braidpy
   (`making.horn_gear.visualization.track_arcs`, which `track_curves` now
   draws from). A lace or hexagonal machine, driven by its card, has no
-  tracks: round each gear, in grey, the circle its bobbins may go round,
-  at their radius, with a curved arrow each way the card turns it
+  tracks: inside each of its intersecting gears, thin and dashed in grey,
+  the circle its bobbins may go round, at their radius, with a curved
+  arrow each way the card turns it
   (`possible_tracks`, `ProgrammedMachine.turning_ways`).
 
 - A shape's sinnet opened on Ashley's stand at once, by **On Ashley's

@@ -236,7 +236,13 @@ def _from_machine(spec: Spec) -> Result:
         names=[f"Core {k}" if k in cores else f"Yarn {k}" for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine", tracks=tracks(machine)),
+        timeline=_timeline(
+            paths.trajectories,
+            keys,
+            "machine",
+            tracks=tracks(machine),
+            possible=not machine.has_fixed_tracks,
+        ),
     )
     if Machine.settle.read(spec) == Carried.settle:
         if n_steps is None:
@@ -662,7 +668,13 @@ def _from_lace(spec: Spec) -> Result:
         names=[f"Core {k}" if k in cores else f"Bobbin {k}" for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine", tracks=tracks(machine)),
+        timeline=_timeline(
+            paths.trajectories,
+            keys,
+            "machine",
+            tracks=tracks(machine),
+            possible=not machine.has_fixed_tracks,
+        ),
     )
     if Lace.settle.read(spec) == Carried.settle and n_steps is not None:
         _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)
@@ -741,7 +753,13 @@ def _from_hex(spec: Spec) -> Result:
         names=[f"Bobbin {k}" for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine", tracks=tracks(machine)),
+        timeline=_timeline(
+            paths.trajectories,
+            keys,
+            "machine",
+            tracks=tracks(machine),
+            possible=not machine.has_fixed_tracks,
+        ),
     )
     if Hexagonal.settle.read(spec) == Carried.settle and n_steps is not None:
         _by_carriers(result, machine, carriers_at, n_steps, (), stopped)
@@ -861,6 +879,8 @@ def _geometry(name: str) -> MachineGeometry:
             }
             for color, points, turns, turn_colors in tracks(machine, layout)
         ],
+        # Driven by a programme, its tracks are only those it may take.
+        "tracks_possible": not machine.has_fixed_tracks,
     }
 
 

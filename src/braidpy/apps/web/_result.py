@@ -222,6 +222,7 @@ def _timeline(
     clock: Optional[Clock] = None,
     ring=None,
     tracks: Sequence[tuple[str, Any, Any, list[str]]] = (),
+    possible: bool = False,
 ) -> Timeline:
     """What made the braid, seen from above, over time: for the page to
     animate in step with the braid.
@@ -241,6 +242,8 @@ def _timeline(
         tracks: For a machine, its tracks, each a colour, its points and
             its arcs round the gears (:func:`braidpy.apps.web.machines.tracks`),
             in the trajectories' plane.
+        possible: Whether those are only the paths its carriers may take, a
+            machine driven by a programme having no tracks of its own.
     """
     times = np.asarray(trajectories.times, dtype=float)
     stride = max(1, math.ceil(len(times) / _MAX_TIMES))
@@ -315,6 +318,8 @@ def _timeline(
             }
             for color, points, turns, turn_colors in tracks
         ]
+        if possible:
+            timeline["tracks_possible"] = True
     return timeline
 
 
