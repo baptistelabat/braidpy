@@ -177,15 +177,17 @@ const FIELDS = {
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12 },
   ],
   shape: [
-    // A braid chosen sets its grid and shape; either changed, the braid is
-    // your own (attachExamples).
-    { name: "grid", label: "Grid", kind: "choice", from: "grids" },
+    // A braid chosen sets its grid and shape, locked till another is
+    // chosen: the braids are listed grid by grid (attachExamples), and a
+    // shape changes by its cells, on the drawing.
+    { name: "grid", label: "Grid", kind: "choice", from: "grids", locked: true },
     {
       name: "shape",
       label: "Shape",
       kind: "choice",
       from: "shapes",
       by: "grid",
+      locked: true,
     },
     {
       name: "cells",
@@ -432,6 +434,10 @@ export function renderFields(source, values = {}) {
       input.id = `field-${field.name}`;
     }
     if (defaults[field.name] !== undefined) input.value = defaults[field.name];
+    if (field.locked) {
+      input.disabled = true;
+      input.title = "Set by the braid chosen: choose another to change it";
+    }
     label.append(input);
     if (field.hint) {
       const hint = document.createElement("small");
@@ -553,10 +559,24 @@ function attachExamples(source, examples, holder) {
   title.textContent = "Braid";
   const list = document.createElement("select");
   list.id = "field-example";
-  list.replaceChildren(
-    ...examples.map((example, k) => new Option(example.title, String(k))),
-    new Option("Your own…", "custom"),
-  );
+  // Grouped as the source says, under the titles of that field's choices,
+  // as a sinnet from a shape's braids grid by grid.
+  const by = catalog[source].grouped_by;
+  const options = examples.map((example, k) => new Option(example.title, String(k)));
+  const groups = new Map();
+  if (by) {
+    const titles = catalog[source][FIELDS[source].find((f) => f.name === by).from];
+    examples.forEach((example, k) => {
+      const value = example[by];
+      if (!groups.has(value)) {
+        const group = document.createElement("optgroup");
+        group.label = titles[value] ?? value;
+        groups.set(value, group);
+      }
+      groups.get(value).append(options[k]);
+    });
+  }
+  list.replaceChildren(...(by ? groups.values() : options), new Option("Your own…", "custom"));
   label.append(title, list);
   // First: the braid chosen sets the fields below it.
   holder.prepend(label);

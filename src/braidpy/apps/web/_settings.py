@@ -380,7 +380,42 @@ class Shape:
             "height": 3,
             "cycles": 8,
         },
+        {
+            "title": "Slanted L, 4 lines, its arms 2 thick",
+            "grid": "skew",
+            "shape": "L",
+            "size": 4,
+            "height": 2,
+        },
+        {
+            "title": "Slanted U, 5 lines, its arms 2 thick",
+            "grid": "skew",
+            "shape": "U",
+            "size": 5,
+            "height": 2,
+        },
+        {
+            "title": "Hollow rhomb, 5 lines, its sides 2 thick",
+            "grid": "skew",
+            "shape": "frame",
+            "size": 5,
+            "height": 2,
+        },
     ]
+    # The braids of each grid are offered together, the grid and the shape
+    # set by the braid chosen; first on each, the smallest shape, a single
+    # cell (named as making.ashley names it), to draw your own from.
+    grouped_by = "grid"
+    one_cell: ClassVar[dict[str, dict[str, Default]]] = {
+        "square": {"title": "One square", "shape": "oblong", "cells": "0,0"},
+        "diagonal": {
+            "title": "A quarter of a square",
+            "shape": "square",
+            "cells": "0,0b",
+        },
+        "triangle": {"title": "One triangle", "shape": "triangle", "cells": "0,0^"},
+        "skew": {"title": "One rhomb", "shape": "oblong", "cells": "0,0"},
+    }
 
 
 # ------------------------------------------------------------------ machines

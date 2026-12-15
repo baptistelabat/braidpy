@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- Ashley's method, from a shape, on Braid Studio: the **Braid** list
+  gives the braids grid by grid, each grid's first a single cell (the
+  book's #3070 on squares, #3045 on triangles) to draw your own from;
+  the braid chosen sets the **Grid** and **Shape**, locked till another
+  is chosen. A slanted L, U and hollow rhomb join the skewed grid's
+  braids, so that every shape has one (`Shape.one_cell`,
+  `Shape.grouped_by`).
+
 - A shape kept symmetric while it is changed: under **Keep it symmetric**
   on its track plan, the symmetries its grid allows — the square grid's
   quarter and half turns and mirrors across, up and on the diagonals, the
