@@ -219,6 +219,10 @@ given, a field's help behind a ?.
 
 ### Changed
 
+- However it is settled, a braid word, in a row or in band letters, is
+  laid in a line, as from a flat machine, and a ring word round a ring, as
+  from a disk. A braid word settled by physics was laid round a ring, and
+  a ring word settled otherwise in a line.
 - braidpy is sorted into **areas**, each importing only from those below:
   applications (Braid Studio, the MCP server, the catalogue by topology),
   catalogs, visualization, manufacturing, geometry, core and foundation,

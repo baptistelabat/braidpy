@@ -132,10 +132,11 @@ def _ring_steps(program: DiskProgram):
 def _word_round_ring(
     word: Sequence[int], n_strands: int, diameter: float, iterations: int
 ):
-    """A flat braid word laid round a ring, as a disk braid is: each
-    crossing two neighbours swapping places, none rolled into a turn of the
-    bobbins — a turn on a disk crosses nothing, and the twist it stands for
-    would be lost.  Read back round the ring, it is the word.
+    """A ring word's braid, its flat word, laid round a ring, as a disk
+    braid is: each crossing two neighbours swapping places, none rolled
+    into a turn of the bobbins — a turn on a disk crosses nothing, and the
+    twist it stands for would be lost.  Read back round the ring, it is the
+    word.
 
     Returns:
         The braid, and its timeline, the ring seen from above."""
@@ -224,17 +225,10 @@ def _from_word(spec: Spec) -> Result:
             Word.fewest_samples, round(Word.samples * Word.samples_up_to / len(word))
         )
     )
-    # Settled by physics, the strands are laid round a ring, as from a disk,
-    # each crossing two neighbours swapping places: the moves a marudai
-    # makes, so that the three ways of making a word make the same braid.
-    # Unless asked to lie in a line, as from a flat machine, for a flat
-    # braid; and in a row, the yarns are laid on their fell ring, the size
-    # of the braid.
-    laid = Word.laid.read(spec)
-    if laid not in Word.lays:
-        raise ValueError("Strands are laid round a ring or in a line.")
-    on_ring = Word.settle.read(spec) in Word.by_physics and laid == "ring"
-    if on_ring:
+    # However it is settled, a ring word is laid round a ring, as from a
+    # disk, and a braid word in a line, as from a flat machine, its yarns
+    # on their fell ring, the size of the braid.
+    if ring:
         paths, timeline = _word_round_ring(
             word, n_strands, diameter, DISK_ITERATIONS.read(spec)
         )
