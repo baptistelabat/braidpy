@@ -237,12 +237,13 @@ release and the next.
   shape**: a cell that can't change alone, the others then meeting at a
   point only, changes with another. A **?** by **Track plan** says all a
   click does.
-- A braid word settled by physics can be laid out in a line, as from a
-  flat machine, as well as round a ring, as from a disk (**Laid out**): two
-  rectangular braids side by side, so, lie flat.
 
 ### Changed
 
+- However it is settled, a braid word, in a row or in band letters, is
+  laid in a line, as from a flat machine, and a ring word round a ring, as
+  from a disk. A braid word settled by physics was laid round a ring, and
+  a ring word settled otherwise in a line.
 - braidpy is sorted into **areas**, each importing only from those below:
   applications (Braid Studio, the MCP server, the catalogue by topology),
   catalogs, visualization, manufacturing, geometry, core and foundation,
