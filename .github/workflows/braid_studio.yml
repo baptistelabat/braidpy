@@ -176,6 +176,27 @@ jobs:
           uv run --no-project --with playwright python web/smoke_test.py \
             --screenshots web/screenshots ${chrome:+--chromium "$chrome"}
 
+      # A release's pull request (its branch named release-<version>, or
+      # <someone>/release-<version>) takes the documentation's pictures of
+      # Braid Studio again, as the release must show it (make release
+      # checks them): kept a week, to be committed to the pull request,
+      # from anywhere a browser can't load the studio.
+      - name: Take the documentation's pictures again, for a release
+        id: docs_pictures
+        if: github.event_name == 'pull_request' && contains(github.head_ref, 'release-')
+        run: |
+          chrome="$(command -v google-chrome || true)"
+          uv run --no-project --with playwright --with pillow python web/docs_screenshots.py \
+            ${chrome:+--chromium "$chrome"}
+
+      - name: Keep the documentation's pictures
+        if: always() && steps.docs_pictures.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-screenshots
+          path: docs/source/screenshots
+          retention-days: 7
+
       # The front page's pictures, each braid settled as the studio shows
       # it.  A braid that does not settle in time is left without one, and
       # the site is published all the same.
@@ -220,6 +241,36 @@ jobs:
           path: web/site
           include-hidden-files: true
           retention-days: 1
+
+  # A release's pictures for the documentation, taken by the build, pushed
+  # as one commit on a branch of their own, <branch>-pictures: fetched with
+  # git from anywhere, where an artifact may not be, to be committed to the
+  # release's pull request (docs/source/developer_guide.md).
+  pictures:
+    needs: build
+    if: github.event_name == 'pull_request' && contains(github.head_ref, 'release-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-screenshots
+          path: docs/source/screenshots
+
+      - name: Push them on a branch of their own
+        env:
+          BRANCH: ${{ github.head_ref }}-pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/source/screenshots
+          git commit -m "The documentation's pictures of Braid Studio, for the release" || exit 0
+          git push --force origin "HEAD:refs/heads/$BRANCH"
 
   publish:
     needs: build
