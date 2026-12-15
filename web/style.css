@@ -762,6 +762,16 @@ footer {
   border-radius: 8px;
 }
 
+/* A word that cannot be read is not drawn. */
+.diagram canvas[hidden] {
+  display: none;
+}
+
+/* Each cell of the grid under the strands can be clicked. */
+.diagram canvas {
+  cursor: pointer;
+}
+
 .diagram small {
   color: var(--muted);
 }
