@@ -129,9 +129,13 @@ The studio has a form and a 3D view.
 - Or a **band word**, its strands round a circle, any two crossing in front
   of those between: `4:1` crosses strands 4 and 1, `1:4` the other way
   ([in band generators](braid_representations.md#in-band-generators)).
+  Its diagram has a row for each letter, the two strands swapping places
+  behind those between, as Artin's letters make it; a cell clicked between
+  neighbours writes their letter, and a drag across a row the letter of the
+  strands at either end.
 
   ```{screenshot} band_word
-  A band word: any two strands crossing in front of those between.
+  A band word: any two strands crossing behind those between.
   ```
 
 - **Braid of braids** makes every strand of a braid word a bundle of

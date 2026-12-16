@@ -739,7 +739,7 @@ class Braid:
     def band_word(self) -> list[tuple[int, int]]:
         """The braid in band generators, as its band normal form spells it
         (:func:`~braidpy.band_canonical_form.band_word`): ``(t, s)`` for
-        ``a_ts``, strands ``t > s`` crossing in front of those between,
+        ``a_ts``, strands ``t > s`` crossing behind those between,
         ``(s, t)`` for its inverse.  A disk braid's is far shorter than its
         word.
 

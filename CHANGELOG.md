@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- A band word drawn on Braid Studio: its diagram, which stopped at the
+  first colon (*Cannot read “:2 …” as a generator*), has a row for each
+  letter, the two strands swapping behind those between; a cell clicked
+  between neighbours writes their letter, a drag across a row the letter
+  of the strands at either end. `web/word.js` reads band letters as
+  `braidword.parse_band_word` does, `tests/test_word_js.py` running both.
+  A band letter's strands cross *behind* those between, as
+  `σ_{t-1} ⋯ σ_s ⋯ σ_{t-1}⁻¹` makes them, σᵢ's strand in place `i` in
+  front: the docs said in front.
+
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
   shape — the book's that a shape draws, by the catalogue

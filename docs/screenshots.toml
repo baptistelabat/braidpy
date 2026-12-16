@@ -164,7 +164,7 @@ crop = ["label.field:has(#field-layout)", "label.field:has(#field-word)", "div.d
 
 [[shot]]
 name = "band_word"
-alt = "A band word on four strands, 4:1 2:3, any two strands crossing in front of those between them."
+alt = "A band word on four strands, 4:1 2:3, any two strands crossing behind those between them."
 spec = { source = "word", layout = "band", word = "4:1 2:3", n_strands = 4, repeat = 4 }
 crop = ["label.field:has(#field-layout)", "label.field:has(#field-word)", "div.diagram"]
 

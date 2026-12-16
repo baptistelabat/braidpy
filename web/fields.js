@@ -59,7 +59,7 @@ const FIELDS = {
       name: "word",
       label: "Braid word",
       kind: "textarea",
-      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
+      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 behind those between, 1:4 the other way.",
     },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50, times: true },
   ],
