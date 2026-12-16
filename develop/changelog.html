@@ -121,6 +121,15 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>A band word drawn on Braid Studio: its diagram, which stopped at the
+first colon (<em>Cannot read “:2 …” as a generator</em>), has a row for each
+letter, the two strands swapping behind those between; a cell clicked
+between neighbours writes their letter, a drag across a row the letter
+of the strands at either end. <code class="docutils literal notranslate"><span class="pre">web/word.js</span></code> reads band letters as
+<code class="docutils literal notranslate"><span class="pre">braidword.parse_band_word</span></code> does, <code class="docutils literal notranslate"><span class="pre">tests/test_word_js.py</span></code> running both.
+A band letter’s strands cross <em>behind</em> those between, as
+<code class="docutils literal notranslate"><span class="pre">σ_{t-1}</span> <span class="pre">⋯</span> <span class="pre">σ_s</span> <span class="pre">⋯</span> <span class="pre">σ_{t-1}⁻¹</span></code> makes them, σᵢ’s strand in place <code class="docutils literal notranslate"><span class="pre">i</span></code> in
+front: the docs said in front.</p></li>
 <li><p>Braid Studio’s braid diagram has an empty row above the first, as under
 the last: a crossing clicked there goes before the others, the word
 written again around it.</p></li>
