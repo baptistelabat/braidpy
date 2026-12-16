@@ -30,6 +30,8 @@ from braidpy.apps.web._settings import (
     DISK_CORE,
     DISK_CORE_KINDS,
     DISK_ITERATIONS,
+    DISK_SLOTS,
+    DISK_WORDS,
     DISK_YARN,
     OWN,
     Kumihimo,
@@ -179,12 +181,12 @@ def _cored(result: Result, core: str, keys: Sequence[Hashable], program) -> Resu
     return result
 
 
-def _kumihimo_cycles(pattern: str, n_strands: int):
+def _kumihimo_cycles(pattern: str, n_strands: int, n_slots: int):
     """A kumihimo pattern's disk: where its strands start, its steps and how
     many slots it has, in the order :func:`_disk_unit` takes them."""
     from braidpy.geometry.take_off import kumihimo_steps
 
-    n_slots, start, steps = kumihimo_steps(pattern, n_strands)
+    n_slots, start, steps = kumihimo_steps(pattern, n_strands, n_slots)
     return start, steps, n_slots
 
 
@@ -196,9 +198,24 @@ def _from_kumihimo(spec: Spec) -> Result:
     pattern = re.sub(r"\s+", "", Kumihimo.pattern.read(spec)).upper()
     n_strands = Kumihimo.n_strands.read(spec)
     repeat = Kumihimo.repeat.read(spec)
+    # The disk worked on: 32 or 64 slots — the smallest that holds the
+    # strands, for a description from before the choice.
+    given = spec.get(Kumihimo.n_slots.key)
+    if given in (None, ""):
+        slots = next(s for s in DISK_SLOTS if 2 * n_strands <= s)
+    else:
+        slots = Kumihimo.n_slots.read(spec)
+        if slots not in DISK_SLOTS:
+            raise ValueError(
+                "A kumihimo disk has "
+                + " or ".join(str(slots) for slots in DISK_SLOTS)
+                + " slots."
+            )
+        if 2 * n_strands > slots:
+            raise ValueError(f"A {slots}-slot disk takes at most {slots // 2} strands.")
     diameter = DISK_YARN.read(spec)
     core = _disk_core(spec)
-    n_slots, start, steps = kumihimo_steps(pattern * repeat, n_strands)
+    n_slots, start, steps = kumihimo_steps(pattern * repeat, n_strands, slots)
     paths, clock, ring = _disk_in_step(
         start,
         steps,
@@ -212,13 +229,13 @@ def _from_kumihimo(spec: Spec) -> Result:
     if core != "none":
         disk = _with_core(disk, CORE_NAME)
     result = _result(
-        f"Kumihimo {pattern} × {repeat}, {n_strands} strands",
+        f"Kumihimo {pattern} × {repeat}, {n_strands} strands on {n_slots} slots",
         paths,
         diameter,
         colors=_hues(n_strands),
         info=_disk_unit(
             _disk_info(start, steps, n_slots, clockwise=False),
-            lambda k: _kumihimo_cycles(pattern * k, n_strands),
+            lambda k: _kumihimo_cycles(pattern * k, n_strands, slots),
             False,
             "repeat",
         ),
@@ -262,6 +279,13 @@ def _from_mobidai(spec: Spec) -> Result:
         )
     elif name in mobidais:
         entry = mobidais[name].make()
+        # Asked for on another disk: the same braid, its slots, moves and
+        # shift each keeping the mark it starts from.
+        asked = spec.get(Mobidai.n_slots.key)
+        if asked not in (None, ""):
+            n_slots = Mobidai.n_slots.read(spec)
+            if n_slots != entry.n_slots:
+                entry = entry.rescaled(n_slots)
     else:
         raise ValueError(f"No mobidai braid {name!r}: one of {sorted(mobidais)}.")
     config = entry.to_config()
@@ -310,6 +334,45 @@ def _from_mobidai(spec: Spec) -> Result:
     )
     result["info"]["made"] = cycles
     return result
+
+
+def rescaled(spec: Spec, from_: int) -> Spec:
+    """The disk braid described, on the disk of ``n_slots`` slots its
+    description asks for now, as the page's form does when its disk is
+    changed: its slots, moves and turn follow, each slot keeping the mark
+    it starts from (:meth:`braidpy.catalogs.mobidai.CatalogedMobidai.rescaled`).
+
+    Args:
+        spec: The braid's description, its ``slots``, ``moves`` and
+            ``shift`` as the form holds them, and ``n_slots`` the disk
+            asked for.
+        from_: Slots round the disk it comes from.
+
+    Returns:
+        The description, its ``slots``, ``moves`` and ``shift`` those of
+        the braid on the other disk.
+
+    Raises:
+        ValueError: If the other disk is so much smaller that two of the
+            strands' slots would become one.
+    """
+    from braidpy.catalogs.mobidai import CatalogedMobidai
+
+    slots = _numbers(spec.get("slots", ""), "slots the strands start in")
+    moved = CatalogedMobidai(
+        name="your own disk braid",
+        n_slots=from_,
+        initial_slots=tuple(zip(slots, _hues(len(slots)))),
+        moves=tuple(parse_moves(str(spec.get("moves", "")))),
+        n_shift_after_cycle=Mobidai.shift.read(spec),
+        source="",
+    ).rescaled(Mobidai.n_slots.read(spec))
+    return {
+        **spec,
+        "slots": " ".join(str(slot) for slot, _ in moved.initial_slots),
+        "moves": _moves_text(moved.moves),
+        "shift": str(moved.n_shift_after_cycle),
+    }
 
 
 def from_b3d(text: str) -> Spec:
@@ -825,11 +888,13 @@ def _with_sectors(seen, disk):
 
 
 def _kumihimo_entry() -> Source:
-    """What Braid Studio offers for a kumihimo pattern: its title and
-    defaults."""
+    """What Braid Studio offers for a kumihimo pattern: its title, its
+    defaults, and the disks it may be worked on, each with the words
+    naming it."""
     return {
         "title": "Kumihimo (S/R moves)",
         "defaults": defaults(*Kumihimo.shown),
+        "disk_slots": {str(slot): DISK_WORDS[slot] for slot in DISK_SLOTS},
     }
 
 

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import csv
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.resources import files
 
 from braidpy.catalogs.entry import Entry, Link, extended
@@ -63,6 +63,52 @@ class CatalogedMobidai:
     def n_strands(self) -> int:
         """How many strands are threaded."""
         return len(self.initial_slots)
+
+    def rescaled(self, n_slots: int) -> CatalogedMobidai:
+        """The same braid on a disk of ``n_slots`` slots.
+
+        Slot ``s`` of ``n`` runs from mark ``s - 1`` to mark ``s``, clockwise
+        from the top: slot 1 starts at the top mark, slot ``n`` ends there,
+        and the top lies between them.  On the other disk a slot keeps the
+        mark it starts from — 1 of 32 stays 1 of 64, 17 of 32 is 33 of 64,
+        32 of 32 is 63 of 64, and the top still lies between the 32's and
+        the 1's.  The turn after a cycle turns as far again, in slots, to
+        the closest slot when one disk does not hold a whole number of the
+        other's turns.
+
+        Args:
+            n_slots: Slots round the other disk.
+
+        Raises:
+            ValueError: The other disk is so much smaller that two of the
+                strands' slots would become one.
+
+        Returns:
+            The braid, its starting slots, moves and shift on that disk.
+        """
+
+        def at(slot: int) -> int:
+            """The slot of the other disk starting at the same mark."""
+            return (slot - 1) * n_slots // self.n_slots % n_slots + 1
+
+        mapped = {at(slot) for slot, _ in self.initial_slots}
+        if len(mapped) < len(self.initial_slots):
+            raise ValueError(
+                f"A disk of {n_slots} slots is too small for this braid: "
+                "two of its strands' slots would be one."
+            )
+
+        return replace(
+            self,
+            n_slots=n_slots,
+            initial_slots=tuple(
+                (at(slot), color) for slot, color in self.initial_slots
+            ),
+            moves=tuple((at(from_), at(to)) for from_, to in self.moves),
+            n_shift_after_cycle=round(
+                self.n_shift_after_cycle * n_slots / self.n_slots
+            ),
+        )
 
     def to_config(self, **overrides):
         """A :class:`~braidpy.making.mobidai.MobidaiConfig` for this braid.

@@ -61,7 +61,7 @@ from braidpy.apps.web._types import (
     Source,
     Spec,
 )
-from braidpy.apps.web.disks import from_b3d, shape_drawing, shape_of
+from braidpy.apps.web.disks import from_b3d, rescaled, shape_drawing, shape_of
 from braidpy.apps.web.machines import machine_geometry, machine_origin, machine_turned
 from braidpy.apps.web.words import rewritten
 
@@ -84,6 +84,7 @@ __all__ = [
     "parse_word",
     "premade",
     "premade_specs",
+    "rescaled",
     "rewritten",
     "shape_drawing",
     "shape_of",

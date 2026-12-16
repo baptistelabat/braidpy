@@ -6,6 +6,17 @@ What changed in each release of braidpy.
 
 ### New
 
+- A kumihimo disk braid asked for on another disk keeps the braid: its
+  slots, moves and the turn after a cycle follow the disk, each slot
+  keeping the mark it starts from, and a disk too small for the strands,
+  where two of their slots would be one, is refused
+  (`catalogs.mobidai.CatalogedMobidai.rescaled`). The page asks braidpy
+  for the moving (`apps.web.rescaled`, new), its **Slots** going back to
+  the disk it was on when that is refused.
+- The kumihimo disk chosen by its slots on Braid Studio, the disks and
+  the words naming them given by braidpy (`apps/web._settings.DISK_SLOTS`
+  and `DISK_WORDS`), named the same as a mobidai's (`n_slots`).
+
 - On Braid Studio, a disk braid's or a sinnet's moves open at their start,
   none made, to step through — they opened at the last — and a shape's
   move buttons are greyed where they do nothing: going back at the start,

@@ -347,6 +347,24 @@ json.dumps(web.rewritten(job["spec"], job["how"]))
   }
 }
 
+// A disk braid asked for on another disk (braidpy.apps.web.rescaled): its
+// description moved there, or why it cannot be, and the disk it came from
+// for the page to go back to.
+async function rescale(message) {
+  pyodide.globals.set("rescale_job", JSON.stringify(message));
+  try {
+    const spec = JSON.parse(
+      await pyodide.runPythonAsync(`
+job = json.loads(rescale_job)
+json.dumps(web.rescaled(job["spec"], job["from"]))
+`),
+    );
+    self.postMessage({ type: "rescaled", spec });
+  } catch (error) {
+    self.postMessage({ type: "rescaled", from: message.from, message: pythonMessage(error) });
+  }
+}
+
 // A design saved by braid3d, as your own mobidai braid (braidpy.apps.web.from_b3d).
 async function b3d(text) {
   pyodide.globals.set("b3d_text", text);
@@ -432,6 +450,7 @@ self.onmessage = (event) => {
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
       else if (message.type === "rewrite") await rewrite(message);
+      else if (message.type === "rescale") await rescale(message);
       else if (message.type === "facts") await facts(message);
     } catch (error) {
       self.postMessage({

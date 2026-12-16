@@ -10,7 +10,7 @@ import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
 import { attachGears } from "./gears.js";
 import { $, helpButton } from "./page.js";
-import { submit } from "./workers.js";
+import { rescale, submit } from "./workers.js";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -121,6 +121,16 @@ const FIELDS = {
   ],
   kumihimo: [
     {
+      name: "n_slots",
+      label: "Disk slots",
+      kind: "choice",
+      // The disks and the words naming them come from braidpy
+      // (about.disk_slots, from braidpy.apps.web._settings.DISK_SLOTS
+      // and DISK_WORDS).
+      from: "disk_slots",
+      hint: "The disk worked on: at most half its slots hold strands, as far apart as they go.",
+    },
+    {
       name: "pattern",
       label: "Moves",
       kind: "text",
@@ -146,7 +156,15 @@ const FIELDS = {
       custom: true,
       hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
     },
-    { name: "n_slots", label: "Slots", kind: "number", min: 3, max: 128, custom: true },
+    {
+      name: "n_slots",
+      label: "Slots",
+      kind: "number",
+      min: 3,
+      max: 128,
+      custom: true,
+      hint: "Change it and the start slots, moves and turn follow, each keeping the mark it starts from.",
+    },
     {
       name: "shift",
       label: "Turn after a cycle",
@@ -388,9 +406,12 @@ function fitRows(holder) {
   }
 }
 
+// A disk braid's slots put back when braidpy refuses to move it onto the
+// disk asked for (renderFields).
+let backToDisk = null;
+
 // A field of the form by its name, wherever it sits: among the source's
 // fields, or by the button, as how many times the braid is made.
-// A field of the form by its name, the one by the button too.
 const named = (name) => [...$("form").elements].find((element) => element.name === name);
 
 export function renderFields(source, values = {}) {
@@ -510,6 +531,33 @@ export function renderFields(source, values = {}) {
       if ([...input.options].some((o) => o.value === kept)) input.value = kept;
       input.dispatchEvent(new Event("change"));
     });
+  }
+  // A disk's slots changed, braidpy is asked to move the braid onto that
+  // disk (braidpy.apps.web.rescaled), each slot keeping the mark it starts
+  // from: a disk too small for the strands, where two of their slots would
+  // be one, it refuses, and the slots go back to the disk it was on.
+  const slots = named("n_slots");
+  const followed = ["slots", "moves", "shift"].filter((name) => named(name));
+  if (slots && followed.length) {
+    // The disk it was on, as the field is taken to be changed: a catalogued
+    // braid's are filled in after the fields are drawn.
+    let were = Number(slots.value);
+    slots.addEventListener("focus", () => {
+      were = Number(slots.value);
+    });
+    slots.addEventListener("change", () => {
+      const from = were;
+      were = Number(slots.value);
+      if (!from || !were || from === were) return;
+      rescale(from);
+    });
+    // One listener, for the fields shown now.
+    document.removeEventListener("rescale-refused", backToDisk);
+    backToDisk = ({ detail }) => {
+      slots.value = String(detail);
+      were = Number(detail);
+    };
+    document.addEventListener("rescale-refused", backToDisk);
   }
   // "Your own moves…" shows what a catalogued braid is made of, ready to
   // change: it starts from the braid chosen before.  A kumihimo disk's

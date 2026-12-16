@@ -116,3 +116,15 @@ def test_a_package_under_a_catalog_s_old_name_is_read_and_warned_of(monkeypatch,
     with pytest.warns(DeprecationWarning, match="braidpy.catalogs machines"):
         merged = extended("machines", {"ours": Entry("Our machine", lambda: None)})
     assert list(merged) == ["ours", "theirs"]
+
+
+def test_a_cataloged_mobidai_braid_read_on_another_disk():
+    """The same braid on a disk of other slots: each slot keeps the mark it
+    starts from — the 1 of 32 stays the 1 of 64, the 17 of 32 the 33 of 64,
+    the 32 of 32 the 63 of 64, and the top still lies between the 32's and
+    the 1's."""
+    from braidpy.catalogs.mobidai import KONGO_8
+
+    wide = KONGO_8.rescaled(64)
+    assert [slot for slot, _ in wide.initial_slots] == [63, 1, 33, 31, 49, 47, 15, 17]
+    assert wide.moves == ((1, 29), (33, 61), (49, 13), (17, 45))

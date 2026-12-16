@@ -140,7 +140,12 @@ function heard(data) {
       if (makingOf.size > KEEP) makingOf.delete(makingOf.keys().next().value);
     }
     showMaking(data.making);
-  } else if (data.type === "b3d" || data.type === "rewritten") {
+  } else if (data.type === "rescaled" && data.message) {
+    // Refused, a disk too small for the strands: the form goes back to the
+    // disk it was on (fields.js), and says why.
+    setStatus(data.message, true);
+    document.dispatchEvent(new CustomEvent("rescale-refused", { detail: data.from }));
+  } else if (data.type === "b3d" || data.type === "rewritten" || data.type === "rescaled") {
     // A braid3d design read, or a braid word rewritten: the form filled
     // with it, and made.
     writeSpec(data.spec);
@@ -342,6 +347,13 @@ if (location.pathname.includes("/studio-beta/")) {
 // rewrites it (braidpy.apps.web.rewritten), and it is made.
 export function rewrite(how) {
   worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+}
+
+// A disk braid asked for on the disk its slots now say, from the disk of
+// ``from`` slots it was on: braidpy moves it (braidpy.apps.web.rescaled),
+// and it is made.
+export function rescale(from) {
+  worker.postMessage({ type: "rescale", from, spec: readSpec() });
 }
 
 export function submit() {

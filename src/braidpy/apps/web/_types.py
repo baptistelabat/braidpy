@@ -400,6 +400,9 @@ class Source(_Source, total=False):
     orders: dict[str, str]
     # The field its examples are grouped by, in the order of its choices.
     grouped_by: str
+    # The disks a kumihimo pattern may be worked on, in slots, each with
+    # the words naming it on the page.
+    disk_slots: dict[str, str]
 
 
 # ---------------------------------------------------------------- machines
