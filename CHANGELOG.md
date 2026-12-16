@@ -11,6 +11,10 @@ What changed in each release of braidpy.
   braid, before it is home — one per separate piece of the closure, each
   home after as many repeats as it has slots.
 
+- Braid Studio's card says which braid it is of, under its title, when it
+  is not the one drawn as asked: a word as typed, not made yet, or the
+  braid drawn, the form changed since.
+
 - Braid Studio laid out anew, each part with one job: a bar across the
   top — the name, **Look braids up**, the sponsor link, **ⓘ** for what the
   page is, the language; on the left the form, its fields scrolling and

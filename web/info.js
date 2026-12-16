@@ -50,6 +50,15 @@ export function describe(result, seconds, facts = false) {
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;
+  // Which braid this is: the word typed, not made yet, or the braid drawn
+  // before the form changed; the braid drawn as asked says nothing.
+  const which = facts
+    ? "As typed, not made yet: press Braid"
+    : stale
+      ? "The braid drawn; the form has changed since"
+      : "";
+  $("which").textContent = which;
+  $("which").hidden = !which;
   const info = result.info;
   // What the marudai's or the disk's hole must let through.
   const widest = facts ? null : widestAcross(result.strands, result.yarn_diameter);
