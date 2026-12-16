@@ -631,6 +631,7 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#braid-studio">Braid Studio</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.Facts"><code class="docutils literal notranslate"><span class="pre">Facts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.MachineGeometry"><code class="docutils literal notranslate"><span class="pre">MachineGeometry</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.MachineTurned"><code class="docutils literal notranslate"><span class="pre">MachineTurned</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.Result"><code class="docutils literal notranslate"><span class="pre">Result</span></code></a></li>
@@ -639,6 +640,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.braids"><code class="docutils literal notranslate"><span class="pre">braids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.build"><code class="docutils literal notranslate"><span class="pre">build()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.catalog"><code class="docutils literal notranslate"><span class="pre">catalog()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.facts"><code class="docutils literal notranslate"><span class="pre">facts()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_geometry"><code class="docutils literal notranslate"><span class="pre">machine_geometry()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_origin"><code class="docutils literal notranslate"><span class="pre">machine_origin()</span></code></a></li>
@@ -647,6 +649,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.parse_word"><code class="docutils literal notranslate"><span class="pre">parse_word()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.premade"><code class="docutils literal notranslate"><span class="pre">premade()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.premade_specs"><code class="docutils literal notranslate"><span class="pre">premade_specs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.rescaled"><code class="docutils literal notranslate"><span class="pre">rescaled()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.rewritten"><code class="docutils literal notranslate"><span class="pre">rewritten()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shape_of"><code class="docutils literal notranslate"><span class="pre">shape_of()</span></code></a></li>
@@ -16967,6 +16970,25 @@ behind those between, <code class="docutils literal notranslate"><span class="pr
 <p>Every description may also give <code class="docutils literal notranslate"><span class="pre">yarn_diameter</span></code> and <code class="docutils literal notranslate"><span class="pre">iterations</span></code>, the
 tightening steps; 0 lays the yarns without tightening them.</p>
 <dl class="py class">
+<dt class="sig sig-object py" id="braidpy.apps.web.Facts">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">Facts</span></span><a class="headerlink" href="#braidpy.apps.web.Facts" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypedDict</span></code></a></p>
+<p>What is known of a braid before its yarns are laid, as
+<a class="reference internal" href="#braidpy.apps.web.facts" title="braidpy.apps.web.facts"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.facts()</span></code></a> gives it: its <code class="docutils literal notranslate"><span class="pre">title</span></code> and <code class="docutils literal notranslate"><span class="pre">info</span></code>,
+as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a> would give them.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.apps.web.Facts.title">
+<span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#braidpy.apps.web.Facts.title" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.apps.web.Facts.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Info</span></span><a class="headerlink" href="#braidpy.apps.web.Facts.info" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="braidpy.apps.web.MachineGeometry">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">MachineGeometry</span></span><a class="headerlink" href="#braidpy.apps.web.MachineGeometry" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypedDict</span></code></a></p>
@@ -17407,6 +17429,27 @@ entries to choose from, each with a name and a title.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.facts">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">facts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Facts" title="braidpy.apps.web._types.Facts"><span class="pre">Facts</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.facts" title="Link to this definition"></a></dt>
+<dd><p>What is known of the braid a description makes, before its yarns are
+laid: its title and <code class="docutils literal notranslate"><span class="pre">info</span></code> as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">build()</span></code></a> gives them, with
+<code class="docutils literal notranslate"><span class="pre">kind_later</span></code>.  Quick for a word, which is the braid itself; for a
+braid a machine or a disk makes, the making is the slow part, and there
+are none.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>spec</strong> – The description; see the module’s documentation.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The facts, or None for a source that only <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">build()</span></code></a> knows.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the description cannot be made.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.from_b3d">
 <span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">from_b3d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.from_b3d" title="Link to this definition"></a></dt>
 <dd><p>A design saved by braid3d, as your own mobidai braid’s description
@@ -17573,8 +17616,35 @@ source’s defaults is left to them.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.rescaled">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">rescaled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.rescaled" title="Link to this definition"></a></dt>
+<dd><p>The disk braid described, on the disk of <code class="docutils literal notranslate"><span class="pre">n_slots</span></code> slots its
+description asks for now, as the page’s form does when its disk is
+changed: its slots, moves and turn follow, each slot keeping the mark
+it starts from (<a class="reference internal" href="#braidpy.catalogs.mobidai.CatalogedMobidai.rescaled" title="braidpy.catalogs.mobidai.CatalogedMobidai.rescaled"><code class="xref py py-meth docutils literal notranslate"><span class="pre">braidpy.catalogs.mobidai.CatalogedMobidai.rescaled()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – The braid’s description, its <code class="docutils literal notranslate"><span class="pre">slots</span></code>, <code class="docutils literal notranslate"><span class="pre">moves</span></code> and
+<code class="docutils literal notranslate"><span class="pre">shift</span></code> as the form holds them, and <code class="docutils literal notranslate"><span class="pre">n_slots</span></code> the disk
+asked for.</p></li>
+<li><p><strong>from</strong> – Slots round the disk it comes from.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The description, its <code class="docutils literal notranslate"><span class="pre">slots</span></code>, <code class="docutils literal notranslate"><span class="pre">moves</span></code> and <code class="docutils literal notranslate"><span class="pre">shift</span></code> those of
+the braid on the other disk.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the other disk is so much smaller that two of the
+    strands’ slots would become one.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.rewritten">
-<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.rewritten" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.rewritten" title="Link to this definition"></a></dt>
 <dd><p>A braid word, in a row, round a ring or in band letters, rewritten in
 place, as the page’s buttons by the word ask: the description with its
 word, and its repeats, changed.  Each is worked on the braid, and the
@@ -17607,11 +17677,7 @@ the repeats kept (<a class="reference internal" href="#braidpy.pure_braid.closin
 more: the word’s own (<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>),
 or the braid’s root repeated most
 (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however the word is
-written, if that is repeated more.  Or <code class="docutils literal notranslate"><span class="pre">&quot;rescale&quot;</span></code>: not a
-word but a disk braid, asked for on another disk
-(<a class="reference internal" href="#braidpy.apps.web.disks.rescaled" title="braidpy.apps.web.disks.rescaled"><code class="xref py py-func docutils literal notranslate"><span class="pre">rescaled()</span></code></a>).</p></li>
-<li><p><strong>from</strong> – For <code class="docutils literal notranslate"><span class="pre">&quot;rescale&quot;</span></code>, the slots round the disk the braid comes
-from; not read by the words’ rewrites.</p></li>
+written, if that is repeated more.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -17922,7 +17988,7 @@ empty place holds no bobbin: a strand beside it moves into it.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.words.rewritten">
-<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.words.rewritten" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.words.rewritten" title="Link to this definition"></a></dt>
 <dd><p>A braid word, in a row, round a ring or in band letters, rewritten in
 place, as the page’s buttons by the word ask: the description with its
 word, and its repeats, changed.  Each is worked on the braid, and the
@@ -17955,11 +18021,7 @@ the repeats kept (<a class="reference internal" href="#braidpy.pure_braid.closin
 more: the word’s own (<a class="reference internal" href="#braidpy.pure_braid.repeating_unit" title="braidpy.pure_braid.repeating_unit"><code class="xref py py-func docutils literal notranslate"><span class="pre">repeating_unit()</span></code></a>),
 or the braid’s root repeated most
 (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however the word is
-written, if that is repeated more.  Or <code class="docutils literal notranslate"><span class="pre">&quot;rescale&quot;</span></code>: not a
-word but a disk braid, asked for on another disk
-(<a class="reference internal" href="#braidpy.apps.web.disks.rescaled" title="braidpy.apps.web.disks.rescaled"><code class="xref py py-func docutils literal notranslate"><span class="pre">rescaled()</span></code></a>).</p></li>
-<li><p><strong>from</strong> – For <code class="docutils literal notranslate"><span class="pre">&quot;rescale&quot;</span></code>, the slots round the disk the braid comes
-from; not read by the words’ rewrites.</p></li>
+written, if that is repeated more.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
