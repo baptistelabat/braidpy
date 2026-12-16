@@ -11,6 +11,10 @@ What changed in each release of braidpy.
   there to follow a move at a time; shown again as it settles or is
   recoloured, it keeps the slider where it was left (`web/scene.js`).
 
+- Braid Studio's card says which braid it is of, under its title, when it
+  is not the one drawn as asked: a word as typed, not made yet, or the
+  braid drawn, the form changed since.
+
 - Braid Studio laid out anew, each part with one job: a bar across the
   top — the name, **Look braids up**, the sponsor link, **ⓘ** for what the
   page is, the language; on the left the form, its fields scrolling and
