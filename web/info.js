@@ -102,10 +102,7 @@ export function describe(result, seconds) {
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
     ],
     ["Word", info.word, { layout: "row" }],
-    ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
-    // The same braid in band letters, where that is shorter (Braid.band_word).
-    ["Band word", info.band_word, { layout: "band" }],
     [
       "Closest yarns",
       info.closest_approach === undefined

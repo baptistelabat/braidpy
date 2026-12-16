@@ -26,7 +26,7 @@ source offered:
     last strand and the first, across the seam, and ``n + 1`` turns them
     all one place round.  With ``"layout": "band"``, a band word
     (:mod:`braidpy.band_canonical_form`): ``4:1`` crosses strands 4 and 1
-    in front of those between, ``1:4`` the other way.
+    behind those between, ``1:4`` the other way.
 ``{"source": "kumihimo", "pattern": "SR", "n_strands": 8, "repeat": 8}``
     Kumihimo's own moves: swap top and bottom, rotate a quarter.
 ``{"source": "mobidai", "name": "KONGO_8", "cycles": 8}``
@@ -87,12 +87,13 @@ __all__ = [
 ]
 
 # What can be made, in the order the page offers it: each source's
-# catalogue entry, and what builds it.
+# catalogue entry, and what builds it.  A braid of braids comes late, just
+# before weaving one over a shape.
 _SOURCES = {
     **words.SOURCES,
-    **cables.SOURCES,
     **disks.SOURCES,
     **machines.SOURCES,
+    **cables.SOURCES,
     **weaves.SOURCES,
 }
 

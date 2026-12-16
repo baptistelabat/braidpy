@@ -146,7 +146,13 @@ the catalogue by topology while Python starts. The form does not wait for
 Python at all: what the page can make — every source, its braids and
 defaults — is written with the site (`catalog.json`), so the menu and
 fields are there at once, and a braid chosen before Python is ready is the
-one made when it is.
+one made when it is. Python does not work it out again: braidpy's worker
+sends its own (`braidpy.apps.web.catalog`) only to a site without
+`catalog.json`.
+
+Python itself starts afresh on every visit: Pyodide 0.27's memory snapshot
+restores Python but not the compiled code of the packages loaded into it,
+so numpy fails after it, and it is not used.
 
 
 Every braid the page offers as it comes — each catalogued braid, each braid

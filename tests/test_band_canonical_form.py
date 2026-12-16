@@ -120,36 +120,25 @@ def test_a_band_word_typed_is_read_back():
             parse_band_word(bad)
 
 
-def test_braid_studio_shows_a_band_word_where_it_is_shorter():
-    """A disk braid's card says its band word, and makes it again as the
-    same braid; a plait's, of neighbours crossing, does not."""
-    from braidpy.apps.web import build
+def test_braid_studio_writes_a_braid_word_in_band_letters_when_asked():
+    """The card no longer says the band word: a braid word's page writes it
+    in band letters when asked (``rewritten``), a band word of the same
+    braid, Kongo gumi's disk braid as any."""
+    from braidpy.apps.web import build, rewritten
 
     disk = build(
         {"source": "mobidai", "name": "KONGO_8", "iterations": 0},
         tighten=False,
     )["info"]
-    assert "band_word" in disk
-    made = build(
-        {
-            "source": "word",
-            "layout": "band",
-            "word": disk["band_word"],
-            "n_strands": disk["n_strands"],
-            "iterations": 0,
-        },
-        tighten=False,
-    )
+    assert "band_word" not in disk
+    n = disk["n_strands"]
+    spec = {"source": "word", "word": disk["word"], "n_strands": n, "repeat": 1}
+    band = rewritten(spec, "band")
+    made = build({**band, "iterations": 0}, tighten=False)
     word = tuple(int(g) for g in disk["word"].split())
     again = tuple(int(g) for g in made["info"]["word"].split())
-    n = disk["n_strands"]
     assert Braid(again, n) == Braid(word, n)
     assert made["title"].startswith("Band word ")
-    plait = build(
-        {"source": "word", "word": "1 -2", "repeat": 3, "iterations": 0},
-        tighten=False,
-    )["info"]
-    assert "band_word" not in plait
 
 
 def test_a_word_is_read_as_band_letters_as_it_stands():
