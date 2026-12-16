@@ -72,10 +72,16 @@ class CatalogedMobidai:
         and the top lies between them.  On the other disk a slot keeps the
         mark it starts from — 1 of 32 stays 1 of 64, 17 of 32 is 33 of 64,
         32 of 32 is 63 of 64, and the top still lies between the 32's and
-        the 1's.  The turn after a cycle turns as far again, in slots.
+        the 1's.  The turn after a cycle turns as far again, in slots, to
+        the closest slot when one disk does not hold a whole number of the
+        other's turns.
 
         Args:
             n_slots: Slots round the other disk.
+
+        Raises:
+            ValueError: The other disk is so much smaller that two of the
+                strands' slots would become one.
 
         Returns:
             The braid, its starting slots, moves and shift on that disk.
@@ -84,6 +90,13 @@ class CatalogedMobidai:
         def at(slot: int) -> int:
             """The slot of the other disk starting at the same mark."""
             return (slot - 1) * n_slots // self.n_slots % n_slots + 1
+
+        mapped = {at(slot) for slot, _ in self.initial_slots}
+        if len(mapped) < len(self.initial_slots):
+            raise ValueError(
+                f"A disk of {n_slots} slots is too small for this braid: "
+                "two of its strands' slots would be one."
+            )
 
         return replace(
             self,

@@ -9,6 +9,7 @@ import { attachDiagram } from "./diagram.js";
 import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
 import { attachGears } from "./gears.js";
+import { keptMark, turned } from "./rescale.js";
 import { $, helpButton } from "./page.js";
 import { submit } from "./workers.js";
 
@@ -24,6 +25,14 @@ const CORE = {
     ["rigid", "Rigid: stays straight"],
   ],
   hint: "A core goes down the hole a ring of gears encloses, unless the machine has cores of its own.",
+};
+
+// The disks by their slots, as words (braidpy.apps.web._settings.DISK_SLOTS
+// holds the values); a disk without words of its own is named by its slots
+// alone.
+const DISK_LABELS = {
+  32: "32: the usual disk",
+  64: "64: for more strands",
 };
 
 // A disk's core, down its middle (braidpy.apps.web._settings.DISK_CORE).
@@ -121,13 +130,12 @@ const FIELDS = {
   ],
   kumihimo: [
     {
-      name: "slots",
+      name: "n_slots",
       label: "Disk slots",
       kind: "choice",
-      choices: [
-        [32, "32: the usual disk"],
-        [64, "64: for more strands"],
-      ],
+      // The disks themselves come from braidpy (about.disk_slots, from
+      // braidpy.apps.web._settings.DISK_SLOTS); their words are here.
+      from: "disk_slots",
       hint: "The disk worked on: at most half its slots hold strands, as far apart as they go.",
     },
     {
@@ -441,7 +449,13 @@ export function renderFields(source, values = {}) {
       input = document.createElement("select");
       // A choice offered by another's value, as a grid's shapes by the grid.
       const offered = field.by ? about[field.from][defaults[field.by]] || {} : about[field.from];
-      const choices = field.from ? Object.entries(offered) : field.choices;
+      // A list of values, not a choice each: the disks, named by their
+      // words here.
+      const choices = Array.isArray(offered)
+        ? offered.map((value) => [value, DISK_LABELS[value] ?? `${value} slots`])
+        : field.from
+          ? Object.entries(offered)
+          : field.choices;
       for (const [value, text] of choices) input.append(new Option(text, value));
     } else if (field.kind === "textarea") {
       input = document.createElement("textarea");
@@ -526,11 +540,9 @@ export function renderFields(source, values = {}) {
       input.dispatchEvent(new Event("change"));
     });
   }
-  // A disk's slots changed, its slot-numbered settings follow: slot s of n
-  // runs from mark s-1 to mark s, clockwise from the top, and on the other
-  // disk each keeps the mark it starts from — 1 of 32 stays 1 of 64, 17 of
-  // 32 is 33 of 64, 32 of 32 is 63 of 64.  The turn after a cycle turns as
-  // far again, in slots.
+  // A disk's slots changed, its slot-numbered settings follow, each keeping
+  // the mark it starts from
+  // (braidpy.catalogs.mobidai.CatalogedMobidai.rescaled).
   const slots = named("n_slots");
   const followed = ["slots", "moves", "shift"].filter((name) => named(name));
   if (slots && followed.length) {
@@ -545,12 +557,9 @@ export function renderFields(source, values = {}) {
         if (input.value === "") continue;
         input.value =
           name === "shift"
-            ? String(Math.round((Number(input.value) * to) / from))
+            ? String(turned(Number(input.value), from, to))
             : input.value.replace(/-?\d+/g, (n) =>
-                String(
-                  1 +
-                    (((Math.floor((Number(n) - 1) * to / from) % to) + to) % to),
-                ),
+                String(keptMark(Number(n), from, to)),
               );
       }
     });

@@ -6,6 +6,17 @@ What changed in each release of braidpy.
 
 ### New
 
+- A kumihimo disk braid asked for on another disk keeps the braid: its
+  slots, moves and the turn after a cycle follow the disk, each slot
+  keeping the mark it starts from — 1 of 32 stays 1 of 64, 17 of 32 is 33
+  of 64, the top still between the 32's and the 1's
+  (`catalogs.mobidai.CatalogedMobidai.rescaled`). The page rescales with
+  the same rule (`web/rescale.js`), checked against braidpy's by a test.
+- The kumihimo disk chosen by its slots on Braid Studio, the disks
+  themselves given by braidpy (`apps/web._settings.DISK_SLOTS`) and named
+  the same as a mobidai's (`n_slots`); a disk too small for a braid's
+  strands is refused.
+
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
   shape — the book's that a shape draws, by the catalogue

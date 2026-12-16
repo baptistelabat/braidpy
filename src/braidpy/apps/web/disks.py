@@ -199,11 +199,11 @@ def _from_kumihimo(spec: Spec) -> Result:
     repeat = Kumihimo.repeat.read(spec)
     # The disk worked on: 32 or 64 slots — the smallest that holds the
     # strands, for a description from before the choice.
-    given = spec.get(Kumihimo.slots.key)
+    given = spec.get(Kumihimo.n_slots.key)
     if given in (None, ""):
         slots = next(s for s in DISK_SLOTS if 2 * n_strands <= s)
     else:
-        slots = Kumihimo.slots.read(spec)
+        slots = Kumihimo.n_slots.read(spec)
         if slots not in DISK_SLOTS:
             raise ValueError("A kumihimo disk has 32 or 64 slots.")
         if 2 * n_strands > slots:
@@ -844,11 +844,12 @@ def _with_sectors(seen, disk):
 
 
 def _kumihimo_entry() -> Source:
-    """What Braid Studio offers for a kumihimo pattern: its title and
-    defaults."""
+    """What Braid Studio offers for a kumihimo pattern: its title, its
+    defaults, and the disks it may be worked on."""
     return {
         "title": "Kumihimo (S/R moves)",
         "defaults": defaults(*Kumihimo.shown),
+        "disk_slots": list(DISK_SLOTS),
     }
 
 
