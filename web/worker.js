@@ -381,9 +381,28 @@ async function machinery() {
   self.postMessage({ type: "loaded" });
 }
 
+// What is known of a word before its yarns are laid (braidpy.apps.web.facts),
+// asked as it is typed: only the newest asked is answered, and a word that
+// cannot be read yet has none.
+let factsAsked = 0;
+async function facts(message) {
+  if (message.asked !== factsAsked) return;
+  pyodide.globals.set("facts_spec", JSON.stringify(message.spec));
+  let found = null;
+  try {
+    found = JSON.parse(
+      await pyodide.runPythonAsync("json.dumps(web.facts(json.loads(facts_spec)))"),
+    );
+  } catch {
+    found = null;
+  }
+  self.postMessage({ type: "facts", id: message.id, facts: found });
+}
+
 self.onmessage = (event) => {
   const message = event.data;
   if (message.type === "build") latest = message.id;
+  if (message.type === "facts") message.asked = ++factsAsked;
   if (message.type === "geometry") message.asked = ++geometryAsked;
   // A catalog braid made with the site is laid at once, Python or not:
   // only what is found from it — its kin, its other ways — waits for Python.
@@ -413,6 +432,7 @@ self.onmessage = (event) => {
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
       else if (message.type === "rewrite") await rewrite(message);
+      else if (message.type === "facts") await facts(message);
     } catch (error) {
       self.postMessage({
         type: "error",

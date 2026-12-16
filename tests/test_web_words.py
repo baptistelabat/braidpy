@@ -434,3 +434,39 @@ def test_a_braid_word_that_cannot_be_rewritten_says_so(spec, how, message):
 
     with pytest.raises(ValueError, match=message):
         rewritten({"source": "word", **spec}, how)
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        {"source": "word", "word": "1 -2", "repeat": 3},
+        {
+            "source": "word",
+            "word": "1 2 4",
+            "layout": "ring",
+            "n_strands": 4,
+            "repeat": 2,
+        },
+        {"source": "word", "word": "4:1 2:3", "layout": "band"},
+    ],
+)
+def test_a_word_s_facts_are_what_its_braid_says_before_its_yarns_are_laid(spec):
+    """What the page shows of a word as it is typed is what the braid made
+    of it says, but for what only its laid yarns tell."""
+    from braidpy.apps.web import facts
+
+    known = facts(spec)
+    made = build(spec, tighten=False, kind_now=False)
+    assert known["title"] == made["title"]
+    assert known["info"] == {
+        key: value for key, value in made["info"].items() if key in known["info"]
+    }
+    assert set(made["info"]) - set(known["info"]) <= {"closest_approach"}
+
+
+def test_only_a_word_has_facts_before_it_is_made():
+    from braidpy.apps.web import facts
+
+    assert facts({"source": "mobidai", "name": "KONGO_8"}) is None
+    with pytest.raises(ValueError):
+        facts({"source": "word", "word": "1 x"})

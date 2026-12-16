@@ -6,12 +6,23 @@ What changed in each release of braidpy.
 
 ### New
 
-- A braid word's card on Braid Studio says the strands' cycles
+- Braid Studio's card says a braid's **strand cycles**
   (`pure_braid.cycles`): the slots a strand passes through, braid after
-  braid, before it is home — one per separate piece of the closure, and a
-  cycle home after as many repeats as it has slots.
+  braid, before it is home — one per separate piece of the closure, each
+  home after as many repeats as it has slots.
 
-=======
+- Braid Studio laid out anew, each part with one job: a bar across the
+  top — the name, **Look braids up**, the sponsor link, **ⓘ** for what the
+  page is, the language; on the left the form, its fields scrolling and
+  **Braid** always in sight under them; on the right the braid — a card
+  with a tab each for **This braid**, **Strands** (its colours, which were
+  under the form) and **Other ways** (also made as, nearest braids, make it
+  as…, notes), folded to its tabs when not wanted, and under it the 3D
+  view, the cross-section and the view from above one above the other at
+  its right. The form changed, each value of the card shows `--` until the
+  braid is made again; a word's are found again as it is typed, before its
+  yarns are laid (`braidpy.apps.web.facts`, new).
+
 - A band word drawn on Braid Studio: its diagram, which stopped at the
   first colon (*Cannot read “:2 …” as a generator*), has a row for each
   letter, the two strands swapping behind those between; a cell clicked
@@ -25,7 +36,6 @@ What changed in each release of braidpy.
 - Braid Studio's braid diagram has an empty row above the first, as under
   the last: a crossing clicked there goes before the others, the word
   written again around it.
->>>>>>> origin/develop
 
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the

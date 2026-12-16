@@ -320,6 +320,15 @@ class _Result(TypedDict):
     notes: list[str]
 
 
+class Facts(TypedDict):
+    """What is known of a braid before its yarns are laid, as
+    :func:`braidpy.apps.web.facts` gives it: its ``title`` and ``info``,
+    as :func:`braidpy.apps.web.build` would give them."""
+
+    title: str
+    info: Info
+
+
 class Result(_Result, total=False):
     """A braid, as :func:`braidpy.apps.web.build` gives it."""
 
