@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=08e1c6eafe";
-import { attachEditor, attachShape } from "./editor.js?v=08e1c6eafe";
-import { attachMachine } from "./machine.js?v=08e1c6eafe";
-import { attachGears } from "./gears.js?v=08e1c6eafe";
-import { $, helpButton } from "./page.js?v=08e1c6eafe";
-import { submit } from "./workers.js?v=08e1c6eafe";
+import { attachDiagram } from "./diagram.js?v=fe869845c8";
+import { attachEditor, attachShape } from "./editor.js?v=fe869845c8";
+import { attachMachine } from "./machine.js?v=fe869845c8";
+import { attachGears } from "./gears.js?v=fe869845c8";
+import { $, helpButton } from "./page.js?v=fe869845c8";
+import { submit } from "./workers.js?v=fe869845c8";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -163,7 +163,7 @@ const FIELDS = {
       min: 3,
       max: 128,
       custom: true,
-      hint: "Change it and the start slots, moves and turn follow, to the closest slot at the same angle.",
+      hint: "Change it and the start slots, moves and turn follow, each keeping the mark it starts from.",
     },
     {
       name: "shift",
@@ -526,9 +526,11 @@ export function renderFields(source, values = {}) {
       input.dispatchEvent(new Event("change"));
     });
   }
-  // A disk's slots changed, its slot-numbered settings follow, each to the
-  // closest slot at the same angle: 17 of 32, just past the far side, is
-  // 33 of 64.  The turn after a cycle turns as far again, in slots.
+  // A disk's slots changed, its slot-numbered settings follow: slot s of n
+  // runs from mark s-1 to mark s, clockwise from the top, and on the other
+  // disk each keeps the mark it starts from — 1 of 32 stays 1 of 64, 17 of
+  // 32 is 33 of 64, 32 of 32 is 63 of 64.  The turn after a cycle turns as
+  // far again, in slots.
   const slots = named("n_slots");
   const followed = ["slots", "moves", "shift"].filter((name) => named(name));
   if (slots && followed.length) {
@@ -545,7 +547,10 @@ export function renderFields(source, values = {}) {
           name === "shift"
             ? String(Math.round((Number(input.value) * to) / from))
             : input.value.replace(/-?\d+/g, (n) =>
-                String(1 + Math.round(((Number(n) - 1) * to) / from)),
+                String(
+                  1 +
+                    (((Math.floor((Number(n) - 1) * to / from) % to) + to) % to),
+                ),
               );
       }
     });
