@@ -5,7 +5,7 @@ a kumihimo pattern, a disk braid, an Ashley sinnet, a horn gear braiding
 machine — and see it laid and tightened in 3D, without installing anything.
 
 ```{screenshot} plait
-The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio.
+The plait, typed as its braid word: the form on the left, **Braid** under it; the card saying what it is over the braid in 3D, its cross-section and view from above beside it. Click a picture to open it in the studio.
 ```
 
 This page says what it does and how to use it. How it is built is in the
@@ -504,7 +504,7 @@ The studio has a form and a 3D view.
   Defaults greyed once the braid is made.
   ```
 
-- **Strands**, under the form, gives each strand its own colour, changed
+- **Strands**, a tab of the card over the view, gives each strand its own colour, changed
   everywhere the braid is drawn. Strands of one colour are a **group**,
   listed above the strands with how many there are: pointing at a group
   shows its strands among the others, and changing its colour changes them
@@ -531,8 +531,14 @@ The studio has a form and a 3D view.
   Grow, and the slider through the making, at its middle.
   ```
 
-- Over the view, in a card that folds away to its title, what is known of
-  the braid: its strands; after how many of its words or cycles it is pure
+- The page has a bar across its top — its name, **Look braids up**, the
+  sponsor link, **ⓘ** for what the page is, and the language — and under
+  it the form on the left, its fields scrolling and **Braid** always in
+  sight under them; on the right, the braid: a card with a tab each for
+  **This braid**, **Strands** and **Other ways**, a third of the height at
+  most, folded to its tabs by clicking the tab shown or ▾, and under it the
+  view in 3D. **This braid** says what is known of the braid, as many facts
+  to a line as the width holds: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
   braid), the permutation it makes, its **strand cycles** — the slots a
@@ -542,8 +548,8 @@ The studio has a form and a 3D view.
   normal form and full twists, how close the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
   its own word or ring word, as a braid word — the same braid, made on the
-  marudai much as the disk made it — and **Copy** copies it. Under them,
-  **Also made as** lists every other way the catalogues make the same braid
+  marudai much as the disk made it — and **Copy** copies it. **Other
+  ways** has **Also made as**, which lists every other way the catalogues make the same braid
   — the plait typed as a word is also the three-carrier flat machine's — and
   **Nearest braids** the braids of the catalogues most like it, whatever
   makes them, each with how unlike it is; your own braid too, found by its
@@ -559,8 +565,15 @@ The studio has a form and a 3D view.
   ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
   download; and, when asked, a sinnet on Ashley's stand, searched for, to
   make. A braid made as a sinnet, from a shape or on the stand, is not
-  searched for: it is that sinnet, its spaces and moves. The
-  braid is drawn in the middle of what the card leaves free.
+  searched for: it is that sinnet, its spaces and moves.
+
+  What is known of a braid comes with it once laid, before its yarns are
+  tightened or settled. Change the form, and each value shows `--` until the
+  braid is made again; for a word, what is known of it comes back as it is
+  typed, before **Braid** ({func}`~braidpy.apps.web.facts`), its kind, and
+  how wide it is across, `--` until it is made. The cross-section and the
+  view from above stand one above the other at the view's right, the braid
+  drawn in the middle of what they leave free.
 
   ```{screenshot} card_info
   What is known of the plait.
