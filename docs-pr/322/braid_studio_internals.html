@@ -145,7 +145,7 @@ with <code class="docutils literal notranslate"><span class="pre">diagram.js</sp
 loading a machine and editing a disk’s moves), the braid asked for in the
 address (<code class="docutils literal notranslate"><span class="pre">spec.js</span></code>), the workers (<code class="docutils literal notranslate"><span class="pre">workers.js</span></code>), the braid’s own defaults
 (<code class="docutils literal notranslate"><span class="pre">defaults.js</span></code>), the 3D view (<code class="docutils literal notranslate"><span class="pre">scene.js</span></code>) and its insets (<code class="docutils literal notranslate"><span class="pre">insets.js</span></code>), the
-info card (<code class="docutils literal notranslate"><span class="pre">info.js</span></code>) and the view’s controls (<code class="docutils literal notranslate"><span class="pre">controls.js</span></code>). The page’s
+info card under the form (<code class="docutils literal notranslate"><span class="pre">info.js</span></code>) and the view’s controls (<code class="docutils literal notranslate"><span class="pre">controls.js</span></code>). The page’s
 words are put into the site’s language as they are shown (<code class="docutils literal notranslate"><span class="pre">i18n.js</span></code>):
 see <a class="reference internal" href="private_sites.html#in-another-language"><span class="std std-ref">A site of your own</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">web/build.py</span></code> assembles the site in <code class="docutils literal notranslate"><span class="pre">web/site/</span></code>. It copies the page, each
@@ -282,7 +282,12 @@ the catalogue by topology while Python starts. The form does not wait for
 Python at all: what the page can make — every source, its braids and
 defaults — is written with the site (<code class="docutils literal notranslate"><span class="pre">catalog.json</span></code>), so the menu and
 fields are there at once, and a braid chosen before Python is ready is the
-one made when it is.</p>
+one made when it is. Python does not work it out again: braidpy’s worker
+sends its own (<code class="docutils literal notranslate"><span class="pre">braidpy.apps.web.catalog</span></code>) only to a site without
+<code class="docutils literal notranslate"><span class="pre">catalog.json</span></code>.</p>
+<p>Python itself starts afresh on every visit: Pyodide 0.27’s memory snapshot
+restores Python but not the compiled code of the packages loaded into it,
+so numpy fails after it, and it is not used.</p>
 <p>Every braid the page offers as it comes — each catalogued braid, each braid
 word example — is also made once, when the site is built
 (<a class="reference internal" href="reference.html#braidpy.apps.web.premade" title="braidpy.apps.web.premade"><code class="xref py py-func docutils literal notranslate"><span class="pre">premade()</span></code></a>), and kept with it, laid as braidpy lays it for

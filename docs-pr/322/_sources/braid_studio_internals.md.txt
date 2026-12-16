@@ -53,7 +53,7 @@ static files, published with the documentation.
   loading a machine and editing a disk's moves), the braid asked for in the
   address (`spec.js`), the workers (`workers.js`), the braid's own defaults
   (`defaults.js`), the 3D view (`scene.js`) and its insets (`insets.js`), the
-  info card (`info.js`) and the view's controls (`controls.js`). The page's
+  info card under the form (`info.js`) and the view's controls (`controls.js`). The page's
   words are put into the site's language as they are shown (`i18n.js`):
   see [A site of your own](private_sites.md#in-another-language).
 - `web/build.py` assembles the site in `web/site/`. It copies the page, each
@@ -146,7 +146,13 @@ the catalogue by topology while Python starts. The form does not wait for
 Python at all: what the page can make — every source, its braids and
 defaults — is written with the site (`catalog.json`), so the menu and
 fields are there at once, and a braid chosen before Python is ready is the
-one made when it is.
+one made when it is. Python does not work it out again: braidpy's worker
+sends its own (`braidpy.apps.web.catalog`) only to a site without
+`catalog.json`.
+
+Python itself starts afresh on every visit: Pyodide 0.27's memory snapshot
+restores Python but not the compiled code of the packages loaded into it,
+so numpy fails after it, and it is not used.
 
 
 Every braid the page offers as it comes — each catalogued braid, each braid
