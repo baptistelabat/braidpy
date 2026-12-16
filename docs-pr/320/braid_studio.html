@@ -170,8 +170,8 @@ grid is clicked. It is drawn on a grid, a row for each step of the word and a
 column between each two neighbouring strands (round a ring, one across
 the seam too), each row’s σs written in front of it. Clicking a cell
 crosses its two strands there, σᵢ; again, the other way, σᵢ⁻¹; again,
-not at all; the word follows, and an empty row under the last takes a
-crossing after it. A row holds several crossings made at once, none
+not at all; the word follows, and an empty row above the first and under
+the last takes a crossing before or after it. A row holds several crossings made at once, none
 sharing a strand, written in parentheses: <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">3)</span> <span class="pre">-2</span></code> (as
 <code class="docutils literal notranslate"><span class="pre">braidword.parse_process</span></code> reads it).</p>
 <figure class="align-default" id="id5">
@@ -182,19 +182,28 @@ sharing a strand, written in parentheses: <code class="docutils literal notransl
 </figcaption>
 </figure>
 </li>
-<li><p>Under the diagram, a braid word in a row is rewritten in place, and the
-braid made again: <strong>Mirror</strong>, its mirror image across its length, the
+<li><p>Choosing another layout for a word already typed writes the same braid
+in it, rather than reading the text anew: a braid word in a row becomes
+a ring word letter for letter, or a band word in Birman, Ko and Lee’s
+letters, never longer; a ring word laid in a row fills its hole
+(<code class="docutils literal notranslate"><span class="pre">braidpy.annulus_braid.solid_word</span></code>); a band word is written in Artin’s
+letters again.</p></li>
+<li><p>Under the diagram, a word is rewritten in place, in its own layout, and
+the braid made again: <strong>Mirror</strong>, its mirror image across its length, the
 word read backwards with each crossing the other way; <strong>Flip</strong>, across
 its width, the strands taken right to left; <strong>Turn around</strong>, half a turn
 about its length, seen from behind, σᵢ becoming σₙ₋ᵢ, the same braid
 once closed; <strong>No handles</strong>, its handles taken away, Dehornoy’s
-reduction; <strong>Normal form</strong>, its left normal form written out; <strong>Repeat
-until pure</strong>, the word written out as many times as bring every strand
-home, the repeats kept; <strong>Smallest repeating unit</strong>, the braid cut to the
-unit it repeats, made as many times more: found however the word is
-written — in normal form, with handles — as the braid’s root repeated
-most (<code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy.largest_root</span></code>). No handles, Normal form and
-Smallest repeating unit make the same braid
+reduction; <strong>Normal form</strong>, its left normal form written out, Garside’s
+for a braid word in a row, Birman, Ko and Lee’s for a band word, none for
+a ring word; <strong>Repeat until pure</strong>, the word written out as many times as
+bring every strand home, the repeats kept; <strong>Smallest repeating unit</strong>,
+the braid cut to the unit it repeats, made as many times more: found
+however the word is written — in normal form, with handles — as the
+braid’s root repeated most (<code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy.largest_root</span></code>). No
+handles, Normal form and Smallest repeating unit make the same braid.
+Each is worked on the braid and written back in the word’s layout; which
+layouts each is offered for is <code class="docutils literal notranslate"><span class="pre">Word.rewrites</span></code>
 (<code class="docutils literal notranslate"><span class="pre">braidpy.apps.web.rewritten</span></code>).</p></li>
 <li><p>A disk braid’s or a sinnet’s <strong>moves</strong> are typed, or clicked on a drawing
 of the disk or of Ashley’s spaces. The drawing shows the strands with the
@@ -682,11 +691,10 @@ sub-step, with Shift a step, and it says which step it is at.</p>
 the braid: its strands; after how many of its words or cycles it is pure
 — every strand back where it started — how many were made, and so
 whether it is; its crossings and word (its ring word too, for a disk
-braid, its band word where that is shorter, and a shorter word for the same braid when one is found:
-<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>, <em>Shortening a word</em>), the permutation it makes, whether it is <strong>split</strong> (braids side by side, on strands that never cross each other, the card naming each part’s strands), its Garside
+braid), the permutation it makes, whether it is <strong>split</strong> (braids side by side, on strands that never cross each other, the card naming each part’s strands), its Garside
 normal form and full twists, how close the yarns come.
 Long words show three lines; <strong>Make from it</strong> makes the braid again from
-its own word, ring word or band word, as a braid word — the same braid, made on the
+its own word or ring word, as a braid word — the same braid, made on the
 marudai much as the disk made it — and <strong>Copy</strong> copies it. Under them,
 <strong>Also made as</strong> lists every other way the catalogues make the same braid
 — the plait typed as a word is also the three-carrier flat machine’s — and

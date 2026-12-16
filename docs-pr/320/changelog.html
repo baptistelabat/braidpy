@@ -54,31 +54,32 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Changelog</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#unreleased">Unreleased</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#new">New</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#changed">Changed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#fixed">Fixed</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#id1">0.5.0 — 2026-12-15</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#id2">New</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#changed">Changed</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id3">Fixed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id3">Changed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id4">Fixed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#documentation">Documentation</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#id4">0.4.0 — 2026-11-27</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id5">New</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id6">Changed</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id7">Fixed</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id8">Documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">0.4.0 — 2026-11-27</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id6">New</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id7">Changed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id8">Fixed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">Documentation</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#id9">0.3.0 — 2026-10-24</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#id10">New</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id11">Changed</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id12">Fixed</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id13">Documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id10">0.3.0 — 2026-10-24</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#id11">New</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id12">Changed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id13">Fixed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id14">Documentation</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#id14">0.2.2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id15">0.2.2</a></li>
 </ul>
 </li>
 </ul>
@@ -129,6 +130,9 @@ of the strands at either end. <code class="docutils literal notranslate"><span c
 A band letter’s strands cross <em>behind</em> those between, as
 <code class="docutils literal notranslate"><span class="pre">σ_{t-1}</span> <span class="pre">⋯</span> <span class="pre">σ_s</span> <span class="pre">⋯</span> <span class="pre">σ_{t-1}⁻¹</span></code> makes them, σᵢ’s strand in place <code class="docutils literal notranslate"><span class="pre">i</span></code> in
 front: the docs said in front.</p></li>
+<li><p>Braid Studio’s braid diagram has an empty row above the first, as under
+the last: a crossing clicked there goes before the others, the word
+written again around it.</p></li>
 <li><p>From Ashley’s moves back to the shape on Braid Studio: a sinnet made
 from a shape has <strong>From its shape</strong> above its drawing, which opens the
 shape — the book’s that a shape draws, by the catalogue
@@ -204,6 +208,25 @@ turn about its length), without its handles, in its normal form,
 written out until pure, or cut to its smallest repeating unit
 (<code class="docutils literal notranslate"><span class="pre">apps.web.rewritten</span></code>). The normal form’s word is
 <code class="docutils literal notranslate"><span class="pre">garside_canonical_form.normal_form_word</span></code>.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Braid Studio’s card no longer looks for a shorter word, which took
+seconds for a word of some hundreds of crossings (4.5 s of the 4.8 s
+#3045 took to lay, more in a browser) before the braid could be shown —
+a braid word’s page shortens it, <strong>No handles</strong> and <strong>Smallest repeating
+unit</strong> — nor writes the braid in band letters: choosing <strong>band</strong> as a
+word’s layout does.</p></li>
+<li><p>Braid Studio’s layout control converts a word typed: the same braid
+written in a row, round a ring or in band letters, instead of the text
+read anew. The rewrites under the diagram apply to every layout, each
+worked on the braid and written back in the word’s own; <strong>Normal form</strong>
+is Garside’s in a row, Birman, Ko and Lee’s in band letters, and not
+offered round a ring. Which layouts each rewrite is offered for is data,
+<code class="docutils literal notranslate"><span class="pre">Word.rewrites</span></code>, sent to the page in the catalogue.
+<code class="docutils literal notranslate"><span class="pre">MOST_CROSSINGS_SHORTENED</span></code> goes.</p></li>
 </ul>
 </section>
 <section id="fixed">
@@ -456,8 +479,8 @@ point only, changes with another. A <strong>?</strong> by <strong>Track plan</st
 click does.</p></li>
 </ul>
 </section>
-<section id="changed">
-<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
+<section id="id3">
+<h3>Changed<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>However it is settled, a braid word, in a row or in band letters, is
 laid in a line, as from a flat machine, and a ring word round a ring, as
@@ -569,8 +592,8 @@ place lands where it is meant when the drawing is fitted whole into its
 box, as it is when the machine is taller or wider than the box.</p></li>
 </ul>
 </section>
-<section id="id3">
-<h3>Fixed<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<section id="id4">
+<h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Woven braids are pictured for the front page as soon as they are drawn,
 rather than waited on till the time allowed ran out: the pictures’ step
@@ -665,8 +688,8 @@ fetches <code class="docutils literal notranslate"><span class="pre">gh-pages-mu
 </ul>
 </section>
 </section>
-<section id="id4">
-<h2>0.4.0 — 2026-11-27<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<section id="id5">
+<h2>0.4.0 — 2026-11-27<a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
 <p>braidpy tells braids apart by what they are, and makes them more ways.
 Four kinds of “the same braid” — the same word, the same braid, the same
 pattern repeated, the same knot or link — each with its own <code class="docutils literal notranslate"><span class="pre">==</span></code>; normal
@@ -680,8 +703,8 @@ sinnets join the catalogue. Braid Studio speaks French, makes braids round
 a core, and steps through a disk’s or a sinnet’s moves. braidpy’s names now
 take American spelling (<code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">center</span></code>, <code class="docutils literal notranslate"><span class="pre">catalog</span></code>), the old ones still
 answering, with a warning.</p>
-<section id="id5">
-<h3>New<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<section id="id6">
+<h3>New<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>37 more of Ashley’s plat sinnets as braid words (<code class="docutils literal notranslate"><span class="pre">braid_catalog.ASHLEY_PLATS</span></code>,
 #2976–#3019): French, flat, twill, duplex and doubled-edge sinnets led to
@@ -940,8 +963,8 @@ two carriers come to one point (<code class="docutils literal notranslate"><span
 keeps apart.</p></li>
 </ul>
 </section>
-<section id="id6">
-<h3>Changed<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<section id="id7">
+<h3>Changed<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>braidpy’s names are spelled in American English, as Python’s and its
 libraries’ are (<code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">center</span></code>, <code class="docutils literal notranslate"><span class="pre">neighbor</span></code>, <code class="docutils literal notranslate"><span class="pre">catalog</span></code>) — one rule, no
@@ -1046,8 +1069,8 @@ braid laid round a ring (<code class="docutils literal notranslate"><span class=
 site comes out the same.</p></li>
 </ul>
 </section>
-<section id="id7">
-<h3>Fixed<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<section id="id8">
+<h3>Fixed<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>The nearness of a band’s new axles to those placed, on a machine of
 split gears, comes out a plain float: it was numpy’s, as <code class="docutils literal notranslate"><span class="pre">np.linalg.norm</span></code>
@@ -1144,22 +1167,22 @@ a long period, the points kept fell laps apart and were joined across the
 deck.</p></li>
 </ul>
 </section>
-<section id="id8">
-<h3>Documentation<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<section id="id9">
+<h3>Documentation<a class="headerlink" href="#id9" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><em>Laying out a horn gear machine</em>: how gears are placed, sized and timed,
 with figures and equations.</p></li>
 </ul>
 </section>
 </section>
-<section id="id9">
-<h2>0.3.0 — 2026-10-24<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<section id="id10">
+<h2>0.3.0 — 2026-10-24<a class="headerlink" href="#id10" title="Link to this heading"></a></h2>
 <p>braidpy grows from braid words to the braids people make: on braiding and
 lace machines, kumihimo disks, a marudai and Ashley’s stand, laid and
 settled in 3D, compared by their topology, and shown in Braid Studio, in the
 browser.</p>
-<section id="id10">
-<h3>New<a class="headerlink" href="#id10" title="Link to this heading"></a></h3>
+<section id="id11">
+<h3>New<a class="headerlink" href="#id11" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><strong>Braid Studio</strong>, a web page where braidpy runs in the browser: describe a
 braid — a word, a kumihimo or mobidai pattern, an Ashley sinnet, a braiding
@@ -1194,8 +1217,8 @@ word read in any of its notations (<code class="docutils literal notranslate"><s
 <li><p><code class="docutils literal notranslate"><span class="pre">braidpy.__version__</span></code>.</p></li>
 </ul>
 </section>
-<section id="id11">
-<h3>Changed<a class="headerlink" href="#id11" title="Link to this heading"></a></h3>
+<section id="id12">
+<h3>Changed<a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
 <p>These may need changes to code using 0.2.2.</p>
 <ul class="simple">
 <li><p><strong>Drawing is an extra</strong>: matplotlib, plotly and imageio are installed with
@@ -1215,8 +1238,8 @@ normal form only when it is slow: faster on most braids.</p></li>
 ABOK 2972, raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>, as 2972 is not made yet.</p></li>
 </ul>
 </section>
-<section id="id12">
-<h3>Fixed<a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
+<section id="id13">
+<h3>Fixed<a class="headerlink" href="#id13" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Comparing a braid with the trivial braid crashed; <code class="docutils literal notranslate"><span class="pre">is_trivial()</span></code> looked
 only at the word, so <code class="docutils literal notranslate"><span class="pre">σ₁σ₁⁻¹</span></code> was not trivial.</p></li>
@@ -1230,16 +1253,16 @@ diameters long instead of a few.</p></li>
 what to install.</p></li>
 </ul>
 </section>
-<section id="id13">
-<h3>Documentation<a class="headerlink" href="#id13" title="Link to this heading"></a></h3>
+<section id="id14">
+<h3>Documentation<a class="headerlink" href="#id14" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>In three parts: a user manual, a theory manual and a developer guide, with
 an API reference covering every module.</p></li>
 </ul>
 </section>
 </section>
-<section id="id14">
-<h2>0.2.2<a class="headerlink" href="#id14" title="Link to this heading"></a></h2>
+<section id="id15">
+<h2>0.2.2<a class="headerlink" href="#id15" title="Link to this heading"></a></h2>
 <p>The release before these notes were kept: braids as words in Artin’s
 generators, their operations and properties, handle reduction, and their
 drawing in the console, in 2D and in 3D.</p>
