@@ -9,10 +9,10 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=b92119d0b9";
-import { helpButton, inTime } from "./page.js?v=b92119d0b9";
-import { writeSpec } from "./spec.js?v=b92119d0b9";
-import { submit } from "./workers.js?v=b92119d0b9";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=de950ff254";
+import { helpButton, inTime } from "./page.js?v=de950ff254";
+import { writeSpec } from "./spec.js?v=de950ff254";
+import { submit } from "./workers.js?v=de950ff254";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -21,7 +21,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=b92119d0b9";
+} from "./trackmarks.js?v=de950ff254";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
