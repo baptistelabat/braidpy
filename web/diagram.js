@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { PALETTE, strandColor } from "./colours.js";
+import { catalog } from "./fields.js";
 import { helpButton } from "./page.js";
 import { parseSteps, writeSteps } from "./word.js";
 import { rewrite } from "./workers.js";
@@ -25,7 +26,7 @@ const WORD_HINTS = {
 const GRID_HELP = [
   "A row for each step of the word, its σs in front of it, and a column between each two neighbouring strands; round a ring, one more across the seam, half at each edge.",
   "Click a cell to cross its two strands there; again, to cross them the other way; again, for no crossing. The word follows.",
-  "The empty row at the bottom adds a crossing after the last.",
+  "The empty rows at the top and the bottom add a crossing before the first and after the last.",
   "A row may hold several crossings made at once, none sharing a strand, written in parentheses: (1 3) -2.",
 ];
 
@@ -47,8 +48,9 @@ const LABEL_FONT = "12px system-ui, sans-serif";
 // σᵢ, or σᵢ⁻¹, as a row's label writes it.
 const named = (g) => `σ${Math.abs(g)}${g < 0 ? "⁻¹" : ""}`;
 
-// What a braid word in a row may be rewritten as, in place, a button each
-// (braidpy.apps.web.rewritten, Word.rewrites): its name, and what it does.
+// What a braid word may be rewritten as, in place, a button each
+// (braidpy.apps.web.rewritten): its name and what it does; braidpy says
+// the layouts of word each is offered for (Word.rewrites, in the catalog).
 const REWRITES = [
   ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
   ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
@@ -70,6 +72,25 @@ export function attachDiagram(holder) {
     wordLabel.querySelector("span").firstChild.data = title;
     wordLabel.querySelector("small").textContent = hint;
   };
+  // Another layout chosen, the word is written in it, the same braid
+  // (braidpy.apps.web.rewritten): asked of braidpy with the word as it is
+  // written now, and the form filled again with what comes back. An empty
+  // word is only read in the layout chosen.
+  let layoutNow = layoutField.value;
+  layoutField.addEventListener(
+    "change",
+    (event) => {
+      const chosen = layoutField.value;
+      if (!wordField.value.trim() || chosen === layoutNow) {
+        layoutNow = chosen;
+        return;
+      }
+      event.stopImmediatePropagation();
+      layoutField.value = layoutNow;
+      rewrite(chosen);
+    },
+    { capture: true },
+  );
   layoutField.addEventListener("change", () => {
     titled();
     draw();
@@ -98,20 +119,27 @@ export function attachDiagram(holder) {
   title.append(helpButton(help, "How the diagram is clicked"));
   figure.append(title, help, scroller, caption);
   wordField.closest("label").after(figure);
-  // The word rewritten in place, as braidpy rewrites it, and made again:
-  // a braid word in a row only.
+  // The word rewritten in place, as braidpy rewrites it, and made again,
+  // in its own layout.
   const rewrites = document.createElement("div");
   rewrites.className = "examples word-rewrites";
+  const offered = [];
   for (const [how, text, title] of REWRITES) {
+    const layouts = catalog?.word?.rewrites?.[how] ?? [];
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = text;
     button.title = title;
     button.addEventListener("click", () => rewrite(how));
     rewrites.append(button);
+    offered.push([button, layouts]);
   }
   figure.after(rewrites);
-  const showRewrites = () => (rewrites.hidden = layoutField.value !== "row");
+  // Each button for the words it rewrites, as braidpy says.
+  const showRewrites = () => {
+    for (const [button, layouts] of offered) button.hidden = !layouts.includes(layoutField.value);
+    rewrites.hidden = offered.every(([button]) => button.hidden);
+  };
   layoutField.addEventListener("change", showRewrites);
   showRewrites();
   // The grid as last drawn, and the cell under the pointer.
@@ -140,11 +168,16 @@ export function attachDiagram(holder) {
   });
   // A cell clicked: σᵢ there, then σᵢ⁻¹, then nothing; the word follows.
   canvas.addEventListener("click", (event) => {
-    const cell = cellAt(event);
+    let cell = cellAt(event);
     if (!cell) return;
     const { rows, n, ring } = grid;
     const changed = rows.map((row) => [...row]);
     if (cell.row === changed.length) changed.push([]);
+    // The empty row above the first: a crossing before it.
+    if (cell.row < 0) {
+      changed.unshift([]);
+      cell = { ...cell, row: 0 };
+    }
     const row = changed[cell.row];
     if (ring && row.some((g) => Math.abs(g) === n + 1)) {
       caption.textContent = "A turn moves every strand: its row takes no crossing.";
@@ -227,8 +260,9 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   const labels = rows.map((row) => row.map(named).join(" "));
   ctx.font = LABEL_FONT;
   const labelRoom = Math.max(0, ...labels.map((label) => ctx.measureText(label).width)) + LABEL_SPACE;
-  // A row more, empty, to put a crossing in after the last.
-  const shown = rows.length + 1;
+  // A row more each end, empty, to put a crossing in before the first and
+  // after the last: the steps are drawn from the second row.
+  const shown = rows.length + 2;
   const room = canvas.parentElement.clientWidth;
   const row = Math.max(ROW_MIN, Math.min(ROW_MAX, ROWS_HEIGHT / shown));
   const height = row * (shown + 1);
@@ -265,7 +299,7 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
     for (let gap = 1; gap <= across; gap++) {
       const at = ring && gap === n ? [n - 1, -1] : [gap - 1];
       for (const slot of at) {
-        const lit = hover && hover.row === k && hover.gap === gap;
+        const lit = hover && hover.row === k - 1 && hover.gap === gap;
         ctx.globalAlpha = lit ? 0.5 : 0.25;
         if (lit) ctx.fillRect(X(slot), Y(k), column, row);
         ctx.strokeRect(X(slot) + 0.5, Y(k) + 0.5, column - 1, row - 1);
@@ -277,7 +311,7 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   ctx.fillStyle = style.color;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  labels.forEach((label, k) => ctx.fillText(label, gridLeft - LABEL_SPACE, Y(k) + row / 2));
+  labels.forEach((label, k) => ctx.fillText(label, gridLeft - LABEL_SPACE, Y(k + 1) + row / 2));
   // Which strand is in each slot, row by row.
   let order = [...Array(n).keys()];
   ctx.lineCap = "round";
@@ -314,10 +348,13 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
         ? background
         : strandColor(strand, PALETTE[strand % PALETTE.length]);
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
+      // The gap round a strand in front ends flat, at its own row: round,
+      // it would rub out the end of the strand coming down into it.
+      ctx.lineCap = wide ? "butt" : "round";
       ctx.stroke();
     }
   };
-  [...rows, []].forEach((step, k) => {
+  [[], ...rows, []].forEach((step, k) => {
     const y = Y(k);
     if (ring && step.length === 1 && Math.abs(step[0]) === n + 1) {
       // A turn: every strand one place round, passing nobody.
@@ -348,13 +385,14 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
       [order[i], order[j]] = [order[j], order[i]];
     }
   });
-  // The cell at a point of the drawing: its row, and its gap, σ's index.
+  // The cell at a point of the drawing: its step, -1 for the empty row
+  // above the first, and its gap, σ's index.
   const cellAt = (x, y) => {
     const k = Math.floor((y - row / 2) / row);
     if (k < 0 || k >= shown || x < gridLeft || x >= gridLeft + column * across) return null;
     const slot = (x - left) / column;
     const gap = ring && slot < 0 ? n : Math.min(Math.floor(slot), across - 1) + 1;
-    return { row: k, gap };
+    return { row: k - 1, gap };
   };
   return { rows, n, ring, sharing, cellAt };
 }
