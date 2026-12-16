@@ -360,6 +360,9 @@ function drawDiagram(canvas, caption, text, strands, layout = "row", hover = nul
         ? background
         : strandColor(strand, PALETTE[strand % PALETTE.length]);
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
+      // The gap round a strand in front ends flat, at its own row: round,
+      // it would rub out the end of the strand coming down into it.
+      ctx.lineCap = wide ? "butt" : "round";
       ctx.stroke();
     }
   };
