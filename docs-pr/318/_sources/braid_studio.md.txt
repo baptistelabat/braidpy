@@ -110,7 +110,8 @@ The studio has a form and a 3D view.
 
 - A disk braid's or a sinnet's **moves** are typed, or clicked on a drawing
   of the disk or of Ashley's spaces. The drawing shows the strands with the
-  moves made up to a cursor, the last of them as an arrow; ⏮ ◀ ▶ ⏭ step it
+  moves made up to a cursor, the last of them as an arrow; a braid opens
+  at its start, none made, and ⏮ ◀ ▶ ⏭ step it
   through the moves, as a machine's handle is turned, and the caret in the
   moves typed puts it on the move it is in. Stepping changes no move: a move
   clicked goes in after the cursor, the ones after it kept, and **Undo
@@ -458,7 +459,7 @@ The studio has a form and a 3D view.
   outside of each of its spaces, a loop, and each bobbin waits on its
   space's turn; the buttons under the drawing make the moves a step at a
   time, or play them round after round, each bobbin going smoothly along
-  its track ({mod}`braidpy.making.track_plan`). Made, the braid is seen
+  its track — going back greyed at the start — ({mod}`braidpy.making.track_plan`). Made, the braid is seen
   from above as its track plan, as a machine is, its bobbins going round
   their tracks, in step with the braid: no marudai, whose moves the
   sinnet's are not, a moving strand going over the crown of the braid.
