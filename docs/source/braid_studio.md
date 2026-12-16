@@ -5,7 +5,7 @@ a kumihimo pattern, a disk braid, an Ashley sinnet, a horn gear braiding
 machine — and see it laid and tightened in 3D, without installing anything.
 
 ```{screenshot} plait
-The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio.
+The plait, typed as its braid word: the form on the left, **Braid** under it; the card saying what it is over the braid in 3D, its cross-section and view from above beside it. Click a picture to open it in the studio.
 ```
 
 This page says what it does and how to use it. How it is built is in the
@@ -72,8 +72,8 @@ The studio has a form and a 3D view.
   column between each two neighbouring strands (round a ring, one across
   the seam too), each row's σs written in front of it. Clicking a cell
   crosses its two strands there, σᵢ; again, the other way, σᵢ⁻¹; again,
-  not at all; the word follows, and an empty row under the last takes a
-  crossing after it. A row holds several crossings made at once, none
+  not at all; the word follows, and an empty row above the first and under
+  the last takes a crossing before or after it. A row holds several crossings made at once, none
   sharing a strand, written in parentheses: `(1 3) -2` (as
   `braidword.parse_process` reads it).
 
@@ -81,19 +81,29 @@ The studio has a form and a 3D view.
   A word drawn as it is typed.
   ```
 
-- Under the diagram, a braid word in a row is rewritten in place, and the
-  braid made again: **Mirror**, its mirror image across its length, the
+- Choosing another layout for a word already typed writes the same braid
+  in it, rather than reading the text anew: a braid word in a row becomes
+  a ring word letter for letter, or a band word in Birman, Ko and Lee's
+  letters, never longer; a ring word laid in a row fills its hole
+  (`braidpy.annulus_braid.solid_word`); a band word is written in Artin's
+  letters again.
+
+- Under the diagram, a word is rewritten in place, in its own layout, and
+  the braid made again: **Mirror**, its mirror image across its length, the
   word read backwards with each crossing the other way; **Flip**, across
   its width, the strands taken right to left; **Turn around**, half a turn
   about its length, seen from behind, σᵢ becoming σₙ₋ᵢ, the same braid
   once closed; **No handles**, its handles taken away, Dehornoy's
-  reduction; **Normal form**, its left normal form written out; **Repeat
-  until pure**, the word written out as many times as bring every strand
-  home, the repeats kept; **Smallest repeating unit**, the braid cut to the
-  unit it repeats, made as many times more: found however the word is
-  written — in normal form, with handles — as the braid's root repeated
-  most (`braidpy.conjugacy.largest_root`). No handles, Normal form and
-  Smallest repeating unit make the same braid
+  reduction; **Normal form**, its left normal form written out, Garside's
+  for a braid word in a row, Birman, Ko and Lee's for a band word, none for
+  a ring word; **Repeat until pure**, the word written out as many times as
+  bring every strand home, the repeats kept; **Smallest repeating unit**,
+  the braid cut to the unit it repeats, made as many times more: found
+  however the word is written — in normal form, with handles — as the
+  braid's root repeated most (`braidpy.conjugacy.largest_root`). No
+  handles, Normal form and Smallest repeating unit make the same braid.
+  Each is worked on the braid and written back in the word's layout; which
+  layouts each is offered for is `Word.rewrites`
   (`braidpy.apps.web.rewritten`).
 
 - A disk braid's or a sinnet's **moves** are typed, or clicked on a drawing
@@ -129,9 +139,13 @@ The studio has a form and a 3D view.
 - Or a **band word**, its strands round a circle, any two crossing in front
   of those between: `4:1` crosses strands 4 and 1, `1:4` the other way
   ([in band generators](braid_representations.md#in-band-generators)).
+  Its diagram has a row for each letter, the two strands swapping places
+  behind those between, as Artin's letters make it; a cell clicked between
+  neighbours writes their letter, and a drag across a row the letter of the
+  strands at either end.
 
   ```{screenshot} band_word
-  A band word: any two strands crossing in front of those between.
+  A band word: any two strands crossing behind those between.
   ```
 
 - **Braid of braids** makes every strand of a braid word a bundle of
@@ -490,7 +504,7 @@ The studio has a form and a 3D view.
   Defaults greyed once the braid is made.
   ```
 
-- **Strands**, under the form, gives each strand its own colour, changed
+- **Strands**, a tab of the card over the view, gives each strand its own colour, changed
   everywhere the braid is drawn. Strands of one colour are a **group**,
   listed above the strands with how many there are: pointing at a group
   shows its strands among the others, and changing its colour changes them
@@ -511,8 +525,8 @@ The studio has a form and a 3D view.
   disk's braid turns with the disk, each strand at the fell nearest its
   carrier. The slider beside it goes through the making a sub-step at a
   time, an eighth of a machine's step or a disk's move: the arrow keys a
-  sub-step, with Shift a step, and it says which step it is
-  ({mod}`web.scene`). A braid made in moves on a disk opens at its
+  sub-step, with Shift a step, and it says which step it is at. A braid
+  made in moves on a disk opens at its
   beginning, its moves there to follow; shown again as it settles or is
   recoloured, it keeps the slider where it was left.
 
@@ -520,17 +534,22 @@ The studio has a form and a 3D view.
   Grow, and the slider through the making, at its middle.
   ```
 
-- Over the view, in a card that folds away to its title, what is known of
-  the braid: its strands; after how many of its words or cycles it is pure
+- The page has a bar across its top — its name, **Look braids up**, the
+  sponsor link, **ⓘ** for what the page is, and the language — and under
+  it the form on the left, its fields scrolling and **Braid** always in
+  sight under them; on the right, the braid: a card with a tab each for
+  **This braid**, **Strands** and **Other ways**, a third of the height at
+  most, folded to its tabs by clicking the tab shown or ▾, and under it the
+  view in 3D. **This braid** says what is known of the braid, as many facts
+  to a line as the width holds: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
-  braid, its band word where that is shorter, and a shorter word for the same braid when one is found:
-  {doc}`braid_algebra`, *Shortening a word*), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
+  braid), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
   normal form and full twists, how close the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
-  its own word, ring word or band word, as a braid word — the same braid, made on the
-  marudai much as the disk made it — and **Copy** copies it. Under them,
-  **Also made as** lists every other way the catalogues make the same braid
+  its own word or ring word, as a braid word — the same braid, made on the
+  marudai much as the disk made it — and **Copy** copies it. **Other
+  ways** has **Also made as**, which lists every other way the catalogues make the same braid
   — the plait typed as a word is also the three-carrier flat machine's — and
   **Nearest braids** the braids of the catalogues most like it, whatever
   makes them, each with how unlike it is; your own braid too, found by its
@@ -546,8 +565,15 @@ The studio has a form and a 3D view.
   ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
   download; and, when asked, a sinnet on Ashley's stand, searched for, to
   make. A braid made as a sinnet, from a shape or on the stand, is not
-  searched for: it is that sinnet, its spaces and moves. The
-  braid is drawn in the middle of what the card leaves free.
+  searched for: it is that sinnet, its spaces and moves.
+
+  What is known of a braid comes with it once laid, before its yarns are
+  tightened or settled. Change the form, and each value shows `--` until the
+  braid is made again; for a word, what is known of it comes back as it is
+  typed, before **Braid** ({func}`~braidpy.apps.web.facts`), its kind, and
+  how wide it is across, `--` until it is made. The cross-section and the
+  view from above stand one above the other at the view's right, the braid
+  drawn in the middle of what they leave free.
 
   ```{screenshot} card_info
   What is known of the plait.

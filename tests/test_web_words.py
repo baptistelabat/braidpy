@@ -237,6 +237,100 @@ def test_a_long_word_is_cut_short_in_the_title():
     assert len(title) < 50
 
 
+def test_the_card_looks_for_no_shorter_word_nor_band_word():
+    """Searching for a shorter word takes seconds for a long one: the card
+    does not, nor writes the band word; the word's page shortens it, and
+    writes it in band letters, when asked (``rewritten``)."""
+    from braidpy.apps.web import _info
+
+    info = _info._braid_info(parse_word("1 2 -2 1 -1 3"), 4)
+    assert "shorter_word" not in info and "band_word" not in info
+
+
+def _braid_written(spec):
+    """The braid a word is, in whichever layout it is written, once."""
+    from braidpy.apps.web.words import _as_row
+    from braidpy.braid import Braid
+
+    word, n = _as_row(spec)
+    return Braid(word, n)
+
+
+@pytest.mark.parametrize("start", ["row", "ring", "band"])
+@pytest.mark.parametrize("to", ["row", "ring", "band"])
+def test_a_braid_word_written_in_another_layout_is_the_same_braid(start, to):
+    """Row, ring, band: a word written in any of them from any other is the
+    same braid, its repeats kept; there and back, the same braid again."""
+    from braidpy.apps.web import rewritten
+
+    row = {"source": "word", "word": "1 2 1 -3 2", "n_strands": 4, "repeat": 2}
+    spec = rewritten(row, start) if start != "row" else row
+    moved = rewritten(spec, to)
+    assert moved["layout"] == to and moved["repeat"] == 2
+    assert _braid_written(moved) == _braid_written(row)
+    assert _braid_written(rewritten(moved, start)) == _braid_written(row)
+
+
+def test_a_ring_word_laid_flat_fills_its_hole():
+    """A ring word's seam crossing and its turn are written in a row as the
+    hole filled makes them (annulus_braid.solid_word)."""
+    from braidpy.annulus_braid import solid_word
+    from braidpy.apps.web import rewritten
+    from braidpy.braid import Braid
+
+    ring = {
+        "source": "word",
+        "layout": "ring",
+        "word": "1 3 4",
+        "n_strands": 3,
+        "repeat": 1,
+    }
+    row = rewritten(ring, "row")
+    assert Braid([int(g) for g in row["word"].split()], 3) == Braid(
+        solid_word([1, 3, 4], 3), 3
+    )
+
+
+@pytest.mark.parametrize("layout", ["ring", "band"])
+@pytest.mark.parametrize("how", ["mirror", "flip", "turn", "handles", "unit"])
+def test_a_ring_or_band_word_rewritten_stays_in_its_layout(layout, how):
+    """Rewritten, a ring or band word stays one, the braid the rewrite makes
+    of it: its mirror, flip or turn as in a row, the rest the same braid."""
+    from braidpy.apps.web import rewritten
+
+    row = {"source": "word", "word": "1 2 -1 2 1 2 -1 2", "n_strands": 3, "repeat": 1}
+    spec = rewritten(row, layout)
+    new = rewritten(spec, how)
+    assert new.get("layout") == layout
+    assert (
+        _braid_written(new) ** new["repeat"]
+        == _braid_written(rewritten(row, how)) ** (rewritten(row, how)["repeat"])
+    )
+
+
+def test_a_band_word_in_its_normal_form_is_birman_ko_and_lee_s():
+    from braidpy.apps.web import rewritten
+    from braidpy.band_canonical_form import band_text
+    from braidpy.braid import Braid
+
+    spec = {"source": "word", "layout": "band", "word": "1:2 2:3 3:1", "n_strands": 3}
+    normal = rewritten(spec, "normal")
+    braid = _braid_written(spec)
+    assert normal["word"] == band_text(braid.band_word())
+    assert _braid_written(normal) == braid
+    assert isinstance(braid, Braid)
+
+
+def test_a_ring_word_has_no_normal_form():
+    from braidpy.apps.web import rewritten
+
+    with pytest.raises(ValueError, match="round a ring is not rewritten so"):
+        rewritten(
+            {"source": "word", "layout": "ring", "word": "1 3", "n_strands": 3},
+            "normal",
+        )
+
+
 def test_the_card_says_a_braid_splits_and_into_which_strands():
     """σ₁σ₃ is two braids side by side: the card says so, by strand, from 1;
     a braid of one piece says nothing."""
@@ -321,7 +415,6 @@ def test_a_braid_word_s_unit_is_found_in_its_normal_form():
     "spec, how, message",
     [
         ({"word": "1 -1", "n_strands": 2, "repeat": 1}, "handles", "trivial braid"),
-        ({"word": "1 2", "n_strands": 3, "layout": "ring"}, "mirror", "in a row"),
         ({"word": "1 1 1 1", "n_strands": 2, "repeat": 20}, "unit", "over 50"),
         ({"word": "1 1", "n_strands": 2}, "pure", "pure already"),
         ({"word": "1", "n_strands": 2}, "spin", "rewritten one of"),
@@ -332,3 +425,39 @@ def test_a_braid_word_that_cannot_be_rewritten_says_so(spec, how, message):
 
     with pytest.raises(ValueError, match=message):
         rewritten({"source": "word", **spec}, how)
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        {"source": "word", "word": "1 -2", "repeat": 3},
+        {
+            "source": "word",
+            "word": "1 2 4",
+            "layout": "ring",
+            "n_strands": 4,
+            "repeat": 2,
+        },
+        {"source": "word", "word": "4:1 2:3", "layout": "band"},
+    ],
+)
+def test_a_word_s_facts_are_what_its_braid_says_before_its_yarns_are_laid(spec):
+    """What the page shows of a word as it is typed is what the braid made
+    of it says, but for what only its laid yarns tell."""
+    from braidpy.apps.web import facts
+
+    known = facts(spec)
+    made = build(spec, tighten=False, kind_now=False)
+    assert known["title"] == made["title"]
+    assert known["info"] == {
+        key: value for key, value in made["info"].items() if key in known["info"]
+    }
+    assert set(made["info"]) - set(known["info"]) <= {"closest_approach"}
+
+
+def test_only_a_word_has_facts_before_it_is_made():
+    from braidpy.apps.web import facts
+
+    assert facts({"source": "mobidai", "name": "KONGO_8"}) is None
+    with pytest.raises(ValueError):
+        facts({"source": "word", "word": "1 x"})

@@ -159,7 +159,7 @@ def parse_band_word(text: str) -> list[tuple[int, int]]:
     (:mod:`braidpy.band_canonical_form`), as band letters.
 
     Reads ``4:1 2:1 1:3`` (or with commas): ``t:s`` for ``a_ts``, strands
-    ``t > s`` crossing in front of those between, and ``s:t`` for its
+    ``t > s`` crossing behind those between, and ``s:t`` for its
     inverse.
 
     Args:
