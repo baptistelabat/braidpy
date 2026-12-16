@@ -403,11 +403,13 @@ def main() -> int:
                 except PlaywrightTimeout:
                     ok = False
                     errors.append("the machine's handle did not turn")
-            # A sinnet's moves stepped through, the moves typed left as they are.
+            # A sinnet's moves stepped through from their start, where they
+            # open, going back greyed; the moves typed left as they are.
             if spec["source"] == "sinnet" and "moves" in spec:
                 try:
                     typed = page.input_value("textarea[name=moves]")
-                    page.click("button[title='Before the first move']")
+                    if not page.is_disabled("button[title='Before the first move']"):
+                        raise PlaywrightTimeout("the moves did not open at their start")
                     page.click("button[title='A move on']")
                     page.wait_for_function(
                         "() => [...document.querySelectorAll('.handle .step')]"
