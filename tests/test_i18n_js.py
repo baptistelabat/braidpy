@@ -167,3 +167,27 @@ def test_every_braid_the_studio_offers_is_named_in_french(tmp_path):
             texts += list(shapes.values())
     _, missing = shown(texts, tmp_path=tmp_path)
     assert not missing
+
+
+def test_the_page_s_own_words_have_their_french():
+    """A word the page's own JavaScript shows — a field's label, its hint,
+    a choice, a row of the info — is in the French catalog.  The pages and
+    the catalogues are read off the built site elsewhere; these are read
+    where they are written, in `web/fields.js` and `web/info.js`."""
+    written: dict[str, list[str]] = {}
+    for name in ("fields.js", "info.js"):
+        source = (WEB / name).read_text()
+        for kind, string in re.findall(
+            r'\b(label|hint|title)\s*:\s*"((?:[^"\\]|\\.)*)"', source
+        ):
+            written.setdefault(string, []).append(f"{name} {kind}")
+        # A choice: [value, "its words"]
+        for string in re.findall(r'\[\s*[\d.]+\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]', source):
+            written.setdefault(string, []).append(f"{name} choice")
+    missing = {s: where for s, where in written.items() if s not in FRENCH}
+    assert not missing, (
+        "words the page shows without their French (web/locales/fr.toml): "
+        + "; ".join(
+            f"{s!r} ({', '.join(where)})" for s, where in sorted(missing.items())
+        )
+    )
