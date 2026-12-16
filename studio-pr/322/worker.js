@@ -90,6 +90,12 @@ async function init(pyodideUrl) {
   const topologiesFound = fetch(new URL("topologies.json", self.location.href), {
     cache: "no-cache",
   }).catch(() => null);
+  // What can be made, made with the site: the page fills its form from it
+  // (make.html), and braidpy need not work it out again — a second or more
+  // of every visit.  Only a site without it is offered braidpy's.
+  const catalogMade = fetch(new URL("catalog.json", self.location.href), { cache: "no-cache" })
+    .then((response) => response.ok)
+    .catch(() => false);
 
   status("Loading Python…");
   importScripts(pyodideUrl + "pyodide.js");
@@ -111,9 +117,9 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 import json
 from braidpy.apps import web
 `);
-  const catalog = JSON.parse(
-    await pyodide.runPythonAsync("json.dumps(web.catalog())"),
-  );
+  const catalog = (await catalogMade)
+    ? null
+    : JSON.parse(await pyodide.runPythonAsync("json.dumps(web.catalog())"));
   try {
     const found = await topologiesFound;
     if (found?.ok) {
@@ -375,9 +381,28 @@ async function machinery() {
   self.postMessage({ type: "loaded" });
 }
 
+// What is known of a word before its yarns are laid (braidpy.apps.web.facts),
+// asked as it is typed: only the newest asked is answered, and a word that
+// cannot be read yet has none.
+let factsAsked = 0;
+async function facts(message) {
+  if (message.asked !== factsAsked) return;
+  pyodide.globals.set("facts_spec", JSON.stringify(message.spec));
+  let found = null;
+  try {
+    found = JSON.parse(
+      await pyodide.runPythonAsync("json.dumps(web.facts(json.loads(facts_spec)))"),
+    );
+  } catch {
+    found = null;
+  }
+  self.postMessage({ type: "facts", id: message.id, facts: found });
+}
+
 self.onmessage = (event) => {
   const message = event.data;
   if (message.type === "build") latest = message.id;
+  if (message.type === "facts") message.asked = ++factsAsked;
   if (message.type === "geometry") message.asked = ++geometryAsked;
   // A catalog braid made with the site is laid at once, Python or not:
   // only what is found from it — its kin, its other ways — waits for Python.
@@ -407,6 +432,7 @@ self.onmessage = (event) => {
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
       else if (message.type === "rewrite") await rewrite(message);
+      else if (message.type === "facts") await facts(message);
     } catch (error) {
       self.postMessage({
         type: "error",

@@ -7,20 +7,24 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=52878a147c";
-import { showKin, showKind, showMaking } from "./info.js?v=52878a147c";
+import { onChosen, rebase } from "./colours.js?v=c6f217f844";
+import { describe, markStale, showKin, showKind, showMaking } from "./info.js?v=c6f217f844";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=52878a147c";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=52878a147c";
-import { unpack } from "./frames.js?v=52878a147c";
-import { machineShapes, machineWanted } from "./machine.js?v=52878a147c";
-import { $ } from "./page.js?v=52878a147c";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=52878a147c";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=52878a147c";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=c6f217f844";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=c6f217f844";
+import { unpack } from "./frames.js?v=c6f217f844";
+import { machineShapes, machineWanted } from "./machine.js?v=c6f217f844";
+import { $ } from "./page.js?v=c6f217f844";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=c6f217f844";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=c6f217f844";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
 export let pending = 0;
+// How many times the form was changed by hand, and how many times it had
+// been when the braid asked for last was asked for.
+let changes = 0;
+let changesMade = 0;
 
 function setStatus(text, error = false) {
   $("status").textContent = text;
@@ -40,7 +44,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=52878a147c");
+  settler = new Worker("settle.js?v=c6f217f844");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -141,6 +145,9 @@ function heard(data) {
     // with it, and made.
     writeSpec(data.spec);
     submit();
+  } else if (data.type === "facts") {
+    // What is known of the word typed, as long as nothing was typed since.
+    if (data.id === changes && data.facts) describe(data.facts, undefined, true);
   } else if (data.type === "sinnet") {
     document.dispatchEvent(new CustomEvent("braid-sinnet", { detail: data }));
   } else if (data.type === "kind") {
@@ -189,6 +196,7 @@ function heard(data) {
     // Settling sends the braid as it goes: the view stays put.
     if (rebase(data.result)) relink();
     show(data.result, null, shownLaid === data.id);
+    if (changes !== changesMade) markStale();
   } else if (data.type === "result") {
     if (data.id !== pending) return;
     // Its kind, if worked out while it was being settled.
@@ -215,6 +223,7 @@ function heard(data) {
     if (rebase(data.result)) relink();
     const sideways = data.result.settled === "sideways" || data.result.settled === "endless";
     show(data.result, data.seconds, shownLaid === data.id && sideways);
+    if (changes !== changesMade) markStale();
     showDefaults(data.result.used);
     document.dispatchEvent(
       new CustomEvent("machine-met", { detail: data.result.info?.collision?.at ?? [] }),
@@ -338,6 +347,7 @@ export function rewrite(how) {
 export function submit() {
   const spec = readSpec();
   pending += 1;
+  changesMade = changes;
   history.replaceState(null, "", "#" + new URLSearchParams(spec).toString());
   const key = JSON.stringify(spec, Object.keys(spec).sort());
   keys.set(pending, key);
@@ -387,6 +397,25 @@ $("restart").addEventListener("click", () => {
   madeBefore.clear();
   setStatus("Reset: the next braid is made from the start.");
 });
+
+// The form changed: what is known of the braid is to be found again, "--"
+// until it is — at once for a word, as it is typed (braidpy.apps.web.facts),
+// once typing pauses; for anything else, when it is made.
+// How long typing pauses, in milliseconds, before a word's facts are asked.
+const FACTS_WAIT_MS = 300;
+let factsTimer = 0;
+function changed() {
+  changes += 1;
+  markStale();
+  clearTimeout(factsTimer);
+  if ($("source").value !== "word") return;
+  factsTimer = setTimeout(() => {
+    worker.postMessage({ type: "facts", id: changes, spec: readSpec() });
+  }, FACTS_WAIT_MS);
+}
+$("form").addEventListener("input", changed);
+// The times it is made, by the button, under the form.
+$("times-field").addEventListener("input", changed);
 
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();
