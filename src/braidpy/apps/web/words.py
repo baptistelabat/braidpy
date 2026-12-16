@@ -184,7 +184,7 @@ def _from_word(spec: Spec) -> Result:
         raise ValueError("Strands are in a row, round a ring, or in band letters.")
     ring = layout == "ring"
     band = layout == "band"
-    # In band letters, any two strands crossing in front of those between
+    # In band letters, any two strands crossing behind those between
     # (braidpy.band_canonical_form): the same braid, in Artin's letters.
     word = (
         artin_from_band(parse_band_word(Word.word.read(spec)))
