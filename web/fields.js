@@ -390,7 +390,8 @@ function fitRows(holder) {
 
 // A field of the form by its name, wherever it sits: among the source's
 // fields, or by the button, as how many times the braid is made.
-const named = (name) => $("form").querySelector(`[name=${name}]`);
+// A field of the form by its name, the one by the button too.
+const named = (name) => [...$("form").elements].find((element) => element.name === name);
 
 export function renderFields(source, values = {}) {
   const about = catalog[source];
@@ -464,6 +465,8 @@ export function renderFields(source, values = {}) {
     if (field.times) {
       // How many times the braid is made, by the button: "Braid 6 times".
       input.title = field.label;
+      // By the button, under the form, still one of its fields.
+      input.setAttribute("form", "form");
       timesField.replaceChildren(input);
       continue;
     }

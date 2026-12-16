@@ -193,10 +193,10 @@ def _take(page, shot: dict[str, Any], url: str) -> bytes:
     else:
         _wait_quiet(page, WAITS[shot.get("wait", "settled")])
         # The view's tick boxes, by their ids, ticked or not as described.
-        page.evaluate("() => { document.querySelector('details.menu').open = true; }")
+        page.evaluate("() => { document.getElementById('view-menu').open = true; }")
         for box, ticked in shot.get("view", {}).items():
             page.set_checked(f"#{box}", ticked)
-        page.evaluate("() => { document.querySelector('details.menu').open = false; }")
+        page.evaluate("() => { document.getElementById('view-menu').open = false; }")
         if "made" in shot:
             page.evaluate(
                 """(fraction) => {
