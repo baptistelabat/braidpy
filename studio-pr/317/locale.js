@@ -472,6 +472,8 @@ export const catalogs = {
 "How unlike: 0 the same, up to 5": "À quel point différente : 0 la même, jusqu'à 5",
 "Make it as…": "La faire comme…",
 "This braid": "Cette tresse",
+"As typed, not made yet: press Braid": "Telle que tapée, pas encore faite : appuyez sur Tresse",
+"The braid drawn; the form has changed since": "La tresse dessinée ; le formulaire a changé depuis",
 "Other ways": "Autres façons",
 "About this page": "À propos de cette page",
 "Fold the card away, to give the view the room": "Replier la carte, pour laisser la place à la vue",
