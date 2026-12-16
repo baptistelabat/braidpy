@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=398950a590";
-import { englishText, tr } from "./i18n.js?v=398950a590";
-import { $, round } from "./page.js?v=398950a590";
-import { lastResult } from "./scene.js?v=398950a590";
-import { widestAcross } from "./section.js?v=398950a590";
-import { writeSpec } from "./spec.js?v=398950a590";
-import { pending, submit, worker } from "./workers.js?v=398950a590";
+import { catalog } from "./fields.js?v=b92119d0b9";
+import { englishText, tr } from "./i18n.js?v=b92119d0b9";
+import { $, round } from "./page.js?v=b92119d0b9";
+import { lastResult } from "./scene.js?v=b92119d0b9";
+import { widestAcross } from "./section.js?v=b92119d0b9";
+import { writeSpec } from "./spec.js?v=b92119d0b9";
+import { pending, submit, worker } from "./workers.js?v=b92119d0b9";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -92,10 +92,7 @@ export function describe(result, seconds) {
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
     ],
     ["Word", info.word, { layout: "row" }],
-    ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
-    // The same braid in band letters, where that is shorter (Braid.band_word).
-    ["Band word", info.band_word, { layout: "band" }],
     [
       "Closest yarns",
       info.closest_approach === undefined

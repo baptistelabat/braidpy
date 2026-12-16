@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=398950a590";
-import { showKin, showKind, showMaking } from "./info.js?v=398950a590";
+import { onChosen, rebase } from "./colours.js?v=b92119d0b9";
+import { showKin, showKind, showMaking } from "./info.js?v=b92119d0b9";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=398950a590";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=398950a590";
-import { unpack } from "./frames.js?v=398950a590";
-import { machineShapes, machineWanted } from "./machine.js?v=398950a590";
-import { $ } from "./page.js?v=398950a590";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=398950a590";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=398950a590";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=b92119d0b9";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=b92119d0b9";
+import { unpack } from "./frames.js?v=b92119d0b9";
+import { machineShapes, machineWanted } from "./machine.js?v=b92119d0b9";
+import { $ } from "./page.js?v=b92119d0b9";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=b92119d0b9";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=b92119d0b9";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=398950a590");
+  settler = new Worker("settle.js?v=b92119d0b9");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -330,9 +330,11 @@ if (location.pathname.includes("/studio-beta/")) {
 // on the marudai, made on from it; anything else made anew, stopping what
 // was being made.
 // A braid word rewritten in place, as a button by it asks: braidpy
-// rewrites it (braidpy.apps.web.rewritten), and it is made.
-export function rewrite(how) {
-  worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+// rewrites it (braidpy.apps.web.rewritten), and it is made.  A disk
+// braid asked for on another disk is ``rescale``d, from the slots it
+// comes from.
+export function rewrite(how, from) {
+  worker.postMessage({ type: "rewrite", how, from, spec: readSpec() });
 }
 
 export function submit() {
