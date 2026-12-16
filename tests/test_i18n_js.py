@@ -171,19 +171,33 @@ def test_every_braid_the_studio_offers_is_named_in_french(tmp_path):
 
 def test_the_page_s_own_words_have_their_french():
     """A word the page's own JavaScript shows — a field's label, its hint,
-    a choice, a row of the info — is in the French catalog.  The pages and
-    the catalogues are read off the built site elsewhere; these are read
-    where they are written, in `web/fields.js` and `web/info.js`."""
+    a choice, a row of the info, the braid-word drawing's words — is in
+    the French catalog.  The pages and the catalogues are read off the
+    built site elsewhere; these are read where they are written, in
+    `web/fields.js`, `web/info.js` and `web/diagram.js`.  Not read yet: the
+    other modules' free text, and the sentences the info puts together
+    from its values, as a cable's "strands, each made of"; nor Python's
+    error messages, which the page shows too."""
     written: dict[str, list[str]] = {}
-    for name in ("fields.js", "info.js"):
-        source = (WEB / name).read_text()
-        for kind, string in re.findall(
-            r'\b(label|hint|title)\s*:\s*"((?:[^"\\]|\\.)*)"', source
-        ):
-            written.setdefault(string, []).append(f"{name} {kind}")
-        # A choice: [value, "its words"]
-        for string in re.findall(r'\[\s*[\d.]+\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]', source):
-            written.setdefault(string, []).append(f"{name} choice")
+    fields = (WEB / "fields.js").read_text()
+    for kind, string in re.findall(
+        r'\b(label|hint|title)\s*:\s*"((?:[^"\\]|\\.)*)"', fields
+    ):
+        written.setdefault(string, []).append("fields.js field")
+    # A choice: [value, "its words"]
+    for string in re.findall(r'\[\s*[\d.]+\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]', fields):
+        written.setdefault(string, []).append("fields.js choice")
+    # A row of the info: ["Its name", what it says]
+    for string in re.findall(
+        r'\[\s*"((?:[^"\\]|\\.)*)"\s*,', (WEB / "info.js").read_text()
+    ):
+        if string:
+            written.setdefault(string, []).append("info.js row")
+    # The drawing's words: its layout hints, its grid help, its rewrites.
+    diagram = (WEB / "diagram.js").read_text()
+    words = diagram[diagram.index("const WORD_HINTS") : diagram.index("const ROW_MIN")]
+    for string in re.findall(r'"((?:[^"\\]|\\.)*)"', words):
+        written.setdefault(string, []).append("diagram.js")
     missing = {s: where for s, where in written.items() if s not in FRENCH}
     assert not missing, (
         "words the page shows without their French (web/locales/fr.toml): "
