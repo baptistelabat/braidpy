@@ -9,13 +9,13 @@
       content="Describe a braid — a braid word, a kumihimo pattern, a disk braid, an Ashley sinnet, a braiding machine or a lace machine — and see it laid and tightened in 3D, computed by braidpy in your browser."
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=de950ff254" />
+    <link rel="stylesheet" href="style.css?v=a428304070" />
     <script>
       // braidpy's worker starts first, while three.js and the page's
       // modules load: Python is the slowest to start.  What it says before
       // the page is ready to hear it is kept for workers.js to read.
       window.braidpy = (() => {
-        const worker = new Worker("worker.js?v=de950ff254");
+        const worker = new Worker("worker.js?v=a428304070");
         const early = [];
         worker.onmessage = ({ data }) => early.push(data);
         const pyodideUrl =
@@ -42,8 +42,8 @@
       }
     </script>
     <!-- First, on its own: the page is shown once its words are in the site's language. -->
-    <script type="module" src="i18n.js?v=de950ff254"></script>
-    <script type="module" src="app.js?v=de950ff254"></script>
+    <script type="module" src="i18n.js?v=a428304070"></script>
+    <script type="module" src="app.js?v=a428304070"></script>
   </head>
   <body>
     <!-- The site's name, where to look braids up, and what the page is: out
@@ -174,6 +174,8 @@
         </div>
         <div id="about" class="about tab-panel" role="tabpanel" aria-labelledby="tab-about">
           <h2 id="title"></h2>
+          <!-- Which braid the card is of, when it is not the one drawn as asked. -->
+          <p id="which" class="which" hidden></p>
           <dl id="info"></dl>
         </div>
         <div id="strands-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-strands" hidden>
