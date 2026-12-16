@@ -107,6 +107,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Braid Studio is ready to make a braid a second sooner on every visit:
+  Python no longer works out what can be made, which the page already has
+  from the site (`catalog.json`, made with it) — 1.2 s of the 3.8 s
+  before braidpy was ready, here. A site without it is still given
+  braidpy's.
+
 - Braid Studio's card no longer looks for a shorter word, which took
   seconds for a word of some hundreds of crossings (4.5 s of the 4.8 s
   #3045 took to lay, more in a browser) before the braid could be shown —
