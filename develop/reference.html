@@ -631,6 +631,7 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#braid-studio">Braid Studio</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.Facts"><code class="docutils literal notranslate"><span class="pre">Facts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.MachineGeometry"><code class="docutils literal notranslate"><span class="pre">MachineGeometry</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.MachineTurned"><code class="docutils literal notranslate"><span class="pre">MachineTurned</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.Result"><code class="docutils literal notranslate"><span class="pre">Result</span></code></a></li>
@@ -639,6 +640,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.braids"><code class="docutils literal notranslate"><span class="pre">braids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.build"><code class="docutils literal notranslate"><span class="pre">build()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.catalog"><code class="docutils literal notranslate"><span class="pre">catalog()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.facts"><code class="docutils literal notranslate"><span class="pre">facts()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_geometry"><code class="docutils literal notranslate"><span class="pre">machine_geometry()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_origin"><code class="docutils literal notranslate"><span class="pre">machine_origin()</span></code></a></li>
@@ -16931,6 +16933,25 @@ behind those between, <code class="docutils literal notranslate"><span class="pr
 <p>Every description may also give <code class="docutils literal notranslate"><span class="pre">yarn_diameter</span></code> and <code class="docutils literal notranslate"><span class="pre">iterations</span></code>, the
 tightening steps; 0 lays the yarns without tightening them.</p>
 <dl class="py class">
+<dt class="sig sig-object py" id="braidpy.apps.web.Facts">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">Facts</span></span><a class="headerlink" href="#braidpy.apps.web.Facts" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypedDict</span></code></a></p>
+<p>What is known of a braid before its yarns are laid, as
+<a class="reference internal" href="#braidpy.apps.web.facts" title="braidpy.apps.web.facts"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.facts()</span></code></a> gives it: its <code class="docutils literal notranslate"><span class="pre">title</span></code> and <code class="docutils literal notranslate"><span class="pre">info</span></code>,
+as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a> would give them.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.apps.web.Facts.title">
+<span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#braidpy.apps.web.Facts.title" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.apps.web.Facts.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Info</span></span><a class="headerlink" href="#braidpy.apps.web.Facts.info" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="braidpy.apps.web.MachineGeometry">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">MachineGeometry</span></span><a class="headerlink" href="#braidpy.apps.web.MachineGeometry" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.TypedDict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypedDict</span></code></a></p>
@@ -17361,6 +17382,27 @@ machine’s axial cores are yarns among the others, named <code class="docutils 
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Per source, a title, its defaults, and for the catalogued ones the
 entries to choose from, each with a name and a title.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.facts">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">facts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Facts" title="braidpy.apps.web._types.Facts"><span class="pre">Facts</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.facts" title="Link to this definition"></a></dt>
+<dd><p>What is known of the braid a description makes, before its yarns are
+laid: its title and <code class="docutils literal notranslate"><span class="pre">info</span></code> as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">build()</span></code></a> gives them, with
+<code class="docutils literal notranslate"><span class="pre">kind_later</span></code>.  Quick for a word, which is the braid itself; for a
+braid a machine or a disk makes, the making is the slow part, and there
+are none.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>spec</strong> – The description; see the module’s documentation.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The facts, or None for a source that only <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">build()</span></code></a> knows.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the description cannot be made.</p>
 </dd>
 </dl>
 </dd></dl>

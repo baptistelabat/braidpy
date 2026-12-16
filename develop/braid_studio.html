@@ -96,7 +96,7 @@ machine — and see it laid and tightened in 3D, without installing anything.</p
 <a class="reference external image-reference" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6"><img alt="The plait made in Braid Studio from its braid word, 1 -2: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is." src="_images/plait.webp" style="width: 1400px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio. <a class="studio-link reference external" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-text">The plait, typed as its braid word: the form on the left, <strong>Braid</strong> under it; the card saying what it is over the braid in 3D, its cross-section and view from above beside it. Click a picture to open it in the studio. <a class="studio-link reference external" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>This page says what it does and how to use it. How it is built is in the
@@ -654,7 +654,7 @@ marudai draws its yarns tight itself, without tightening steps.</p>
 </figcaption>
 </figure>
 </li>
-<li><p><strong>Strands</strong>, under the form, gives each strand its own colour, changed
+<li><p><strong>Strands</strong>, a tab of the card over the view, gives each strand its own colour, changed
 everywhere the braid is drawn. Strands of one colour are a <strong>group</strong>,
 listed above the strands with how many there are: pointing at a group
 shows its strands among the others, and changing its colour changes them
@@ -663,7 +663,7 @@ come first in the palette — and Ctrl-, Cmd- or Shift-clicking strands
 colours several at once. Groups are only colours, so the link says them as
 it says the colours.</p>
 <figure class="align-default" id="id23">
-<a class="reference external image-reference" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6"><img alt="The Strands card under the form: a colour for each strand, and the palette." src="_images/strands_colors.webp" style="width: 531px;" />
+<a class="reference external image-reference" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6"><img alt="The Strands tab of the card over the view: a colour for each strand, and the palette." src="_images/strands_colors.webp" style="width: 531px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">A colour for each strand. <a class="studio-link reference external" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id23" title="Link to this image"></a></p>
@@ -687,16 +687,22 @@ sub-step, with Shift a step, and it says which step it is at.</p>
 </figcaption>
 </figure>
 </li>
-<li><p>Over the view, in a card that folds away to its title, what is known of
-the braid: its strands; after how many of its words or cycles it is pure
+<li><p>The page has a bar across its top — its name, <strong>Look braids up</strong>, the
+sponsor link, <strong>ⓘ</strong> for what the page is, and the language — and under
+it the form on the left, its fields scrolling and <strong>Braid</strong> always in
+sight under them; on the right, the braid: a card with a tab each for
+<strong>This braid</strong>, <strong>Strands</strong> and <strong>Other ways</strong>, a third of the height at
+most, folded to its tabs by clicking the tab shown or ▾, and under it the
+view in 3D. <strong>This braid</strong> says what is known of the braid, as many facts
+to a line as the width holds: its strands; after how many of its words or cycles it is pure
 — every strand back where it started — how many were made, and so
 whether it is; its crossings and word (its ring word too, for a disk
 braid), the permutation it makes, whether it is <strong>split</strong> (braids side by side, on strands that never cross each other, the card naming each part’s strands), its Garside
 normal form and full twists, how close the yarns come.
 Long words show three lines; <strong>Make from it</strong> makes the braid again from
 its own word or ring word, as a braid word — the same braid, made on the
-marudai much as the disk made it — and <strong>Copy</strong> copies it. Under them,
-<strong>Also made as</strong> lists every other way the catalogues make the same braid
+marudai much as the disk made it — and <strong>Copy</strong> copies it. <strong>Other
+ways</strong> has <strong>Also made as</strong>, which lists every other way the catalogues make the same braid
 — the plait typed as a word is also the three-carrier flat machine’s — and
 <strong>Nearest braids</strong> the braids of the catalogues most like it, whatever
 makes them, each with how unlike it is; your own braid too, found by its
@@ -712,8 +718,14 @@ its bobbins routed across the grid a bobbin a gear
 (<a class="reference internal" href="making.html#hexagonal-braiding-machines"><span class="std std-ref">routed</span></a>), to make, copy or
 download; and, when asked, a sinnet on Ashley’s stand, searched for, to
 make. A braid made as a sinnet, from a shape or on the stand, is not
-searched for: it is that sinnet, its spaces and moves. The
-braid is drawn in the middle of what the card leaves free.</p>
+searched for: it is that sinnet, its spaces and moves.</p>
+<p>What is known of a braid comes with it once laid, before its yarns are
+tightened or settled. Change the form, and each value shows <code class="docutils literal notranslate"><span class="pre">--</span></code> until the
+braid is made again; for a word, what is known of it comes back as it is
+typed, before <strong>Braid</strong> (<a class="reference internal" href="reference.html#braidpy.apps.web.facts" title="braidpy.apps.web.facts"><code class="xref py py-func docutils literal notranslate"><span class="pre">facts()</span></code></a>), its kind, and
+how wide it is across, <code class="docutils literal notranslate"><span class="pre">--</span></code> until it is made. The cross-section and the
+view from above stand one above the other at the view’s right, the braid
+drawn in the middle of what they leave free.</p>
 <figure class="align-default" id="id25">
 <a class="reference external image-reference" href="../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6"><img alt="The card's rows for the plait: strands, pure after, made, pure, Brunnian, kind, crossings, exponent sum, permutation, closed up, normal form, full twists, its word with Make from it and Copy, and its width." src="_images/card_info.webp" style="width: 286px;" />
 </a>
