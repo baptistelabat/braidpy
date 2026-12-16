@@ -72,7 +72,7 @@ def test_the_page_rescales_as_braidpy_does_by_every_ratio(tmp_path):
     assert _taken(cases, tmp_path) == expected
 
 
-def test_every_catalogued_braid_rescales_as_the_page_would(tmp_path):
+def test_every_catalog_braid_rescales_as_the_page_would(tmp_path):
     cases, expected = [], []
     for entry in CATALOG.values():
         braid = entry.make()

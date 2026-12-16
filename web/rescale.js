@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Rescaling a disk braid from one disk to another, the one implementation
 // behind the page's fields (braidpy.catalogs.mobidai.CatalogedMobidai.rescaled
 // is its Python twin, and a test runs both and compares them).
