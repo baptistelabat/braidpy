@@ -6,6 +6,15 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's card of what is known of a braid is under the form, by
+  **Braid**: the form scrolls above them, the card and the button always
+  in sight, and the 3D view keeps its whole width, the cross-section and
+  the view from above one above the other at its right. The form changed,
+  each value shows `--` until the braid is made again; a word's are found
+  again as it is typed, before its yarns are laid
+  (`braidpy.apps.web.facts`, new). The panel is a little wider, up to nine
+  twentieths of the window.
+
 - A band word drawn on Braid Studio: its diagram, which stopped at the
   first colon (*Cannot read “:2 …” as a generator*), has a row for each
   letter, the two strands swapping behind those between; a cell clicked

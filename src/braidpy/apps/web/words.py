@@ -15,7 +15,15 @@ from braidpy.apps.web._info import _braid_info, _unit
 from braidpy.apps.web._result import _result, _tighten, _timeline
 from braidpy.apps.web._settings import DISK_ITERATIONS, Word
 from braidpy.apps.web._spec import parse_word
-from braidpy.apps.web._types import DiskProgram, Example, Result, Source, Spec
+from braidpy.apps.web._types import (
+    DiskProgram,
+    Example,
+    Facts,
+    Info,
+    Result,
+    Source,
+    Spec,
+)
 from braidpy.apps.web.disks import _disk_in_step
 from braidpy.utils import PALETTE
 
@@ -171,31 +179,33 @@ def _shortened(text: str, most: int = 32) -> str:
     return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " …"
 
 
-def _from_word(spec: Spec) -> Result:
-    from braidpy.annulus_braid import ring_moves, solid_word
+def _read_word(spec: Spec) -> tuple[list[int], int, list[int] | None]:
+    """A word as the form gives it, made as many times as asked: its
+    crossings in a row, its strands, and round a ring, its moves.
+
+    Raises:
+        ValueError: If it cannot be made so.
+    """
+    from braidpy.annulus_braid import solid_word
     from braidpy.band_canonical_form import artin_from_band
-    from braidpy.braid import Braid
     from braidpy.braidword import parse_band_word
-    from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
-    from braidpy.pure_braid import repeating_unit
 
     layout = Word.layout.read(spec)
     if layout not in Word.layouts:
         raise ValueError("Strands are in a row, round a ring, or in band letters.")
-    ring = layout == "ring"
-    band = layout == "band"
     # In band letters, any two strands crossing behind those between
     # (braidpy.band_canonical_form): the same braid, in Artin's letters.
     word = (
         artin_from_band(parse_band_word(Word.word.read(spec)))
-        if band
+        if layout == "band"
         else parse_word(Word.word.read(spec))
     )
     if not word:
         raise ValueError("Give a braid word, for example 1 -2.")
     repeat = Word.repeat.read(spec)
     top = max(abs(g) for g in word)
-    if ring:
+    moves = None
+    if layout == "ring":
         # Round a ring, the greatest move is taken for the seam's crossing.
         n_strands = Word.n_strands.read(spec, default=max(top, 2))
         if top > n_strands + 1:
@@ -217,6 +227,64 @@ def _from_word(spec: Spec) -> Result:
         raise ValueError(
             f"That is over {Word.most_crossings} crossings: repeat it fewer times."
         )
+    return word, n_strands, moves
+
+
+def _word_title(spec: Spec) -> str:
+    """A word's title, as the page shows it."""
+    layout = Word.layout.read(spec)
+    repeat = Word.repeat.read(spec)
+    return (
+        {"ring": "Ring word ", "band": "Band word "}.get(layout, "Braid word ")
+        + _shortened(Word.word.read(spec))
+        + (f", {repeat} times" if repeat > 1 else "")
+    )
+
+
+def _word_info(
+    word: list[int], n_strands: int, moves: list[int] | None, repeat: int
+) -> Info:
+    """What is known of a word made as many times as asked, before its yarns
+    are laid: as :func:`_braid_info` has it, and of its unit and, round a
+    ring, its moves."""
+    from braidpy.annulus_braid import solid_word
+    from braidpy.pure_braid import repeating_unit
+
+    info = _braid_info(word, n_strands)
+    once = (
+        solid_word(moves[: len(moves) // repeat], n_strands)
+        if moves is not None
+        else word[: len(word) // repeat]
+    )
+    _unit(info, once, n_strands, "repeat")
+    if moves is not None:
+        info["annular_word"] = " ".join(str(g) for g in moves)
+        # Made round a core, as a tube: the word typed, made over and over.
+        unit = repeating_unit(moves)
+        info["ring_unit"] = " ".join(str(g) for g in unit)
+        info["ring_strands"] = n_strands
+        info["ring_repeats"] = len(moves) // len(unit)
+    return info
+
+
+def _word_facts(spec: Spec) -> Facts:
+    """A word's title and what is known of it, its yarns not laid."""
+    word, n_strands, moves = _read_word(spec)
+    repeat = Word.repeat.read(spec)
+    info = _word_info(word, n_strands, moves, repeat)
+    info["n_strands"] = n_strands
+    info["made"] = repeat
+    return {"title": _word_title(spec), "info": info}
+
+
+def _from_word(spec: Spec) -> Result:
+    from braidpy.annulus_braid import ring_moves
+    from braidpy.braid import Braid
+    from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
+
+    word, n_strands, moves = _read_word(spec)
+    ring = moves is not None
+    repeat = Word.repeat.read(spec)
     diameter = Word.yarn_diameter.read(spec)
     samples = (
         Word.samples
@@ -240,24 +308,9 @@ def _from_word(spec: Spec) -> Result:
         paths = _tighten(paths, spec, diameter)
         timeline = _timeline(trajectories, list(paths.points), "line")
     keys = list(paths.points)
-    info = _braid_info(word, n_strands)
-    once = (
-        solid_word(moves[: len(moves) // repeat], n_strands)
-        if ring
-        else word[: len(word) // repeat]
-    )
-    _unit(info, once, n_strands, "repeat")
-    if ring:
-        info["annular_word"] = " ".join(str(g) for g in moves)
-        # Made round a core, as a tube: the word typed, made over and over.
-        unit = repeating_unit(moves)
-        info["ring_unit"] = " ".join(str(g) for g in unit)
-        info["ring_strands"] = n_strands
-        info["ring_repeats"] = len(moves) // len(unit)
+    info = _word_info(word, n_strands, moves, repeat)
     result = _result(
-        ("Ring word " if ring else "Band word " if band else "Braid word ")
-        + _shortened(Word.word.read(spec))
-        + (f", {repeat} times" if repeat > 1 else ""),
+        _word_title(spec),
         paths,
         diameter,
         colors=[PALETTE[int(k) % len(PALETTE)] for k in keys],
@@ -267,7 +320,7 @@ def _from_word(spec: Spec) -> Result:
     )
     # Made move by move round a ring: a ring word as it is written, a braid
     # word rolled onto the ring.
-    if ring:
+    if moves is not None:
         program = _ring_program(moves, n_strands, False)
     else:
         rolled, mirrored = ring_moves(word, n_strands)

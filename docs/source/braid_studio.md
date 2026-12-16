@@ -5,7 +5,7 @@ a kumihimo pattern, a disk braid, an Ashley sinnet, a horn gear braiding
 machine — and see it laid and tightened in 3D, without installing anything.
 
 ```{screenshot} plait
-The plait, typed as its braid word: the form on the left, the braid in 3D, its cross-section and view from above, and the card saying what it is. Click a picture to open it in the studio.
+The plait, typed as its braid word: the form on the left, the card saying what it is under it, by **Braid**; the braid in 3D, its cross-section and view from above beside it. Click a picture to open it in the studio.
 ```
 
 This page says what it does and how to use it. How it is built is in the
@@ -531,8 +531,9 @@ The studio has a form and a 3D view.
   Grow, and the slider through the making, at its middle.
   ```
 
-- Over the view, in a card that folds away to its title, what is known of
-  the braid: its strands; after how many of its words or cycles it is pure
+- Under the form, by **Braid**, in a card that folds away to its title,
+  what is known of the braid — the form scrolling above it, so that the
+  card and the button stay in sight: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
   braid), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
@@ -556,8 +557,15 @@ The studio has a form and a 3D view.
   ([routed](making.md#hexagonal-braiding-machines)), to make, copy or
   download; and, when asked, a sinnet on Ashley's stand, searched for, to
   make. A braid made as a sinnet, from a shape or on the stand, is not
-  searched for: it is that sinnet, its spaces and moves. The
-  braid is drawn in the middle of what the card leaves free.
+  searched for: it is that sinnet, its spaces and moves.
+
+  What is known of a braid comes with it once laid, before its yarns are
+  tightened or settled. Change the form, and each value shows `--` until the
+  braid is made again; for a word, what is known of it comes back as it is
+  typed, before **Braid** ({func}`~braidpy.apps.web.facts`), its kind, and
+  how wide it is across, `--` until it is made. The cross-section and the
+  view from above stand one above the other over the view's right, the
+  braid drawn in the middle of what they leave free.
 
   ```{screenshot} card_info
   What is known of the plait.

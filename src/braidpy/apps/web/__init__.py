@@ -53,6 +53,7 @@ from braidpy.apps.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.apps.web._settings import COLORS, OWN
 from braidpy.apps.web._spec import parse_moves, parse_word
 from braidpy.apps.web._types import (
+    Facts,
     Info,
     MachineGeometry,
     MachineTurned,
@@ -65,6 +66,7 @@ from braidpy.apps.web.machines import machine_geometry, machine_origin, machine_
 from braidpy.apps.web.words import rewritten
 
 __all__ = [
+    "Facts",
     "MachineGeometry",
     "MachineTurned",
     "Result",
@@ -73,6 +75,7 @@ __all__ = [
     "braids",
     "build",
     "catalog",
+    "facts",
     "from_b3d",
     "machine_geometry",
     "machine_origin",
@@ -158,6 +161,31 @@ def build(spec: Spec, tighten: bool = True, kind_now: bool = True) -> Result:
     finally:
         _PAGE_TIGHTENS.reset(later)
         _TIGHTENING.reset(job)
+        _KIND_LATER.reset(kind)
+
+
+def facts(spec: Spec) -> Facts | None:
+    """What is known of the braid a description makes, before its yarns are
+    laid: its title and ``info`` as :func:`build` gives them, with
+    ``kind_later``.  Quick for a word, which is the braid itself; for a
+    braid a machine or a disk makes, the making is the slow part, and there
+    are none.
+
+    Args:
+        spec: The description; see the module's documentation.
+
+    Returns:
+        The facts, or None for a source that only :func:`build` knows.
+
+    Raises:
+        ValueError: If the description cannot be made.
+    """
+    if spec.get("source", next(iter(_SOURCES))) != "word":
+        return None
+    kind = _KIND_LATER.set(True)
+    try:
+        return words._word_facts(spec)
+    finally:
         _KIND_LATER.reset(kind)
 
 
