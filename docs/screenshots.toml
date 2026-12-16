@@ -22,7 +22,7 @@
 #   wait     what the braid is waited for: "settled" (by default), or "made"
 #            for a braid only made, as one woven over a shape
 #   click    parts of the page clicked first, in order: a menu opened
-#            ("details.menu summary"), a section unfolded
+#            ("#view-menu summary"), a section unfolded
 #   crop     what is kept: "page", the whole window (by default), or the parts
 #            of the page named, with a margin: one, or a list kept together.
 #            A part is an id ("viewer", the 3D view; "about", the card;
@@ -290,5 +290,5 @@ crop = "making"
 name = "view_menu"
 alt = "The View menu open: Tubes, Wireframe, Spin, Hanging, Top view, Cross-section and Beads."
 spec = { source = "machine", name = "flat_3", cycles = 1, settle = "carriers" }
-click = ["details.menu summary"]
-crop = [".menu-items", "details.menu summary"]
+click = ["#view-menu summary"]
+crop = ["#view-menu .menu-items", "#view-menu summary"]

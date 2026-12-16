@@ -362,11 +362,12 @@ def main() -> int:
             ok = status.startswith("Made") and drawn == n_yarns and not errors
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
-                ok = ok and "Settled by physics" in page.inner_text("body")
+                # In the notes, on their own tab of the card over the view.
+                ok = ok and "Settled by physics" in (page.text_content("#notes") or "")
             # Made on a marudai, a moment of its making shows that
             # moment's beads, halfway through its history.
             if spec["source"] == "kumihimo":
-                page.evaluate("document.querySelector('details.menu').open = true")
+                page.evaluate("document.getElementById('view-menu').open = true")
                 page.check("#showbeads")
                 page.evaluate(
                     "() => { const s = document.getElementById('made');"
@@ -380,7 +381,7 @@ def main() -> int:
                 ok = ok and not page.evaluate(
                     "document.getElementById('beads-check').hidden"
                 )
-                page.evaluate("document.querySelector('details.menu').open = true")
+                page.evaluate("document.getElementById('view-menu').open = true")
                 page.check("#showbeads")
                 page.check("#wireframe")
                 ok = (
