@@ -139,6 +139,9 @@ class Info(TypedDict, total=False):
     crossings: int
     exponent_sum: int
     permutation: list[int]
+    # The strands' cycles, from 1
+    # (braidpy.apps.web._info._braid_info, from braidpy.pure_braid.cycles).
+    cycles: list[list[int]]
     # Split: the strands, from 1 by where they start, in groups that never
     # cross each other; only if there are two groups or more.
     split: list[list[int]]

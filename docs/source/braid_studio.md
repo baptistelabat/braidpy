@@ -542,7 +542,10 @@ The studio has a form and a 3D view.
   to a line as the width holds: its strands; after how many of its words or cycles it is pure
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
-  braid), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
+  braid), the permutation it makes, its **strand cycles** — the slots a
+  strand passes through, braid after braid, before it is home, one per
+  separate piece of the closure (`pure_braid.cycles`) — whether it is
+  **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
   normal form and full twists, how close the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
   its own word or ring word, as a braid word — the same braid, made on the

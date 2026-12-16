@@ -32,7 +32,7 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
     """What is known of a flat braid word: its crossings and permutation."""
     from braidpy.braid import Braid
     from braidpy.one_track import is_uniform
-    from braidpy.pure_braid import closing_repeats
+    from braidpy.pure_braid import closing_repeats, cycles
 
     word = [int(g) for g in word]
     info: Info = {
@@ -45,6 +45,12 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
         info["permutation"] = [int(p) for p in braid.perm()]
         info["pure"] = bool(braid.is_pure())
         info["pure_after"] = closing_repeats(braid, limit=None)
+        # The strands' cycles (braidpy.pure_braid.cycles): the slots, braid
+        # after braid, that a strand passes through before it is home — one
+        # cycle per separate piece of the closure.  A cycle is home after as
+        # many repeats as it has slots, so the braid is pure after the least
+        # common multiple of the cycles' lengths, as closing_repeats has it.
+        info["cycles"] = [[int(slot) + 1 for slot in cycle] for cycle in cycles(braid)]
         # Strands that never cross the others: braids side by side.
         groups = braid.strand_groups()
         if len(groups) > 1:

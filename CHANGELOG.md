@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's card says a braid's **strand cycles**
+  (`pure_braid.cycles`): the slots a strand passes through, braid after
+  braid, before it is home — one per separate piece of the closure, each
+  home after as many repeats as it has slots.
+
 - On Braid Studio, a disk braid's or a sinnet's moves open at their start,
   none made, to step through — they opened at the last — and a shape's
   move buttons are greyed where they do nothing: going back at the start,
