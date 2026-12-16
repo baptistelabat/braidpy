@@ -191,6 +191,8 @@ crop = ["label.field:has(#field-card)", "div.editor"]
 name = "lace_punched"
 alt = "The lace machine's card, as punched, in the card's notes: a row of holes, filled and empty, a step a row."
 spec = { source = "lace", name = "lace_plait" }
+# On its own tab of the card over the view.
+click = ["#tab-more"]
 crop = "notes"
 window = [1400, 1400]
 
@@ -246,8 +248,10 @@ crop = "details.advanced"
 
 [[shot]]
 name = "strands_colors"
-alt = "The Strands card under the form: a colour for each strand, and the palette."
+alt = "The Strands tab of the card over the view: a colour for each strand, and the palette."
 spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+# On its own tab of the card over the view.
+click = ["#tab-strands"]
 crop = "strands"
 
 [[shot]]
@@ -269,6 +273,8 @@ name = "card_kin"
 window = [1400, 1500]
 alt = "Also made as and Nearest braids on the plait's card: the other ways the catalogues make it, and the braids most like it, each with how unlike."
 spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+# On its own tab of the card over the view.
+click = ["#tab-more"]
 crop = "kin"
 
 [[shot]]
@@ -276,6 +282,8 @@ name = "card_making"
 window = [1400, 1500]
 alt = "Make it as… on the plait's card: its moves on a kumihimo disk, a lace machine's punchcard, and a sinnet on Ashley's stand when asked."
 spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+# On its own tab of the card over the view.
+click = ["#tab-more"]
 crop = "making"
 
 [[shot]]

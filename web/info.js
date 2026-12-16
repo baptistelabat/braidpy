@@ -2,9 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The card beside the braid: what is known of it, its words to copy or
-// make again, the other ways of making it and the braids nearest it, and
-// notes.
+// The card over the braid: what is known of it, its words to copy or make
+// again; its strands' colours; the other ways of making it, the braids
+// nearest it, and notes — a tab each, folded to their names when not
+// wanted.
 
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
@@ -13,6 +14,24 @@ import { lastResult } from "./scene.js";
 import { widestAcross } from "./section.js";
 import { writeSpec } from "./spec.js";
 import { pending, submit, worker } from "./workers.js";
+
+// The card's tabs, each with the panel it shows: one shown at a time.
+// The tab shown clicked again, or the fold, folds the card to its tabs and
+// gives the view the room.
+const TABS = ["tab-about", "tab-strands", "tab-more"];
+function choose(chosen) {
+  const board = $("board");
+  const again = $(chosen).getAttribute("aria-selected") === "true";
+  board.classList.toggle("folded", again && !board.classList.contains("folded"));
+  if (again) return;
+  board.classList.remove("folded");
+  for (const tab of TABS) {
+    $(tab).setAttribute("aria-selected", String(tab === chosen));
+    $($(tab).getAttribute("aria-controls")).hidden = tab !== chosen;
+  }
+}
+for (const tab of TABS) $(tab).addEventListener("click", () => choose(tab));
+$("board-fold").addEventListener("click", () => $("board").classList.toggle("folded"));
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -27,7 +46,7 @@ const PENDING = "--";
 export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
-  $("about").hidden = false;
+  $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;

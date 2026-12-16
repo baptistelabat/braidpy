@@ -421,6 +421,8 @@ def main() -> int:
             # Two strands coloured at once are a group, recoloured together.
             if spec["source"] == "word":
                 try:
+                    # On their own tab of the card over the view.
+                    page.click("#tab-strands")
                     page.click("#strand-list button[data-strand='0']")
                     page.click(
                         "#strand-list button[data-strand='1']", modifiers=["Shift"]
