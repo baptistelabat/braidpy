@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=a428304070";
-import { drawSection, section, top } from "./insets.js?v=a428304070";
-import { $ } from "./page.js?v=a428304070";
+import { copyText } from "./info.js?v=ed36c511dd";
+import { drawSection, section, top } from "./insets.js?v=ed36c511dd";
+import { $ } from "./page.js?v=ed36c511dd";
 import {
   awake,
   braid,
@@ -28,8 +28,8 @@ import {
   scene,
   showTubes,
   showWireframe,
-} from "./scene.js?v=a428304070";
-import { b3dOf, worker } from "./workers.js?v=a428304070";
+} from "./scene.js?v=ed36c511dd";
+import { b3dOf, worker } from "./workers.js?v=ed36c511dd";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
