@@ -59,7 +59,8 @@ def test_a_disk_braid_is_made_in_step_with_its_crossings():
 
 def test_a_cataloged_disk_braid_asked_for_on_another_disk_is_the_same_braid():
     """A braid asked for on a disk of other slots has its slots, moves and
-    turn read at the same angles, to the closest slot: the same braid."""
+    turn read at the same marks, each keeping the mark it starts from: the
+    same braid, creeping as it does on its own disk."""
     own = build(
         {"source": "mobidai", "name": "KONGO_8", "cycles": 2, "iterations": 5},
         tighten=False,

@@ -119,9 +119,10 @@ def test_a_package_under_a_catalog_s_old_name_is_read_and_warned_of(monkeypatch,
 
 
 def test_a_cataloged_mobidai_braid_read_on_another_disk():
-    """The same braid on a disk of other slots: each slot at the same
-    angle, to the closest slot it has — the 17 of 32, just past the far
-    side, the 33 of 64."""
+    """The same braid on a disk of other slots: each slot keeps the mark it
+    starts from — the 1 of 32 stays the 1 of 64, the 17 of 32 the 33 of 64,
+    the 32 of 32 the 63 of 64, and the top still lies between the 32's and
+    the 1's."""
     from braidpy.catalogs.mobidai import KONGO_8
 
     wide = KONGO_8.rescaled(64)

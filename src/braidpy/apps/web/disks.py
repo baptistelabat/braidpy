@@ -275,7 +275,7 @@ def _from_mobidai(spec: Spec) -> Result:
     elif name in mobidais:
         entry = mobidais[name].make()
         # Asked for on another disk: the same braid, its slots, moves and
-        # shift read at the same angles, to the closest slot.
+        # shift each keeping the mark it starts from.
         asked = spec.get(Mobidai.n_slots.key)
         if asked not in (None, ""):
             n_slots = Mobidai.n_slots.read(spec)

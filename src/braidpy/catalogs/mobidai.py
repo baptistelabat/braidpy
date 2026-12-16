@@ -67,10 +67,12 @@ class CatalogedMobidai:
     def rescaled(self, n_slots: int) -> CatalogedMobidai:
         """The same braid on a disk of ``n_slots`` slots.
 
-        Each slot stands at an angle of the rim; the braid read on another
-        disk has every slot at the same angle, to the closest slot it has:
-        on 64 slots, the 17 of a 32-slot disk — just past the far side — is
-        the 33rd.  The turn after a cycle turns as far again, in slots.
+        Slot ``s`` of ``n`` runs from mark ``s - 1`` to mark ``s``, clockwise
+        from the top: slot 1 starts at the top mark, slot ``n`` ends there,
+        and the top lies between them.  On the other disk a slot keeps the
+        mark it starts from — 1 of 32 stays 1 of 64, 17 of 32 is 33 of 64,
+        32 of 32 is 63 of 64, and the top still lies between the 32's and
+        the 1's.  The turn after a cycle turns as far again, in slots.
 
         Args:
             n_slots: Slots round the other disk.
@@ -80,8 +82,8 @@ class CatalogedMobidai:
         """
 
         def at(slot: int) -> int:
-            """The slot at the same angle on the other disk."""
-            return 1 + round((slot - 1) * n_slots / self.n_slots)
+            """The slot of the other disk starting at the same mark."""
+            return (slot - 1) * n_slots // self.n_slots % n_slots + 1
 
         return replace(
             self,
