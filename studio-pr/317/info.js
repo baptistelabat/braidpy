@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=68d97e76b8";
-import { englishText, tr } from "./i18n.js?v=68d97e76b8";
-import { $, round } from "./page.js?v=68d97e76b8";
-import { lastResult } from "./scene.js?v=68d97e76b8";
-import { widestAcross } from "./section.js?v=68d97e76b8";
-import { writeSpec } from "./spec.js?v=68d97e76b8";
-import { pending, submit, worker } from "./workers.js?v=68d97e76b8";
+import { catalog } from "./fields.js?v=606fba8e2a";
+import { englishText, tr } from "./i18n.js?v=606fba8e2a";
+import { $, round } from "./page.js?v=606fba8e2a";
+import { lastResult } from "./scene.js?v=606fba8e2a";
+import { widestAcross } from "./section.js?v=606fba8e2a";
+import { writeSpec } from "./spec.js?v=606fba8e2a";
+import { pending, submit, worker } from "./workers.js?v=606fba8e2a";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -66,13 +66,14 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
-    // The strands' cycles (info.cycles, from braidpy.pure_braid.cycles).
+    // The strands' cycles (info.cycles, from braidpy.pure_braid.cycles):
+    // "Strand cycles", as "Cycles" is already the disk braid's field.
     [
-      "Cycles",
+      "Strand cycles",
       info.cycles &&
         (info.cycles.every((cycle) => cycle.length === 1)
           ? `${info.cycles.length}, each home after 1 repeat`
-          : `${info.cycles.length}: ${info.cycles
+          : `${info.cycles.length}, as ${info.cycles
               .map((cycle) => `${cycle.join("→")} (${cycle.length})`)
               .join(" ")}`),
     ],
@@ -102,10 +103,7 @@ export function describe(result, seconds) {
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
     ],
     ["Word", info.word, { layout: "row" }],
-    ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
-    // The same braid in band letters, where that is shorter (Braid.band_word).
-    ["Band word", info.band_word, { layout: "band" }],
     [
       "Closest yarns",
       info.closest_approach === undefined

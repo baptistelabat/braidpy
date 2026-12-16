@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=68d97e76b8";
-import { attachEditor, attachShape } from "./editor.js?v=68d97e76b8";
-import { attachMachine } from "./machine.js?v=68d97e76b8";
-import { attachGears } from "./gears.js?v=68d97e76b8";
-import { $, helpButton } from "./page.js?v=68d97e76b8";
-import { submit } from "./workers.js?v=68d97e76b8";
+import { attachDiagram } from "./diagram.js?v=606fba8e2a";
+import { attachEditor, attachShape } from "./editor.js?v=606fba8e2a";
+import { attachMachine } from "./machine.js?v=606fba8e2a";
+import { attachGears } from "./gears.js?v=606fba8e2a";
+import { $, helpButton } from "./page.js?v=606fba8e2a";
+import { submit } from "./workers.js?v=606fba8e2a";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -59,7 +59,7 @@ const FIELDS = {
       name: "word",
       label: "Braid word",
       kind: "textarea",
-      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
+      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 behind those between, 1:4 the other way.",
     },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50, times: true },
   ],
