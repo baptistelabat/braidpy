@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=66c472c3d4";
-import { catalog } from "./fields.js?v=66c472c3d4";
-import { helpButton } from "./page.js?v=66c472c3d4";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=66c472c3d4";
-import { rewrite } from "./workers.js?v=66c472c3d4";
+import { PALETTE, strandColor } from "./colours.js?v=f9519551be";
+import { catalog } from "./fields.js?v=f9519551be";
+import { helpButton } from "./page.js?v=f9519551be";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=f9519551be";
+import { rewrite } from "./workers.js?v=f9519551be";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.

@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=66c472c3d4";
-import { wholeFrame } from "./frames.js?v=66c472c3d4";
-import { describe } from "./info.js?v=66c472c3d4";
-import { drawSection, drawTop } from "./insets.js?v=66c472c3d4";
-import { $ } from "./page.js?v=66c472c3d4";
-import { pending } from "./workers.js?v=66c472c3d4";
+import { onChosen, paint } from "./colours.js?v=f9519551be";
+import { wholeFrame } from "./frames.js?v=f9519551be";
+import { describe } from "./info.js?v=f9519551be";
+import { drawSection, drawTop } from "./insets.js?v=f9519551be";
+import { $ } from "./page.js?v=f9519551be";
+import { pending } from "./workers.js?v=f9519551be";
 
 export let lastResult = null;
 
@@ -90,7 +90,7 @@ function resize() {
   renderer.domElement.style.width = width + "px";
   renderer.domElement.style.height = height + "px";
   camera.aspect = width / height;
-  clearOfCard();
+  clearOfInsets();
   wake();
 }
 new ResizeObserver(() => {
@@ -99,24 +99,26 @@ new ResizeObserver(() => {
   drawSection(lastResult);
 }).observe(viewer);
 
-// What is known of the braid lies over the view's left: the braid is drawn
-// in the middle of what it leaves free, not behind it.
-function cardCover() {
-  const card = $("about");
-  if (card.hidden || getComputedStyle(card).position !== "absolute") return 0;
-  return card.getBoundingClientRect().right - viewer.getBoundingClientRect().left;
+// The cross-section and the view from above lie one above the other over
+// the view's right: the braid is drawn in the middle of what they leave
+// free, not behind them.  Side by side over its top, on a narrow screen,
+// they leave it be.
+const insets = document.querySelector(".insets");
+function insetsCover() {
+  const shown = [...insets.children].some((inset) => !inset.hidden);
+  if (!shown || getComputedStyle(insets).flexDirection !== "column") return 0;
+  return viewer.getBoundingClientRect().right - insets.getBoundingClientRect().left;
 }
 
-function clearOfCard() {
+function clearOfInsets() {
   const { clientWidth: width, clientHeight: height } = viewer;
   if (!width || !height) return;
-  const cover = Math.min(cardCover(), width / 2);
-  if (cover > 0) camera.setViewOffset(width, height, -cover / 2, 0, width, height);
+  const cover = Math.min(insetsCover(), width / 2);
+  if (cover > 0) camera.setViewOffset(width, height, cover / 2, 0, width, height);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
-$("about").addEventListener("toggle", clearOfCard);
-new ResizeObserver(clearOfCard).observe($("about"));
+new ResizeObserver(clearOfInsets).observe(insets);
 
 function currentTime() {
   const [first, last] = braid.span;
@@ -795,9 +797,9 @@ export function fit(close = false, frame = null) {
   const across = Math.max(size.x, size.y);
   const fov = THREE.MathUtils.degToRad(camera.fov);
   const tall = height / 2 / Math.tan(fov / 2);
-  // Wide enough for what the card leaves free; close, for a picture, the
+  // Wide enough for what the insets leave free; close, for a picture, the
   // whole view.
-  const free = close ? 1 : Math.max(0.5, 1 - Math.min(cardCover(), viewer.clientWidth / 2) / viewer.clientWidth);
+  const free = close ? 1 : Math.max(0.5, 1 - Math.min(insetsCover(), viewer.clientWidth / 2) / viewer.clientWidth);
   const wide = across / 2 / Math.tan(fov / 2) / Math.max(camera.aspect * free, 0.3);
   // Close, the whole braid in view from any side: its bounding sphere,
   // within the narrower of the view's two angles.
