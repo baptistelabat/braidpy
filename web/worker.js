@@ -90,6 +90,12 @@ async function init(pyodideUrl) {
   const topologiesFound = fetch(new URL("topologies.json", self.location.href), {
     cache: "no-cache",
   }).catch(() => null);
+  // What can be made, made with the site: the page fills its form from it
+  // (make.html), and braidpy need not work it out again — a second or more
+  // of every visit.  Only a site without it is offered braidpy's.
+  const catalogMade = fetch(new URL("catalog.json", self.location.href), { cache: "no-cache" })
+    .then((response) => response.ok)
+    .catch(() => false);
 
   status("Loading Python…");
   importScripts(pyodideUrl + "pyodide.js");
@@ -111,9 +117,9 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 import json
 from braidpy.apps import web
 `);
-  const catalog = JSON.parse(
-    await pyodide.runPythonAsync("json.dumps(web.catalog())"),
-  );
+  const catalog = (await catalogMade)
+    ? null
+    : JSON.parse(await pyodide.runPythonAsync("json.dumps(web.catalog())"));
   try {
     const found = await topologiesFound;
     if (found?.ok) {

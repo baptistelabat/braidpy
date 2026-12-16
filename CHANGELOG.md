@@ -8,14 +8,26 @@ What changed in each release of braidpy.
 
 - A kumihimo disk braid asked for on another disk keeps the braid: its
   slots, moves and the turn after a cycle follow the disk, each slot
-  keeping the mark it starts from — 1 of 32 stays 1 of 64, 17 of 32 is 33
-  of 64, the top still between the 32's and the 1's
-  (`catalogs.mobidai.CatalogedMobidai.rescaled`). The page rescales with
-  the same rule (`web/rescale.js`), checked against braidpy's by a test.
-- The kumihimo disk chosen by its slots on Braid Studio, the disks
-  themselves given by braidpy (`apps/web._settings.DISK_SLOTS`) and named
-  the same as a mobidai's (`n_slots`); a disk too small for a braid's
-  strands is refused.
+  keeping the mark it starts from, and a disk too small for the strands,
+  where two of their slots would be one, is refused
+  (`catalogs.mobidai.CatalogedMobidai.rescaled`). The page asks braidpy
+  for the moving, as it does for a word's rewrites.
+- The kumihimo disk chosen by its slots on Braid Studio, the disks and
+  the words naming them given by braidpy (`apps/web._settings.DISK_SLOTS`
+  and `DISK_WORDS`), named the same as a mobidai's (`n_slots`).
+- A band word drawn on Braid Studio: its diagram, which stopped at the
+  first colon (*Cannot read “:2 …” as a generator*), has a row for each
+  letter, the two strands swapping behind those between; a cell clicked
+  between neighbours writes their letter, a drag across a row the letter
+  of the strands at either end. `web/word.js` reads band letters as
+  `braidword.parse_band_word` does, `tests/test_word_js.py` running both.
+  A band letter's strands cross *behind* those between, as
+  `σ_{t-1} ⋯ σ_s ⋯ σ_{t-1}⁻¹` makes them, σᵢ's strand in place `i` in
+  front: the docs said in front.
+
+- Braid Studio's braid diagram has an empty row above the first, as under
+  the last: a crossing clicked there goes before the others, the word
+  written again around it.
 
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
@@ -101,6 +113,29 @@ What changed in each release of braidpy.
   written out until pure, or cut to its smallest repeating unit
   (`apps.web.rewritten`). The normal form's word is
   `garside_canonical_form.normal_form_word`.
+
+### Changed
+
+- Braid Studio is ready to make a braid a second sooner on every visit:
+  Python no longer works out what can be made, which the page already has
+  from the site (`catalog.json`, made with it) — 1.2 s of the 3.8 s
+  before braidpy was ready, here. A site without it is still given
+  braidpy's.
+
+- Braid Studio's card no longer looks for a shorter word, which took
+  seconds for a word of some hundreds of crossings (4.5 s of the 4.8 s
+  #3045 took to lay, more in a browser) before the braid could be shown —
+  a braid word's page shortens it, **No handles** and **Smallest repeating
+  unit** — nor writes the braid in band letters: choosing **band** as a
+  word's layout does.
+- Braid Studio's layout control converts a word typed: the same braid
+  written in a row, round a ring or in band letters, instead of the text
+  read anew. The rewrites under the diagram apply to every layout, each
+  worked on the braid and written back in the word's own; **Normal form**
+  is Garside's in a row, Birman, Ko and Lee's in band letters, and not
+  offered round a ring. Which layouts each rewrite is offered for is data,
+  `Word.rewrites`, sent to the page in the catalogue.
+  `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed
 
