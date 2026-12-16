@@ -56,27 +56,3 @@ export function writeSteps(steps) {
     .map((step) => (Array.isArray(step) ? (step.length > 1 ? `(${step.join(" ")})` : `${step[0]}`) : `${step}`))
     .join(" ");
 }
-
-// braidpy.braidword.parse_band_word, in JavaScript: 4:1 2:1 1:3, t:s for
-// a_ts, strands t > s crossing, and s:t for its inverse; a letter a step.
-// The letters, each [first, second]; tests/test_word_js.py runs both.
-export function parseBand(text) {
-  const letters = [];
-  for (const token of text.trim().split(/[\s,;]+/)) {
-    if (!token) continue;
-    const pair = /^(\d+):(\d+)$/.exec(token);
-    if (!pair) throw new Error(`Cannot read “${token}” as a band letter: write 4:1.`);
-    const [first, second] = [Number(pair[1]), Number(pair[2])];
-    if (first === second || Math.min(first, second) < 1) {
-      throw new Error(`A band letter crosses two strands from 1 on, not “${token}”.`);
-    }
-    letters.push([first, second]);
-  }
-  return letters;
-}
-
-// Band letters written back, as parseBand reads them
-// (braidpy.band_canonical_form.band_text).
-export function writeBand(letters) {
-  return letters.map(([first, second]) => `${first}:${second}`).join(" ");
-}
