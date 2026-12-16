@@ -476,6 +476,9 @@ def kumihimo_trajectories(
     """
     n = n_strands if isinstance(kumihimo, str) else kumihimo.n
     n_slots, start, steps = kumihimo_steps(kumihimo, n_strands, n_slots)
+    # A Kumihimo counts its own strands; a pattern was given them, or
+    # kumihimo_steps has refused it.
+    assert n is not None
     return disk_trajectories(
         start,
         steps,
