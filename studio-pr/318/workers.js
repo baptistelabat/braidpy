@@ -7,16 +7,16 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=418815dbeb";
-import { showKin, showKind, showMaking } from "./info.js?v=418815dbeb";
+import { onChosen, rebase } from "./colours.js?v=398950a590";
+import { showKin, showKind, showMaking } from "./info.js?v=398950a590";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=418815dbeb";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=418815dbeb";
-import { unpack } from "./frames.js?v=418815dbeb";
-import { machineShapes, machineWanted } from "./machine.js?v=418815dbeb";
-import { $ } from "./page.js?v=418815dbeb";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=418815dbeb";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=418815dbeb";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=398950a590";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=398950a590";
+import { unpack } from "./frames.js?v=398950a590";
+import { machineShapes, machineWanted } from "./machine.js?v=398950a590";
+import { $ } from "./page.js?v=398950a590";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=398950a590";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=398950a590";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -40,7 +40,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=418815dbeb");
+  settler = new Worker("settle.js?v=398950a590");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;

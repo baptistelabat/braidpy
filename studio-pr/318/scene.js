@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=418815dbeb";
-import { wholeFrame } from "./frames.js?v=418815dbeb";
-import { describe } from "./info.js?v=418815dbeb";
-import { drawSection, drawTop } from "./insets.js?v=418815dbeb";
-import { $ } from "./page.js?v=418815dbeb";
-import { pending } from "./workers.js?v=418815dbeb";
+import { onChosen, paint } from "./colours.js?v=398950a590";
+import { wholeFrame } from "./frames.js?v=398950a590";
+import { describe } from "./info.js?v=398950a590";
+import { drawSection, drawTop } from "./insets.js?v=398950a590";
+import { $ } from "./page.js?v=398950a590";
+import { pending } from "./workers.js?v=398950a590";
 
 export let lastResult = null;
 
@@ -335,12 +335,10 @@ export function show(result, seconds, keepView = false) {
   $("topview").hidden = !timeline || !$("showtop").checked;
   $("section").hidden = !$("showsection").checked;
   drawSection(result);
-  // A sub-step at a time through whatever made it.  A braid made in moves
-  // on a disk opens at its beginning: its pattern is there to follow, a
-  // move at a time.
+  // A sub-step at a time through whatever made it.
   $("made").max = String(Math.max(LEAST_POSITIONS, Math.ceil((span[1] - span[0]) * SUBSTEPS)));
-  $("made").value = timeline?.kind === "disk" ? "0" : $("made").max;
-  made(Number($("made").value));
+  $("made").value = $("made").max;
+  made(Number($("made").max));
   if (!keepView) fit();
   describe(result, seconds);
   $("empty").hidden = true;
@@ -835,9 +833,6 @@ export function portrait() {
   const { marudai, ...alone } = lastResult;
   void marudai;
   show(alone, null, true);
-  // The picture is of the braid as made, wherever its slider was left.
-  $("made").value = $("made").max;
-  made(Number($("made").max));
   fit(true, middle());
 }
 
