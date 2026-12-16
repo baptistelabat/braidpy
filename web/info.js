@@ -2,9 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The card beside the braid: what is known of it, its words to copy or
-// make again, the other ways of making it and the braids nearest it, and
-// notes.
+// The card over the braid: what is known of it, its words to copy or make
+// again; its strands' colours; the other ways of making it, the braids
+// nearest it, and notes — a tab each, folded to their names when not
+// wanted.
 
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
@@ -14,16 +15,44 @@ import { widestAcross } from "./section.js";
 import { writeSpec } from "./spec.js";
 import { pending, submit, worker } from "./workers.js";
 
+// The card's tabs, each with the panel it shows: one shown at a time.
+// The tab shown clicked again, or the fold, folds the card to its tabs and
+// gives the view the room.
+const TABS = ["tab-about", "tab-strands", "tab-more"];
+function choose(chosen) {
+  const board = $("board");
+  const again = $(chosen).getAttribute("aria-selected") === "true";
+  board.classList.toggle("folded", again && !board.classList.contains("folded"));
+  if (again) return;
+  board.classList.remove("folded");
+  for (const tab of TABS) {
+    $(tab).setAttribute("aria-selected", String(tab === chosen));
+    $($(tab).getAttribute("aria-controls")).hidden = tab !== chosen;
+  }
+}
+for (const tab of TABS) $(tab).addEventListener("click", () => choose(tab));
+$("board-fold").addEventListener("click", () => $("board").classList.toggle("folded"));
+
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
+// The form changed since it was described: what was known of it is to be
+// found again, each value "--" until it is.
+let stale = false;
+// A value to be found again, or worked out once the braid is made.
+const PENDING = "--";
 
-export function describe(result, seconds) {
-  described = { result, seconds };
-  $("about").hidden = false;
+// What is known of a braid made — or, with ``facts``, of a word before
+// its yarns are laid (braidpy.apps.web.facts), what needs them pending.
+export function describe(result, seconds, facts = false) {
+  if (result !== described?.result) stale = false;
+  described = { result, seconds, facts };
+  $("board").hidden = false;
+  $("about").classList.toggle("stale", stale);
+  $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;
   const info = result.info;
   // What the marudai's or the disk's hole must let through.
-  const widest = widestAcross(result.strands, result.yarn_diameter);
+  const widest = facts ? null : widestAcross(result.strands, result.yarn_diameter);
   const rows = [
     ["Strands", info.n_strands],
     [
@@ -54,7 +83,9 @@ export function describe(result, seconds) {
       // Which of periodic, reducible or pseudo-Anosov it is
       // (Nielsen–Thurston); null when the search was too long.
       "Kind",
-      info.nielsen_thurston === undefined
+      facts
+        ? PENDING
+        : info.nielsen_thurston === undefined
         ? info.kind_later
           ? "working it out…"
           : undefined
@@ -92,17 +123,17 @@ export function describe(result, seconds) {
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
     ],
     ["Word", info.word, { layout: "row" }],
-    ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
-    // The same braid in band letters, where that is shorter (Braid.band_word).
-    ["Band word", info.band_word, { layout: "band" }],
     [
       "Closest yarns",
       info.closest_approach === undefined
         ? undefined
         : `${info.closest_approach} for a yarn of ${round(result.yarn_diameter)}`,
     ],
-    ["Widest across", widest && `${round(widest.across)} (${widest.yarns.toFixed(1)} yarns)`],
+    [
+      "Widest across",
+      facts ? PENDING : widest && `${round(widest.across)} (${widest.yarns.toFixed(1)} yarns)`,
+    ],
     ["Computed in", seconds ? `${seconds.toFixed(1)} s` : undefined],
     ["", seconds === null ? "As laid — tightening…" : undefined],
   ];
@@ -123,11 +154,12 @@ export function describe(result, seconds) {
     } else {
       detail.textContent = value;
     }
+    if (stale) detail.replaceChildren(PENDING);
     list.append(term, detail);
   }
   const notes = $("notes");
   notes.replaceChildren(
-    ...result.notes.map((note) => {
+    ...(result.notes ?? []).map((note) => {
       const item = document.createElement("li");
       item.textContent = note;
       return item;
@@ -138,10 +170,18 @@ export function describe(result, seconds) {
 // The braid's kind, worked out after it was drawn (braidpy.apps.web.classify):
 // the card described again with it.
 export function showKind(kind) {
-  if (!described || !kind) return;
+  // A word's facts are not the braid whose kind this is.
+  if (!described || described.facts || !kind) return;
   Object.assign(described.result.info, kind);
   delete described.result.info.kind_later;
   describe(described.result, described.seconds);
+}
+
+// The form changed: each value shown "--" until the braid is described
+// again.
+export function markStale() {
+  stale = true;
+  if (described) describe(described.result, described.seconds, described.facts);
 }
 
 // The braid's kin (braidpy.apps.topology_catalog.for_page): every other way of

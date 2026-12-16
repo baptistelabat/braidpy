@@ -102,7 +102,7 @@ len(word.moves), len(word.shortened().moves)  # 40, 32: the turns cancel
 ## In band generators
 
 Round a circle — a kumihimo disk, a marudai — any two strands can cross
-directly, in front of those between: the **band generator** `a_ts`
+directly, behind those between: the **band generator** `a_ts`
 (Birman, Ko and Lee), `σ_{t-1} ⋯ σ_{s+1} σ_s σ_{s+1}⁻¹ ⋯ σ_{t-1}⁻¹` in Artin's
 letters, `a_{s+1,s}` being `σ_s` ({mod}`braidpy.band_canonical_form`). A
 ring word's crossing across the seam is `a_{n,1}`, and its turn is
