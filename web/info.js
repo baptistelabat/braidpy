@@ -66,13 +66,14 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
-    // The strands' cycles (info.cycles, from braidpy.pure_braid.cycles).
+    // The strands' cycles (info.cycles, from braidpy.pure_braid.cycles):
+    // "Strand cycles", as "Cycles" is already the disk braid's field.
     [
-      "Cycles",
+      "Strand cycles",
       info.cycles &&
         (info.cycles.every((cycle) => cycle.length === 1)
           ? `${info.cycles.length}, each home after 1 repeat`
-          : `${info.cycles.length}: ${info.cycles
+          : `${info.cycles.length}, as ${info.cycles
               .map((cycle) => `${cycle.join("→")} (${cycle.length})`)
               .join(" ")}`),
     ],
