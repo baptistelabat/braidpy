@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=6a610a4262";
-import { catalog } from "./fields.js?v=6a610a4262";
-import { helpButton } from "./page.js?v=6a610a4262";
-import { parseSteps, writeSteps } from "./word.js?v=6a610a4262";
-import { rewrite } from "./workers.js?v=6a610a4262";
+import { PALETTE, strandColor } from "./colours.js?v=d0407a06b0";
+import { catalog } from "./fields.js?v=d0407a06b0";
+import { helpButton } from "./page.js?v=d0407a06b0";
+import { parseSteps, writeSteps } from "./word.js?v=d0407a06b0";
+import { rewrite } from "./workers.js?v=d0407a06b0";
 
 // A braid word drawn as it is typed, before it is made: flat, or round a
 // ring.
@@ -26,7 +26,7 @@ const WORD_HINTS = {
 const GRID_HELP = [
   "A row for each step of the word, its σs in front of it, and a column between each two neighbouring strands; round a ring, one more across the seam, half at each edge.",
   "Click a cell to cross its two strands there; again, to cross them the other way; again, for no crossing. The word follows.",
-  "The empty row at the bottom adds a crossing after the last.",
+  "The empty rows at the top and the bottom add a crossing before the first and after the last.",
   "A row may hold several crossings made at once, none sharing a strand, written in parentheses: (1 3) -2.",
 ];
 
@@ -168,11 +168,16 @@ export function attachDiagram(holder) {
   });
   // A cell clicked: σᵢ there, then σᵢ⁻¹, then nothing; the word follows.
   canvas.addEventListener("click", (event) => {
-    const cell = cellAt(event);
+    let cell = cellAt(event);
     if (!cell) return;
     const { rows, n, ring } = grid;
     const changed = rows.map((row) => [...row]);
     if (cell.row === changed.length) changed.push([]);
+    // The empty row above the first: a crossing before it.
+    if (cell.row < 0) {
+      changed.unshift([]);
+      cell = { ...cell, row: 0 };
+    }
     const row = changed[cell.row];
     if (ring && row.some((g) => Math.abs(g) === n + 1)) {
       caption.textContent = "A turn moves every strand: its row takes no crossing.";
@@ -255,8 +260,9 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   const labels = rows.map((row) => row.map(named).join(" "));
   ctx.font = LABEL_FONT;
   const labelRoom = Math.max(0, ...labels.map((label) => ctx.measureText(label).width)) + LABEL_SPACE;
-  // A row more, empty, to put a crossing in after the last.
-  const shown = rows.length + 1;
+  // A row more each end, empty, to put a crossing in before the first and
+  // after the last: the steps are drawn from the second row.
+  const shown = rows.length + 2;
   const room = canvas.parentElement.clientWidth;
   const row = Math.max(ROW_MIN, Math.min(ROW_MAX, ROWS_HEIGHT / shown));
   const height = row * (shown + 1);
@@ -293,7 +299,7 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
     for (let gap = 1; gap <= across; gap++) {
       const at = ring && gap === n ? [n - 1, -1] : [gap - 1];
       for (const slot of at) {
-        const lit = hover && hover.row === k && hover.gap === gap;
+        const lit = hover && hover.row === k - 1 && hover.gap === gap;
         ctx.globalAlpha = lit ? 0.5 : 0.25;
         if (lit) ctx.fillRect(X(slot), Y(k), column, row);
         ctx.strokeRect(X(slot) + 0.5, Y(k) + 0.5, column - 1, row - 1);
@@ -305,7 +311,7 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   ctx.fillStyle = style.color;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  labels.forEach((label, k) => ctx.fillText(label, gridLeft - LABEL_SPACE, Y(k) + row / 2));
+  labels.forEach((label, k) => ctx.fillText(label, gridLeft - LABEL_SPACE, Y(k + 1) + row / 2));
   // Which strand is in each slot, row by row.
   let order = [...Array(n).keys()];
   ctx.lineCap = "round";
@@ -342,10 +348,13 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
         ? background
         : strandColor(strand, PALETTE[strand % PALETTE.length]);
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
+      // The gap round a strand in front ends flat, at its own row: round,
+      // it would rub out the end of the strand coming down into it.
+      ctx.lineCap = wide ? "butt" : "round";
       ctx.stroke();
     }
   };
-  [...rows, []].forEach((step, k) => {
+  [[], ...rows, []].forEach((step, k) => {
     const y = Y(k);
     if (ring && step.length === 1 && Math.abs(step[0]) === n + 1) {
       // A turn: every strand one place round, passing nobody.
@@ -376,13 +385,14 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
       [order[i], order[j]] = [order[j], order[i]];
     }
   });
-  // The cell at a point of the drawing: its row, and its gap, σ's index.
+  // The cell at a point of the drawing: its step, -1 for the empty row
+  // above the first, and its gap, σ's index.
   const cellAt = (x, y) => {
     const k = Math.floor((y - row / 2) / row);
     if (k < 0 || k >= shown || x < gridLeft || x >= gridLeft + column * across) return null;
     const slot = (x - left) / column;
     const gap = ring && slot < 0 ? n : Math.min(Math.floor(slot), across - 1) + 1;
-    return { row: k, gap };
+    return { row: k - 1, gap };
   };
   return { rows, n, ring, sharing, cellAt };
 }
