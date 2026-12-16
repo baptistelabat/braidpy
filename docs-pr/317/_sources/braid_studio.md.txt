@@ -571,7 +571,9 @@ The studio has a form and a 3D view.
   tightened or settled. Change the form, and each value shows `--` until the
   braid is made again; for a word, what is known of it comes back as it is
   typed, before **Braid** ({func}`~braidpy.apps.web.facts`), its kind, and
-  how wide it is across, `--` until it is made. The cross-section and the
+  how wide it is across, `--` until it is made. A line under the card's
+  title says which braid it is of then: the word as typed, not made yet, or
+  the braid drawn, the form changed since. The cross-section and the
   view from above stand one above the other at the view's right, the braid
   drawn in the middle of what they leave free.
 
