@@ -9,10 +9,10 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=1f85097c3b";
-import { helpButton, inTime } from "./page.js?v=1f85097c3b";
-import { writeSpec } from "./spec.js?v=1f85097c3b";
-import { submit } from "./workers.js?v=1f85097c3b";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=96841d6177";
+import { helpButton, inTime } from "./page.js?v=96841d6177";
+import { writeSpec } from "./spec.js?v=96841d6177";
+import { submit } from "./workers.js?v=96841d6177";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -21,7 +21,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=1f85097c3b";
+} from "./trackmarks.js?v=96841d6177";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -122,8 +122,9 @@ export function attachEditor(source, holder) {
   }
 
   let chosen = null;
-  // How many moves are made where the drawing is; null, all of them.
-  let cursor = null;
+  // How many moves are made where the drawing is; null, all of them.  A
+  // braid opens at its start, its moves there to step through.
+  let cursor = 0;
   const count = () => pairs(moves.value).length;
   const made = () => Math.min(cursor ?? Infinity, count());
   // Moves changed here are changed as if typed: the braid becomes your own.
@@ -400,7 +401,7 @@ export function attachEditor(source, holder) {
   }
   holder.querySelector("select[name=name]").addEventListener("change", () => {
     chosen = null;
-    cursor = null;
+    cursor = 0;
     requestAnimationFrame(draw);
   });
   const observer = new ResizeObserver(draw);
@@ -817,6 +818,15 @@ export function attachShape(holder) {
   let made = 0;
   let shownAt = 0;
   let playing = false;
+  // How many moves a round of the shape drawn has: none, nothing to step.
+  let moveCount = 0;
+  // Greyed where they would do nothing: back at the start, everything with
+  // no moves.  On, it goes round after round, and never comes to an end.
+  const enabled = () => {
+    first.disabled = back.disabled = !moveCount || (made === 0 && !playing);
+    forward.disabled = play.disabled = !moveCount;
+  };
+  enabled();
   let frameAsked = false;
   let beads = null;
   const ask = () => {
@@ -836,6 +846,7 @@ export function attachShape(holder) {
     const step = seconds / MOVE_SECONDS;
     shownAt = shownAt < made ? Math.min(made, shownAt + step) : Math.max(made, shownAt - step);
     if (beads) beads(shownAt);
+    enabled();
     if (playing || shownAt !== made) ask();
   }
   const go = (to) => {
@@ -843,6 +854,7 @@ export function attachShape(holder) {
     play.textContent = "▶ Play";
     made = Math.max(0, to);
     before = performance.now();
+    enabled();
     ask();
   };
   first.addEventListener("click", (event) => {
@@ -1099,6 +1111,8 @@ export function attachShape(holder) {
       (space) => give(space, true),
     );
     beads(shownAt);
+    moveCount = shape.lines.length;
+    enabled();
     help.textContent = `${shape.tracks} track${shape.tracks === 1 ? "" : "s"}, ${shape.spaces.length} spaces, ${shape.counts.reduce((a, b) => a + b, 0)} strands.`;
     showMarks();
   }
