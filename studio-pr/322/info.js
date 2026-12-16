@@ -7,13 +7,13 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { catalog } from "./fields.js?v=c6f217f844";
-import { englishText, tr } from "./i18n.js?v=c6f217f844";
-import { $, round } from "./page.js?v=c6f217f844";
-import { lastResult } from "./scene.js?v=c6f217f844";
-import { widestAcross } from "./section.js?v=c6f217f844";
-import { writeSpec } from "./spec.js?v=c6f217f844";
-import { pending, submit, worker } from "./workers.js?v=c6f217f844";
+import { catalog } from "./fields.js?v=d76ad0aa87";
+import { englishText, tr } from "./i18n.js?v=d76ad0aa87";
+import { $, round } from "./page.js?v=d76ad0aa87";
+import { lastResult } from "./scene.js?v=d76ad0aa87";
+import { widestAcross } from "./section.js?v=d76ad0aa87";
+import { writeSpec } from "./spec.js?v=d76ad0aa87";
+import { pending, submit, worker } from "./workers.js?v=d76ad0aa87";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -50,6 +50,15 @@ export function describe(result, seconds, facts = false) {
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;
+  // Which braid this is: the word typed, not made yet, or the braid drawn
+  // before the form changed; the braid drawn as asked says nothing.
+  const which = facts
+    ? "As typed, not made yet: press Braid"
+    : stale
+      ? "The braid drawn; the form has changed since"
+      : "";
+  $("which").textContent = which;
+  $("which").hidden = !which;
   const info = result.info;
   // What the marudai's or the disk's hole must let through.
   const widest = facts ? null : widestAcross(result.strands, result.yarn_diameter);
