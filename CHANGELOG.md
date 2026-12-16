@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's braid diagram has an empty row above the first, as under
+  the last: a crossing clicked there goes before the others, the word
+  written again around it.
+
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
   shape — the book's that a shape draws, by the catalogue

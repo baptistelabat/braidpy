@@ -72,8 +72,8 @@ The studio has a form and a 3D view.
   column between each two neighbouring strands (round a ring, one across
   the seam too), each row's σs written in front of it. Clicking a cell
   crosses its two strands there, σᵢ; again, the other way, σᵢ⁻¹; again,
-  not at all; the word follows, and an empty row under the last takes a
-  crossing after it. A row holds several crossings made at once, none
+  not at all; the word follows, and an empty row above the first and under
+  the last takes a crossing before or after it. A row holds several crossings made at once, none
   sharing a strand, written in parentheses: `(1 3) -2` (as
   `braidword.parse_process` reads it).
 

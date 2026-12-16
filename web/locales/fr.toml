@@ -272,7 +272,7 @@
 "How the diagram is clicked" = "Comment cliquer le diagramme"
 "A row for each step of the word, its σs in front of it, and a column between each two neighbouring strands; round a ring, one more across the seam, half at each edge." = "Une rangée par étape du mot, ses σ devant elle, et une colonne entre chaque paire de brins voisins ; autour d'un anneau, une de plus à travers la couture, à moitié de chaque côté."
 "Click a cell to cross its two strands there; again, to cross them the other way; again, for no crossing. The word follows." = "Cliquez une case pour y croiser ses deux brins ; encore, pour les croiser dans l'autre sens ; encore, pour aucun croisement. Le mot suit."
-"The empty row at the bottom adds a crossing after the last." = "La rangée vide du bas ajoute un croisement après le dernier."
+"The empty rows at the top and the bottom add a crossing before the first and after the last." = "Les rangées vides du haut et du bas ajoutent un croisement avant le premier et après le dernier."
 "A row may hold several crossings made at once, none sharing a strand, written in parentheses: (1 3) -2." = "Une rangée peut tenir plusieurs croisements faits à la fois, sans brin partagé, écrits entre parenthèses : (1 3) -2."
 "Cannot read “{}” as a generator." = "Impossible de lire « {} » comme un générateur."
 "Generators are numbered from 1." = "Les générateurs sont numérotés à partir de 1."
