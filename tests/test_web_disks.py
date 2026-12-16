@@ -571,3 +571,42 @@ def test_a_sinnet_s_shape_is_told_from_its_moves_before_it_is_made():
     spec = {"source": "sinnet", "name": "abok_3045"}
     assert shape_of(spec) == build(spec, tighten=False)["shape_of"]
     assert shape_of({"source": "sinnet", "name": "abok_3079"}) is None
+
+
+def test_a_disk_braid_rescaled_as_the_page_asks():
+    """A disk braid asked for on another disk keeps the braid: its slots,
+    moves and turn follow, each slot keeping the mark it starts from —
+    1 of 32 stays 1 of 64, 17 of 32 is 33 of 64, the turn as far again.
+    The rest of its description is kept."""
+    from braidpy.apps.web import rescaled
+
+    spec = {
+        "source": "mobidai",
+        "name": "own",
+        "n_slots": 64,
+        "slots": "1 17",
+        "moves": "1>17",
+        "shift": 3,
+        "cycles": 4,
+    }
+    moved = rescaled(spec, 32)
+    assert moved["slots"] == "1 33"
+    assert moved["moves"] == "1>33"
+    assert moved["shift"] == "6"
+    assert moved["cycles"] == 4
+
+
+def test_a_disk_braid_that_cannot_be_rescaled_says_so():
+    """A disk too small for the strands, where two of their slots would
+    become one, is refused."""
+    from braidpy.apps.web import rescaled
+
+    spec = {
+        "source": "mobidai",
+        "n_slots": 16,
+        "slots": " ".join(str(slot) for slot in range(1, 33)),
+        "moves": "1>2",
+        "shift": 0,
+    }
+    with pytest.raises(ValueError, match="too small"):
+        rescaled(spec, 32)

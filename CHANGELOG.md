@@ -11,10 +11,24 @@ What changed in each release of braidpy.
   keeping the mark it starts from, and a disk too small for the strands,
   where two of their slots would be one, is refused
   (`catalogs.mobidai.CatalogedMobidai.rescaled`). The page asks braidpy
-  for the moving, as it does for a word's rewrites.
+  for the moving (`apps.web.rescaled`, new), its **Slots** going back to
+  the disk it was on when that is refused.
 - The kumihimo disk chosen by its slots on Braid Studio, the disks and
   the words naming them given by braidpy (`apps/web._settings.DISK_SLOTS`
   and `DISK_WORDS`), named the same as a mobidai's (`n_slots`).
+
+- Braid Studio laid out anew, each part with one job: a bar across the
+  top — the name, **Look braids up**, the sponsor link, **ⓘ** for what the
+  page is, the language; on the left the form, its fields scrolling and
+  **Braid** always in sight under them; on the right the braid — a card
+  with a tab each for **This braid**, **Strands** (its colours, which were
+  under the form) and **Other ways** (also made as, nearest braids, make it
+  as…, notes), folded to its tabs when not wanted, and under it the 3D
+  view, the cross-section and the view from above one above the other at
+  its right. The form changed, each value of the card shows `--` until the
+  braid is made again; a word's are found again as it is typed, before its
+  yarns are laid (`braidpy.apps.web.facts`, new).
+
 - A band word drawn on Braid Studio: its diagram, which stopped at the
   first colon (*Cannot read “:2 …” as a generator*), has a row for each
   letter, the two strands swapping behind those between; a cell clicked

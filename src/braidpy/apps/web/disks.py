@@ -206,7 +206,11 @@ def _from_kumihimo(spec: Spec) -> Result:
     else:
         slots = Kumihimo.n_slots.read(spec)
         if slots not in DISK_SLOTS:
-            raise ValueError("A kumihimo disk has 32 or 64 slots.")
+            raise ValueError(
+                "A kumihimo disk has "
+                + " or ".join(str(slots) for slots in DISK_SLOTS)
+                + " slots."
+            )
         if 2 * n_strands > slots:
             raise ValueError(f"A {slots}-slot disk takes at most {slots // 2} strands.")
     diameter = DISK_YARN.read(spec)

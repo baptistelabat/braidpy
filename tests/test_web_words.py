@@ -427,43 +427,37 @@ def test_a_braid_word_that_cannot_be_rewritten_says_so(spec, how, message):
         rewritten({"source": "word", **spec}, how)
 
 
-def test_a_disk_braid_rescaled_as_the_page_asks():
-    """A disk braid asked for on another disk keeps the braid: its slots,
-    moves and turn follow, each slot keeping the mark it starts from —
-    1 of 32 stays 1 of 64, 17 of 32 is 33 of 64, the turn as far again.
-    The rest of its description is kept."""
-    from braidpy.apps.web import rewritten
+@pytest.mark.parametrize(
+    "spec",
+    [
+        {"source": "word", "word": "1 -2", "repeat": 3},
+        {
+            "source": "word",
+            "word": "1 2 4",
+            "layout": "ring",
+            "n_strands": 4,
+            "repeat": 2,
+        },
+        {"source": "word", "word": "4:1 2:3", "layout": "band"},
+    ],
+)
+def test_a_word_s_facts_are_what_its_braid_says_before_its_yarns_are_laid(spec):
+    """What the page shows of a word as it is typed is what the braid made
+    of it says, but for what only its laid yarns tell."""
+    from braidpy.apps.web import facts
 
-    spec = {
-        "source": "mobidai",
-        "name": "own",
-        "n_slots": 64,
-        "slots": "1 17",
-        "moves": "1>17",
-        "shift": 3,
-        "cycles": 4,
+    known = facts(spec)
+    made = build(spec, tighten=False, kind_now=False)
+    assert known["title"] == made["title"]
+    assert known["info"] == {
+        key: value for key, value in made["info"].items() if key in known["info"]
     }
-    moved = rewritten(spec, "rescale", 32)
-    assert moved["slots"] == "1 33"
-    assert moved["moves"] == "1>33"
-    assert moved["shift"] == "6"
-    assert moved["cycles"] == 4
+    assert set(made["info"]) - set(known["info"]) <= {"closest_approach"}
 
 
-def test_a_disk_braid_that_cannot_be_rescaled_says_so():
-    """A disk too small for the strands, where two of their slots would
-    become one, is refused; without the disk the braid comes from, it is
-    not a moving that can be asked of."""
-    from braidpy.apps.web import rewritten
+def test_only_a_word_has_facts_before_it_is_made():
+    from braidpy.apps.web import facts
 
-    spec = {
-        "source": "mobidai",
-        "n_slots": 16,
-        "slots": " ".join(str(slot) for slot in range(1, 33)),
-        "moves": "1>2",
-        "shift": 0,
-    }
-    with pytest.raises(ValueError, match="too small"):
-        rewritten(spec, "rescale", 32)
-    with pytest.raises(ValueError, match="comes from"):
-        rewritten(spec, "rescale")
+    assert facts({"source": "mobidai", "name": "KONGO_8"}) is None
+    with pytest.raises(ValueError):
+        facts({"source": "word", "word": "1 x"})
