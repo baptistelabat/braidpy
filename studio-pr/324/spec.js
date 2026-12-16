@@ -5,10 +5,10 @@
 // The braid asked for, read from the form, written into the address, and
 // read back from it: a link makes the same braid.
 
-import { chosenColors, useColors } from "./colours.js?v=d9ea029f4e";
-import { CHOICES, guessChoices } from "./defaults.js?v=d9ea029f4e";
-import { catalog, renderFields } from "./fields.js?v=d9ea029f4e";
-import { $ } from "./page.js?v=d9ea029f4e";
+import { chosenColors, useColors } from "./colours.js?v=a2d5e38c5d";
+import { CHOICES, guessChoices } from "./defaults.js?v=a2d5e38c5d";
+import { catalog, renderFields } from "./fields.js?v=a2d5e38c5d";
+import { $ } from "./page.js?v=a2d5e38c5d";
 
 // Fields filled with what the machine does itself -- its loading, its
 // axial yarns -- which the link leaves to it while they are left so.

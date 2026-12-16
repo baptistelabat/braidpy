@@ -72,11 +72,11 @@ body {
   color: var(--ink);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: grid;
-  /* The form and what is known of the braid beside the view: room for a
-   * word, a punchcard or a shape's drawing at a readable size, and the
-   * braid's facts under them, up to nine twentieths of the window so that
-   * the braid keeps the rest. */
-  grid-template-columns: minmax(320px, min(800px, 45vw)) 1fr;
+  /* A bar across the top; the form beside the braid: room for a word, a
+   * punchcard or a shape's drawing at a readable size, up to two fifths
+   * of the window so that the braid keeps the rest. */
+  grid-template-columns: minmax(320px, min(720px, 40vw)) 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
 }
 
@@ -84,8 +84,55 @@ a {
   color: var(--accent);
 }
 
-/* What is asked scrolls; what is known of the braid and the button that
- * makes it stay in sight under it. */
+/* The site's name, where to look braids up, and what the page is: across
+ * the top, out of every scroll. */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.topbar-link {
+  font-size: 14px;
+}
+
+.topbar-gap {
+  flex: 1;
+}
+
+.topbar .support-button {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* What the page is, under its ⓘ: opened downwards, from the top. */
+.topbar .site-about summary::after {
+  content: none;
+}
+
+.site-about .menu-items {
+  top: calc(100% + 8px);
+  bottom: auto;
+  width: min(420px, 80vw);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.site-about .menu-items p {
+  margin: 0;
+}
+
+/* What is asked scrolls; the button that makes the braid stays in sight
+ * under it. */
 .panel {
   background: var(--panel);
   border-right: 1px solid var(--line);
@@ -447,29 +494,86 @@ button:disabled {
   color: var(--error);
 }
 
-/* What is known of the braid, over the button that makes it: scrolled on
- * its own past a third of the window or so, leaving the form room, folded
- * away to its title when not wanted. */
-.about {
-  max-height: 35vh;
+/* The braid itself, over its view: what is known of it, its strands'
+ * colours, and other ways of making it, a tab each — a third of the
+ * height at most, scrolled on its own, folded to its tabs when not
+ * wanted. */
+.board {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 34%;
+  min-height: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.board[hidden] {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs [role="tab"] {
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+.tabs .fold {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+
+.board.folded .fold {
+  transform: rotate(180deg);
+}
+
+.tab-panel {
   overflow-y: auto;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  min-height: 0;
+  padding: 10px 16px 12px;
+}
+
+.board.folded .tab-panel {
+  display: none;
+}
+
+.about h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
 }
 
 /* The form changed since: what was known of the braid is to be found
  * again, its values "--" until it is. */
-.about.stale summary h2 {
+.about.stale h2 {
   color: var(--muted);
 }
 
 /* A word's facts, its yarns not laid yet: not the braid shown, whose kin
  * and notes these were. */
-.about.stale .kin,
-.about.stale .notes,
-.about.facts .kin,
-.about.facts .notes {
+.board:has(.about.stale) #more > *,
+.board:has(.about.facts) #more > * {
   display: none;
 }
 
@@ -477,25 +581,11 @@ button:disabled {
   display: none;
 }
 
-.about summary {
-  cursor: pointer;
-  list-style-position: outside;
-  margin-left: 14px;
-}
-
-.about summary h2 {
-  display: inline;
-  font-size: 14px;
-  margin: 0;
-}
-
-.about[open] summary {
-  margin-bottom: 8px;
-}
-
+/* Its facts side by side, as many pairs to a line as the width holds; a
+ * word, long, on a line of its own. */
 .about dl {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(110px, max-content) minmax(150px, 1fr));
   gap: 4px 12px;
   margin: 0;
   font-size: 13px;
@@ -503,6 +593,14 @@ button:disabled {
 
 .about dt {
   color: var(--muted);
+}
+
+.about dt:has(+ dd code) {
+  grid-column: 1;
+}
+
+.about dd:has(code) {
+  grid-column: 2 / -1;
 }
 
 .about dd {
@@ -610,11 +708,24 @@ footer {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
+/* The braid's card over its view, the view taking what the card leaves. */
 .stage {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--stage);
   min-width: 0;
   min-height: 0;
+}
+
+.view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* What the insets beside it are sized by: its height, less what the
+   * toolbar under them takes, two rows of it at most. */
+  container-type: size;
+  --toolbar-room: 140px;
 }
 
 .viewer {
@@ -639,7 +750,7 @@ footer {
 }
 
 .topview {
-  width: min(240px, 38vw);
+  width: min(240px, 38vw, (100cqh - var(--toolbar-room)) / 2);
   aspect-ratio: 1;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   border: 1px solid var(--line);
@@ -649,7 +760,7 @@ footer {
 }
 
 .section {
-  width: min(240px, 38vw);
+  width: min(240px, 38vw, (100cqh - var(--toolbar-room)) / 2);
   aspect-ratio: 1;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   border: 1px solid var(--line);
@@ -775,13 +886,18 @@ footer {
 @media (max-width: 760px) {
   body {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto auto auto;
     overflow: auto;
     height: auto;
   }
 
+  .topbar {
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+
   .panel {
-    order: 2;
+    order: 3;
     border-right: none;
     border-top: 1px solid var(--line);
     padding: 16px;
@@ -790,9 +906,20 @@ footer {
   }
 
   .stage {
-    order: 1;
+    order: 2;
+  }
+
+  /* The view first, then its card, at full length. */
+  .view {
     display: flex;
     flex-direction: column;
+    container-type: normal;
+  }
+
+  .board {
+    order: 2;
+    max-height: none;
+    border-top: 1px solid var(--line);
   }
 
   .viewer {
@@ -835,10 +962,6 @@ footer {
     border-top: none;
   }
 
-  .about {
-    max-height: none;
-  }
-
   .empty {
     bottom: auto;
     height: 56vh;
@@ -875,7 +998,7 @@ footer {
 
 /* The strands, each with the colour it is drawn in. */
 .strands-card {
-  margin-top: 12px;
+  margin-top: 0;
 }
 
 .strands {
@@ -1063,15 +1186,6 @@ body.home {
   padding: 3px 6px;
 }
 
-.panel-head {
-  position: relative;
-}
-
-.panel-head .language {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
 
 a.primary {
   flex: none;
