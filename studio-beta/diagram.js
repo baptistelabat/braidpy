@@ -2,13 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=30e99c43e4";
-import { helpButton } from "./page.js?v=30e99c43e4";
-import { parseSteps, writeSteps } from "./word.js?v=30e99c43e4";
-import { rewrite } from "./workers.js?v=30e99c43e4";
+import { PALETTE, strandColor } from "./colours.js?v=66c472c3d4";
+import { catalog } from "./fields.js?v=66c472c3d4";
+import { helpButton } from "./page.js?v=66c472c3d4";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=66c472c3d4";
+import { rewrite } from "./workers.js?v=66c472c3d4";
 
-// A braid word drawn as it is typed, before it is made: flat, or round a
-// ring.
+// A braid word drawn as it is typed, before it is made: flat, round a
+// ring, or in band letters.
 
 // A ring word reads the strands round a circle, as on a marudai: past the
 // braid word's crossings, n crosses the last strand and the first, across
@@ -19,14 +20,19 @@ const WORD_HINTS = {
     "Ring word",
     "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn on a cylinder cut at the seam.",
   ],
+  band: [
+    "Band word",
+    "Band letters: 4:1 crosses strands 4 and 1, behind those between, the strand from 1 in front; 1:4 the other way. Drawn a letter a row.",
+  ],
 };
 
 // How the drawing's grid is clicked, behind the "?" by its title.
 const GRID_HELP = [
   "A row for each step of the word, its σs in front of it, and a column between each two neighbouring strands; round a ring, one more across the seam, half at each edge.",
   "Click a cell to cross its two strands there; again, to cross them the other way; again, for no crossing. The word follows.",
-  "The empty row at the bottom adds a crossing after the last.",
+  "The empty rows at the top and the bottom add a crossing before the first and after the last.",
   "A row may hold several crossings made at once, none sharing a strand, written in parentheses: (1 3) -2.",
+  "In band letters, a row holds one letter: drag from one cell to another to cross the strands at either end.",
 ];
 
 // The drawing's sizes, in the page's pixels.  Rows and columns no smaller
@@ -47,8 +53,9 @@ const LABEL_FONT = "12px system-ui, sans-serif";
 // σᵢ, or σᵢ⁻¹, as a row's label writes it.
 const named = (g) => `σ${Math.abs(g)}${g < 0 ? "⁻¹" : ""}`;
 
-// What a braid word in a row may be rewritten as, in place, a button each
-// (braidpy.apps.web.rewritten, Word.rewrites): its name, and what it does.
+// What a braid word may be rewritten as, in place, a button each
+// (braidpy.apps.web.rewritten): its name and what it does; braidpy says
+// the layouts of word each is offered for (Word.rewrites, in the catalog).
 const REWRITES = [
   ["mirror", "Mirror", "Its mirror image across its length: the word read backwards, each crossing the other way"],
   ["flip", "Flip", "Its mirror image across its width: the strands taken right to left"],
@@ -70,6 +77,25 @@ export function attachDiagram(holder) {
     wordLabel.querySelector("span").firstChild.data = title;
     wordLabel.querySelector("small").textContent = hint;
   };
+  // Another layout chosen, the word is written in it, the same braid
+  // (braidpy.apps.web.rewritten): asked of braidpy with the word as it is
+  // written now, and the form filled again with what comes back. An empty
+  // word is only read in the layout chosen.
+  let layoutNow = layoutField.value;
+  layoutField.addEventListener(
+    "change",
+    (event) => {
+      const chosen = layoutField.value;
+      if (!wordField.value.trim() || chosen === layoutNow) {
+        layoutNow = chosen;
+        return;
+      }
+      event.stopImmediatePropagation();
+      layoutField.value = layoutNow;
+      rewrite(chosen);
+    },
+    { capture: true },
+  );
   layoutField.addEventListener("change", () => {
     titled();
     draw();
@@ -98,20 +124,27 @@ export function attachDiagram(holder) {
   title.append(helpButton(help, "How the diagram is clicked"));
   figure.append(title, help, scroller, caption);
   wordField.closest("label").after(figure);
-  // The word rewritten in place, as braidpy rewrites it, and made again:
-  // a braid word in a row only.
+  // The word rewritten in place, as braidpy rewrites it, and made again,
+  // in its own layout.
   const rewrites = document.createElement("div");
   rewrites.className = "examples word-rewrites";
+  const offered = [];
   for (const [how, text, title] of REWRITES) {
+    const layouts = catalog?.word?.rewrites?.[how] ?? [];
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = text;
     button.title = title;
     button.addEventListener("click", () => rewrite(how));
     rewrites.append(button);
+    offered.push([button, layouts]);
   }
   figure.after(rewrites);
-  const showRewrites = () => (rewrites.hidden = layoutField.value !== "row");
+  // Each button for the words it rewrites, as braidpy says.
+  const showRewrites = () => {
+    for (const [button, layouts] of offered) button.hidden = !layouts.includes(layoutField.value);
+    rewrites.hidden = offered.every(([button]) => button.hidden);
+  };
   layoutField.addEventListener("change", showRewrites);
   showRewrites();
   // The grid as last drawn, and the cell under the pointer.
@@ -123,28 +156,47 @@ export function attachDiagram(holder) {
       caption,
       wordField.value,
       Number(strandsField.value),
-      layoutField.value === "ring",
+      layoutField.value,
       hover,
     );
   };
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);
+  // In band letters, the cell a drag started from: the letter crosses the
+  // strands at either end of the cells dragged across.
+  let pressed = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    pressed = grid?.band ? cellAt(event) : null;
+  });
   canvas.addEventListener("pointermove", (event) => {
     const cell = cellAt(event);
-    if (cell?.row === hover?.row && cell?.gap === hover?.gap) return;
-    hover = cell;
+    const from = event.buttons && pressed?.row === cell?.row ? pressed.gap : cell?.gap;
+    if (cell?.row === hover?.row && cell?.gap === hover?.gap && from === hover?.from) return;
+    hover = cell && { ...cell, from };
     draw();
   });
   canvas.addEventListener("pointerleave", () => {
     hover = null;
+    pressed = null;
     draw();
   });
   // A cell clicked: σᵢ there, then σᵢ⁻¹, then nothing; the word follows.
   canvas.addEventListener("click", (event) => {
-    const cell = cellAt(event);
+    let cell = cellAt(event);
+    const from = pressed;
+    pressed = null;
     if (!cell) return;
+    if (grid.band) {
+      clickBand(cell, from?.row === cell.row ? from.gap : cell.gap);
+      return;
+    }
     const { rows, n, ring } = grid;
     const changed = rows.map((row) => [...row]);
     if (cell.row === changed.length) changed.push([]);
+    // The empty row above the first: a crossing before it.
+    if (cell.row < 0) {
+      changed.unshift([]);
+      cell = { ...cell, row: 0 };
+    }
     const row = changed[cell.row];
     if (ring && row.some((g) => Math.abs(g) === n + 1)) {
       caption.textContent = "A turn moves every strand: its row takes no crossing.";
@@ -167,6 +219,29 @@ export function attachDiagram(holder) {
     );
     wordField.dispatchEvent(new Event("input", { bubbles: true }));
   });
+  // In band letters: a cell between neighbours crosses them, a drag the
+  // strands at either end; the letter clicked again crosses them the other
+  // way, and again, is taken out.
+  const clickBand = (clicked, from) => {
+    let cell = clicked;
+    const letters = grid.rows.map((letter) => [...letter]);
+    if (cell.row === letters.length) letters.push(null);
+    // The empty row above the first: a letter before it.
+    if (cell.row < 0) {
+      letters.unshift(null);
+      cell = { ...cell, row: 0 };
+    }
+    const letter = letters[cell.row];
+    const [low, high] = [Math.min(from, cell.gap), Math.max(from, cell.gap) + 1];
+    const spans = letter && Math.min(...letter) === low && Math.max(...letter) === high;
+    if (spans && from === cell.gap) {
+      letters[cell.row] = letter[0] > letter[1] ? [letter[1], letter[0]] : null;
+    } else {
+      letters[cell.row] = [high, low];
+    }
+    wordField.value = writeBand(letters.filter(Boolean));
+    wordField.dispatchEvent(new Event("input", { bubbles: true }));
+  };
   wordField.addEventListener("input", draw);
   strandsField.addEventListener("input", draw);
   new ResizeObserver(() => {
@@ -178,11 +253,16 @@ export function attachDiagram(holder) {
 
 // The word drawn, a row per step, on a grid of cells, a column between each
 // two neighbouring strands (and, round a ring, one across the seam): what
-// it takes to click one, or null when the word cannot be read.
-function drawDiagram(canvas, caption, text, strands, ring = false, hover = null) {
+// it takes to click one, or null when the word cannot be read.  In band
+// letters, a row per letter, [first, second].
+function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null) {
+  const ring = layout === "ring";
+  const band = layout === "band";
   let rows;
   try {
-    rows = parseSteps(text).map((step) => (Array.isArray(step) ? step : [step]));
+    rows = band
+      ? parseBand(text)
+      : parseSteps(text).map((step) => (Array.isArray(step) ? step : [step]));
     caption.textContent = "";
   } catch (error) {
     caption.textContent = error.message;
@@ -192,15 +272,16 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   const word = rows.flat();
   const given = Number.isFinite(strands) && strands > 0 ? strands : 0;
   const top = word.length ? Math.max(...word.map(Math.abs)) : 1;
-  // Round a ring, n + 1 is the greatest move there is: a turn.
-  const needed = ring ? top - 1 : top + 1;
+  // Round a ring, n + 1 is the greatest move there is: a turn.  A band
+  // letter names its strands.
+  const needed = band ? top : ring ? top - 1 : top + 1;
   const n = Math.max(needed, given || (ring ? top : needed), 2);
   // Two crossings sharing a strand, one gap beside the other or the same.
   const sharing = (a, b) => {
     const apart = Math.abs(a - b);
     return apart <= 1 || (ring && apart === n - 1);
   };
-  for (const row of rows) {
+  for (const row of band ? [] : rows) {
     if (row.length < 2) continue;
     if (ring && row.some((g) => Math.abs(g) === n + 1)) {
       caption.textContent = "A turn moves every strand: it is made on its own.";
@@ -218,17 +299,20 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   }
   canvas.hidden = false;
   if (given && n > given) {
-    caption.textContent = ring
-      ? `On a ring of ${given} strands, moves go up to ${given + 1}: drawn with ${n}.`
-      : `σ${needed - 1} needs ${needed} strands: drawn with ${n}.`;
+    caption.textContent = band
+      ? `Band letters go up to strand ${needed}: drawn with ${n}.`
+      : ring
+        ? `On a ring of ${given} strands, moves go up to ${given + 1}: drawn with ${n}.`
+        : `σ${needed - 1} needs ${needed} strands: drawn with ${n}.`;
   }
   const ctx = canvas.getContext("2d");
   // Each row's σs, in front of it.
-  const labels = rows.map((row) => row.map(named).join(" "));
+  const labels = rows.map((row) => (band ? writeBand([row]) : row.map(named).join(" ")));
   ctx.font = LABEL_FONT;
   const labelRoom = Math.max(0, ...labels.map((label) => ctx.measureText(label).width)) + LABEL_SPACE;
-  // A row more, empty, to put a crossing in after the last.
-  const shown = rows.length + 1;
+  // A row more each end, empty, to put a crossing in before the first and
+  // after the last: the steps are drawn from the second row.
+  const shown = rows.length + 2;
   const room = canvas.parentElement.clientWidth;
   const row = Math.max(ROW_MIN, Math.min(ROW_MAX, ROWS_HEIGHT / shown));
   const height = row * (shown + 1);
@@ -265,7 +349,9 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
     for (let gap = 1; gap <= across; gap++) {
       const at = ring && gap === n ? [n - 1, -1] : [gap - 1];
       for (const slot of at) {
-        const lit = hover && hover.row === k && hover.gap === gap;
+        const from = hover?.from ?? hover?.gap;
+        const lit =
+          hover && hover.row === k - 1 && gap >= Math.min(from, hover.gap) && gap <= Math.max(from, hover.gap);
         ctx.globalAlpha = lit ? 0.5 : 0.25;
         if (lit) ctx.fillRect(X(slot), Y(k), column, row);
         ctx.strokeRect(X(slot) + 0.5, Y(k) + 0.5, column - 1, row - 1);
@@ -277,7 +363,7 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
   ctx.fillStyle = style.color;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  labels.forEach((label, k) => ctx.fillText(label, gridLeft - LABEL_SPACE, Y(k) + row / 2));
+  labels.forEach((label, k) => ctx.fillText(label, gridLeft - LABEL_SPACE, Y(k + 1) + row / 2));
   // Which strand is in each slot, row by row.
   let order = [...Array(n).keys()];
   ctx.lineCap = "round";
@@ -314,11 +400,34 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
         ? background
         : strandColor(strand, PALETTE[strand % PALETTE.length]);
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
+      // The gap round a strand in front ends flat, at its own row: round,
+      // it would rub out the end of the strand coming down into it.
+      ctx.lineCap = wide ? "butt" : "round";
       ctx.stroke();
     }
   };
-  [...rows, []].forEach((step, k) => {
+  [[], ...rows, []].forEach((step, k) => {
     const y = Y(k);
+    if (band && step.length) {
+      // a_ts, σ_{t-1} ⋯ σ_{s+1} σ_s σ_{s+1}⁻¹ ⋯ σ_{t-1}⁻¹: the strands in
+      // slots s and t swap, the one from s in front as in σ_s (its inverse,
+      // the one from t), both behind the strands between, which go
+      // straight on.
+      const [s, t] = [Math.min(...step) - 1, Math.max(...step) - 1];
+      const [under, over] = step[0] > step[1] ? [t, s] : [s, t];
+      for (let slot = 0; slot < n; slot++) {
+        if (slot < s || slot > t) stroke(order[slot], slot, slot, y);
+      }
+      stroke(order[under], under, under === s ? t : s, y);
+      stroke(order[over], over, over === s ? t : s, y, true);
+      stroke(order[over], over, over === s ? t : s, y);
+      for (let slot = s + 1; slot < t; slot++) {
+        stroke(order[slot], slot, slot, y, true);
+        stroke(order[slot], slot, slot, y);
+      }
+      [order[s], order[t]] = [order[t], order[s]];
+      return;
+    }
     if (ring && step.length === 1 && Math.abs(step[0]) === n + 1) {
       // A turn: every strand one place round, passing nobody.
       const way = step[0] > 0 ? 1 : -1;
@@ -348,13 +457,14 @@ function drawDiagram(canvas, caption, text, strands, ring = false, hover = null)
       [order[i], order[j]] = [order[j], order[i]];
     }
   });
-  // The cell at a point of the drawing: its row, and its gap, σ's index.
+  // The cell at a point of the drawing: its step, -1 for the empty row
+  // above the first, and its gap, σ's index.
   const cellAt = (x, y) => {
     const k = Math.floor((y - row / 2) / row);
     if (k < 0 || k >= shown || x < gridLeft || x >= gridLeft + column * across) return null;
     const slot = (x - left) / column;
     const gap = ring && slot < 0 ? n : Math.min(Math.floor(slot), across - 1) + 1;
-    return { row: k, gap };
+    return { row: k - 1, gap };
   };
-  return { rows, n, ring, sharing, cellAt };
+  return { rows, n, ring, band, sharing, cellAt };
 }
