@@ -564,6 +564,13 @@ button:disabled {
   margin: 0 0 8px;
 }
 
+/* Which braid the card is of, under its title. */
+.about .which {
+  margin: -4px 0 8px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
 /* The form changed since: what was known of the braid is to be found
  * again, its values "--" until it is. */
 .about.stale h2 {
