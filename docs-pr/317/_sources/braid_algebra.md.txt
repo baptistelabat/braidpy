@@ -95,9 +95,8 @@ same braid, exactly, in as few crossings as it finds:
 
 A word whose crossings all have one sign is as short as it gets, since the
 relations keep the sum of a word's signs. A shortest word is not promised:
-finding one is hard in general. Braid Studio shows the shorter word under
-the braid's own, when it finds one; the catalogue's rectangular braid of 14
-goes from 448 crossings to 364.
+finding one is hard in general. `Braid.shortened` looks for one: the
+catalogue's rectangular braid of 14 goes from 448 crossings to 364.
 
 ![A word of four crossings shortened to two](algebra_shortening.svg)
 
