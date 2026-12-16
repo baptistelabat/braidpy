@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- A braid made in moves on a disk — a kumihimo pattern, a mobidai braid,
+  an Ashley sinnet — opens on Braid Studio at its beginning, its moves
+  there to follow a move at a time; shown again as it settles or is
+  recoloured, it keeps the slider where it was left (`web.scene`).
+
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
   shape — the book's that a shape draws, by the catalogue

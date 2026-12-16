@@ -190,6 +190,9 @@ export function show(result, seconds, keepView = false) {
   wake();
   // One place decides what colour a strand is.
   paint(result);
+  // The braid already shown laid, shown again as it settles or is
+  // recoloured: its slider stays where it was left.
+  const same = keepView || shownLaid === pending;
   shownLaid = seconds === null ? pending : null;
   if (braid) {
     scene.remove(braid.turner);
@@ -337,9 +340,10 @@ export function show(result, seconds, keepView = false) {
   drawSection(result);
   // A sub-step at a time through whatever made it.  A braid made in moves
   // on a disk opens at its beginning: its pattern is there to follow, a
-  // move at a time.
+  // move at a time.  Shown again as it is, it keeps the slider where it
+  // was left.
   $("made").max = String(Math.max(LEAST_POSITIONS, Math.ceil((span[1] - span[0]) * SUBSTEPS)));
-  $("made").value = timeline?.kind === "disk" ? "0" : $("made").max;
+  if (!same) $("made").value = timeline?.kind === "disk" ? "0" : $("made").max;
   made(Number($("made").value));
   if (!keepView) fit();
   describe(result, seconds);

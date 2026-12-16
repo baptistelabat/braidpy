@@ -363,14 +363,15 @@ def main() -> int:
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
                 ok = ok and "Settled by physics" in page.inner_text("body")
-            # Made on a marudai, a moment of its making shows that
-            # moment's beads, halfway through its history.
-            if spec["source"] == "kumihimo":
-                # A kumihimo braid opens at its beginning: its moves are
-                # there to follow, a move at a time.
+            # A braid made in moves on a disk opens at its beginning: its
+            # moves are there to follow, a move at a time.
+            if spec["source"] in ("kumihimo", "mobidai", "sinnet"):
                 ok = ok and page.evaluate(
                     "Number(document.getElementById('made').value) === 0"
                 )
+            # Made on a marudai, a moment of its making shows that
+            # moment's beads, halfway through its history.
+            if spec["source"] == "kumihimo":
                 page.evaluate("document.querySelector('details.menu').open = true")
                 page.check("#showbeads")
                 page.evaluate(

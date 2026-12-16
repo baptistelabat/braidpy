@@ -511,7 +511,10 @@ The studio has a form and a 3D view.
   disk's braid turns with the disk, each strand at the fell nearest its
   carrier. The slider beside it goes through the making a sub-step at a
   time, an eighth of a machine's step or a disk's move: the arrow keys a
-  sub-step, with Shift a step, and it says which step it is at.
+  sub-step, with Shift a step, and it says which step it is
+  ({mod}`web.scene`). A braid made in moves on a disk opens at its
+  beginning, its moves there to follow; shown again as it settles or is
+  recoloured, it keeps the slider where it was left.
 
   ```{screenshot} toolbar
   Grow, and the slider through the making, at its middle.
