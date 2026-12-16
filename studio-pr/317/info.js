@@ -6,13 +6,13 @@
 // make again, the other ways of making it and the braids nearest it, and
 // notes.
 
-import { catalog } from "./fields.js?v=ce4385d92d";
-import { englishText, tr } from "./i18n.js?v=ce4385d92d";
-import { $, round } from "./page.js?v=ce4385d92d";
-import { lastResult } from "./scene.js?v=ce4385d92d";
-import { widestAcross } from "./section.js?v=ce4385d92d";
-import { writeSpec } from "./spec.js?v=ce4385d92d";
-import { pending, submit, worker } from "./workers.js?v=ce4385d92d";
+import { catalog } from "./fields.js?v=68d97e76b8";
+import { englishText, tr } from "./i18n.js?v=68d97e76b8";
+import { $, round } from "./page.js?v=68d97e76b8";
+import { lastResult } from "./scene.js?v=68d97e76b8";
+import { widestAcross } from "./section.js?v=68d97e76b8";
+import { writeSpec } from "./spec.js?v=68d97e76b8";
+import { pending, submit, worker } from "./workers.js?v=68d97e76b8";
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -66,17 +66,14 @@ export function describe(result, seconds) {
     ["Crossings", info.crossings],
     ["Exponent sum", info.exponent_sum],
     ["Permutation", info.permutation && info.permutation.join(" ")],
-    // The strands' tracks: the slots a strand passes through, braid after
-    // braid, before it is home — one per separate piece of the closure.
-    // A track is home after as many repeats as it has slots, so the braid
-    // is pure after the least common multiple of the tracks' lengths.
+    // The strands' cycles (info.cycles, from braidpy.pure_braid.cycles).
     [
-      "Tracks",
-      info.tracks &&
-        (info.tracks.every((track) => track.length === 1)
-          ? `${info.tracks.length}, each home after 1 repeat`
-          : `${info.tracks.length}: ${info.tracks
-              .map((track) => `${track.join("→")} (${track.length})`)
+      "Cycles",
+      info.cycles &&
+        (info.cycles.every((cycle) => cycle.length === 1)
+          ? `${info.cycles.length}, each home after 1 repeat`
+          : `${info.cycles.length}: ${info.cycles
+              .map((cycle) => `${cycle.join("→")} (${cycle.length})`)
               .join(" ")}`),
     ],
     // Braids side by side, on strands that never cross: a split braid.
