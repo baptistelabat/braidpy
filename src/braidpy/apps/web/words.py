@@ -277,7 +277,7 @@ def _from_word(spec: Spec) -> Result:
     return result
 
 
-def rewritten(spec: Spec, how: str) -> Spec:
+def rewritten(spec: Spec, how: str, from_: int | None = None) -> Spec:
     """A braid word in a row, rewritten in place, as the page's buttons by the
     word ask: the description with its word, and its repeats, changed.
 
@@ -300,7 +300,11 @@ def rewritten(spec: Spec, how: str) -> Spec:
             the unit it repeats, repeated as many times more: the word's own
             (:func:`~braidpy.pure_braid.repeating_unit`), or the braid's root
             repeated most (:func:`~braidpy.conjugacy.largest_root`), however
-            the word is written, if that is repeated more.
+            the word is written, if that is repeated more.  Or
+            ``"rescale"``: not a word but a disk braid, asked for on
+            another disk (:func:`~braidpy.apps.web.disks.rescaled`).
+        from_: For ``"rescale"``, the slots round the disk the braid
+            comes from; not read by the words' rewrites.
 
     Returns:
         The description, its ``word``, ``n_strands`` and ``repeat`` those of
@@ -317,6 +321,13 @@ def rewritten(spec: Spec, how: str) -> Spec:
     from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
     from braidpy.pure_braid import closing_repeats, repeating_unit
 
+    if how == "rescale":
+        # Not a word's rewrite: a disk braid asked for on another disk.
+        from braidpy.apps.web.disks import rescaled
+
+        if from_ is None:
+            raise ValueError("Say the disk the braid comes from, in slots.")
+        return rescaled(spec, int(from_))
     if how not in Word.rewrites:
         raise ValueError(
             f"A braid word is rewritten one of {', '.join(Word.rewrites)}."

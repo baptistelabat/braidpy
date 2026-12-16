@@ -204,6 +204,7 @@
 "A kumihimo disk has 32 or 64 slots." = "Un disque de kumihimo a 32 ou 64 fentes."
 "A {#}-slot disk takes at most {#} strands." = "Un disque de {} fentes prend au plus {} brins."
 "A disk of {#} slots is too small for this braid: two of its strands' slots would be one." = "Un disque de {} fentes est trop petit pour cette tresse : deux fentes de ses brins n'en feraient qu'une."
+"Say the disk the braid comes from, in slots." = "Dites le disque d'où vient la tresse, en fentes."
 "Cycles" = "Cycles"
 "A .b3d file saved by braid3d, read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them." = "Un fichier .b3d enregistré par braid3d, lu comme votre propre tresse sur disque : ses fils, dans leurs couleurs, et ses mouvements, sur un disque d'aussi peu de fentes qu'il en faut."
 "Sinnet" = "Tresse"

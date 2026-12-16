@@ -9,9 +9,8 @@ import { attachDiagram } from "./diagram.js";
 import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
 import { attachGears } from "./gears.js";
-import { keptMark, turned } from "./rescale.js";
 import { $, helpButton } from "./page.js";
-import { submit } from "./workers.js";
+import { rewrite, submit } from "./workers.js";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -25,14 +24,6 @@ const CORE = {
     ["rigid", "Rigid: stays straight"],
   ],
   hint: "A core goes down the hole a ring of gears encloses, unless the machine has cores of its own.",
-};
-
-// The disks by their slots, as words (braidpy.apps.web._settings.DISK_SLOTS
-// holds the values); a disk without words of its own is named by its slots
-// alone.
-const DISK_LABELS = {
-  32: "32: the usual disk",
-  64: "64: for more strands",
 };
 
 // A disk's core, down its middle (braidpy.apps.web._settings.DISK_CORE).
@@ -133,8 +124,9 @@ const FIELDS = {
       name: "n_slots",
       label: "Disk slots",
       kind: "choice",
-      // The disks themselves come from braidpy (about.disk_slots, from
-      // braidpy.apps.web._settings.DISK_SLOTS); their words are here.
+      // The disks and the words naming them come from braidpy
+      // (about.disk_slots, from braidpy.apps.web._settings.DISK_SLOTS
+      // and DISK_WORDS).
       from: "disk_slots",
       hint: "The disk worked on: at most half its slots hold strands, as far apart as they go.",
     },
@@ -449,13 +441,7 @@ export function renderFields(source, values = {}) {
       input = document.createElement("select");
       // A choice offered by another's value, as a grid's shapes by the grid.
       const offered = field.by ? about[field.from][defaults[field.by]] || {} : about[field.from];
-      // A list of values, not a choice each: the disks, named by their
-      // words here.
-      const choices = Array.isArray(offered)
-        ? offered.map((value) => [value, DISK_LABELS[value] ?? `${value} slots`])
-        : field.from
-          ? Object.entries(offered)
-          : field.choices;
+      const choices = field.from ? Object.entries(offered) : field.choices;
       for (const [value, text] of choices) input.append(new Option(text, value));
     } else if (field.kind === "textarea") {
       input = document.createElement("textarea");
@@ -540,28 +526,19 @@ export function renderFields(source, values = {}) {
       input.dispatchEvent(new Event("change"));
     });
   }
-  // A disk's slots changed, its slot-numbered settings follow, each keeping
-  // the mark it starts from
-  // (braidpy.catalogs.mobidai.CatalogedMobidai.rescaled).
+  // A disk's slots changed, braidpy is asked to move the braid onto that
+  // disk (braidpy.apps.web.rescaled), each slot keeping the mark it starts
+  // from: a disk too small for the strands, where two of their slots would
+  // be one, it refuses.
   const slots = named("n_slots");
   const followed = ["slots", "moves", "shift"].filter((name) => named(name));
   if (slots && followed.length) {
     let were = Number(slots.value);
     slots.addEventListener("change", () => {
       const from = were;
-      const to = Number(slots.value);
-      were = to;
-      if (!from || !to || from === to) return;
-      for (const name of followed) {
-        const input = named(name);
-        if (input.value === "") continue;
-        input.value =
-          name === "shift"
-            ? String(turned(Number(input.value), from, to))
-            : input.value.replace(/-?\d+/g, (n) =>
-                String(keptMark(Number(n), from, to)),
-              );
-      }
+      were = Number(slots.value);
+      if (!from || !were || from === were) return;
+      rewrite("rescale", from);
     });
   }
   // "Your own moves…" shows what a catalogued braid is made of, ready to

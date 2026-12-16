@@ -44,7 +44,9 @@ The studio has a form and a 3D view.
   catalogue; an Ashley solid sinnet; a braiding machine; a Jacquard lace
   machine; or a braid woven over cubes. Kumihimo's
   `S`/`R` moves are out of the menu for now, but a link to one still makes
-  it.
+  it, worked on the disk chosen by its slots — the shops' 32, or 64 for
+  more strands, the disks braidpy names
+  ({data}`braidpy.apps.web._settings.DISK_SLOTS`).
 
   ```{screenshot} form_source
   Made by, and a braid word's examples.
@@ -372,7 +374,10 @@ The studio has a form and a 3D view.
   A kumihimo disk's braid, or an Ashley sinnet, shows what it is made of
   always, ready to change there: changing a move, its slots, its counts or
   its turn makes it your own, and the catalogued braid stays as it was, to
-  choose again.
+  choose again.  A disk braid's **Slots** changed, braidpy is asked to
+  move it onto that disk, each slot keeping the mark it starts from; a
+  disk too small for its strands, where two of their slots would be one,
+  is refused ({meth}`braidpy.catalogs.mobidai.CatalogedMobidai.rescaled`).
 - **Woven over a shape** (the front page's **Weave over a shape**) weaves a
   braid over a surface: one strip across every edge, crossing another at its
   middle, each over one and under one in turn

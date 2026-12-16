@@ -83,7 +83,6 @@ PAGE = [
     "app.js",
     "page.js",
     "fields.js",
-    "rescale.js",
     "diagram.js",
     "word.js",
     "machine.js",

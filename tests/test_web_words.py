@@ -332,3 +332,45 @@ def test_a_braid_word_that_cannot_be_rewritten_says_so(spec, how, message):
 
     with pytest.raises(ValueError, match=message):
         rewritten({"source": "word", **spec}, how)
+
+
+def test_a_disk_braid_rescaled_as_the_page_asks():
+    """A disk braid asked for on another disk keeps the braid: its slots,
+    moves and turn follow, each slot keeping the mark it starts from —
+    1 of 32 stays 1 of 64, 17 of 32 is 33 of 64, the turn as far again.
+    The rest of its description is kept."""
+    from braidpy.apps.web import rewritten
+
+    spec = {
+        "source": "mobidai",
+        "name": "own",
+        "n_slots": 64,
+        "slots": "1 17",
+        "moves": "1>17",
+        "shift": 3,
+        "cycles": 4,
+    }
+    moved = rewritten(spec, "rescale", 32)
+    assert moved["slots"] == "1 33"
+    assert moved["moves"] == "1>33"
+    assert moved["shift"] == "6"
+    assert moved["cycles"] == 4
+
+
+def test_a_disk_braid_that_cannot_be_rescaled_says_so():
+    """A disk too small for the strands, where two of their slots would
+    become one, is refused; without the disk the braid comes from, it is
+    not a moving that can be asked of."""
+    from braidpy.apps.web import rewritten
+
+    spec = {
+        "source": "mobidai",
+        "n_slots": 16,
+        "slots": " ".join(str(slot) for slot in range(1, 33)),
+        "moves": "",
+        "shift": 0,
+    }
+    with pytest.raises(ValueError, match="too small"):
+        rewritten(spec, "rescale", 32)
+    with pytest.raises(ValueError, match="comes from"):
+        rewritten(spec, "rescale")

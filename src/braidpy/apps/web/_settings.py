@@ -198,6 +198,8 @@ DISK_ITERATIONS = Count("iterations", 200, low=0, high=2000)
 # The disks a braid is shown made on, the smallest that holds it: the
 # shops' of 32 slots, or the same with each slot's mark halved, 64.
 DISK_SLOTS = (32, 64)
+# Each disk by the words naming it on the page, to choose by.
+DISK_WORDS = {32: "32: the usual disk", 64: "64: for more strands"}
 
 
 class Kumihimo:

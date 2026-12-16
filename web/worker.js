@@ -332,7 +332,7 @@ async function rewrite(message) {
     const spec = JSON.parse(
       await pyodide.runPythonAsync(`
 job = json.loads(rewrite_job)
-json.dumps(web.rewritten(job["spec"], job["how"]))
+json.dumps(web.rewritten(job["spec"], job["how"], job.get("from")))
 `),
     );
     self.postMessage({ type: "rewritten", spec });

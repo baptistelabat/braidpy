@@ -330,9 +330,11 @@ if (location.pathname.includes("/studio-beta/")) {
 // on the marudai, made on from it; anything else made anew, stopping what
 // was being made.
 // A braid word rewritten in place, as a button by it asks: braidpy
-// rewrites it (braidpy.apps.web.rewritten), and it is made.
-export function rewrite(how) {
-  worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+// rewrites it (braidpy.apps.web.rewritten), and it is made.  A disk
+// braid asked for on another disk is ``rescale``d, from the slots it
+// comes from.
+export function rewrite(how, from) {
+  worker.postMessage({ type: "rewrite", how, from, spec: readSpec() });
 }
 
 export function submit() {

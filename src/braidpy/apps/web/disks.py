@@ -31,6 +31,7 @@ from braidpy.apps.web._settings import (
     DISK_CORE_KINDS,
     DISK_ITERATIONS,
     DISK_SLOTS,
+    DISK_WORDS,
     DISK_YARN,
     OWN,
     Kumihimo,
@@ -329,6 +330,45 @@ def _from_mobidai(spec: Spec) -> Result:
     )
     result["info"]["made"] = cycles
     return result
+
+
+def rescaled(spec: Spec, from_: int) -> Spec:
+    """The disk braid described, on the disk of ``n_slots`` slots its
+    description asks for now, as the page's form does when its disk is
+    changed: its slots, moves and turn follow, each slot keeping the mark
+    it starts from (:meth:`braidpy.catalogs.mobidai.CatalogedMobidai.rescaled`).
+
+    Args:
+        spec: The braid's description, its ``slots``, ``moves`` and
+            ``shift`` as the form holds them, and ``n_slots`` the disk
+            asked for.
+        from_: Slots round the disk it comes from.
+
+    Returns:
+        The description, its ``slots``, ``moves`` and ``shift`` those of
+        the braid on the other disk.
+
+    Raises:
+        ValueError: If the other disk is so much smaller that two of the
+            strands' slots would become one.
+    """
+    from braidpy.catalogs.mobidai import CatalogedMobidai
+
+    slots = _numbers(spec.get("slots", ""), "slots the strands start in")
+    moved = CatalogedMobidai(
+        name="your own disk braid",
+        n_slots=from_,
+        initial_slots=tuple(zip(slots, _hues(len(slots)))),
+        moves=tuple(parse_moves(str(spec.get("moves", "")))),
+        n_shift_after_cycle=Mobidai.shift.read(spec),
+        source="",
+    ).rescaled(Mobidai.n_slots.read(spec))
+    return {
+        **spec,
+        "slots": " ".join(str(slot) for slot, _ in moved.initial_slots),
+        "moves": _moves_text(moved.moves),
+        "shift": str(moved.n_shift_after_cycle),
+    }
 
 
 def from_b3d(text: str) -> Spec:
@@ -845,11 +885,12 @@ def _with_sectors(seen, disk):
 
 def _kumihimo_entry() -> Source:
     """What Braid Studio offers for a kumihimo pattern: its title, its
-    defaults, and the disks it may be worked on."""
+    defaults, and the disks it may be worked on, each with the words
+    naming it."""
     return {
         "title": "Kumihimo (S/R moves)",
         "defaults": defaults(*Kumihimo.shown),
-        "disk_slots": list(DISK_SLOTS),
+        "disk_slots": {str(slot): DISK_WORDS[slot] for slot in DISK_SLOTS},
     }
 
 
