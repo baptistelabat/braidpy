@@ -460,7 +460,7 @@ def test_a_disk_braid_that_cannot_be_rescaled_says_so():
         "source": "mobidai",
         "n_slots": 16,
         "slots": " ".join(str(slot) for slot in range(1, 33)),
-        "moves": "",
+        "moves": "1>2",
         "shift": 0,
     }
     with pytest.raises(ValueError, match="too small"):
