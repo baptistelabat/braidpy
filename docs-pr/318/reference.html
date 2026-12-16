@@ -5120,13 +5120,19 @@ from the top: slot 1 starts at the top mark, slot <code class="docutils literal 
 and the top lies between them.  On the other disk a slot keeps the
 mark it starts from — 1 of 32 stays 1 of 64, 17 of 32 is 33 of 64,
 32 of 32 is 63 of 64, and the top still lies between the 32’s and
-the 1’s.  The turn after a cycle turns as far again, in slots.</p>
+the 1’s.  The turn after a cycle turns as far again, in slots, to
+the closest slot when one disk does not hold a whole number of the
+other’s turns.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>n_slots</strong> – Slots round the other disk.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The braid, its starting slots, moves and shift on that disk.</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The other disk is so much smaller that two of the
+    strands’ slots would become one.</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The braid, its starting slots, moves and shift on that disk.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -17123,6 +17129,11 @@ tightening steps; 0 lays the yarns without tightening them.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="braidpy.apps.web.Source.grouped_by">
 <span class="sig-name descname"><span class="pre">grouped_by</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#braidpy.apps.web.Source.grouped_by" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.apps.web.Source.disk_slots">
+<span class="sig-name descname"><span class="pre">disk_slots</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.apps.web.Source.disk_slots" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
