@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import csv
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.resources import files
 
 from braidpy.catalogs.entry import Entry, Link, extended
@@ -63,6 +63,37 @@ class CatalogedMobidai:
     def n_strands(self) -> int:
         """How many strands are threaded."""
         return len(self.initial_slots)
+
+    def rescaled(self, n_slots: int) -> CatalogedMobidai:
+        """The same braid on a disk of ``n_slots`` slots.
+
+        Each slot stands at an angle of the rim; the braid read on another
+        disk has every slot at the same angle, to the closest slot it has:
+        on 64 slots, the 17 of a 32-slot disk — just past the far side — is
+        the 33rd.  The turn after a cycle turns as far again, in slots.
+
+        Args:
+            n_slots: Slots round the other disk.
+
+        Returns:
+            The braid, its starting slots, moves and shift on that disk.
+        """
+
+        def at(slot: int) -> int:
+            """The slot at the same angle on the other disk."""
+            return 1 + round((slot - 1) * n_slots / self.n_slots)
+
+        return replace(
+            self,
+            n_slots=n_slots,
+            initial_slots=tuple(
+                (at(slot), color) for slot, color in self.initial_slots
+            ),
+            moves=tuple((at(from_), at(to)) for from_, to in self.moves),
+            n_shift_after_cycle=round(
+                self.n_shift_after_cycle * n_slots / self.n_slots
+            ),
+        )
 
     def to_config(self, **overrides):
         """A :class:`~braidpy.making.mobidai.MobidaiConfig` for this braid.

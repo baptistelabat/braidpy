@@ -57,6 +57,29 @@ def test_a_disk_braid_is_made_in_step_with_its_crossings():
     assert len(clock["braid"]) == len(crossings) + 2
 
 
+def test_a_cataloged_disk_braid_asked_for_on_another_disk_is_the_same_braid():
+    """A braid asked for on a disk of other slots has its slots, moves and
+    turn read at the same angles, to the closest slot: the same braid."""
+    own = build(
+        {"source": "mobidai", "name": "KONGO_8", "cycles": 2, "iterations": 5},
+        tighten=False,
+    )
+    wide = build(
+        {
+            "source": "mobidai",
+            "name": "KONGO_8",
+            "cycles": 2,
+            "iterations": 5,
+            "n_slots": 64,
+        },
+        tighten=False,
+    )
+    assert wide["info"]["word"] == own["info"]["word"]
+    # Made on the disk asked for, not the catalogue's own.
+    assert len(wide["timeline"]["slots"]) == 64
+    assert len(own["timeline"]["slots"]) == 32
+
+
 @pytest.mark.parametrize("source", ["mobidai", "sinnet"])
 def test_a_cataloged_braid_typed_in_is_the_same_braid(source):
     """What the catalog shows of a braid, made as your own, is that braid."""

@@ -156,7 +156,15 @@ const FIELDS = {
       custom: true,
       hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
     },
-    { name: "n_slots", label: "Slots", kind: "number", min: 3, max: 128, custom: true },
+    {
+      name: "n_slots",
+      label: "Slots",
+      kind: "number",
+      min: 3,
+      max: 128,
+      custom: true,
+      hint: "Change it and the start slots, moves and turn follow, to the closest slot at the same angle.",
+    },
     {
       name: "shift",
       label: "Turn after a cycle",
@@ -516,6 +524,30 @@ export function renderFields(source, values = {}) {
       );
       if ([...input.options].some((o) => o.value === kept)) input.value = kept;
       input.dispatchEvent(new Event("change"));
+    });
+  }
+  // A disk's slots changed, its slot-numbered settings follow, each to the
+  // closest slot at the same angle: 17 of 32, just past the far side, is
+  // 33 of 64.  The turn after a cycle turns as far again, in slots.
+  const slots = named("n_slots");
+  const followed = ["slots", "moves", "shift"].filter((name) => named(name));
+  if (slots && followed.length) {
+    let were = Number(slots.value);
+    slots.addEventListener("change", () => {
+      const from = were;
+      const to = Number(slots.value);
+      were = to;
+      if (!from || !to || from === to) return;
+      for (const name of followed) {
+        const input = named(name);
+        if (input.value === "") continue;
+        input.value =
+          name === "shift"
+            ? String(Math.round((Number(input.value) * to) / from))
+            : input.value.replace(/-?\d+/g, (n) =>
+                String(1 + Math.round(((Number(n) - 1) * to) / from)),
+              );
+      }
     });
   }
   // "Your own moves…" shows what a catalogued braid is made of, ready to
