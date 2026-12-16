@@ -6,6 +6,13 @@ What changed in each release of braidpy.
 
 ### New
 
+- A braid word's card on Braid Studio says the strands' cycles
+  (`pure_braid.cycles`): the slots a strand passes through, braid after
+  braid, before it is home — one per separate piece of the closure, and a
+  cycle home after as many repeats as it has slots. A braid of braids
+  comes below the other ways of making, just before weaving one over a
+  shape.
+
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
   shape — the book's that a shape draws, by the catalogue

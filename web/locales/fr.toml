@@ -473,6 +473,8 @@
 "Crossings" = "Croisements"
 "Exponent sum" = "Somme des exposants"
 "Permutation" = "Permutation"
+"{#}, each home after 1 repeat" = "{} (chacun revenu à sa place au bout d'une répétition)"
+"{#}: {}" = "{} : {}"
 "Splits" = "Se scinde"
 "into {#} parts that never cross: strands {}" = "en {} parties qui ne se croisent jamais : brins {}"
 "Normal form" = "Forme normale"

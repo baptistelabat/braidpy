@@ -246,6 +246,15 @@ def test_the_card_says_a_braid_splits_and_into_which_strands():
     assert "split" not in _info._braid_info(parse_word("1 2 3"), 4)
 
 
+def test_the_card_says_a_braids_cycles_and_each_ones_length():
+    """σ₁σ₂σ₃ turns every strand one place: one cycle round all four, home
+    after 4 repeats; σ₁σ₃ is two pieces, its strands' own."""
+    from braidpy.apps.web import _info
+
+    assert _info._braid_info(parse_word("1 2 3"), 4)["cycles"] == [[1, 4, 3, 2]]
+    assert _info._braid_info(parse_word("1 3"), 4)["cycles"] == [[1, 2], [3, 4]]
+
+
 def _braid_of(spec):
     from braidpy.braid import Braid
 
