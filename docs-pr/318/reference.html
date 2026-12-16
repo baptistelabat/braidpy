@@ -5112,6 +5112,24 @@ braids are a cycle of moves plus a rotation.</p></li>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="braidpy.catalogs.mobidai.CatalogedMobidai.rescaled">
+<span class="sig-name descname"><span class="pre">rescaled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_slots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.catalogs.mobidai.CatalogedMobidai" title="braidpy.catalogs.mobidai.CatalogedMobidai"><span class="pre">CatalogedMobidai</span></a></span></span><a class="headerlink" href="#braidpy.catalogs.mobidai.CatalogedMobidai.rescaled" title="Link to this definition"></a></dt>
+<dd><p>The same braid on a disk of <code class="docutils literal notranslate"><span class="pre">n_slots</span></code> slots.</p>
+<p>Each slot stands at an angle of the rim; the braid read on another
+disk has every slot at the same angle, to the closest slot it has:
+on 64 slots, the 17 of a 32-slot disk — just past the far side — is
+the 33rd.  The turn after a cycle turns as far again, in slots.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n_slots</strong> – Slots round the other disk.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The braid, its starting slots, moves and shift on that disk.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="braidpy.catalogs.mobidai.CatalogedMobidai.to_config">
 <span class="sig-name descname"><span class="pre">to_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.catalogs.mobidai.CatalogedMobidai.to_config" title="Link to this definition"></a></dt>
 <dd><p>A <a class="reference internal" href="#braidpy.making.mobidai.MobidaiConfig" title="braidpy.making.mobidai.MobidaiConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">MobidaiConfig</span></code></a> for this braid.</p>
