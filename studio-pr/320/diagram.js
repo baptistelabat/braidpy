@@ -2,10 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=9e7d653cc5";
-import { helpButton } from "./page.js?v=9e7d653cc5";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=9e7d653cc5";
-import { rewrite } from "./workers.js?v=9e7d653cc5";
+import { PALETTE, strandColor } from "./colours.js?v=562f7397ce";
+import { helpButton } from "./page.js?v=562f7397ce";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=562f7397ce";
+import { rewrite } from "./workers.js?v=562f7397ce";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -360,6 +360,9 @@ function drawDiagram(canvas, caption, text, strands, layout = "row", hover = nul
         ? background
         : strandColor(strand, PALETTE[strand % PALETTE.length]);
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
+      // The gap round a strand in front ends flat, at its own row: round,
+      // it would rub out the end of the strand coming down into it.
+      ctx.lineCap = wide ? "butt" : "round";
       ctx.stroke();
     }
   };
