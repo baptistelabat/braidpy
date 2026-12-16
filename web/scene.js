@@ -335,10 +335,12 @@ export function show(result, seconds, keepView = false) {
   $("topview").hidden = !timeline || !$("showtop").checked;
   $("section").hidden = !$("showsection").checked;
   drawSection(result);
-  // A sub-step at a time through whatever made it.
+  // A sub-step at a time through whatever made it.  A braid made in moves
+  // on a disk opens at its beginning: its pattern is there to follow, a
+  // move at a time.
   $("made").max = String(Math.max(LEAST_POSITIONS, Math.ceil((span[1] - span[0]) * SUBSTEPS)));
-  $("made").value = $("made").max;
-  made(Number($("made").max));
+  $("made").value = timeline?.kind === "disk" ? "0" : $("made").max;
+  made(Number($("made").value));
   if (!keepView) fit();
   describe(result, seconds);
   $("empty").hidden = true;
@@ -833,6 +835,9 @@ export function portrait() {
   const { marudai, ...alone } = lastResult;
   void marudai;
   show(alone, null, true);
+  // The picture is of the braid as made, wherever its slider was left.
+  $("made").value = $("made").max;
+  made(Number($("made").max));
   fit(true, middle());
 }
 
