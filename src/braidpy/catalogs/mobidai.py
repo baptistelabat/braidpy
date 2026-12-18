@@ -369,6 +369,76 @@ UNERI_MARU_GENJI = CatalogedMobidai(
     source=BUENGER,
 )
 
+# From mojikou.sakura.ne.jp's video of it: the disk patterns of the same site
+# are read from its file (:func:`mojikou`), which does not hold this one.
+HAYATOMO_VIDEO = Link(
+    "mojikou.sakura.ne.jp, Hayatomo genji (video)",
+    "video",
+    "https://mojikou.sakura.ne.jp/mojikou.jp/KumiVideo/Hayatomo.mp4",
+)
+
+HAYATOMO_GENJI = CatalogedMobidai(
+    name="hayatomo genji, 20 strands",
+    n_slots=32,
+    initial_slots=(
+        (2, "#ff4d00"),
+        (3, "#33ff00"),
+        (5, "#e78ac3"),
+        (6, "#e78ac3"),
+        (8, "#e78ac3"),
+        (9, "#e78ac3"),
+        (11, "#e78ac3"),
+        (12, "#e78ac3"),
+        (14, "#33ff00"),
+        (15, "#ff4d00"),
+        (18, "#ff4d00"),
+        (19, "#33ff00"),
+        (21, "#e78ac3"),
+        (22, "#e78ac3"),
+        (24, "#e78ac3"),
+        (25, "#e78ac3"),
+        (27, "#e78ac3"),
+        (28, "#e78ac3"),
+        (30, "#33ff00"),
+        (31, "#ff4d00"),
+    ),
+    moves=(
+        (14, 1),
+        (19, 32),
+        (3, 16),
+        (30, 17),
+        (27, 4),
+        (11, 20),
+        (5, 7),
+        (21, 23),
+        (24, 27),
+        (8, 11),
+        (28, 26),
+        (12, 10),
+        (23, 24),
+        (7, 8),
+        (25, 23),
+        (9, 7),
+        (6, 28),
+        (22, 12),
+        (2, 3),
+        (1, 2),
+        (31, 30),
+        (32, 31),
+        (4, 5),
+        (7, 6),
+        (10, 9),
+        (15, 14),
+        (16, 15),
+        (18, 19),
+        (17, 18),
+        (20, 21),
+        (23, 22),
+        (26, 25),
+    ),
+    source=HAYATOMO_VIDEO.title,
+)
+
 # Other braids, from pictures found on the internet, not transcribed yet:
 # https://i.pinimg.com/736x/56/49/d5/5649d5a7781677b7fb61538bc0a7ccb5.jpg
 # https://i.pinimg.com/736x/2c/16/ba/2c16bacb81b1b4a7bdda9e2f24e5b6eb.jpg
@@ -509,6 +579,7 @@ CATALOG: dict[str, Entry[CatalogedMobidai]] = {
     "NAIKI": _entry(NAIKI, "NAIKI"),
     "HIRA_NAIKI": _entry(HIRA_NAIKI, "HIRA_NAIKI"),
     "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI, "UNERI_MARU_GENJI"),
+    "HAYATOMO_GENJI": _entry(HAYATOMO_GENJI, "HAYATOMO_GENJI", HAYATOMO_VIDEO),
 }
 # Then mojikou.sakura.ne.jp's, and the braids installed packages add
 # (braidpy.catalogs.entry.extended).

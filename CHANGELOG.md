@@ -6,6 +6,12 @@ What changed in each release of braidpy.
 
 ### New
 
+- Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
+  32 slots, in orange, green and pink), among the mobidai braids, from
+  mojikou.sakura.ne.jp's video of it
+  (`catalogs.mobidai.HAYATOMO_GENJI`). A test makes it from the studio link
+  it was shared as, and checks it is the same braid.
+
 - On Braid Studio, a disk braid's or a sinnet's moves open at their start,
   none made, to step through — they opened at the last — and a shape's
   move buttons are greyed where they do nothing: going back at the start,
