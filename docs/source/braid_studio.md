@@ -119,11 +119,12 @@ The studio has a form and a 3D view.
   strands where they start — or put the caret in **Strands start in slots**
   (a sinnet's **Strands in each space**), which takes it there. On a disk,
   click an empty slot to start a strand in it, drag a strand to start it in
-  another, Shift-click one to take it off: a strand started elsewhere makes
+  another, click one to take it off (Shift-click takes hold of it for a move instead): a strand started elsewhere makes
   the moves it made from there, and one taken off takes its moves and its
   colour with it. On a sinnet, each space has a **+** to click for a strand
   more in it, a strand dragged to another space starts there, and
-  Shift-click on a space takes a strand off. **Undo placing** puts the
+  clicking a space takes a strand off (Shift-click takes hold of it for a
+  move instead). **Undo placing** puts the
   strands back as they were before the last. Each change makes the braid
   your own, as changing a move does.
   A sinnet made from a shape — one of the book's that a shape draws

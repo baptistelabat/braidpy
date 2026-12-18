@@ -113,8 +113,8 @@ export function attachEditor(source, holder) {
   const placing = document.createElement("small");
   placing.textContent =
     source === "mobidai"
-      ? "At the start: click an empty slot to start a strand there, drag a strand to start it elsewhere, Shift-click it to take it off."
-      : "At the start: click a + to start a strand in that space, drag a strand to another space to start it there, Shift-click a space to take a strand off.";
+      ? "At the start: click an empty slot to start a strand there, drag a strand to start it elsewhere, click it to take it off, Shift-click it to start a move from it."
+      : "At the start: click a + to start a strand in that space, drag a strand to another space to start it there, click a space to take a strand off, Shift-click it to start a move from it.";
   box.append(canvas, help, placing, stepper, buttons);
   label.after(box);
   // A sinnet made from a shape, once made: that shape, a link as the
@@ -593,16 +593,16 @@ export function attachEditor(source, holder) {
     if (!view.n) return;
     // At the very first step, with no strand taken hold of for a move, a
     // click is also where the strands start: a strand put in an empty slot
-    // or a space's "+", a strand taken off with Shift.
+    // or a space's "+", a strand taken off by clicking it; with Shift, taken hold of for a move.
     const starting = atStart() && chosen === null;
     if (source === "mobidai") {
       if (starting && !view.at.has(where)) return putStrand(where);
-      if (starting && event.shiftKey) return takeOut(where);
+      if (starting && !event.shiftKey && view.at.has(where)) return takeOut(where);
       if (view.at.has(where)) chosen = where;
       else if (chosen !== null) return add(chosen, where);
     } else {
       if (starting && point.ghost) return putIn(where);
-      if (starting && event.shiftKey && view.groups[where - 1].length) return takeFrom(where);
+      if (starting && !event.shiftKey && view.groups[where - 1].length) return takeFrom(where);
       if (chosen === null) {
         if (view.groups[where - 1].length) chosen = where;
       } else if (where === chosen) {

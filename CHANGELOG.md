@@ -10,9 +10,9 @@ What changed in each release of braidpy.
   on the drawing, at its very first step (or the caret in **Strands start in
   slots**, **Strands in each space**): on a disk, click an empty slot for a
   strand there, drag a strand to start it in another slot (its moves
-  follow), Shift-click to take it off (with its moves and its colour); on a
+  follow), click it to take it off (Shift-click to start a move from it; with its moves and its colour); on a
   sinnet, a **+** in each space adds a strand, a strand dragged to another
-  space starts there, Shift-click takes one off. **Undo placing** undoes the
+  space starts there, a click takes one off. **Undo placing** undoes the
   last. The edits are `web/starts.js`, tested on every braid of the mobidai
   catalogue against braidpy (`tests/test_starts_js.py`).
 
