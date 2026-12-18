@@ -114,6 +114,19 @@ The studio has a form and a 3D view.
   moves typed puts it on the move it is in. Stepping changes no move: a move
   clicked goes in after the cursor, the ones after it kept, and **Undo
   move** takes out the move at the cursor.
+
+  At the very first step, with no move made, the same drawing places the
+  strands where they start — or put the caret in **Strands start in slots**
+  (a sinnet's **Strands in each space**), which takes it there. On a disk,
+  click an empty slot to start a strand in it, drag a strand to start it in
+  another, click one to take it off (Shift-click takes hold of it for a move instead): a strand started elsewhere makes
+  the moves it made from there, and one taken off takes its moves and its
+  colour with it. On a sinnet, each space has a **+** to click for a strand
+  more in it, a strand dragged to another space starts there, and
+  clicking a space takes a strand off (Shift-click takes hold of it for a
+  move instead). **Undo placing** puts the
+  strands back as they were before the last. Each change makes the braid
+  your own, as changing a move does.
   A sinnet made from a shape — one of the book's that a shape draws
   ({data}`~braidpy.catalogs.solid_sinnets.DRAWN`), or moves of your own
   that a shape on a grid makes, strands more or less in its spaces as they
