@@ -289,6 +289,10 @@ class Shape:
     turned = Text("turned", "")
     extra = Text("extra", "")
     corners = Count("corners", 0, low=0, high=3)
+    # How many rings of cells round the shape the drawing offers, to paint
+    # a shape in many at once; it changes how the shape is drawn, not the
+    # braid.
+    room = Count("room", 1, low=1, high=12)
     # As the book makes #3047, the 19-strand triangle these defaults draw:
     # the page opens on it, chosen in the list of the book's braids.
     cycles = Count("cycles", 8, low=1, high=12)
@@ -322,7 +326,7 @@ class Shape:
         "book": "The book's, alternating",
         "spaces": "Space by space",
     }
-    shown = (grid, shape, size, height, order, corners, cycles)
+    shown = (grid, shape, size, height, order, corners, room, cycles)
     # What makes the braid what it is: two descriptions alike in these are
     # of one braid (braidpy.apps.topology_catalog).
     defining = (grid, shape, size, height, cells, order, turned, extra, corners)
