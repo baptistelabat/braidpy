@@ -37,6 +37,14 @@ __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 DELAGE_CALVET = "Delage-Calvet, Bracelets Kumihimo"
 
 
+# Thread colours several braids share, named once.
+WHITE = "#ffffff"
+RED = "#e41a1c"
+ORANGE = "#ff4d00"
+GREEN = "#33ff00"
+PINK = "#e78ac3"
+
+
 @dataclass(frozen=True)
 class CatalogedMobidai:
     """One disk braid from the book, ready to run on a mobidai.
@@ -261,22 +269,22 @@ HIRA_NAIKI = CatalogedMobidai(
     name="hira-naiki",
     n_slots=32,
     initial_slots=(
-        (31, "#e41a1c"),
-        (2, "#e41a1c"),
-        (4, "#ffffff"),
-        (5, "#ffffff"),
-        (8, "#ffffff"),
-        (9, "#ffffff"),
-        (12, "#ffffff"),
-        (13, "#ffffff"),
-        (16, "#e41a1c"),
-        (17, "#e41a1c"),
-        (20, "#ffffff"),
-        (21, "#ffffff"),
-        (24, "#ffffff"),
-        (25, "#ffffff"),
-        (28, "#ffffff"),
-        (29, "#ffffff"),
+        (31, RED),
+        (2, RED),
+        (4, WHITE),
+        (5, WHITE),
+        (8, WHITE),
+        (9, WHITE),
+        (12, WHITE),
+        (13, WHITE),
+        (16, RED),
+        (17, RED),
+        (20, WHITE),
+        (21, WHITE),
+        (24, WHITE),
+        (25, WHITE),
+        (28, WHITE),
+        (29, WHITE),
     ),
     moves=(
         (17, 32),
@@ -316,22 +324,22 @@ UNERI_MARU_GENJI = CatalogedMobidai(
         (31, "#66c2a5"),
         (2, "#66c2a5"),
         (3, "#4daf4a"),
-        (5, "#ffffff"),
-        (6, "#ffffff"),
-        (8, "#ffffff"),
-        (9, "#ffffff"),
-        (11, "#ffffff"),
-        (12, "#ffffff"),
+        (5, WHITE),
+        (6, WHITE),
+        (8, WHITE),
+        (9, WHITE),
+        (11, WHITE),
+        (12, WHITE),
         (14, "#377eb8"),
         (15, "#555555"),
         (18, "#555555"),
         (19, "#377eb8"),
-        (21, "#ffffff"),
-        (22, "#ffffff"),
-        (24, "#ffffff"),
-        (25, "#ffffff"),
-        (27, "#ffffff"),
-        (28, "#ffffff"),
+        (21, WHITE),
+        (22, WHITE),
+        (24, WHITE),
+        (25, WHITE),
+        (27, WHITE),
+        (28, WHITE),
         (30, "#4daf4a"),
     ),
     moves=(
@@ -367,6 +375,76 @@ UNERI_MARU_GENJI = CatalogedMobidai(
         (32, 31),
     ),
     source=BUENGER,
+)
+
+# From mojikou.sakura.ne.jp's video of it: the disk patterns of the same site
+# are read from its file (:func:`mojikou`), which does not hold this one.
+HAYATOMO_VIDEO = Link(
+    "mojikou.sakura.ne.jp, Hayatomo genji (video)",
+    "video",
+    "https://mojikou.sakura.ne.jp/mojikou.jp/KumiVideo/Hayatomo.mp4",
+)
+
+HAYATOMO_GENJI = CatalogedMobidai(
+    name="hayatomo genji, 20 strands",
+    n_slots=32,
+    initial_slots=(
+        (2, ORANGE),
+        (3, GREEN),
+        (5, PINK),
+        (6, PINK),
+        (8, PINK),
+        (9, PINK),
+        (11, PINK),
+        (12, PINK),
+        (14, GREEN),
+        (15, ORANGE),
+        (18, ORANGE),
+        (19, GREEN),
+        (21, PINK),
+        (22, PINK),
+        (24, PINK),
+        (25, PINK),
+        (27, PINK),
+        (28, PINK),
+        (30, GREEN),
+        (31, ORANGE),
+    ),
+    moves=(
+        (14, 1),
+        (19, 32),
+        (3, 16),
+        (30, 17),
+        (27, 4),
+        (11, 20),
+        (5, 7),
+        (21, 23),
+        (24, 27),
+        (8, 11),
+        (28, 26),
+        (12, 10),
+        (23, 24),
+        (7, 8),
+        (25, 23),
+        (9, 7),
+        (6, 28),
+        (22, 12),
+        (2, 3),
+        (1, 2),
+        (31, 30),
+        (32, 31),
+        (4, 5),
+        (7, 6),
+        (10, 9),
+        (15, 14),
+        (16, 15),
+        (18, 19),
+        (17, 18),
+        (20, 21),
+        (23, 22),
+        (26, 25),
+    ),
+    source=HAYATOMO_VIDEO.title,
 )
 
 # Other braids, from pictures found on the internet, not transcribed yet:
@@ -509,6 +587,7 @@ CATALOG: dict[str, Entry[CatalogedMobidai]] = {
     "NAIKI": _entry(NAIKI, "NAIKI"),
     "HIRA_NAIKI": _entry(HIRA_NAIKI, "HIRA_NAIKI"),
     "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI, "UNERI_MARU_GENJI"),
+    "HAYATOMO_GENJI": _entry(HAYATOMO_GENJI, "HAYATOMO_GENJI", HAYATOMO_VIDEO),
 }
 # Then mojikou.sakura.ne.jp's, and the braids installed packages add
 # (braidpy.catalogs.entry.extended).
