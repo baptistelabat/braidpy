@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 
 from braidpy.catalogs.entry import Entry, Link, extended
-from braidpy.utils import PALETTE, PINK, RED, WHITE
+from braidpy.utils import BLUE, GREEN, PALETTE, PINK, RED, TEAL, WHITE
 
 __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 
@@ -37,10 +37,20 @@ __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 DELAGE_CALVET = "Delage-Calvet, Bracelets Kumihimo"
 
 
-# Hayatomo genji's two colors beyond the common ones (``RED``, ``PINK`` and
-# ``WHITE`` of :mod:`braidpy.utils`), as the video shows them.
+# Colors beyond those named in :mod:`braidpy.utils`, each defined once: the
+# video's orange and lime of Hayatomo genji; a dark grey; and the spectrum the
+# two rainbow braids share.
 ORANGE = "#ff4d00"
-GREEN = "#33ff00"
+LIME = "#33ff00"
+DARK_GREY = "#555555"
+PURE_RED = "#ff0000"
+AMBER = "#ffbf00"
+CHARTREUSE = "#80ff00"
+SPRING_GREEN = "#00ff40"
+CYAN = "#00ffff"
+ROYAL_BLUE = "#0040ff"
+VIOLET = "#8000ff"
+ROSE = "#ff00bf"
 
 
 @dataclass(frozen=True)
@@ -179,14 +189,14 @@ EDO_YATSU = CatalogedMobidai(
     name="edo yatsu",
     n_slots=32,
     initial_slots=(
-        (32, "#ff0000"),
-        (1, "#ffbf00"),
-        (17, "#80ff00"),
-        (16, "#00ff40"),
-        (25, "#00ffff"),
-        (24, "#0040ff"),
-        (8, "#8000ff"),
-        (9, "#ff00bf"),
+        (32, PURE_RED),
+        (1, AMBER),
+        (17, CHARTREUSE),
+        (16, SPRING_GREEN),
+        (25, CYAN),
+        (24, ROYAL_BLUE),
+        (8, VIOLET),
+        (9, ROSE),
     ),
     moves=(
         (32, 7),
@@ -211,21 +221,21 @@ NAIKI = CatalogedMobidai(
     name="naiki",
     n_slots=32,
     initial_slots=(
-        (32, "#ff0000"),
+        (32, PURE_RED),
         (1, "#ff6000"),
-        (4, "#ffbf00"),
+        (4, AMBER),
         (5, "#dfff00"),
-        (12, "#80ff00"),
+        (12, CHARTREUSE),
         (13, "#20ff00"),
-        (17, "#00ff40"),
+        (17, SPRING_GREEN),
         (16, "#00ff9f"),
-        (20, "#00ffff"),
+        (20, CYAN),
         (21, "#009fff"),
-        (25, "#0040ff"),
+        (25, ROYAL_BLUE),
         (24, "#2000ff"),
-        (28, "#8000ff"),
+        (28, VIOLET),
         (29, "#df00ff"),
-        (8, "#ff00bf"),
+        (8, ROSE),
         (9, "#ff0060"),
     ),
     moves=(
@@ -319,26 +329,26 @@ UNERI_MARU_GENJI = CatalogedMobidai(
     name="uneri-maru-genji",
     n_slots=32,
     initial_slots=(
-        (31, "#66c2a5"),
-        (2, "#66c2a5"),
-        (3, "#4daf4a"),
+        (31, TEAL),
+        (2, TEAL),
+        (3, GREEN),
         (5, WHITE),
         (6, WHITE),
         (8, WHITE),
         (9, WHITE),
         (11, WHITE),
         (12, WHITE),
-        (14, "#377eb8"),
-        (15, "#555555"),
-        (18, "#555555"),
-        (19, "#377eb8"),
+        (14, BLUE),
+        (15, DARK_GREY),
+        (18, DARK_GREY),
+        (19, BLUE),
         (21, WHITE),
         (22, WHITE),
         (24, WHITE),
         (25, WHITE),
         (27, WHITE),
         (28, WHITE),
-        (30, "#4daf4a"),
+        (30, GREEN),
     ),
     moves=(
         (19, 32),
@@ -388,24 +398,24 @@ HAYATOMO_GENJI = CatalogedMobidai(
     n_slots=32,
     initial_slots=(
         (2, ORANGE),
-        (3, GREEN),
+        (3, LIME),
         (5, PINK),
         (6, PINK),
         (8, PINK),
         (9, PINK),
         (11, PINK),
         (12, PINK),
-        (14, GREEN),
+        (14, LIME),
         (15, ORANGE),
         (18, ORANGE),
-        (19, GREEN),
+        (19, LIME),
         (21, PINK),
         (22, PINK),
         (24, PINK),
         (25, PINK),
         (27, PINK),
         (28, PINK),
-        (30, GREEN),
+        (30, LIME),
         (31, ORANGE),
     ),
     moves=(

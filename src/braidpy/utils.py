@@ -35,6 +35,9 @@ PALETTE = [
 # Some of those, and white, by name, for braids drawn in a few colours.
 WHITE = "#ffffff"
 RED = PALETTE[0]
+BLUE = PALETTE[1]
+GREEN = PALETTE[2]
+TEAL = PALETTE[8]
 PINK = PALETTE[-1]
 
 # ANSI color codes (foreground)
