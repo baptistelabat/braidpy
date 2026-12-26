@@ -9,10 +9,12 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=9b56573303";
-import { helpButton, inTime } from "./page.js?v=9b56573303";
-import { writeSpec } from "./spec.js?v=9b56573303";
-import { submit } from "./workers.js?v=9b56573303";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=830aef8516";
+import { chosenColors, useColors } from "./colours.js?v=830aef8516";
+import { helpButton, inTime } from "./page.js?v=830aef8516";
+import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=830aef8516";
+import { writeSpec } from "./spec.js?v=830aef8516";
+import { submit } from "./workers.js?v=830aef8516";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -21,11 +23,20 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=9b56573303";
+} from "./trackmarks.js?v=830aef8516";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
 }
+
+// Placing a sinnet's strands at its start (attachEditor): the "+" of each
+// space is drawn this far in from the rim of the drawing, this big, and a
+// click within GHOST_HIT of it puts a strand in that space.
+const GHOST_INSET = 36;
+const GHOST_RADIUS = 6;
+const GHOST_HIT = 10;
+// How far a pointer goes, in pixels, before a press on a strand is a drag.
+const DRAG_FROM = 4;
 
 function pairs(text) {
   return spans(text).map(({ move }) => move);
@@ -88,11 +99,23 @@ export function attachEditor(source, holder) {
   clear.textContent = "Clear moves";
   const buttons = document.createElement("div");
   buttons.className = "examples";
-  buttons.append(undo, clear);
+  // Where the strands start, put back as it was before the last placing.
+  const undoPlacing = button(
+    "Undo placing",
+    "Put the strands back where they started before the last one placed, taken out or moved",
+  );
+  undoPlacing.hidden = true;
+  buttons.append(undo, clear, undoPlacing);
   const { first, back, forward, reading, stepper } = steps();
   const end = button("⏭", "After the last move");
   stepper.insertBefore(end, reading);
-  box.append(canvas, help, stepper, buttons);
+  // What a click can do at the very first step, where the strands start.
+  const placing = document.createElement("small");
+  placing.textContent =
+    source === "mobidai"
+      ? "At the start: click an empty slot to start a strand there, drag a strand to start it elsewhere, click it to take it off, Shift-click it to start a move from it."
+      : "At the start: click a + to start a strand in that space, drag a strand to another space to start it there, click a space to take a strand off, Shift-click it to start a move from it.";
+  box.append(canvas, help, placing, stepper, buttons);
   label.after(box);
   // A sinnet made from a shape, once made: that shape, a link as the
   // card's are, opening it (braidpy's shape_of).
@@ -226,6 +249,152 @@ export function attachEditor(source, holder) {
   // many: anticlockwise from its clockwise end, the earliest the right-hand.
   const inSpace = (i, many) => 0.15 + (0.7 * (i + 0.5)) / many;
 
+  // Where the strands start, edited on the drawing at the very first step
+  // (starts.js): the slots they start in, or how many a space holds.
+  const startField = holder.querySelector(source === "mobidai" ? "[name=slots]" : "[name=counts]");
+  const numbers = (field) => (field.value.match(/\d+/g) || []).map(Number);
+  const movesText = (list) => list.map(([a, b]) => `${a}>${b}`).join(", ");
+  // At the very first step: none of the moves made.
+  const atStart = () => made() === 0;
+  // The start, moves and colors as they were before the last placing.
+  let placed = null;
+  // The description edited as if typed: the braid becomes your own.
+  const write = (start, next, colors) => {
+    const movesChanged = next !== undefined && next !== moves.value;
+    startField.value = start;
+    if (movesChanged) moves.value = next;
+    if (colors !== undefined) useColors(colors);
+    chosen = null;
+    startField.dispatchEvent(new Event("input", { bubbles: true }));
+    if (movesChanged) moves.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const edited = (start, next, colors) => {
+    placed = { start: startField.value, moves: moves.value, colors: chosenColors() };
+    undoPlacing.hidden = false;
+    write(start, next, colors);
+  };
+  undoPlacing.addEventListener("click", () => {
+    if (!placed) return;
+    const before = placed;
+    placed = null;
+    undoPlacing.hidden = true;
+    write(before.start, before.moves, before.colors);
+  });
+  // A strand started in a slot, somewhere else, or taken out with its moves
+  // and its colour; on a sinnet, one more or one fewer in a space, or in
+  // another.
+  const putStrand = (slot) => edited(startAdded(numbers(startField), slot).join(" "));
+  const relocate = (from, to) => {
+    const next = startMoved(numbers(startField), pairs(moves.value), from, to);
+    edited(next.slots.join(" "), movesText(next.moves));
+  };
+  const takeOut = (slot) => {
+    const slots = numbers(startField);
+    const next = startRemoved(slots, pairs(moves.value), slot);
+    const colors = chosenColors().split(",");
+    const at = slots.indexOf(slot);
+    if (at >= 0 && at < colors.length) colors.splice(at, 1);
+    edited(next.slots.join(" "), movesText(next.moves), colors.join(","));
+  };
+  const putIn = (space) => edited(spaceAdded(numbers(startField), space).join(" "));
+  const takeFrom = (space) => edited(spaceTaken(numbers(startField), space).join(" "));
+  const shift = (from, to) => edited(spaceMoved(numbers(startField), from, to).join(" "));
+
+  // What a point of the drawing is on: the slot or space it is nearest, where
+  // it is from the centre, and on a sinnet, whether it is on a space's "+".
+  function pointed(event) {
+    const box = canvas.getBoundingClientRect();
+    const size = box.width;
+    const x = event.clientX - box.left - size / 2;
+    const y = event.clientY - box.top - size / 2;
+    const view = state();
+    const outside = Math.abs(x) > size / 2 || Math.abs(y) > size / 2;
+    if (source === "mobidai") {
+      // The nearest slot to where the click was.
+      const angle = Math.atan2(y, x);
+      const where =
+        ((Math.round(((angle + Math.PI / 2) * view.n) / (2 * Math.PI) - 0.5) % view.n) + view.n) %
+          view.n +
+        1;
+      return { where, x, y, size, view, outside, ghost: false };
+    }
+    // Anticlockwise from the top, in the plane with y up.
+    const angle = Math.atan2(-y, x);
+    const round = (((angle - Math.PI / 2) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const where = (Math.floor((round * view.n) / (2 * Math.PI)) % view.n) + 1;
+    const [gx, gy] = place(where, view.n, size);
+    const reach = size / 2 - 22 - GHOST_INSET;
+    const ghost = Math.hypot(x - reach * gx, y - reach * gy) <= GHOST_HIT;
+    return { where, x, y, size, view, outside, ghost };
+  }
+  // Whether a strand is there, to take hold of.
+  const holds = (point) =>
+    source === "mobidai"
+      ? point.view.at.has(point.where)
+      : !point.ghost && Boolean(point.view.groups[point.where - 1]?.length);
+
+  // A strand pressed at the start, and dragged to another slot or space,
+  // starts there; the click that ends a drag is not one.
+  let drag = null;
+  let dragged = false;
+  // The empty slot the pointer is on at the start, where a click puts a strand.
+  let hover = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    dragged = false;
+    if (event.button !== 0 || !atStart() || chosen !== null) return;
+    const point = pointed(event);
+    if (!point.view.n || !holds(point)) return;
+    drag = { from: point.where, x: point.x, y: point.y, at: [point.x, point.y], over: point.where, moved: false };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    const point = pointed(event);
+    if (drag) {
+      drag.x = point.x;
+      drag.y = point.y;
+      drag.moved ||= Math.hypot(point.x - drag.at[0], point.y - drag.at[1]) > DRAG_FROM;
+      drag.over = point.outside ? null : point.where;
+      return draw();
+    }
+    const over =
+      source === "mobidai" && atStart() && chosen === null && point.view.n && !holds(point)
+        ? point.where
+        : null;
+    if (over !== hover) {
+      hover = over;
+      draw();
+    }
+  });
+  canvas.addEventListener("pointerup", () => {
+    if (!drag) return;
+    const { from, over, moved } = drag;
+    drag = null;
+    if (moved) {
+      dragged = true;
+      if (over !== null && over !== from) {
+        if (source !== "mobidai") shift(from, over);
+        else if (!state().at.has(over)) relocate(from, over);
+      }
+    }
+    draw();
+  });
+  canvas.addEventListener("pointercancel", () => {
+    drag = null;
+    draw();
+  });
+  canvas.addEventListener("pointerleave", () => {
+    if (hover === null) return;
+    hover = null;
+    draw();
+  });
+  // The caret in where the strands start: the drawing is at its start, to
+  // place them on.
+  startField.addEventListener("focus", () => {
+    cursor = 0;
+    chosen = null;
+    draw();
+  });
+
   function draw() {
     // Gone with its fields, when another source was chosen.
     if (!canvas.isConnected) return observer.disconnect();
@@ -294,6 +463,52 @@ export function attachEditor(source, holder) {
         });
       }
     }
+    // At the very first step, where the strands start is edited here: the
+    // slot a click would put a strand in, a "+" in each space of a sinnet,
+    // and the strand being dragged.
+    if (atStart() && chosen === null) {
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = muted;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([2, 2]);
+      if (source === "mobidai") {
+        if (hover !== null && !drag) {
+          const [x, y] = place(hover, view.n, size);
+          ctx.beginPath();
+          ctx.arc(c + r * x, c + r * y, 7, 0, 2 * Math.PI);
+          ctx.stroke();
+        }
+      } else {
+        ctx.font = "12px system-ui, sans-serif";
+        for (let space = 1; space <= view.n; space++) {
+          const [x, y] = place(space, view.n, size);
+          const [gx, gy] = [c + (r - GHOST_INSET) * x, c + (r - GHOST_INSET) * y];
+          ctx.strokeStyle = drag && drag.over === space ? accent : muted;
+          ctx.beginPath();
+          ctx.arc(gx, gy, GHOST_RADIUS, 0, 2 * Math.PI);
+          ctx.stroke();
+          ctx.fillText("+", gx, gy);
+        }
+      }
+      ctx.restore();
+    }
+    if (drag?.moved) {
+      ctx.save();
+      if (source === "mobidai" && drag.over !== null && !view.at.has(drag.over)) {
+        const [x, y] = place(drag.over, view.n, size);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(c + r * x, c + r * y, 8, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(c + drag.x, c + drag.y, 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.restore();
+    }
     // The last move made, from where the strand left to where it went.
     const shown = made();
     const last = shown ? pairs(moves.value)[shown - 1] : null;
@@ -356,6 +571,7 @@ export function attachEditor(source, holder) {
     reading.textContent = n ? `Move ${shown} of ${n}${last ? `: ${last[0]}>${last[1]}` : ""}` : "";
     first.disabled = back.disabled = !shown;
     forward.disabled = end.disabled = shown >= n;
+    placing.hidden = !(atStart() && chosen === null);
     help.textContent =
       chosen === null
         ? source === "mobidai"
@@ -367,31 +583,32 @@ export function attachEditor(source, holder) {
   }
 
   canvas.addEventListener("click", (event) => {
-    const box = canvas.getBoundingClientRect();
-    const size = box.width;
-    const x = event.clientX - box.left - size / 2;
-    const y = event.clientY - box.top - size / 2;
-    const view = state();
+    // The click that ends a drag moves a strand's start; it is not one.
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    const point = pointed(event);
+    const { view, where } = point;
+    if (!view.n) return;
+    // At the very first step, with no strand taken hold of for a move, a
+    // click is also where the strands start: a strand put in an empty slot
+    // or a space's "+", a strand taken off by clicking it; with Shift, taken hold of for a move.
+    const starting = atStart() && chosen === null;
     if (source === "mobidai") {
-      // The nearest slot to where the click was.
-      const angle = Math.atan2(y, x);
-      const slot =
-        ((Math.round(((angle + Math.PI / 2) * view.n) / (2 * Math.PI) - 0.5) % view.n) + view.n) %
-          view.n +
-        1;
-      if (view.at.has(slot)) chosen = slot;
-      else if (chosen !== null) return add(chosen, slot);
+      if (starting && !view.at.has(where)) return putStrand(where);
+      if (starting && !event.shiftKey && view.at.has(where)) return takeOut(where);
+      if (view.at.has(where)) chosen = where;
+      else if (chosen !== null) return add(chosen, where);
     } else {
-      // Anticlockwise from the top, in the plane with y up.
-      const angle = Math.atan2(-y, x);
-      const round = (((angle - Math.PI / 2) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      const space = (Math.floor((round * view.n) / (2 * Math.PI)) % view.n) + 1;
+      if (starting && point.ghost) return putIn(where);
+      if (starting && !event.shiftKey && view.groups[where - 1].length) return takeFrom(where);
       if (chosen === null) {
-        if (view.groups[space - 1].length) chosen = space;
-      } else if (space === chosen) {
+        if (view.groups[where - 1].length) chosen = where;
+      } else if (where === chosen) {
         chosen = null;
       } else {
-        return add(chosen, space);
+        return add(chosen, where);
       }
     }
     draw();
@@ -402,6 +619,8 @@ export function attachEditor(source, holder) {
   holder.querySelector("select[name=name]").addEventListener("change", () => {
     chosen = null;
     cursor = 0;
+    placed = null;
+    undoPlacing.hidden = true;
     requestAnimationFrame(draw);
   });
   const observer = new ResizeObserver(draw);
@@ -468,6 +687,7 @@ const BESIDE_WIDTH_PX = 1;
 // What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
   "Click cells to mark them: in the shape, to take them off; drawn thin beside it, to add them. Then Change the shape makes it once for them all.",
+  "Drag over cells to paint them all as the first one pressed became, marked or unmarked; hold Shift and drag a rectangle to mark, or unmark, every cell in it. Room to paint offers more rings of cells round the shape.",
   "A darker cell, or one dashed beside the shape, can't change alone: the cells would meet at a point only. Mark it with another.",
   "With symmetries chosen under Keep it symmetric, a cell is marked with its images: by each, about the shape's centre, and by all they make together.",
   "Click a curved arrow to turn its track the other way.",
@@ -695,6 +915,8 @@ export function attachShape(holder) {
   // braidpy refuse the cells, the fields are as they were and the marks
   // stay, to be changed.
   const marked = new Set();
+  // Each cell's polygon, to find the cell a pointer is over.
+  const byCell = new Map();
   let undo = null;
   const showMarks = () => {
     for (const area of drawing.querySelectorAll(".shape-cell")) {
@@ -778,14 +1000,85 @@ export function attachShape(holder) {
     }
     return found;
   };
-  const mark = (cell) => {
-    const on = !marked.has(cell.name);
+  // A cell, and its images under the symmetries chosen, marked or not.
+  const setMark = (cell, on) => {
     for (const name of orbit(cell)) {
       if (on) marked.add(name);
       else marked.delete(name);
     }
+  };
+  // Painting: a press on a cell marks it, or unmarks it if it was marked,
+  // and every cell dragged over after it is made the same; a click is the
+  // shortest painting.  With Shift, a rectangle is dragged out instead, and
+  // every cell whose middle it holds is made so, as it is dragged.
+  let painting = null;
+  const cellAt = (event) => {
+    const area = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".shape-cell");
+    return area && drawing.contains(area) ? byCell.get(area) : null;
+  };
+  const drawingPoint = (event) => {
+    const at = drawing.createSVGPoint();
+    at.x = event.clientX;
+    at.y = event.clientY;
+    const m = drawing.getScreenCTM();
+    return m ? at.matrixTransform(m.inverse()) : at;
+  };
+  const marquee = svg("rect", { class: "shape-marquee", "stroke-width": MARK_WIDTH });
+  marquee.style.pointerEvents = "none";
+  const sweep = (event) => {
+    const here = drawingPoint(event);
+    const [x0, y0] = painting.from;
+    const [x1, x2] = [Math.min(x0, here.x), Math.max(x0, here.x)];
+    const [y1, y2] = [Math.min(y0, here.y), Math.max(y0, here.y)];
+    marquee.setAttribute("x", x1);
+    marquee.setAttribute("y", y1);
+    marquee.setAttribute("width", x2 - x1);
+    marquee.setAttribute("height", y2 - y1);
+    marked.clear();
+    for (const name of painting.before) marked.add(name);
+    for (const [area, cell] of byCell) {
+      const [cx, cy] = area._middle;
+      if (cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2) setMark(cell, painting.on);
+    }
     showMarks();
   };
+  drawing.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !last) return;
+    const cell = cellAt(event);
+    if (event.shiftKey) {
+      const at = drawingPoint(event);
+      painting = {
+        from: [at.x, at.y],
+        before: new Set(marked),
+        // Unmarking if it starts on a cell marked, marking if not.
+        on: !(cell && marked.has(cell.name)),
+        sweeping: true,
+      };
+      drawing.append(marquee);
+      sweep(event);
+    } else if (cell) {
+      painting = { on: !marked.has(cell.name) };
+      setMark(cell, painting.on);
+      showMarks();
+    } else return;
+    drawing.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  drawing.addEventListener("pointermove", (event) => {
+    if (!painting) return;
+    if (painting.sweeping) return sweep(event);
+    const cell = cellAt(event);
+    if (cell && marked.has(cell.name) !== painting.on) {
+      setMark(cell, painting.on);
+      showMarks();
+    }
+  });
+  const stopPainting = () => {
+    painting = null;
+    marquee.remove();
+  };
+  drawing.addEventListener("pointerup", stopPainting);
+  drawing.addEventListener("pointercancel", stopPainting);
   apply.addEventListener("click", () => {
     if (!last || !marked.size) return;
     const now = last.cells.filter((c) => c.in && !marked.has(c.name)).map((c) => c.name);
@@ -916,6 +1209,7 @@ export function attachShape(holder) {
     // round reach along its rim, unseen: the bobbins say how many it has.
     const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;
     drawing.replaceChildren();
+    byCell.clear();
     // The cells beside the shape too, to be added by a click.
     const shown = shape.cells.flatMap((c) => c.points);
     const xs = [...shape.outline, ...shown].map(([x]) => x);
@@ -950,7 +1244,13 @@ export function attachShape(holder) {
       area.dataset.name = cell.name;
       area.classList.add("shape-cell");
       area.style.cursor = "pointer";
-      area.addEventListener("click", () => mark(cell));
+      // The middle of the cell, for a rectangle to hold.
+      const here = cell.points.map(flip);
+      area._middle = [
+        here.reduce((sum, [x]) => sum + x, 0) / here.length,
+        here.reduce((sum, [, y]) => sum + y, 0) / here.length,
+      ];
+      byCell.set(area, cell);
       drawing.append(area);
     }
     for (const loop of [shape.outline, ...(shape.holes || [])]) {
