@@ -38,11 +38,11 @@ DELAGE_CALVET = "Delage-Calvet, Bracelets Kumihimo"
 
 
 # Colors beyond those named in :mod:`braidpy.utils`, each defined once: the
-# video's orange and lime of Hayatomo genji; a dark grey; and the spectrum the
+# video's orange and lime of Hayatomo genji; a dark gray; and the spectrum the
 # two rainbow braids share.
 ORANGE = "#ff4d00"
 LIME = "#33ff00"
-DARK_GREY = "#555555"
+DARK_GRAY = "#555555"
 PURE_RED = "#ff0000"
 AMBER = "#ffbf00"
 CHARTREUSE = "#80ff00"
@@ -339,8 +339,8 @@ UNERI_MARU_GENJI = CatalogedMobidai(
         (11, WHITE),
         (12, WHITE),
         (14, BLUE),
-        (15, DARK_GREY),
-        (18, DARK_GREY),
+        (15, DARK_GRAY),
+        (18, DARK_GRAY),
         (19, BLUE),
         (21, WHITE),
         (22, WHITE),
