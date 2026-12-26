@@ -687,6 +687,7 @@ const BESIDE_WIDTH_PX = 1;
 // What can be done on the drawing, behind a "?" above it.
 const SHAPE_ACTIONS = [
   "Click cells to mark them: in the shape, to take them off; drawn thin beside it, to add them. Then Change the shape makes it once for them all.",
+  "Drag over cells to paint them all as the first one pressed became, marked or unmarked; hold Shift and drag a rectangle to mark, or unmark, every cell in it. Room to paint offers more rings of cells round the shape.",
   "A darker cell, or one dashed beside the shape, can't change alone: the cells would meet at a point only. Mark it with another.",
   "With symmetries chosen under Keep it symmetric, a cell is marked with its images: by each, about the shape's centre, and by all they make together.",
   "Click a curved arrow to turn its track the other way.",
@@ -914,6 +915,8 @@ export function attachShape(holder) {
   // braidpy refuse the cells, the fields are as they were and the marks
   // stay, to be changed.
   const marked = new Set();
+  // Each cell's polygon, to find the cell a pointer is over.
+  const byCell = new Map();
   let undo = null;
   const showMarks = () => {
     for (const area of drawing.querySelectorAll(".shape-cell")) {
@@ -997,14 +1000,85 @@ export function attachShape(holder) {
     }
     return found;
   };
-  const mark = (cell) => {
-    const on = !marked.has(cell.name);
+  // A cell, and its images under the symmetries chosen, marked or not.
+  const setMark = (cell, on) => {
     for (const name of orbit(cell)) {
       if (on) marked.add(name);
       else marked.delete(name);
     }
+  };
+  // Painting: a press on a cell marks it, or unmarks it if it was marked,
+  // and every cell dragged over after it is made the same; a click is the
+  // shortest painting.  With Shift, a rectangle is dragged out instead, and
+  // every cell whose middle it holds is made so, as it is dragged.
+  let painting = null;
+  const cellAt = (event) => {
+    const area = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".shape-cell");
+    return area && drawing.contains(area) ? byCell.get(area) : null;
+  };
+  const drawingPoint = (event) => {
+    const at = drawing.createSVGPoint();
+    at.x = event.clientX;
+    at.y = event.clientY;
+    const m = drawing.getScreenCTM();
+    return m ? at.matrixTransform(m.inverse()) : at;
+  };
+  const marquee = svg("rect", { class: "shape-marquee", "stroke-width": MARK_WIDTH });
+  marquee.style.pointerEvents = "none";
+  const sweep = (event) => {
+    const here = drawingPoint(event);
+    const [x0, y0] = painting.from;
+    const [x1, x2] = [Math.min(x0, here.x), Math.max(x0, here.x)];
+    const [y1, y2] = [Math.min(y0, here.y), Math.max(y0, here.y)];
+    marquee.setAttribute("x", x1);
+    marquee.setAttribute("y", y1);
+    marquee.setAttribute("width", x2 - x1);
+    marquee.setAttribute("height", y2 - y1);
+    marked.clear();
+    for (const name of painting.before) marked.add(name);
+    for (const [area, cell] of byCell) {
+      const [cx, cy] = area._middle;
+      if (cx >= x1 && cx <= x2 && cy >= y1 && cy <= y2) setMark(cell, painting.on);
+    }
     showMarks();
   };
+  drawing.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !last) return;
+    const cell = cellAt(event);
+    if (event.shiftKey) {
+      const at = drawingPoint(event);
+      painting = {
+        from: [at.x, at.y],
+        before: new Set(marked),
+        // Unmarking if it starts on a cell marked, marking if not.
+        on: !(cell && marked.has(cell.name)),
+        sweeping: true,
+      };
+      drawing.append(marquee);
+      sweep(event);
+    } else if (cell) {
+      painting = { on: !marked.has(cell.name) };
+      setMark(cell, painting.on);
+      showMarks();
+    } else return;
+    drawing.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+  drawing.addEventListener("pointermove", (event) => {
+    if (!painting) return;
+    if (painting.sweeping) return sweep(event);
+    const cell = cellAt(event);
+    if (cell && marked.has(cell.name) !== painting.on) {
+      setMark(cell, painting.on);
+      showMarks();
+    }
+  });
+  const stopPainting = () => {
+    painting = null;
+    marquee.remove();
+  };
+  drawing.addEventListener("pointerup", stopPainting);
+  drawing.addEventListener("pointercancel", stopPainting);
   apply.addEventListener("click", () => {
     if (!last || !marked.size) return;
     const now = last.cells.filter((c) => c.in && !marked.has(c.name)).map((c) => c.name);
@@ -1135,6 +1209,7 @@ export function attachShape(holder) {
     // round reach along its rim, unseen: the bobbins say how many it has.
     const radius = ((mostInSpace(shape) - 1) / 2) * BEAD_GAP + BEAD;
     drawing.replaceChildren();
+    byCell.clear();
     // The cells beside the shape too, to be added by a click.
     const shown = shape.cells.flatMap((c) => c.points);
     const xs = [...shape.outline, ...shown].map(([x]) => x);
@@ -1169,7 +1244,13 @@ export function attachShape(holder) {
       area.dataset.name = cell.name;
       area.classList.add("shape-cell");
       area.style.cursor = "pointer";
-      area.addEventListener("click", () => mark(cell));
+      // The middle of the cell, for a rectangle to hold.
+      const here = cell.points.map(flip);
+      area._middle = [
+        here.reduce((sum, [x]) => sum + x, 0) / here.length,
+        here.reduce((sum, [, y]) => sum + y, 0) / here.length,
+      ];
+      byCell.set(area, cell);
       drawing.append(area);
     }
     for (const loop of [shape.outline, ...(shape.holes || [])]) {

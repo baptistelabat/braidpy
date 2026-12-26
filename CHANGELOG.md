@@ -6,6 +6,12 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's shapes can be painted: drag over cells to mark or unmark
+  them all, or with Shift drag a rectangle round them, and **Room to
+  paint** offers up to 12 rings of cells round the shape, not only the
+  one beside it, so any shape is made in a few strokes. The braid made
+  from a shape is unchanged.
+
 - Braid Studio places a disk braid's and a sinnet's strands where they start,
   on the drawing, at its very first step (or the caret in **Strands start in
   slots**, **Strands in each space**): on a disk, click an empty slot for a

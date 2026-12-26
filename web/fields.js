@@ -232,6 +232,14 @@ const FIELDS = {
       max: 3,
       hint: "Strands more in each space at a corner, or alone on a side, as the book sharpens a triangle's edges (#3049) or a flat oblong's (#3072).",
     },
+    {
+      name: "room",
+      label: "Room to paint",
+      kind: "number",
+      min: 1,
+      max: 12,
+      hint: "How many rings of cells the drawing offers round the shape: more, to paint a shape in many cells at once, dragging over them, or with Shift dragging a rectangle.",
+    },
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],
   machine: [
