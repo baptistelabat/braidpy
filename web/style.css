@@ -387,6 +387,19 @@ button:focus-visible {
   fill-opacity: 0.25;
 }
 
+/* Painting cells by dragging over them, not scrolling the page. */
+.shape-drawing {
+  touch-action: none;
+}
+
+.shape-marquee {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
 .shape-marking[hidden] {
   display: none;
 }

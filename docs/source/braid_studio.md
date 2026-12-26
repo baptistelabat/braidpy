@@ -485,6 +485,13 @@ The studio has a form and a 3D view.
   darker in the shape or dashed beside it, the cells then meeting at a
   point only, changes with another marked with it: the middle of a
   triangle, its cells pointing down, comes out with a cell beside each.
+  To make any shape quickly, press on a cell and drag: every cell passed
+  over is made as the first became, marked or unmarked; hold Shift and drag
+  a rectangle to mark, or unmark, every cell whose middle it holds. **Room
+  to paint** offers more rings of cells round the shape, up to 12, each
+  against the one before, for a shape that grows far from the one started
+  from, or has gaps; cells far from the shape are not checked alone, the
+  shape they make being checked as a whole by **Change the shape**.
   Cells braidpy can't make a shape of are left as they were, still
   marked. The **?** by the
   drawing's title, **Track plan**, lists all a click does. Under **Keep it
