@@ -124,8 +124,16 @@
 <li><p>Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
 32 slots, in orange, green and pink), among the mobidai braids, from
 mojikou.sakura.ne.jp’s video of it
-(<code class="docutils literal notranslate"><span class="pre">catalogs.mobidai.HAYATOMO_GENJI</span></code>). A test makes it from the studio link
-it was shared as, and checks it is the same braid.</p></li>
+(<code class="docutils literal notranslate"><span class="pre">catalogs.mobidai.HAYATOMO_GENJI</span></code>).</p></li>
+<li><p>Braid Studio places a disk braid’s and a sinnet’s strands where they start,
+on the drawing, at its very first step (or the caret in <strong>Strands start in
+slots</strong>, <strong>Strands in each space</strong>): on a disk, click an empty slot for a
+strand there, drag a strand to start it in another slot (its moves
+follow), click it to take it off (Shift-click to start a move from it; with its moves and its colour); on a
+sinnet, a <strong>+</strong> in each space adds a strand, a strand dragged to another
+space starts there, a click takes one off. <strong>Undo placing</strong> undoes the
+last. The edits are <code class="docutils literal notranslate"><span class="pre">web/starts.js</span></code>, tested on every braid of the mobidai
+catalogue against braidpy (<code class="docutils literal notranslate"><span class="pre">tests/test_starts_js.py</span></code>).</p></li>
 <li><p>On Braid Studio, a disk braid’s or a sinnet’s moves open at their start,
 none made, to step through — they opened at the last — and a shape’s
 move buttons are greyed where they do nothing: going back at the start,
