@@ -9,8 +9,17 @@ What changed in each release of braidpy.
 - Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
   32 slots, in orange, green and pink), among the mobidai braids, from
   mojikou.sakura.ne.jp's video of it
-  (`catalogs.mobidai.HAYATOMO_GENJI`). A test makes it from the studio link
-  it was shared as, and checks it is the same braid.
+  (`catalogs.mobidai.HAYATOMO_GENJI`).
+
+- Braid Studio places a disk braid's and a sinnet's strands where they start,
+  on the drawing, at its very first step (or the caret in **Strands start in
+  slots**, **Strands in each space**): on a disk, click an empty slot for a
+  strand there, drag a strand to start it in another slot (its moves
+  follow), click it to take it off (Shift-click to start a move from it; with its moves and its colour); on a
+  sinnet, a **+** in each space adds a strand, a strand dragged to another
+  space starts there, a click takes one off. **Undo placing** undoes the
+  last. The edits are `web/starts.js`, tested on every braid of the mobidai
+  catalogue against braidpy (`tests/test_starts_js.py`).
 
 - On Braid Studio, a disk braid's or a sinnet's moves open at their start,
   none made, to step through — they opened at the last — and a shape's
