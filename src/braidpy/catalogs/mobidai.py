@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 
 from braidpy.catalogs.entry import Entry, Link, extended
-from braidpy.utils import PALETTE
+from braidpy.utils import PALETTE, PINK, RED, WHITE
 
 __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 
@@ -37,12 +37,10 @@ __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 DELAGE_CALVET = "Delage-Calvet, Bracelets Kumihimo"
 
 
-# Thread colours several braids share, named once.
-WHITE = "#ffffff"
-RED = "#e41a1c"
+# Hayatomo genji's two colors beyond the common ones (``RED``, ``PINK`` and
+# ``WHITE`` of :mod:`braidpy.utils`), as the video shows them.
 ORANGE = "#ff4d00"
 GREEN = "#33ff00"
-PINK = "#e78ac3"
 
 
 @dataclass(frozen=True)
