@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=61d07eee0a";
-import { attachEditor, attachShape } from "./editor.js?v=61d07eee0a";
-import { attachMachine } from "./machine.js?v=61d07eee0a";
-import { attachGears } from "./gears.js?v=61d07eee0a";
-import { $, helpButton } from "./page.js?v=61d07eee0a";
-import { submit } from "./workers.js?v=61d07eee0a";
+import { attachDiagram } from "./diagram.js?v=b7bdf3896e";
+import { attachEditor, attachShape } from "./editor.js?v=b7bdf3896e";
+import { attachMachine } from "./machine.js?v=b7bdf3896e";
+import { attachGears } from "./gears.js?v=b7bdf3896e";
+import { $, helpButton } from "./page.js?v=b7bdf3896e";
+import { submit } from "./workers.js?v=b7bdf3896e";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -231,6 +231,14 @@ const FIELDS = {
       min: 0,
       max: 3,
       hint: "Strands more in each space at a corner, or alone on a side, as the book sharpens a triangle's edges (#3049) or a flat oblong's (#3072).",
+    },
+    {
+      name: "room",
+      label: "Room to paint",
+      kind: "number",
+      min: 1,
+      max: 12,
+      hint: "How many rings of cells the drawing offers round the shape: more, to paint a shape in many cells at once, dragging over them, or with Shift dragging a rectangle.",
     },
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],

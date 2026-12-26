@@ -282,6 +282,10 @@ export const catalogs = {
 "The disk: click a strand, then the slot it goes to": "Le disque : cliquez sur un brin, puis sur la fente où il va",
 "The spaces: click a space to move from, then one to move to": "Les espaces : cliquez sur un espace d'où partir, puis sur un où aller",
 "Undo move": "Annuler le mouvement",
+"Undo placing": "Annuler le placement",
+"Put the strands back where they started before the last one placed, taken out or moved": "Remettre les brins où ils partaient avant le dernier placé, retiré ou déplacé",
+"At the start: click an empty slot to start a strand there, drag a strand to start it elsewhere, click it to take it off, Shift-click it to start a move from it.": "Au départ : cliquez sur une fente vide pour y faire partir un brin, glissez un brin pour le faire partir d'ailleurs, cliquez-le pour le retirer, Maj-clic pour en faire partir un mouvement.",
+"At the start: click a + to start a strand in that space, drag a strand to another space to start it there, click a space to take a strand off, Shift-click it to start a move from it.": "Au départ : cliquez sur un + pour faire partir un brin de cet espace, glissez un brin vers un autre espace pour l'y faire partir, cliquez un espace pour retirer un brin, Maj-clic pour en faire partir un mouvement.",
 "Clear moves": "Effacer les mouvements",
 "Before the first move": "Avant le premier mouvement",
 "A move back": "Un mouvement en arrière",
@@ -742,6 +746,9 @@ export const catalogs = {
 "Three-band machine: left band alone, gears G0-G4": "Machine à trois bandes : la bande de gauche seule, poupées arbrées G0-G4",
 "Three-band machine: middle band alone, gears G4-G11": "Machine à trois bandes : la bande du milieu seule, poupées arbrées G4-G11",
 "Three-band machine: right band alone, gears G11-G15": "Machine à trois bandes : la bande de droite seule, poupées arbrées G11-G15",
-"Every gear turning, 8 gears and bobbins": "Toutes les poupées arbrées tournant, 8 poupées arbrées et bobines"
+"Every gear turning, 8 gears and bobbins": "Toutes les poupées arbrées tournant, 8 poupées arbrées et bobines",
+"Drag over cells to paint them all as the first one pressed became, marked or unmarked; hold Shift and drag a rectangle to mark, or unmark, every cell in it. Room to paint offers more rings of cells round the shape.": "Glissez sur des cellules pour les peindre toutes comme la première pressée est devenue, marquée ou non ; avec Maj, glissez un rectangle pour marquer, ou démarquer, toutes les cellules qu'il contient. Espace pour peindre offre d'autres anneaux de cellules autour de la forme.",
+"Room to paint": "Espace pour peindre",
+"How many rings of cells the drawing offers round the shape: more, to paint a shape in many cells at once, dragging over them, or with Shift dragging a rectangle.": "Combien d'anneaux de cellules le dessin offre autour de la forme : plus, pour peindre une forme en beaucoup de cellules d'un coup, en glissant dessus, ou avec Maj en glissant un rectangle."
 }
 };
