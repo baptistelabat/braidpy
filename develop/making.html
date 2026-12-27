@@ -394,6 +394,15 @@ place it left, and the lifted strand settles into the neighbour’s old place,
 neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
 Studio offers the smallest of 32 and 64 slots that holds the braid, the
 same disk with each slot’s mark halved.</p>
+<p>Two moves a braider’s hands make at once are made together:
+<code class="docutils literal notranslate"><span class="pre">(1&gt;15,</span> <span class="pre">17&gt;31),</span> <span class="pre">(25&gt;7,</span> <span class="pre">9&gt;23)</span></code> is two steps of two moves, as
+<a class="reference internal" href="reference.html#braidpy.apps.web.parse_move_groups" title="braidpy.apps.web.parse_move_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_move_groups()</span></code></a> reads them, and
+<a class="reference internal" href="reference.html#braidpy.making.mobidai.Move.together" title="braidpy.making.mobidai.Move.together"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Move.together</span></code></a> (or
+<a class="reference internal" href="reference.html#braidpy.catalogs.mobidai.CatalogedMobidai" title="braidpy.catalogs.mobidai.CatalogedMobidai"><code class="xref py py-class docutils literal notranslate"><span class="pre">CatalogedMobidai</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">together</span></code>, for a
+catalogued braid) says which moves go with the one before. They are made in
+the order written, each finding its slot free then, so the braid is the one
+the same moves made one after the other make; only the steps, and the
+disk’s animation, differ. Kaku yatsu is written so.</p>
 <figure class="align-default" id="id2">
 <a class="reference external image-reference" href="../studio-beta/make.html#source=mobidai&amp;name=KONGO_8"><img alt="Kongo gumi on a kumihimo disk of eight strands, its moves drawn on the disk above the braid it makes." src="_images/kongo_disk.webp" style="width: 1400px;" />
 </a>

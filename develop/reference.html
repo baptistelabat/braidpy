@@ -645,6 +645,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_geometry"><code class="docutils literal notranslate"><span class="pre">machine_geometry()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_origin"><code class="docutils literal notranslate"><span class="pre">machine_origin()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machine_turned"><code class="docutils literal notranslate"><span class="pre">machine_turned()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.parse_move_groups"><code class="docutils literal notranslate"><span class="pre">parse_move_groups()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.parse_moves"><code class="docutils literal notranslate"><span class="pre">parse_moves()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.parse_word"><code class="docutils literal notranslate"><span class="pre">parse_word()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.premade"><code class="docutils literal notranslate"><span class="pre">premade()</span></code></a></li>
@@ -17502,10 +17503,35 @@ through the next step, the first at the step reached.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.parse_move_groups">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">parse_move_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.apps.web.parse_move_groups" title="Link to this definition"></a></dt>
+<dd><p>Moves from one place to another, as <code class="docutils literal notranslate"><span class="pre">(from,</span> <span class="pre">to)</span></code> pairs, those made
+at the same time together: <code class="docutils literal notranslate"><span class="pre">1&gt;15,</span> <span class="pre">(17&gt;31,</span> <span class="pre">25&gt;7),</span> <span class="pre">9&gt;23</span></code> is three steps,
+the second of two moves.</p>
+<p>Reads <code class="docutils literal notranslate"><span class="pre">1&gt;15,</span> <span class="pre">17&gt;31</span></code>, <code class="docutils literal notranslate"><span class="pre">1-&gt;15;</span> <span class="pre">17-&gt;31</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">15,</span> <span class="pre">17</span> <span class="pre">31</span></code>, <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">15)</span>
+<span class="pre">(17,</span> <span class="pre">31)</span></code>, one move per line, and the like: what matters is the order
+of the numbers, taken two by two.  A parenthesis round more than one
+move groups them; round one, it changes nothing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> – The moves.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The steps in order, each the moves made at the same time, in the
+order they are written.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there are no moves, an odd number of places, or
+    parentheses within parentheses or unmatched.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.parse_moves">
 <span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">parse_moves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.apps.web.parse_moves" title="Link to this definition"></a></dt>
 <dd><p>Moves from one place to another, as <code class="docutils literal notranslate"><span class="pre">(from,</span> <span class="pre">to)</span></code> pairs, in order,
-those made together (<code class="xref py py-func docutils literal notranslate"><span class="pre">parse_move_groups()</span></code>) not told from the rest.</p>
+those made together (<a class="reference internal" href="#braidpy.apps.web.parse_move_groups" title="braidpy.apps.web.parse_move_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_move_groups()</span></code></a>) not told from the rest.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>text</strong> – The moves.</p>
@@ -17514,7 +17540,7 @@ those made together (<code class="xref py py-func docutils literal notranslate">
 <dd class="field-even"><p>The moves, in order.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – As <code class="xref py py-func docutils literal notranslate"><span class="pre">parse_move_groups()</span></code>.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – As <a class="reference internal" href="#braidpy.apps.web.parse_move_groups" title="braidpy.apps.web.parse_move_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_move_groups()</span></code></a>.</p>
 </dd>
 </dl>
 </dd></dl>
