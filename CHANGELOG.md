@@ -185,6 +185,10 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- On Braid Studio, the strands on the drawing of a kumihimo disk are in the
+  colors of the braid — the catalogue's, or those chosen, changing as they
+  are — not in colors of their own.
+
 - A braid of a few strands made on a marudai round a core — a lace
   machine's card, or a disk's moves — is laid on a ring wide enough for
   the core (`ring_trajectories(core_diameter=...)`). Three strands passed
