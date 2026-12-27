@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- Kaku yatsu, a kumihimo disk braid of 8 strands (12 moves a cycle, on 32
+  slots, in blue and orange), among the mobidai braids
+  (`catalogs.mobidai.KAKU_YATSU`), from the photo of it that issue 120 points
+  to.
+
 - Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
   32 slots, in orange, green and pink), among the mobidai braids, from
   mojikou.sakura.ne.jp's video of it
