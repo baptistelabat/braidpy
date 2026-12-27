@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 
 from braidpy.catalogs.entry import Entry, Link, extended
-from braidpy.utils import BLUE, GREEN, PALETTE, PINK, RED, TEAL, WHITE
+from braidpy.utils import BLUE, GREEN, ORANGE, PALETTE, PINK, RED, TEAL, WHITE
 
 __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 
@@ -38,9 +38,9 @@ DELAGE_CALVET = "Delage-Calvet, Bracelets Kumihimo"
 
 
 # Colors beyond those named in :mod:`braidpy.utils`, all defined here, before
-# any braid: the video's orange and lime of Hayatomo genji, a dark gray, and
+# any braid: the video's red-orange and lime of Hayatomo genji, a dark gray, and
 # the spectrum of the rainbow braids, around the color wheel from red.
-ORANGE = "#ff4d00"
+RED_ORANGE = "#ff4d00"
 LIME = "#33ff00"
 DARK_GRAY = "#555555"
 PURE_RED = "#ff0000"
@@ -399,6 +399,45 @@ UNERI_MARU_GENJI = CatalogedMobidai(
     source=BUENGER,
 )
 
+# The photo of it on Facebook that braidpy's issue 120 points to.
+KAKU_YATSU_PHOTO = Link(
+    "Kaku yatsu (Facebook photo)",
+    "post",
+    "https://www.facebook.com/photo?fbid=1451152840442880&set=pcb.1451152877109543",
+)
+
+# Eight strands, blue in slots 32, 1, 16 and 17 and orange in 8, 9, 24 and 25:
+# the slots and moves of the braid shared as a Braid Studio link on issue 120.
+KAKU_YATSU = CatalogedMobidai(
+    name="kaku yatsu",
+    n_slots=32,
+    initial_slots=(
+        (32, ROYAL_BLUE),
+        (1, ROYAL_BLUE),
+        (8, ORANGE),
+        (9, ORANGE),
+        (16, ROYAL_BLUE),
+        (17, ROYAL_BLUE),
+        (24, ORANGE),
+        (25, ORANGE),
+    ),
+    moves=(
+        (1, 7),
+        (17, 23),
+        (24, 1),
+        (8, 17),
+        (32, 26),
+        (16, 10),
+        (9, 32),
+        (25, 16),
+        (7, 8),
+        (10, 9),
+        (26, 25),
+        (23, 24),
+    ),
+    source=KAKU_YATSU_PHOTO.title,
+)
+
 # From mojikou.sakura.ne.jp's video of it: the disk patterns of the same site
 # are read from its file (:func:`mojikou`), which does not hold this one.
 HAYATOMO_VIDEO = Link(
@@ -411,7 +450,7 @@ HAYATOMO_GENJI = CatalogedMobidai(
     name="hayatomo genji, 20 strands",
     n_slots=32,
     initial_slots=(
-        (2, ORANGE),
+        (2, RED_ORANGE),
         (3, LIME),
         (5, PINK),
         (6, PINK),
@@ -420,8 +459,8 @@ HAYATOMO_GENJI = CatalogedMobidai(
         (11, PINK),
         (12, PINK),
         (14, LIME),
-        (15, ORANGE),
-        (18, ORANGE),
+        (15, RED_ORANGE),
+        (18, RED_ORANGE),
         (19, LIME),
         (21, PINK),
         (22, PINK),
@@ -430,7 +469,7 @@ HAYATOMO_GENJI = CatalogedMobidai(
         (27, PINK),
         (28, PINK),
         (30, LIME),
-        (31, ORANGE),
+        (31, RED_ORANGE),
     ),
     moves=(
         (14, 1),
@@ -610,6 +649,7 @@ CATALOG: dict[str, Entry[CatalogedMobidai]] = {
     "HIRA_NAIKI": _entry(HIRA_NAIKI, "HIRA_NAIKI"),
     "UNERI_MARU_GENJI": _entry(UNERI_MARU_GENJI, "UNERI_MARU_GENJI"),
     "HAYATOMO_GENJI": _entry(HAYATOMO_GENJI, "HAYATOMO_GENJI", HAYATOMO_VIDEO),
+    "KAKU_YATSU": _entry(KAKU_YATSU, "KAKU_YATSU", KAKU_YATSU_PHOTO),
 }
 # Then mojikou.sakura.ne.jp's, and the braids installed packages add
 # (braidpy.catalogs.entry.extended).
