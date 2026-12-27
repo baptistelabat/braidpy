@@ -291,6 +291,16 @@ neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
 Studio offers the smallest of 32 and 64 slots that holds the braid, the
 same disk with each slot's mark halved.
 
+Two moves a braider's hands make at once are made together:
+``(1>15, 17>31), (25>7, 9>23)`` is two steps of two moves, as
+{func}`~braidpy.apps.web.parse_move_groups` reads them, and
+{attr}`Move.together <braidpy.making.mobidai.Move.together>` (or
+{class}`~braidpy.catalogs.mobidai.CatalogedMobidai`'s ``together``, for a
+catalogued braid) says which moves go with the one before. They are made in
+the order written, each finding its slot free then, so the braid is the one
+the same moves made one after the other make; only the steps, and the
+disk's animation, differ. Kaku yatsu is written so.
+
 ```{screenshot} kongo_disk
 Kongo gumi on a disk of eight slots: its moves, and the braid.
 ```

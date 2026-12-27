@@ -48,7 +48,9 @@ Braids people make:
 - [x] Horn gear (maypole) braiding machines: flat, tubular, soutache and
       Jacquard lace, with tracks, collisions, threading and animation
 - [x] Kumihimo and mobidai disks, animated from above, strands as spokes to
-      the middle of the disk
+      the middle of the disk; moves made at the same time written in
+      parentheses; a catalogue of disk braids, the book's, braiders' and
+      mojikou's
 - [x] Ashley's solid sinnets (ABOK #2965–#3082, 43 of them), worked on his
       stand, animated with the braid growing below
 - [x] A sinnet from the shape it is to take, drawn as Ashley draws it, on a
