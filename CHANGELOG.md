@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
+  32 slots, in orange, green and pink), among the mobidai braids, from
+  mojikou.sakura.ne.jp's video of it
+  (`catalogs.mobidai.HAYATOMO_GENJI`).
+
 - Braid Studio's shapes can be painted: drag over cells to mark or unmark
   them all, or with Shift drag a rectangle round them, and **Room to
   paint** offers up to 12 rings of cells round the shape, not only the
