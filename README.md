@@ -57,6 +57,10 @@ Braids people make:
       grid of squares, of squares on a corner or of triangles: triangles,
       hexagons, oblongs, an L, a U, a hollow square, squares on a corner;
       and back from a sinnet's moves to its shape
+- [x] Hexagonal braiding machines: six-slot gears on a hexagonal grid, driven
+      by a programme, with or without two-slot rotors as switches
+- [x] Track plans: a shape's tracks seen from above as Ashley draws them,
+      the bobbins going round, cells marked or painted to change the shape
 - [x] A braid made move by move on a marudai, each yarn carried over the
       others and drawn tight
 - [x] Ways of making a braid: from a braid word to how to make it on a kumihimo disk, on a
@@ -85,8 +89,13 @@ Not yet:
 - [ ] From a real, material braid to its 3D shape
 - [ ] Finger loop braids (Kute-Uchi), a technique used and improved by nuns
       for centuries
-- [ ] Track plans
-- [ ] 3D rotary (hexagonal) braiding machines
+- [ ] An Ashley sinnet made by its bobbins in 3D, the moving one lifted over
+      the crown
+- [ ] Ashley's pentagons and pentalphas, and the book's order of moves for
+      squares on a corner
+- [ ] Which curves a reducible braid keeps round, and a faster way to tell
+- [ ] Lace braids in the topology catalogue
+- [ ] Beaded braids
 
 ## Basic example
 
