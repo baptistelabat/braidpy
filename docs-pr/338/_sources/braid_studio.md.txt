@@ -559,8 +559,7 @@ The studio has a form and a 3D view.
   machine's three bands are its three tracks), and by **cycle**, the finer
   slot cycles several carriers of a track may share, a menu *Groups* chooses
   between; an Ashley sinnet's by the track of the moves that take them; a
-  kumihimo disk's by the slots they go through; a braid word's by the loop of
-  its closure; a cable's by bundle. The schemes are only colours chosen,
+  kumihimo disk's by the slots they go through; a braid word's by the cycles of the permutation of its repeating unit (the strands that go round one another when the unit is made, as the tracks of a machine's word are found); a cable's by bundle. The schemes are only colours chosen,
   which the link keeps as it keeps any (`web/schemes.js`, tested against
   `braidpy.utils.bundle_colors`).
 
