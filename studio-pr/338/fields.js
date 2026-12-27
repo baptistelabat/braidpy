@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=4308558a55";
-import { attachEditor, attachShape } from "./editor.js?v=4308558a55";
-import { attachMachine } from "./machine.js?v=4308558a55";
-import { attachGears } from "./gears.js?v=4308558a55";
-import { $, helpButton } from "./page.js?v=4308558a55";
-import { submit } from "./workers.js?v=4308558a55";
+import { attachDiagram } from "./diagram.js?v=74b631f002";
+import { attachEditor, attachShape } from "./editor.js?v=74b631f002";
+import { attachMachine } from "./machine.js?v=74b631f002";
+import { attachGears } from "./gears.js?v=74b631f002";
+import { $, helpButton } from "./page.js?v=74b631f002";
+import { submit } from "./workers.js?v=74b631f002";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {

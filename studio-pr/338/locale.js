@@ -81,7 +81,6 @@ export const catalogs = {
 "Reset": "Réinitialiser",
 "Starting…": "Démarrage…",
 "Give a strand its own colour and it changes everywhere it is drawn. Strands of one colour are a group: change the group's colour and they all change; give a strand a group's colour and it joins it. Ctrl- or Shift-click strands to colour several at once.": "Donnez sa couleur à un brin et il change partout où il est dessiné. Les brins d'une même couleur forment un groupe : changez la couleur du groupe et ils changent tous ; donnez à un brin la couleur d'un groupe et il le rejoint. Ctrl- ou Maj-clic sur des brins pour en colorer plusieurs à la fois.",
-"Groups": "Groupes",
 "Sponsor braidpy": "Soutenir braidpy",
 "braidpy is built with Claude Code: sponsoring it helps pay for that.": "braidpy est construit avec Claude Code : le soutenir aide à le payer.",
 "Everything is computed here, in your browser: Python runs through": "Tout est calculé ici, dans votre navigateur : Python tourne grâce à",
@@ -758,7 +757,12 @@ export const catalogs = {
 "Rainbow": "Arc-en-ciel",
 "A color for each group": "Une couleur par groupe",
 "Shades of each group's color": "Nuances de la couleur de chaque groupe",
-"Alternating light and dark in each group": "Clair et foncé en alternance dans chaque groupe",
-"Another draw": "Un autre tirage"
+"Alternating light and dark along each track": "Clair et foncé en alternance le long de chaque piste",
+"Shades repeating every {#} strands along each track": "Nuances qui se répètent tous les {} brins le long de chaque piste",
+"Groups": "Groupes",
+"Another draw": "Un autre tirage",
+"Track": "Parcours",
+"Cycle": "Cycle",
+"Bundle": "Faisceau"
 }
 };

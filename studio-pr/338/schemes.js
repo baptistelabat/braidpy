@@ -23,26 +23,67 @@ export const PALETTE = [
 export const SHADE_STEP = 0.28;
 export const SHADE_MOST = 0.6;
 
-// How much lighter and darker, towards white and black, the two strands of
-// an alternating pair are than their group's colour.
-export const ALTERNATE_SHARE = 0.35;
+// How far the shades of a repeating pattern go from their group's colour, as
+// a share of the way to white or black: the two ends of a pattern (the dark
+// and the light of an alternating pair).
+export const PATTERN_SHARE = 0.35;
 
-/** The schemes, in the order they are offered: name and what it says. */
+/** The schemes that do not depend on how many strands a group has, in the
+ * order they are offered: name and what it says. */
 export const SCHEMES = [
   { name: "made", label: "As made", needsGroups: false },
   { name: "random", label: "Random", needsGroups: false },
   { name: "rainbow", label: "Rainbow", needsGroups: false },
   { name: "group", label: "A color for each group", needsGroups: true },
   { name: "family", label: "Shades of each group's color", needsGroups: true },
-  { name: "alternate", label: "Alternating light and dark in each group", needsGroups: false },
 ];
+
+/** How many strands each group has, from 0, none for a group with no strand. */
+export function sizes(groups) {
+  const out = [];
+  for (const g of groups) {
+    if (g === null) continue;
+    while (out.length <= g) out.push(0);
+    out[g] += 1;
+  }
+  return out;
+}
+
+/**
+ * The periods a pattern of shades can repeat with along every group: those
+ * that go a whole number of times into the number of strands of each, so
+ * the pattern comes round at the end of a closed track as it began, whatever
+ * the group.  An alternating pair is period 2, which every group of an even
+ * number of strands allows; a group of six allows 2, 3 and 6.
+ */
+export function periods(groups) {
+  const counts = sizes(groups).filter((size) => size > 0);
+  if (!counts.length) return [];
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const common = counts.reduce(gcd);
+  const found = [];
+  for (let p = 2; p <= common; p++) if (common % p === 0) found.push(p);
+  return found;
+}
+
+/** The scheme for a repeating pattern of this period, as a menu offers it. */
+export function patternScheme(period) {
+  return {
+    name: `pattern:${period}`,
+    label:
+      period === 2
+        ? "Alternating light and dark along each track"
+        : "Shades repeating every {#} strands along each track",
+    period,
+    needsGroups: false,
+  };
+}
 
 // A number rounded to a whole one, halves to the even, as Python rounds
 // (braidpy.utils.shaded), so the same colour comes out.
 function roundEven(x) {
   const floor = Math.floor(x);
-  const diff = x - floor;
-  if (diff !== 0.5) return Math.round(x);
+  if (x - floor !== 0.5) return Math.round(x);
   return floor % 2 === 0 ? floor : floor + 1;
 }
 
@@ -96,61 +137,64 @@ function hsl(hue) {
   return "#" + [r, g, b].map((v) => Math.round(255 * v).toString(16).padStart(2, "0")).join("");
 }
 
+// Each strand's rank in its group, along it: by place, the strands' own order
+// where they have none.
+function ranks(groups, places) {
+  const order = groups.map((g, i) => i).filter((i) => groups[i] !== null);
+  order.sort((a, b) => groups[a] - groups[b] || (places?.[a] ?? a) - (places?.[b] ?? b) || a - b);
+  const rank = Array(groups.length).fill(null);
+  const taken = new Map();
+  for (const i of order) {
+    const k = taken.get(groups[i]) ?? 0;
+    taken.set(groups[i], k + 1);
+    rank[i] = k;
+  }
+  return rank;
+}
+
 /**
  * The colours a scheme gives strands.
  *
- * @param {string} name One of SCHEMES.
- * @param {(number|null)[]} groups Per strand, its group (a track, a band, a
- *   bundle), counted from 0, or null for a strand in none; every strand
- *   alike where the braid has no groups.
+ * @param {string} name One of SCHEMES, or `pattern:` and a period.
+ * @param {(number|null)[]} groups Per strand, its group (a track, a bundle),
+ *   counted from 0, or null for a strand in none; every strand alike where
+ *   the braid has no groups.
  * @param {number} seed For a random scheme.
+ * @param {number[]} [places] Per strand, its place along its group.
  * @returns {(string|null)[]} A colour per strand; null where the scheme
  *   leaves it as it was made; an empty list for "As made".
  */
-export function colorsFor(name, groups, seed = 1) {
+export function colorsFor(name, groups, seed = 1, places = undefined) {
   const n = groups.length;
   if (name === "random") {
     // The rainbow's colours, each strand given one at random, so they are
     // all told apart whatever the draw.
     const next = generator(seed);
-    const places = Array.from({ length: n }, (_, i) => i);
+    const slots = Array.from({ length: n }, (_, i) => i);
     for (let i = n - 1; i > 0; i--) {
       const j = Math.floor(next() * (i + 1));
-      [places[i], places[j]] = [places[j], places[i]];
+      [slots[i], slots[j]] = [slots[j], slots[i]];
     }
-    return places.map((place, i) => (groups[i] === null ? null : hsl((360 * place) / Math.max(n, 1))));
+    return slots.map((slot, i) => (groups[i] === null ? null : hsl((360 * slot) / Math.max(n, 1))));
   }
   if (name === "rainbow") return groups.map((g, i) => (g === null ? null : hsl((360 * i) / Math.max(n, 1))));
   if (name === "group") return groups.map((g) => (g === null ? null : PALETTE[g % PALETTE.length]));
-  if (name === "family") return family(groups);
-  if (name === "alternate") {
-    const taken = new Map();
-    return groups.map((g) => {
+  const rank = ranks(groups, places);
+  if (name === "family") {
+    const counts = sizes(groups);
+    const shades = bundleColors(counts);
+    const first = counts.map((_, g) => counts.slice(0, g).reduce((a, b) => a + b, 0));
+    return groups.map((g, i) => (g === null ? null : shades[first[g] + rank[i]]));
+  }
+  if (name.startsWith("pattern:")) {
+    // Along each group, a strand to each of the shades in turn, from dark to
+    // light, round again: a pair that alternates, a run of three.
+    const period = Number(name.slice("pattern:".length));
+    return groups.map((g, i) => {
       if (g === null) return null;
-      const k = taken.get(g) ?? 0;
-      taken.set(g, k + 1);
-      return shaded(PALETTE[g % PALETTE.length], k % 2 ? ALTERNATE_SHARE : -ALTERNATE_SHARE);
+      const share = -PATTERN_SHARE + (2 * PATTERN_SHARE * (rank[i] % period)) / Math.max(period - 1, 1);
+      return shaded(PALETTE[g % PALETTE.length], share);
     });
   }
   return [];
-}
-
-/** The strands' colours in shades of their group's colour, a group by group
- * as a cable's bundles are (bundleColors), given the group of each strand. */
-export function family(groups) {
-  const sizes = [];
-  for (const g of groups) {
-    if (g === null) continue;
-    while (sizes.length <= g) sizes.push(0);
-    sizes[g] += 1;
-  }
-  const shades = bundleColors(sizes);
-  const first = sizes.map((_, g) => sizes.slice(0, g).reduce((a, b) => a + b, 0));
-  const taken = new Map();
-  return groups.map((g) => {
-    if (g === null) return null;
-    const k = taken.get(g) ?? 0;
-    taken.set(g, k + 1);
-    return shades[first[g] + k];
-  });
 }

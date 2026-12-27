@@ -18,8 +18,8 @@
 // were made; only what they are painted with changes, so it is immediate
 // however long the braid took.
 
-import { $ } from "./page.js?v=4308558a55";
-import { SCHEMES, colorsFor } from "./schemes.js?v=4308558a55";
+import { $ } from "./page.js?v=74b631f002";
+import { SCHEMES, colorsFor, patternScheme, periods } from "./schemes.js?v=74b631f002";
 
 // The colours braidpy gives a braid's strands (braidpy.utils.PALETTE).
 export const PALETTE = [
@@ -198,29 +198,71 @@ function list(result) {
   offerSchemes(result);
 }
 
+// The ways the braid's strands are put into groups (result.groupings): a
+// machine's by the track they go round and by slot cycle, a cable's by
+// bundle.  Which is used is chosen from a menu when there are several.
+let grouping = null;
+
+function groupings(result) {
+  return Array.isArray(result?.groupings) ? result.groupings : [];
+}
+
+// The group of each strand, and its place along it, by the grouping chosen;
+// one group of all where the braid has none, and no group for a core.
+function groupingOf(result) {
+  const kinds = groupings(result);
+  const kind = kinds.find((k) => k.name === grouping)?.name ?? kinds[0]?.name;
+  const groups = result.strands.map((strand) => (kind ? (strand.group?.[kind] ?? null) : 0));
+  const places = result.strands.map((strand, i) => strand.place?.[kind] ?? i);
+  return { groups, places, kind };
+}
+
 // The colour schemes on offer, a menu above the strands: each colours them
 // all at once, as the braid is not made again.  Those that go by group are
-// offered when the braid has groups (a machine's tracks or bands, a cable's
-// bundles: strand.group, result.groups).
+// offered when the braid has groups; a repeating pattern along each group
+// for each period that goes a whole number of times into the number of
+// strands of every group (schemes.periods).
 function offerSchemes(result) {
   const menu = $("strand-scheme");
   if (!menu) return;
-  const hasGroups = Array.isArray(result.groups) && result.groups.length > 0;
-  if (!menu.options.length) {
-    const first = document.createElement("option");
-    first.value = "";
-    first.textContent = "Choose a scheme…";
-    menu.append(first);
-    for (const { name, label } of SCHEMES) {
-      const option = document.createElement("option");
-      option.value = name;
-      option.textContent = label;
-      menu.append(option);
-    }
+  const hasGroups = groupings(result).length > 0;
+  const { groups } = groupingOf(result);
+  const wanted = [
+    ...SCHEMES,
+    ...periods(groups).map(patternScheme),
+  ];
+  const list = [{ name: "", label: "Choose a scheme…", needsGroups: false }, ...wanted];
+  const same = [...menu.options].map((o) => o.value).join() === list.map((o) => o.name).join();
+  if (!same) {
+    menu.replaceChildren(
+      ...list.map(({ name, label, period }) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = period > 2 ? label.replace("{#}", String(period)) : label;
+        return option;
+      }),
+    );
   }
-  for (const { name, needsGroups } of SCHEMES) {
+  for (const { name, needsGroups } of list) {
     const option = [...menu.options].find((o) => o.value === name);
     if (option) option.disabled = needsGroups && !hasGroups;
+  }
+  // Which grouping, when there is a choice.
+  const by = $("strand-grouping");
+  if (by) {
+    const kinds = groupings(result);
+    by.parentElement.hidden = kinds.length < 2;
+    if ([...by.options].map((o) => o.value).join() !== kinds.map((k) => k.name).join()) {
+      by.replaceChildren(
+        ...kinds.map(({ name }) => {
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = name;
+          return option;
+        }),
+      );
+    }
+    by.value = groupingOf(result).kind ?? "";
   }
   const again = $("strand-reroll");
   if (again) again.hidden = lastScheme !== "random";
@@ -233,11 +275,8 @@ function applyScheme(name) {
   if (name === "made") {
     chosen = [];
   } else {
-    // A braid with no groups is one group; one with, leaves out the strands
-    // in none (a core).
-    const hasGroups = Array.isArray(current.groups) && current.groups.length > 0;
-    const groups = current.strands.map((strand) => strand.group ?? (hasGroups ? null : 0));
-    chosen = trimmed(colorsFor(name, groups, seed).map((color) => color || null));
+    const { groups, places } = groupingOf(current);
+    chosen = trimmed(colorsFor(name, groups, seed, places).map((color) => color || null));
   }
   tell(true);
 }
@@ -247,6 +286,11 @@ document.addEventListener("change", (event) => {
   seed = 1 + Math.floor(Math.random() * 0x7fffffff);
   applyScheme(event.target.value);
   event.target.value = "";
+});
+document.addEventListener("change", (event) => {
+  if (event.target.id !== "strand-grouping") return;
+  grouping = event.target.value;
+  if (current) offerSchemes(current);
 });
 document.addEventListener("click", (event) => {
   if (event.target.id === "strand-reroll") {
