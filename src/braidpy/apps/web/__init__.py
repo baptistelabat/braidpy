@@ -51,7 +51,7 @@ from braidpy.apps.web import cables, disks, machines, weaves, words
 from braidpy.apps.web._info import _KIND_LATER, _kind
 from braidpy.apps.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.apps.web._settings import COLORS, OWN
-from braidpy.apps.web._spec import parse_moves, parse_word
+from braidpy.apps.web._spec import parse_move_groups, parse_moves, parse_word
 from braidpy.apps.web._types import (
     Facts,
     Info,
@@ -80,6 +80,7 @@ __all__ = [
     "machine_geometry",
     "machine_origin",
     "machine_turned",
+    "parse_move_groups",
     "parse_moves",
     "parse_word",
     "premade",
