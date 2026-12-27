@@ -13,15 +13,67 @@ from typing import Any, Optional
 
 from braidpy.braidword import parse_word
 
-__all__ = ["parse_moves", "parse_word"]
+__all__ = ["parse_move_groups", "parse_moves", "parse_word", "together_in"]
 
 
-def parse_moves(text: str) -> list[tuple[int, int]]:
-    """Moves from one place to another, as ``(from, to)`` pairs.
+# A parenthesis round two moves or more: the moves made at the same time.  One
+# round a single move, as in ``(1, 15)``, is that move written in brackets.
+_GROUP = re.compile(r"\(([^()]*)\)")
+
+
+def parse_move_groups(text: str) -> list[list[tuple[int, int]]]:
+    """Moves from one place to another, as ``(from, to)`` pairs, those made
+    at the same time together: ``1>15, (17>31, 25>7), 9>23`` is three steps,
+    the second of two moves.
 
     Reads ``1>15, 17>31``, ``1->15; 17->31``, ``1 15, 17 31``, ``(1, 15)
     (17, 31)``, one move per line, and the like: what matters is the order
-    of the numbers, taken two by two.
+    of the numbers, taken two by two.  A parenthesis round more than one
+    move groups them; round one, it changes nothing.
+
+    Args:
+        text: The moves.
+
+    Returns:
+        The steps in order, each the moves made at the same time, in the
+        order they are written.
+
+    Raises:
+        ValueError: If there are no moves, an odd number of places, or
+            parentheses within parentheses or unmatched.
+    """
+    if re.search(r"[^\d\s,;:()\[\]>→\-]", text):
+        raise ValueError("Write moves as from>to pairs, for example 1>15, 17>31.")
+    groups: list[list[tuple[int, int]]] = []
+    rest = text
+    while rest.strip():
+        found = _GROUP.search(rest)
+        outside = rest[: found.start()] if found else rest
+        if "(" in outside or ")" in outside:
+            raise ValueError("Parentheses group moves, and do not nest.")
+        groups += [[move] for move in _pairs(outside)]
+        if not found:
+            break
+        inside = _pairs(found.group(1))
+        if inside:
+            groups.append(inside)
+        rest = rest[found.end() :]
+    if not groups:
+        raise ValueError("Give at least one move, for example 1>15.")
+    return groups
+
+
+def _pairs(text: str) -> list[tuple[int, int]]:
+    """The numbers of a text, two by two."""
+    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    if len(numbers) % 2:
+        raise ValueError("Each move needs a place to go from and one to go to.")
+    return list(zip(numbers[::2], numbers[1::2]))
+
+
+def parse_moves(text: str) -> list[tuple[int, int]]:
+    """Moves from one place to another, as ``(from, to)`` pairs, in order,
+    those made together (:func:`parse_move_groups`) not told from the rest.
 
     Args:
         text: The moves.
@@ -30,16 +82,20 @@ def parse_moves(text: str) -> list[tuple[int, int]]:
         The moves, in order.
 
     Raises:
-        ValueError: If there are no moves, or an odd number of places.
+        ValueError: As :func:`parse_move_groups`.
     """
-    if re.search(r"[^\d\s,;:()\[\]>→\-]", text):
-        raise ValueError("Write moves as from>to pairs, for example 1>15, 17>31.")
-    numbers = [int(n) for n in re.findall(r"\d+", text)]
-    if not numbers:
-        raise ValueError("Give at least one move, for example 1>15.")
-    if len(numbers) % 2:
-        raise ValueError("Each move needs a place to go from and one to go to.")
-    return list(zip(numbers[::2], numbers[1::2]))
+    return [move for group in parse_move_groups(text) for move in group]
+
+
+def together_in(groups: Sequence[Sequence[tuple[int, int]]]) -> tuple[int, ...]:
+    """Which of the moves of these steps (:func:`parse_move_groups`),
+    counted from 0 in all, are made with the move before them."""
+    out: list[int] = []
+    index = 0
+    for group in groups:
+        out += range(index + 1, index + len(group))
+        index += len(group)
+    return tuple(out)
 
 
 def _numbers(text: Any, what: str) -> list[int]:
@@ -49,8 +105,18 @@ def _numbers(text: Any, what: str) -> list[int]:
     return numbers
 
 
-def _moves_text(moves: Sequence[tuple[int, int]]) -> str:
-    return ", ".join(f"{a}>{b}" for a, b in moves)
+def _moves_text(moves: Sequence[tuple[int, int]], together: Sequence[int] = ()) -> str:
+    """Moves as typed, ``1>15, 17>31``: those made with the one before them
+    (``together``, by index) in a parenthesis with it."""
+    steps: list[list[str]] = []
+    for k, (a, b) in enumerate(moves):
+        if k in together and steps:
+            steps[-1].append(f"{a}>{b}")
+        else:
+            steps.append([f"{a}>{b}"])
+    return ", ".join(
+        f"({', '.join(step)})" if len(step) > 1 else step[0] for step in steps
+    )
 
 
 def _number(spec: Mapping[str, Any], key: str, default: float, low: float, high: float):
