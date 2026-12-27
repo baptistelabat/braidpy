@@ -189,6 +189,10 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- On Braid Studio, the bobbins of an Ashley sinnet, drawn from a shape or
+  on the drawing of a solid sinnet, are in the colors of its strands: those
+  chosen for them, changing as they are.
+
 - On Braid Studio, the strands on the drawing of a kumihimo disk are in the
   colors of the braid — the catalogue's, or those chosen, changing as they
   are — not in colors of their own.
