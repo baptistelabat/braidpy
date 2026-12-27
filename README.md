@@ -89,12 +89,6 @@ Not yet:
 - [ ] From a real, material braid to its 3D shape
 - [ ] Finger loop braids (Kute-Uchi), a technique used and improved by nuns
       for centuries
-- [ ] An Ashley sinnet made by its bobbins in 3D, the moving one lifted over
-      the crown
-- [ ] Ashley's pentagons and pentalphas, and the book's order of moves for
-      squares on a corner
-- [ ] Which curves a reducible braid keeps round, and a faster way to tell
-- [ ] Lace braids in the topology catalogue
 - [ ] Beaded braids
 
 ## Basic example
