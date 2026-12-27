@@ -663,6 +663,7 @@ export const catalogs = {
 "Hira-naiki": "Hira-naiki",
 "Uneri-maru-genji": "Uneri-maru-genji",
 "Hayatomo genji": "Hayatomo genji",
+"Kaku yatsu": "Kaku yatsu",
 "16-kongo Z spiral": "16-kongo spirale Z",
 "16-kongo S spiral": "16-kongo spirale S",
 "28-kongo inazuma": "28-kongo inazuma",

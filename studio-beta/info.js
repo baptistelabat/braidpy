@@ -7,13 +7,13 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { catalog } from "./fields.js?v=3e145236e1";
-import { englishText, tr } from "./i18n.js?v=3e145236e1";
-import { $, round } from "./page.js?v=3e145236e1";
-import { lastResult } from "./scene.js?v=3e145236e1";
-import { widestAcross } from "./section.js?v=3e145236e1";
-import { writeSpec } from "./spec.js?v=3e145236e1";
-import { pending, submit, worker } from "./workers.js?v=3e145236e1";
+import { catalog } from "./fields.js?v=c55bcc42fd";
+import { englishText, tr } from "./i18n.js?v=c55bcc42fd";
+import { $, round } from "./page.js?v=c55bcc42fd";
+import { lastResult } from "./scene.js?v=c55bcc42fd";
+import { widestAcross } from "./section.js?v=c55bcc42fd";
+import { writeSpec } from "./spec.js?v=c55bcc42fd";
+import { pending, submit, worker } from "./workers.js?v=c55bcc42fd";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
