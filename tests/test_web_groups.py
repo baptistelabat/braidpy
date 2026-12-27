@@ -132,3 +132,15 @@ def test_carriers_follow_each_other_along_a_track_in_the_order_they_go_by():
         cycle_along = [cycles[k][0] for _, k in along]
         # Neighbours along the track are of different cycles, alternately.
         assert all(a != b for a, b in pairwise(cycle_along))
+
+
+def test_a_braid_words_tracks_are_the_cycles_of_its_repeating_unit():
+    """A word's tracks are found in its word as a machine's are: made once, its
+    repeating unit takes strands round one another, and the cycles of that are
+    the tracks.  1 2 made three times is pure, but its unit is a 3-cycle."""
+    repeated = build({"source": "word", "word": "1 2 1 2 1 2", "n_strands": 3}, tighten=False)
+    assert _groups(repeated, "Track") == [0, 0, 0]
+    assert sorted(_places(repeated, "Track")) == [0, 1, 2]
+    # Nothing repeats and the word is pure: each strand goes round alone.
+    pure = build({"source": "word", "word": "1 1 2 2", "n_strands": 3}, tighten=False)
+    assert sorted(_groups(pure, "Track")) == [0, 1, 2]

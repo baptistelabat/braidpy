@@ -267,6 +267,10 @@ def _word_info(
     return info
 
 
+# The longest word whose repeating unit is looked for, to group its strands.
+_MOST_UNIT_LETTERS = 5000
+
+
 def _word_facts(spec: Spec) -> Facts:
     """A word's title and what is known of it, its yarns not laid."""
     word, n_strands, moves = _read_word(spec)
@@ -281,7 +285,7 @@ def _from_word(spec: Spec) -> Result:
     from braidpy.annulus_braid import ring_moves
     from braidpy.braid import Braid
     from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
-    from braidpy.pure_braid import cycles
+    from braidpy.pure_braid import cycles, repeating_unit
 
     word, n_strands, moves = _read_word(spec)
     ring = moves is not None
@@ -329,10 +333,14 @@ def _from_word(spec: Spec) -> Result:
     result["disk"] = _in_order(program, keys)
     result["info"]["made"] = repeat
     if not ring:
-        # The loop of the closure each strand is on, and its place along it.
+        # A word's tracks, as a machine's are found in its word: the strands
+        # that go round one another when its repeating unit is made, the
+        # cycles of the unit's permutation.  A word that repeats nothing is
+        # its own unit; a pure unit leaves every strand alone on its track.
+        unit = repeating_unit(word) if len(word) <= _MOST_UNIT_LETTERS else word
         found = {
             strand: (loop, place)
-            for loop, slots in enumerate(cycles(Braid(word, n_strands)))
+            for loop, slots in enumerate(cycles(Braid(unit, n_strands)))
             for place, strand in enumerate(slots)
         }
         grouped(

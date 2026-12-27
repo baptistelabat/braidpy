@@ -15,7 +15,7 @@ What changed in each release of braidpy.
   machine's yarns are grouped by the curve the track plan draws their
   carrier on, and by slot cycle, a sinnet's by the track of the moves
   that take them, a disk's by the slots they go through, a word's by the
-  loop of its closure, a cable's by bundle (`strand["group"]`,
+  cycles of its repeating unit's permutation, a cable's by bundle (`strand["group"]`,
   `strand["place"]` and `result["groupings"]`, `horn_gear.carrier_curves`,
   `horn_gear.carrier_cycles`, `making.ashley_solid_sinnet.strand_tracks`,
   `making.mobidai.strand_orbits`).
