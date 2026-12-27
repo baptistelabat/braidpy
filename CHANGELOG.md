@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- Moves made at the same time on a kumihimo disk are written in a
+  parenthesis, `(1>15, 17>31), (25>7, 9>23)`: one step for the page's
+  stepping and the disk's animation, as the hands make them, the braid
+  being the one the moves one after the other make
+  (`apps.web.parse_move_groups`, `Move.together`,
+  `CatalogedMobidai.together`). Strands moving together in a step now
+  make their crossings in the order listed, where they were refused.
+
 - Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
   32 slots, in orange, green and pink), among the mobidai braids, from
   mojikou.sakura.ne.jp's video of it

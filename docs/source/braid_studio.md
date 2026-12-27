@@ -115,6 +115,16 @@ The studio has a form and a 3D view.
   clicked goes in after the cursor, the ones after it kept, and **Undo
   move** takes out the move at the cursor.
 
+  Two moves a braider's hands make at once are written in a parenthesis,
+  `(1>15, 17>31), (25>7, 9>23)`: one step, which the arrows and ◀ ▶ take as
+  one (`Move 1 of 2: 1>15 + 17>31`), the moves of it made in the order
+  written, so each must find its slot free then. The braid is the one the
+  same moves made one after the other make; only the steps differ. A
+  parenthesis round a single move changes nothing, and one cannot hold
+  another. A catalogued braid whose moves are made together
+  (`CatalogedMobidai.together`, the indexes of the moves made with the one
+  before) is written so.
+
   At the very first step, with no move made, the same drawing places the
   strands where they start — or put the caret in **Strands start in slots**
   (a sinnet's **Strands in each space**), which takes it there. On a disk,

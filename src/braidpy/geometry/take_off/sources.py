@@ -307,6 +307,7 @@ def mobidai_steps(
 
     steps: list[dict[Hashable, int]] = []
     for cycle in range(n_cycles):
+        moves_made = False
         for move in config.moves:
             source = (move.from_slot - 1 + cycle * drift) % n + 1
             target = (move.to_slot - 1 + cycle * drift) % n + 1
@@ -316,8 +317,14 @@ def mobidai_steps(
             diff = (target - source) % n
             force = getattr(move, "force_direction", 0)
             increasing = force == 1 or (force == 0 and diff <= n // 2)
-            steps.append({mover: diff if increasing else diff - n})
+            moved = diff if increasing else diff - n
+            if getattr(move, "together", False) and moves_made:
+                # At the same time as the move before: one step.
+                steps[-1][mover] = steps[-1].get(mover, 0) + moved
+            else:
+                steps.append({mover: moved})
             where[mover] = target
+            moves_made = True
         shift = config.n_shift_after_cycle
         if shift:
             steps.append({k: shift for k in where})

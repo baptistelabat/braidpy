@@ -37,7 +37,14 @@ from braidpy.apps.web._settings import (
     Shape,
     Sinnet,
 )
-from braidpy.apps.web._spec import _moves_text, _numbers, defaults, parse_moves
+from braidpy.apps.web._spec import (
+    _moves_text,
+    _numbers,
+    defaults,
+    parse_move_groups,
+    parse_moves,
+    together_in,
+)
 from braidpy.apps.web._types import (
     Clock,
     DiskProgram,
@@ -249,7 +256,8 @@ def _from_mobidai(spec: Spec) -> Result:
             raise ValueError("Two strands start in the same slot.")
         if not all(1 <= slot <= n_slots for slot in slots):
             raise ValueError(f"Slots are numbered from 1 to {n_slots}.")
-        moves = parse_moves(str(spec.get("moves", "")))
+        typed = parse_move_groups(str(spec.get("moves", "")))
+        moves = [move for step in typed for move in step]
         if not all(1 <= p <= n_slots for move in moves for p in move):
             raise ValueError(f"Moves are between slots 1 to {n_slots}.")
         entry = CatalogedMobidai(
@@ -259,6 +267,7 @@ def _from_mobidai(spec: Spec) -> Result:
             moves=tuple(moves),
             n_shift_after_cycle=Mobidai.shift.read(spec),
             source="",
+            together=together_in(typed),
         )
     elif name in mobidais:
         entry = mobidais[name].make()
@@ -341,7 +350,7 @@ def from_b3d(text: str) -> Spec:
             "name": OWN,
             "n_slots": entry.n_slots,
             "slots": " ".join(str(slot) for slot, _ in entry.initial_slots),
-            "moves": _moves_text(entry.moves),
+            "moves": _moves_text(entry.moves, entry.together),
             "shift": 0,
             "cycles": cycles,
             "colours": ",".join(color for _, color in entry.initial_slots),
@@ -859,7 +868,7 @@ def _mobidai_entry() -> Source:
             "pattern": {
                 "n_slots": braid.n_slots,
                 "slots": " ".join(str(slot) for slot, _ in braid.initial_slots),
-                "moves": _moves_text(braid.moves),
+                "moves": _moves_text(braid.moves, braid.together),
                 "shift": braid.n_shift_after_cycle,
             },
         }

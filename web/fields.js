@@ -144,7 +144,7 @@ const FIELDS = {
       label: "Moves, in order",
       kind: "textarea",
       custom: true,
-      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
+      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Moves in parentheses are made at the same time, as (1>15, 17>31): they are one step, made in the order written, each finding its slot free then. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
     },
     { name: "n_slots", label: "Slots", kind: "number", min: 3, max: 128, custom: true },
     {
