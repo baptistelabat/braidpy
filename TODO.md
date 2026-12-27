@@ -34,6 +34,31 @@ What is known and left for later, each with enough said to pick it up.
     that a shape draws, by `DRAWN`, and #3069; the other book sinnets a
     shape is found for come in another order or numbering of their moves.
 
+- **Moves made together, further**: a kumihimo disk's moves in
+  parentheses are one step (#332), and kaku yatsu is written so (#335).
+  - Other catalogued braids are still written move by move: which of
+    them a braider makes two at a time (Hayatomo genji's video, the
+    mojikou patterns) is for the sources to say; `CatalogedMobidai.together`
+    holds it.
+  - A sinnet's moves flatten the parentheses (`parse_moves`): its groups
+    of moves made at the same time (`making.ashley.move_groups`) could be
+    typed and stepped the same way.
+- **Placing and painting on a touch screen**: at the very first step a
+  click on a strand takes it off, and Shift-click takes hold of it for a
+  move; a finger has no Shift. Painting a shape's cells (#330) is
+  dragged with a pointer and has not been tried on a touch screen either.
+- **Lace machines with an odd number of carriers**: factories run them
+  with up to 97. braidpy's ring needs an even number of gears
+  (neighbours turn opposite ways) but not of carriers, notches may stay
+  empty (`making.lace`); whether a core or a stationary thread is counted
+  among the 97, or the machine is a flat row, is to ask of the makers
+  before the lace page says anything of it.
+- **Docs pictures**: a zoomed picture for each paragraph of the Braid
+  Studio pages (crop by selector, regions, clicks), page by page; the
+  first dozen are on the main pages.
+- **Issues**: #153 (a pattern of Carey's book, which one is to be said,
+  and the book is not free to copy) and #151 (beaded patterns, which need
+  a design: where a bead sits on a strand, and how it is drawn).
 - **Which of the three a braid is, said on Braid Studio's card**: it can
   now be told — `Braid.is_reducible` asks the super summit sets
   `conjugacy` computes, after Benardete, Gutiérrez and Nitecki 1993 and
