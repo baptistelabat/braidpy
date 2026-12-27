@@ -333,17 +333,19 @@ def sinnet_to_mobidai(sinnet: AshleySolidSinnet) -> MobidaiConfig:
 
 
 def strand_tracks(
-    sinnet: AshleySolidSinnet, n_cycles: int = 3
+    sinnet: AshleySolidSinnet, n_cycles: Optional[int] = None
 ) -> dict[int, tuple[int, int]]:
     """The track each strand goes round: the curve of its sinnet's moves
     (:func:`braidpy.making.ashley.shape_tracks`) that moves it, every strand
-    being moved along one track alone, and its place along it, the strands in
-    the order of the spaces they start in, followed along the track.
+    being moved along one track alone, and its place along it: the strands in
+    the order they are taken from the track's first space, simulated, as they
+    follow each other round.
 
     Args:
         sinnet: The sinnet.
         n_cycles: How many cycles of its moves are followed to find which
-            moves each strand is taken by.
+            moves take each strand, and when: enough for each strand to come
+            to the first space, by default.
 
     Returns:
         Strand number, from 1 as the disk numbers them -> (the track's
@@ -354,15 +356,21 @@ def strand_tracks(
 
     tracks = shape_tracks(sinnet.moves)
     track_of = {k: number for number, track in enumerate(tracks) for k in track}
-    along = {k: index for track in tracks for index, k in enumerate(track)}
+    first = {number: track[0] for number, track in enumerate(tracks)}
     spaces = init_spaces_from_counts(list(sinnet.initial_counts_per_space))
     moved: dict[int, int] = {}
-    for _ in range(n_cycles):
+    # When each strand is first taken from its track's first space, by move.
+    taken: dict[int, int] = {}
+    step = 0
+    for _ in range(n_cycles or sinnet.n_strands + 2):
         for k, (source, target) in enumerate(sinnet.moves):
+            step += 1
             if not spaces[source]:
                 continue
             mover = spaces[source].pop(-1 if source % 2 == 1 else 0)
             moved.setdefault(mover, k)
+            if k == first[track_of[k]]:
+                taken.setdefault(mover, step)
             if target % 2 == 1:
                 spaces[target].insert(0, mover)
             else:
@@ -370,7 +378,9 @@ def strand_tracks(
     found: dict[int, tuple[int, int]] = {}
     for number in range(len(tracks)):
         on = sorted(
-            (along[k], strand) for strand, k in moved.items() if track_of[k] == number
+            (taken.get(strand, step + 1), strand)
+            for strand, k in moved.items()
+            if track_of[k] == number
         )
         for place, (_, strand) in enumerate(on):
             found[strand] = (number, place)

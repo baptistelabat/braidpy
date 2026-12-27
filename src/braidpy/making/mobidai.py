@@ -233,8 +233,9 @@ def strand_orbits(
 ) -> dict[int, tuple[int, int]]:
     """The track each strand goes round: strands that go through the same slots
     in the cycles of the braid share a track, the closed path they follow
-    round the disk, and their place along it, in the order of the slots they
-    start in.
+    round the disk, and their place along it: the strands in the order they
+    first come to the track's lowest slot, simulated, as they follow each other
+    round (those starting there first, by slot).
 
     Args:
         config: The disk, its strands and moves.
@@ -250,8 +251,11 @@ def strand_orbits(
 
     work = Mobidai(deepcopy(config))
     visited = {i: {s.position} for i, s in enumerate(work.config.strands)}
+    # The slots each strand is in after each cycle, from the start.
+    history = [{i: s.position for i, s in enumerate(work.config.strands)}]
     for _ in range(n_cycles):
         work.all_steps()
+        history.append({i: s.position for i, s in enumerate(work.config.strands)})
         for i, strand in enumerate(work.config.strands):
             visited[i].add(strand.position)
     # Strands sharing a slot at any time are on one track.
@@ -273,10 +277,19 @@ def strand_orbits(
     tracks: dict[int, list[int]] = {}
     for i in visited:
         tracks.setdefault(root(i), []).append(i)
-    start = {i: s.position for i, s in enumerate(config.strands)}
+    start = history[0]
     found: dict[int, tuple[int, int]] = {}
     for number, members in enumerate(sorted(tracks.values(), key=min)):
-        for place, i in enumerate(sorted(members, key=lambda i: start[i])):
+        # The track's lowest slot, and when each strand first comes to it.
+        reference = min(slot for i in members for slot in visited[i])
+        when = {
+            i: next(
+                (t for t, slots in enumerate(history) if slots[i] == reference),
+                n_cycles + 1,
+            )
+            for i in members
+        }
+        for place, i in enumerate(sorted(members, key=lambda i: (when[i], start[i]))):
             found[i] = (number, place)
     return found
 

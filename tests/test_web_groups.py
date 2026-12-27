@@ -5,6 +5,8 @@
 """The strands of a braid in groups to colour together: the strands of a
 machine's track, of a sinnet's, of a cable's bundle."""
 
+from itertools import pairwise
+
 import pytest
 
 from braidpy.apps.web import build
@@ -111,3 +113,22 @@ def test_a_braid_words_strands_are_grouped_by_the_loop_of_its_closure():
     groups = _groups(result, "Track")
     assert sorted(groups) == [0, 0, 1, 1]
     assert groups[0] == groups[1] and groups[2] == groups[3]
+
+
+def test_carriers_follow_each_other_along_a_track_in_the_order_they_go_by():
+    """A track's carriers are placed by simulating them: the order they come to
+    its first gear.  On a tubular machine the carriers of two slot cycles
+    that share a track go round it in turn, one of each after the other."""
+    from braidpy.catalogs.machines import CATALOG
+    from braidpy.making.horn_gear import carrier_curves, carrier_cycles
+
+    machine = CATALOG["tubular_16"].make()
+    carriers = machine.default_carriers()
+    curves = carrier_curves(machine, carriers)
+    cycles = carrier_cycles(machine, carriers)
+    for curve in {c for c, _ in curves.values()}:
+        along = sorted((place, k) for k, (c, place) in curves.items() if c == curve)
+        assert [p for p, _ in along] == list(range(len(along)))
+        cycle_along = [cycles[k][0] for _, k in along]
+        # Neighbours along the track are of different cycles, alternately.
+        assert all(a != b for a, b in pairwise(cycle_along))

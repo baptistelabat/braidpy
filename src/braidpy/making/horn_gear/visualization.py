@@ -329,7 +329,8 @@ def carrier_curves(
     """The curve each carrier goes round, as the track plan draws it
     (:func:`track_arcs`: the closed curve the carrier's track runs round, which
     several of the machine's slot cycles share), and its place along it: the
-    carriers in the order of the gears they start at round the curve.
+    carriers in the order they come to the curve's first gear, as they go
+    round, which is the order they follow each other.
 
     Args:
         machine: The machine, with fixed tracks.
@@ -351,10 +352,20 @@ def carrier_curves(
         if not runs:
             continue
         curve = curves.index(min(runs[i:] + runs[:i] for i in range(len(runs))))
-        visited = [name for name, _, _ in curves[curve]]
-        along.setdefault(curve, []).append(
-            ((visited.index(gear) if gear in visited else len(visited), slot), k)
+        # Its place along the curve is when it comes to the curve's first gear:
+        # simulated, the carriers go by one after the other, the order they
+        # follow each other round.
+        ref = curves[curve][0][0]
+        path = walk(machine, (gear, slot), period)
+        entry = next(
+            (
+                t
+                for t in range(1, len(path))
+                if path[t][0] == ref and path[t - 1][0] != ref
+            ),
+            len(path),
         )
+        along.setdefault(curve, []).append(((entry, slot), k))
     found: dict[int, tuple[int, int]] = {}
     for curve, there in along.items():
         for place, (_, k) in enumerate(sorted(there)):
