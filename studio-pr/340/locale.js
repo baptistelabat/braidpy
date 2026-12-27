@@ -250,6 +250,7 @@ export const catalogs = {
 "Hexagon": "Hexagone",
 "The book's, alternating": "Celui du livre, en alternance",
 "Space by space": "Espace par espace",
+"Opposite strands together, as for a square on a corner": "Brins opposés ensemble, comme pour un carré sur la pointe",
 "Ring word": "Mot d'anneau",
 "Band word": "Mot de bande",
 "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn on a cylinder cut at the seam.": "Comme un mot de tresse, autour d'un anneau de n brins : n croise le dernier brin et le premier, à travers la couture ; n + 1 fait tourner chaque brin d'une place. Dessiné sur un cylindre coupé à la couture.",
@@ -763,6 +764,7 @@ export const catalogs = {
 "Another draw": "Un autre tirage",
 "Track": "Parcours",
 "Cycle": "Cycle",
-"Bundle": "Faisceau"
+"Bundle": "Faisceau",
+"Loop": "Boucle"
 }
 };
