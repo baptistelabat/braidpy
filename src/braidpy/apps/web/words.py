@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from braidpy.apps.web._info import _braid_info, _unit
-from braidpy.apps.web._result import _result, _tighten, _timeline
+from braidpy.apps.web._result import _result, _tighten, _timeline, grouped
 from braidpy.apps.web._settings import DISK_ITERATIONS, Word
 from braidpy.apps.web._spec import parse_word
 from braidpy.apps.web._types import (
@@ -281,6 +281,7 @@ def _from_word(spec: Spec) -> Result:
     from braidpy.annulus_braid import ring_moves
     from braidpy.braid import Braid
     from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
+    from braidpy.pure_braid import cycles
 
     word, n_strands, moves = _read_word(spec)
     ring = moves is not None
@@ -327,6 +328,19 @@ def _from_word(spec: Spec) -> Result:
         program = _ring_program(rolled, n_strands, mirrored)
     result["disk"] = _in_order(program, keys)
     result["info"]["made"] = repeat
+    if not ring:
+        # The loop of the closure each strand is on, and its place along it.
+        found = {
+            strand: (loop, place)
+            for loop, slots in enumerate(cycles(Braid(word, n_strands)))
+            for place, strand in enumerate(slots)
+        }
+        grouped(
+            result,
+            "Track",
+            [found[int(k)][0] if int(k) in found else None for k in keys],
+            [found[int(k)][1] if int(k) in found else 0 for k in keys],
+        )
     return result
 
 

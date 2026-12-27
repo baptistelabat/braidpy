@@ -136,11 +136,16 @@ def _from_cabled(spec: Spec) -> Result:
     colors = bundle_colors(sizes, Cabled.shade_step)
     for strand, color in zip(result["strands"], colors):
         strand["colour"] = color
-    return grouped(
+    grouped(
         result,
-        [bundle for bundle, size in enumerate(sizes) for _ in range(size)],
         "Bundle",
+        [bundle for bundle, size in enumerate(sizes) for _ in range(size)],
+        [k for size in sizes for k in range(size)],
     )
+    # The bundles come first: what a cable is made of, before the loops of
+    # its closure.
+    result["groupings"].sort(key=lambda kind: kind["name"] != "Bundle")
+    return result
 
 
 def _cabled_entry() -> Source:

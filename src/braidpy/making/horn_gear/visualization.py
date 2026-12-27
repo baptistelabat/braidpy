@@ -75,7 +75,7 @@ from .simulation import (
     simulate,
     state_period,
 )
-from .tracks import Track, simulation_period, slot_cycles, walk
+from .tracks import Position, Track, simulation_period, slot_cycles, walk
 
 # Which way a gear is turning, at a glance: green clockwise, red the other
 # way, grey standing still.  An ordinary machine turns every gear every step,
@@ -300,6 +300,68 @@ def _carrier_marker_sizes(
     }
 
 
+def _curves(
+    machine: BraidingMachine, tracks: list[Track]
+) -> tuple[dict[tuple[tuple[str, str, str], ...], None], list[int | None]]:
+    """The distinct closed curves the tracks run round, each as the runs of
+    gears it is made of, in the order they are first met; and for each track,
+    the number of its curve (None for a track that goes nowhere)."""
+    period = simulation_period(machine)
+    paths: dict[tuple[tuple[str, str, str], ...], None] = {}
+    curve_of: list[int | None] = []
+    for track in tracks:
+        # Walked over the machine's period, a carrier can go round its loop
+        # many times: drawn once.
+        runs = tuple(repeating_unit(_track_runs(walk(machine, track[0], period))))
+        if not runs:
+            curve_of.append(None)
+            continue
+        # Same loop entered at a different gear is still the same loop.
+        curve = min(runs[i:] + runs[:i] for i in range(len(runs)))
+        paths.setdefault(curve, None)
+        curve_of.append(list(paths).index(curve))
+    return paths, curve_of
+
+
+def carrier_curves(
+    machine: BraidingMachine, carriers: dict[int, Position]
+) -> dict[int, tuple[int, int]]:
+    """The curve each carrier goes round, as the track plan draws it
+    (:func:`track_arcs`: the closed curve the carrier's track runs round, which
+    several of the machine's slot cycles share), and its place along it: the
+    carriers in the order of the gears they start at round the curve.
+
+    Args:
+        machine: The machine, with fixed tracks.
+        carriers: Carrier number -> (gear, slot) it starts at.
+
+    Returns:
+        Carrier number -> (the curve's number, from 0, in the order
+        :func:`track_arcs` draws them; its place among that curve's carriers,
+        from 0).  A carrier starting where no track goes is left out.
+    """
+    paths, _ = _curves(machine, slot_cycles(machine))
+    curves = list(paths)
+    period = simulation_period(machine)
+    along: dict[int, list[tuple[tuple[int, int], int]]] = {}
+    for k, (gear, slot) in carriers.items():
+        # The carrier's own path: a slot cycle can be walked either way, but
+        # a carrier goes round it the way it is set off.
+        runs = tuple(repeating_unit(_track_runs(walk(machine, (gear, slot), period))))
+        if not runs:
+            continue
+        curve = curves.index(min(runs[i:] + runs[:i] for i in range(len(runs))))
+        visited = [name for name, _, _ in curves[curve]]
+        along.setdefault(curve, []).append(
+            ((visited.index(gear) if gear in visited else len(visited), slot), k)
+        )
+    found: dict[int, tuple[int, int]] = {}
+    for curve, there in along.items():
+        for place, (_, k) in enumerate(sorted(there)):
+            found[k] = (curve, place)
+    return found
+
+
 def track_arcs(
     machine: BraidingMachine,
     layout: dict[str, tuple[float, float]],
@@ -344,17 +406,7 @@ def track_arcs(
     # distinct slots: two slots that sit side by side in a track need not be a
     # step apart in time, and on a flat braid reading them as though they were
     # draws a jump between the two end gears, which do not touch.
-    period = simulation_period(machine)
-    paths: dict[tuple[tuple[str, str, str], ...], None] = {}
-    for track in tracks:
-        # Walked over the machine's period, a carrier can go round its loop
-        # many times: drawn once.
-        runs = tuple(repeating_unit(_track_runs(walk(machine, track[0], period))))
-        if not runs:
-            continue
-        # Same loop entered at a different gear is still the same loop.
-        paths.setdefault(min(runs[i:] + runs[:i] for i in range(len(runs))), None)
-
+    paths, _ = _curves(machine, tracks)
     found = []
     for runs in paths:
         arcs = []

@@ -24,6 +24,7 @@ from braidpy.apps.web._result import (
     _tightened,
     _timeline,
     _with_core,
+    grouped,
 )
 from braidpy.apps.web._settings import (
     CORE_COLOR,
@@ -246,6 +247,7 @@ def _from_mobidai(spec: Spec) -> Result:
     cycle — made so many cycles, round a core if asked."""
     from braidpy.catalogs.mobidai import CatalogedMobidai
     from braidpy.geometry.take_off import mobidai_steps, mobidai_trajectories
+    from braidpy.making.mobidai import strand_orbits
 
     mobidais = _mobidais()
     name = Mobidai.name.read(spec)
@@ -318,6 +320,14 @@ def _from_mobidai(spec: Spec) -> Result:
         _disk_program(start, steps, config.n_slots, clockwise, yarns),
     )
     result["info"]["made"] = cycles
+    # The track each strand goes round the disk, the slots it goes through.
+    orbit = strand_orbits(config)
+    grouped(
+        result,
+        "Track",
+        [orbit[k][0] if k in orbit else None for k in keys],
+        [orbit[k][1] if k in orbit else 0 for k in keys],
+    )
     return result
 
 
@@ -759,7 +769,7 @@ def _sinnet_result(
     seen from above as its track plan (:func:`_track_plan_timeline`) and not
     made on a marudai, whose moves it has not."""
     from braidpy.geometry.take_off import disk_trajectories
-    from braidpy.making.ashley_solid_sinnet import strand_colors
+    from braidpy.making.ashley_solid_sinnet import strand_colors, strand_tracks
 
     diameter = DISK_YARN.read(spec)
     disk = sinnet.disk(cycles)
@@ -825,6 +835,14 @@ def _sinnet_result(
             disk.start, disk.steps, disk.n_slots, False, list(paths.points)
         )
     result["info"]["made"] = cycles
+    # The track each strand goes round: the curve of the moves that take it.
+    on = strand_tracks(sinnet)
+    grouped(
+        result,
+        "Track",
+        [on[int(k)][0] if int(k) in on else None for k in paths.points],
+        [on[int(k)][1] if int(k) in on else 0 for k in paths.points],
+    )
     return result
 
 

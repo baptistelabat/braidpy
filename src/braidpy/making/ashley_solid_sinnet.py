@@ -332,6 +332,51 @@ def sinnet_to_mobidai(sinnet: AshleySolidSinnet) -> MobidaiConfig:
     )
 
 
+def strand_tracks(
+    sinnet: AshleySolidSinnet, n_cycles: int = 3
+) -> dict[int, tuple[int, int]]:
+    """The track each strand goes round: the curve of its sinnet's moves
+    (:func:`braidpy.making.ashley.shape_tracks`) that moves it, every strand
+    being moved along one track alone, and its place along it, the strands in
+    the order of the spaces they start in, followed along the track.
+
+    Args:
+        sinnet: The sinnet.
+        n_cycles: How many cycles of its moves are followed to find which
+            moves each strand is taken by.
+
+    Returns:
+        Strand number, from 1 as the disk numbers them -> (the track's
+        number, from 0; its place along it, from 0).  A strand no move ever
+        takes is left out.
+    """
+    from braidpy.making.ashley import shape_tracks
+
+    tracks = shape_tracks(sinnet.moves)
+    track_of = {k: number for number, track in enumerate(tracks) for k in track}
+    along = {k: index for track in tracks for index, k in enumerate(track)}
+    spaces = init_spaces_from_counts(list(sinnet.initial_counts_per_space))
+    moved: dict[int, int] = {}
+    for _ in range(n_cycles):
+        for k, (source, target) in enumerate(sinnet.moves):
+            if not spaces[source]:
+                continue
+            mover = spaces[source].pop(-1 if source % 2 == 1 else 0)
+            moved.setdefault(mover, k)
+            if target % 2 == 1:
+                spaces[target].insert(0, mover)
+            else:
+                spaces[target].append(mover)
+    found: dict[int, tuple[int, int]] = {}
+    for number in range(len(tracks)):
+        on = sorted(
+            (along[k], strand) for strand, k in moved.items() if track_of[k] == number
+        )
+        for place, (_, strand) in enumerate(on):
+            found[strand] = (number, place)
+    return found
+
+
 def strand_colors(n: int) -> list[str]:
     """A colour per strand, evenly round the hue circle."""
     import colorsys

@@ -228,6 +228,59 @@ class BraidTracker:
         return " ".join(generators)
 
 
+def strand_orbits(
+    config: MobidaiConfig, n_cycles: int = 16
+) -> dict[int, tuple[int, int]]:
+    """The track each strand goes round: strands that go through the same slots
+    in the cycles of the braid share a track, the closed path they follow
+    round the disk, and their place along it, in the order of the slots they
+    start in.
+
+    Args:
+        config: The disk, its strands and moves.
+        n_cycles: How many cycles are worked to find the slots each strand
+            goes through.
+
+    Returns:
+        Strand number, its place in ``config.strands`` -> (the track's
+        number, from 0, in the order its first strand starts; its place along
+        it, from 0).
+    """
+    from copy import deepcopy
+
+    work = Mobidai(deepcopy(config))
+    visited = {i: {s.position} for i, s in enumerate(work.config.strands)}
+    for _ in range(n_cycles):
+        work.all_steps()
+        for i, strand in enumerate(work.config.strands):
+            visited[i].add(strand.position)
+    # Strands sharing a slot at any time are on one track.
+    parent = {i: i for i in visited}
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    owner: dict[int, int] = {}
+    for i, slots in visited.items():
+        for slot in slots:
+            if slot in owner:
+                parent[root(i)] = root(owner[slot])
+            else:
+                owner[slot] = i
+    tracks: dict[int, list[int]] = {}
+    for i in visited:
+        tracks.setdefault(root(i), []).append(i)
+    start = {i: s.position for i, s in enumerate(config.strands)}
+    found: dict[int, tuple[int, int]] = {}
+    for number, members in enumerate(sorted(tracks.values(), key=min)):
+        for place, i in enumerate(sorted(members, key=lambda i: start[i])):
+            found[i] = (number, place)
+    return found
+
+
 # ---------------------------------------------------------------------------
 # Mobidai Class Updates
 # ---------------------------------------------------------------------------

@@ -262,18 +262,23 @@ def _from_machine(spec: Spec) -> Result:
 
 
 def _grouped_carriers(result: Result, machine: Any, keys, loading) -> None:
-    """The yarns put into groups to colour together: a multiband machine's by
-    band, any other with fixed tracks by the track their carrier goes round."""
-    from braidpy.making.horn_gear import carrier_tracks
+    """The yarns put into groups to colour together: by the track their
+    carrier goes round, as the track plan draws it (a multiband machine's
+    bands are its tracks), and by the slot cycle, which several of a
+    machine's carriers may share a track with."""
+    from braidpy.making.horn_gear import carrier_curves, carrier_cycles
 
     start = loading if loading is not None else machine.default_carriers()
-    if hasattr(machine, "band_of"):
-        group = {k: machine.band_of(gear) or 0 for k, (gear, _) in start.items()}
-        what = "Band"
-    else:
-        group = carrier_tracks(machine, start)
-        what = "Track"
-    grouped(result, [group.get(k) for k in keys], what)
+    for kind, found in (
+        ("Track", carrier_curves(machine, start)),
+        ("Cycle", carrier_cycles(machine, start)),
+    ):
+        grouped(
+            result,
+            kind,
+            [found[k][0] if k in found else None for k in keys],
+            [found[k][1] if k in found else 0 for k in keys],
+        )
 
 
 def _by_carriers(
