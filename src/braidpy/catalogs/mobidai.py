@@ -407,7 +407,9 @@ KAKU_YATSU_PHOTO = Link(
 )
 
 # Eight strands, blue in slots 32, 1, 16 and 17 and orange in 8, 9, 24 and 25:
-# the slots and moves of the braid shared as a Braid Studio link on issue 120.
+# the slots and moves of the braid shared as a Braid Studio link on issue 120,
+# its moves in pairs 16 slots apart (the last four, which cross nobody, in
+# the order that makes them pairs).
 KAKU_YATSU = CatalogedMobidai(
     name="kaku yatsu",
     n_slots=32,
@@ -431,10 +433,12 @@ KAKU_YATSU = CatalogedMobidai(
         (9, 32),
         (25, 16),
         (7, 8),
+        (23, 24),
         (10, 9),
         (26, 25),
-        (23, 24),
     ),
+    # Each move with the one across the disk from it, made at the same time.
+    together=(1, 3, 5, 7, 9, 11),
     source=KAKU_YATSU_PHOTO.title,
 )
 

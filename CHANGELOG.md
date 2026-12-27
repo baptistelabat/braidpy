@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- Kaku yatsu's moves are made in pairs, each with the one across the disk
+  from it, as the braid is made by hand: 6 steps a cycle, not 12. The braid
+  is the same.
+
 - Moves made at the same time on a kumihimo disk are written in a
   parenthesis, `(1>15, 17>31), (25>7, 9>23)`: one step for the page's
   stepping and the disk's animation, as the hands make them, the braid

@@ -15,7 +15,7 @@ from braidpy.apps.web._spec import (
     together_in,
 )
 from braidpy.catalogs.mobidai import KONGO_8, CatalogedMobidai
-from braidpy.geometry.take_off import mobidai_steps
+from braidpy.geometry.take_off import disk_annular_word, mobidai_steps
 
 
 def test_a_parenthesis_groups_the_moves_made_together():
@@ -84,3 +84,27 @@ def test_moves_made_together_make_the_braid_they_make_one_after_the_other():
     assert together["info"]["word"] == one_by_one["info"]["word"]
     # Two to a step: fewer steps for the disk to go through.
     assert len(together["disk"]["steps"]) < len(one_by_one["disk"]["steps"])
+
+
+def test_kaku_yatsu_moves_in_pairs_across_the_disk():
+    """Each of kaku yatsu's moves is made with the one across the disk from
+    it, and the braid is the one its moves make one after the other."""
+    from braidpy.catalogs.mobidai import KAKU_YATSU
+
+    moves = KAKU_YATSU.moves
+    for k in KAKU_YATSU.together:
+        (a, b), (c, d) = moves[k - 1], moves[k]
+        assert (c - a) % KAKU_YATSU.n_slots == (d - b) % KAKU_YATSU.n_slots == 16
+    flat = CatalogedMobidai(
+        KAKU_YATSU.name, KAKU_YATSU.n_slots, KAKU_YATSU.initial_slots, moves
+    )
+    paired = KAKU_YATSU.to_config()
+    _, one_by_one = mobidai_steps(flat.to_config(), n_cycles=2)
+    _, in_pairs = mobidai_steps(paired, n_cycles=2)
+    assert len(in_pairs) * 2 == len(one_by_one)
+    word = lambda steps: disk_annular_word(
+        {i: slot for i, (slot, _) in enumerate(KAKU_YATSU.initial_slots)},
+        steps,
+        KAKU_YATSU.n_slots,
+    )
+    assert word(in_pairs) == word(one_by_one)
