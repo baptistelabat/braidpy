@@ -138,7 +138,9 @@ def test_a_braid_words_tracks_are_the_cycles_of_its_repeating_unit():
     """A word's tracks are found in its word as a machine's are: made once, its
     repeating unit takes strands round one another, and the cycles of that are
     the tracks.  1 2 made three times is pure, but its unit is a 3-cycle."""
-    repeated = build({"source": "word", "word": "1 2 1 2 1 2", "n_strands": 3}, tighten=False)
+    repeated = build(
+        {"source": "word", "word": "1 2 1 2 1 2", "n_strands": 3}, tighten=False
+    )
     assert _groups(repeated, "Track") == [0, 0, 0]
     assert sorted(_places(repeated, "Track")) == [0, 1, 2]
     # Nothing repeats and the word is pure: each strand goes round alone.
