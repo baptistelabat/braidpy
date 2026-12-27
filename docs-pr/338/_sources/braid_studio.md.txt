@@ -546,15 +546,23 @@ The studio has a form and a 3D view.
 
   The **Colors** menu above them colours all the strands by a scheme, at
   once and without making the braid again: *Random* (each strand a different
-  color of the rainbow, *Another draw* for another), *Rainbow* (in order),
-  and, for a braid whose strands are in groups — a machine's yarns by the
-  track their carrier goes round, or by band on a multiband machine, a
-  cable's by bundle — *A color for each group*, *Shades of each group's
-  color* (as a cable and a multiband machine are drawn) and, for any braid,
-  *Alternating light and dark* within each group, which gives a track its
-  stripes. *As made* puts back the braid's own. The schemes are only colours
-  chosen, which the link keeps as it keeps any (`web/schemes.js`, tested
-  against `braidpy.utils.bundle_colors`).
+  color of the rainbow, *Another draw* for another) and *Rainbow* (in order)
+  for any braid; and, by group, *A color for each group*, *Shades of each
+  group's color* (as a cable and a multiband machine are drawn) and a
+  pattern of shades along each group, *Alternating light and dark* or, for a
+  group of six strands, *Shades repeating every 3 strands*: a pattern is
+  offered for each period that goes a whole number of times into the strands
+  of every group, so it comes round at the end of a closed track as it
+  began, and none where that is only 1. *As made* puts back the braid's own.
+  A group is a **track**: the closed path strands go round. A machine's yarns
+  are grouped by the curve the track plan draws their carrier on (a multiband
+  machine's three bands are its three tracks), and by **cycle**, the finer
+  slot cycles several carriers of a track may share, a menu *Groups* chooses
+  between; an Ashley sinnet's by the track of the moves that take them; a
+  kumihimo disk's by the slots they go through; a braid word's by the loop of
+  its closure; a cable's by bundle. The schemes are only colours chosen,
+  which the link keeps as it keeps any (`web/schemes.js`, tested against
+  `braidpy.utils.bundle_colors`).
 
   ```{screenshot} strands_colors
   A colour for each strand.

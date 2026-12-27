@@ -693,15 +693,23 @@ colours several at once. Groups are only colours, so the link says them as
 it says the colours.</p>
 <p>The <strong>Colors</strong> menu above them colours all the strands by a scheme, at
 once and without making the braid again: <em>Random</em> (each strand a different
-color of the rainbow, <em>Another draw</em> for another), <em>Rainbow</em> (in order),
-and, for a braid whose strands are in groups — a machine’s yarns by the
-track their carrier goes round, or by band on a multiband machine, a
-cable’s by bundle — <em>A color for each group</em>, <em>Shades of each group’s
-color</em> (as a cable and a multiband machine are drawn) and, for any braid,
-<em>Alternating light and dark</em> within each group, which gives a track its
-stripes. <em>As made</em> puts back the braid’s own. The schemes are only colours
-chosen, which the link keeps as it keeps any (<code class="docutils literal notranslate"><span class="pre">web/schemes.js</span></code>, tested
-against <code class="docutils literal notranslate"><span class="pre">braidpy.utils.bundle_colors</span></code>).</p>
+color of the rainbow, <em>Another draw</em> for another) and <em>Rainbow</em> (in order)
+for any braid; and, by group, <em>A color for each group</em>, <em>Shades of each
+group’s color</em> (as a cable and a multiband machine are drawn) and a
+pattern of shades along each group, <em>Alternating light and dark</em> or, for a
+group of six strands, <em>Shades repeating every 3 strands</em>: a pattern is
+offered for each period that goes a whole number of times into the strands
+of every group, so it comes round at the end of a closed track as it
+began, and none where that is only 1. <em>As made</em> puts back the braid’s own.
+A group is a <strong>track</strong>: the closed path strands go round. A machine’s yarns
+are grouped by the curve the track plan draws their carrier on (a multiband
+machine’s three bands are its three tracks), and by <strong>cycle</strong>, the finer
+slot cycles several carriers of a track may share, a menu <em>Groups</em> chooses
+between; an Ashley sinnet’s by the track of the moves that take them; a
+kumihimo disk’s by the slots they go through; a braid word’s by the loop of
+its closure; a cable’s by bundle. The schemes are only colours chosen,
+which the link keeps as it keeps any (<code class="docutils literal notranslate"><span class="pre">web/schemes.js</span></code>, tested against
+<code class="docutils literal notranslate"><span class="pre">braidpy.utils.bundle_colors</span></code>).</p>
 <figure class="align-default" id="id23">
 <a class="reference external image-reference" href="../../studio-beta/make.html#source=word&amp;word=1+-2&amp;n_strands=3&amp;repeat=6"><img alt="The Strands tab of the card over the view: a colour for each strand, and the palette." src="_images/strands_colors.webp" style="width: 531px;" />
 </a>

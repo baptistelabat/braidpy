@@ -200,6 +200,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.mobidai.MobidaiConfig"><code class="docutils literal notranslate"><span class="pre">MobidaiConfig</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.mobidai.drifted"><code class="docutils literal notranslate"><span class="pre">drifted()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.mobidai.BraidTracker"><code class="docutils literal notranslate"><span class="pre">BraidTracker</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.mobidai.strand_orbits"><code class="docutils literal notranslate"><span class="pre">strand_orbits()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.mobidai.Mobidai"><code class="docutils literal notranslate"><span class="pre">Mobidai</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy-catalogs-mobidai">braidpy.catalogs.mobidai</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.mobidai.CatalogedBraid"><code class="docutils literal notranslate"><span class="pre">CatalogedBraid</span></code></a></li>
@@ -215,6 +216,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.SinnetDisk"><code class="docutils literal notranslate"><span class="pre">SinnetDisk</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.sinnet_disk"><code class="docutils literal notranslate"><span class="pre">sinnet_disk()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.sinnet_to_mobidai"><code class="docutils literal notranslate"><span class="pre">sinnet_to_mobidai()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.strand_tracks"><code class="docutils literal notranslate"><span class="pre">strand_tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.strand_colors"><code class="docutils literal notranslate"><span class="pre">strand_colors()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.init_spaces_from_counts"><code class="docutils literal notranslate"><span class="pre">init_spaces_from_counts()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.flatten_spaces"><code class="docutils literal notranslate"><span class="pre">flatten_spaces()</span></code></a></li>
@@ -311,7 +313,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.slot_cycle"><code class="docutils literal notranslate"><span class="pre">slot_cycle()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.simulation_period"><code class="docutils literal notranslate"><span class="pre">simulation_period()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.slot_cycles"><code class="docutils literal notranslate"><span class="pre">slot_cycles()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.carrier_tracks"><code class="docutils literal notranslate"><span class="pre">carrier_tracks()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.carrier_cycles"><code class="docutils literal notranslate"><span class="pre">carrier_cycles()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.slot_cycles_summary"><code class="docutils literal notranslate"><span class="pre">slot_cycles_summary()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.SharedTrack"><code class="docutils literal notranslate"><span class="pre">SharedTrack</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.tracks.tracks"><code class="docutils literal notranslate"><span class="pre">tracks()</span></code></a></li>
@@ -381,6 +383,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.take_off.yarn_paths"><code class="docutils literal notranslate"><span class="pre">yarn_paths()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#horn-gear-visualization-py">horn_gear/visualization.py</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.visualization.turning_color"><code class="docutils literal notranslate"><span class="pre">turning_color()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.visualization.carrier_curves"><code class="docutils literal notranslate"><span class="pre">carrier_curves()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.visualization.track_arcs"><code class="docutils literal notranslate"><span class="pre">track_arcs()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.visualization.possible_tracks"><code class="docutils literal notranslate"><span class="pre">possible_tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.horn_gear.visualization.track_curves"><code class="docutils literal notranslate"><span class="pre">track_curves()</span></code></a></li>
@@ -4965,6 +4968,29 @@ in the slot it is moved from.</p>
 
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.mobidai.strand_orbits">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.mobidai.</span></span><span class="sig-name descname"><span class="pre">strand_orbits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.mobidai.MobidaiConfig" title="braidpy.making.mobidai.MobidaiConfig"><span class="pre">MobidaiConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cycles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.mobidai.strand_orbits" title="Link to this definition"></a></dt>
+<dd><p>The track each strand goes round: strands that go through the same slots
+in the cycles of the braid share a track, the closed path they follow
+round the disk, and their place along it, in the order of the slots they
+start in.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> – The disk, its strands and moves.</p></li>
+<li><p><strong>n_cycles</strong> – How many cycles are worked to find the slots each strand
+goes through.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Strand number, its place in <code class="docutils literal notranslate"><span class="pre">config.strands</span></code> -&gt; (the track’s
+number, from 0, in the order its first strand starts; its place along
+it, from 0).</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="braidpy.making.mobidai.Mobidai">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.making.mobidai.</span></span><span class="sig-name descname"><span class="pre">Mobidai</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.mobidai.MobidaiConfig" title="braidpy.making.mobidai.MobidaiConfig"><span class="pre">MobidaiConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.making.mobidai.Mobidai" title="Link to this definition"></a></dt>
@@ -5617,6 +5643,29 @@ simply repeated.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The pattern.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.ashley_solid_sinnet.strand_tracks">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.ashley_solid_sinnet.</span></span><span class="sig-name descname"><span class="pre">strand_tracks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sinnet</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.ashley_solid_sinnet.AshleySolidSinnet" title="braidpy.making.ashley_solid_sinnet.AshleySolidSinnet"><span class="pre">AshleySolidSinnet</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cycles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.ashley_solid_sinnet.strand_tracks" title="Link to this definition"></a></dt>
+<dd><p>The track each strand goes round: the curve of its sinnet’s moves
+(<a class="reference internal" href="#braidpy.making.ashley.shape_tracks" title="braidpy.making.ashley.shape_tracks"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.making.ashley.shape_tracks()</span></code></a>) that moves it, every strand
+being moved along one track alone, and its place along it, the strands in
+the order of the spaces they start in, followed along the track.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sinnet</strong> – The sinnet.</p></li>
+<li><p><strong>n_cycles</strong> – How many cycles of its moves are followed to find which
+moves each strand is taken by.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Strand number, from 1 as the disk numbers them -&gt; (the track’s
+number, from 0; its place along it, from 0).  A strand no move ever
+takes is left out.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -7678,10 +7727,12 @@ visited in order.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="braidpy.making.horn_gear.tracks.carrier_tracks">
-<span class="sig-prename descclassname"><span class="pre">braidpy.making.horn_gear.tracks.</span></span><span class="sig-name descname"><span class="pre">carrier_tracks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">machine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.horn_gear.model.BraidingMachine" title="braidpy.making.horn_gear.model.BraidingMachine"><span class="pre">BraidingMachine</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">carriers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.horn_gear.tracks.carrier_tracks" title="Link to this definition"></a></dt>
-<dd><p>The track each carrier goes round, as its place in
-<a class="reference internal" href="#braidpy.making.horn_gear.tracks.slot_cycles" title="braidpy.making.horn_gear.tracks.slot_cycles"><code class="xref py py-func docutils literal notranslate"><span class="pre">slot_cycles()</span></code></a>: the order the tracks are drawn and coloured in.</p>
+<dt class="sig sig-object py" id="braidpy.making.horn_gear.tracks.carrier_cycles">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.horn_gear.tracks.</span></span><span class="sig-name descname"><span class="pre">carrier_cycles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">machine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.horn_gear.model.BraidingMachine" title="braidpy.making.horn_gear.model.BraidingMachine"><span class="pre">BraidingMachine</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">carriers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.horn_gear.tracks.carrier_cycles" title="Link to this definition"></a></dt>
+<dd><p>The slot cycle each carrier goes round, as its place in
+<a class="reference internal" href="#braidpy.making.horn_gear.tracks.slot_cycles" title="braidpy.making.horn_gear.tracks.slot_cycles"><code class="xref py py-func docutils literal notranslate"><span class="pre">slot_cycles()</span></code></a> (finer than the tracks the track plan draws: several
+cycles run round one curve, <a class="reference internal" href="#braidpy.making.horn_gear.visualization.carrier_curves" title="braidpy.making.horn_gear.visualization.carrier_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">carrier_curves()</span></code></a>),
+and its place along it: the carriers in the order the cycle meets them.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -7690,8 +7741,9 @@ visited in order.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Carrier number -&gt; the number of its track, from 0; a carrier starting
-where no track goes is left out.</p>
+<dd class="field-even"><p>Carrier number -&gt; (the number of its cycle, from 0; its place among
+that cycle’s carriers, from 0); a carrier starting where no track
+goes is left out.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -9757,6 +9809,28 @@ without it knowing the difference.</p>
 <span class="sig-prename descclassname"><span class="pre">braidpy.making.horn_gear.visualization.</span></span><span class="sig-name descname"><span class="pre">turning_color</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#braidpy.making.horn_gear.visualization.turning_color" title="Link to this definition"></a></dt>
 <dd><p>The colour of a gear turning this way, as its disc’s rim is drawn:
 green clockwise (-1), red the other way.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.horn_gear.visualization.carrier_curves">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.horn_gear.visualization.</span></span><span class="sig-name descname"><span class="pre">carrier_curves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">machine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.horn_gear.model.BraidingMachine" title="braidpy.making.horn_gear.model.BraidingMachine"><span class="pre">BraidingMachine</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">carriers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.horn_gear.visualization.carrier_curves" title="Link to this definition"></a></dt>
+<dd><p>The curve each carrier goes round, as the track plan draws it
+(<a class="reference internal" href="#braidpy.making.horn_gear.visualization.track_arcs" title="braidpy.making.horn_gear.visualization.track_arcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">track_arcs()</span></code></a>: the closed curve the carrier’s track runs round, which
+several of the machine’s slot cycles share), and its place along it: the
+carriers in the order of the gears they start at round the curve.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>machine</strong> – The machine, with fixed tracks.</p></li>
+<li><p><strong>carriers</strong> – Carrier number -&gt; (gear, slot) it starts at.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Carrier number -&gt; (the curve’s number, from 0, in the order
+<a class="reference internal" href="#braidpy.making.horn_gear.visualization.track_arcs" title="braidpy.making.horn_gear.visualization.track_arcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">track_arcs()</span></code></a> draws them; its place among that curve’s carriers,
+from 0).  A carrier starting where no track goes is left out.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -17115,8 +17189,8 @@ as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.a
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="braidpy.apps.web.Result.groups">
-<span class="sig-name descname"><span class="pre">groups</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.apps.web.Result.groups" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="braidpy.apps.web.Result.groupings">
+<span class="sig-name descname"><span class="pre">groupings</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.apps.web.Result.groupings" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
