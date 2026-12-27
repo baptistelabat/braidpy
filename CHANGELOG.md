@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- Ashley sinnets from a shape can be made with **opposite strands together**,
+  as the book makes a square or an oblong on a corner: the moves in a
+  new order and the strands as many across the centre as the shape is
+  symmetric (`order="opposite"`, `making.ashley.symmetric_counts`). The
+  book's #3070, #3073 and #3074 are now made by their shapes: the same braid
+  as the book's, where a shape's own order made another, asymmetric, one that
+  looked like a diamond.
+
 - Braid Studio colours all the strands by a scheme from the **Colors** menu
   above them: random (and another draw), rainbow, a color for each group,
   shades of each group's color, and a pattern of shades along each group

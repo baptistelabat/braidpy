@@ -17,9 +17,9 @@ What is known and left for later, each with enough said to pick it up.
     strand anticlockwise (`all_right`), where a shape's sinnet sends those of
     even spaces the other way, so the same moves cross other strands: the
     shape could take the direction along its tracks, or a setting.
-  - The order of the moves of a square or an oblong on a corner (#3070,
-    #3073 to #3075): the shape draws the book's lines, the book makes the
-    moves in an order of its own, moving opposite strands together.
+  - The order of the moves of an oblong on a corner (#3075), whose lines the
+    shape does not draw as the book does: #3070, #3073 and #3074 are made
+    with opposite strands together (`order="opposite"`).
   - Pentagons and pentalphas (#3079 to #3082): on no grid; a grid of
     lines at fifths of a half turn would hold them.
   - A hollow shape's braid is made round the hole, inner and outer spaces
