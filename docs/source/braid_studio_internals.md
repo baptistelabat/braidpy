@@ -50,7 +50,9 @@ static files, published with the documentation.
   studio.
 - The studio is in modules, `web/app.js` loading them: the form (`fields.js`,
   with `diagram.js`, `machine.js` and `editor.js` for drawing a word,
-  loading a machine and editing a disk's moves), the braid asked for in the
+  loading a machine and editing a disk's moves, `starts.js` for where its
+  strands start and `movetext.js` for reading the moves typed, each tested
+  against braidpy), the braid asked for in the
   address (`spec.js`), the workers (`workers.js`), the braid's own defaults
   (`defaults.js`), the 3D view (`scene.js`) and its insets (`insets.js`), the
   info card under the form (`info.js`) and the view's controls (`controls.js`). The page's
