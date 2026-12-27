@@ -28,8 +28,8 @@ def _places(result, kind):
 def test_a_cables_strands_are_grouped_by_bundle():
     result = build({"source": "cabled", **Cabled.starts}, tighten=False)
     assert _kinds(result)["Bundle"] == ["Bundle 1", "Bundle 2", "Bundle 3"]
-    # The bundles first, then the loops of its closure.
-    assert [kind["name"] for kind in result["groupings"]] == ["Bundle", "Track"]
+    # The bundles first, then its tracks and the loops of its closure.
+    assert [kind["name"] for kind in result["groupings"]] == ["Bundle", "Track", "Loop"]
     assert _groups(result, "Bundle") == [0, 0, 1, 1, 2, 2]
     assert _places(result, "Bundle") == [0, 1, 0, 1, 0, 1]
 
@@ -146,3 +146,22 @@ def test_a_braid_words_tracks_are_the_cycles_of_its_repeating_unit():
     # Nothing repeats and the word is pure: each strand goes round alone.
     pure = build({"source": "word", "word": "1 1 2 2", "n_strands": 3}, tighten=False)
     assert sorted(_groups(pure, "Track")) == [0, 1, 2]
+
+
+def test_a_drifting_disks_loops_come_together_as_cycles_are_made():
+    """Kongo gumi's tracks are two groups of four whatever the cycles made, but
+    the loops of its closure are those of the braid made: it drifts a slot a
+    cycle, so after two cycles the two groups have exchanged places and are
+    one loop, and after eight are two again."""
+
+    def loops(cycles):
+        result = build(
+            {"source": "mobidai", "name": "KONGO_8", "cycles": cycles}, tighten=False
+        )
+        assert sorted(_groups(result, "Track")) == [0] * 4 + [1] * 4
+        groups = _groups(result, "Loop")
+        return sorted(groups.count(g) for g in set(groups))
+
+    assert loops(1) == [1, 1, 1, 1, 4]
+    assert loops(2) == [8]
+    assert loops(8) == [4, 4]

@@ -349,6 +349,19 @@ def _from_word(spec: Spec) -> Result:
             [found[int(k)][0] if int(k) in found else None for k in keys],
             [found[int(k)][1] if int(k) in found else 0 for k in keys],
         )
+        # And the loops of the closure of the whole word, which a pure word
+        # leaves one strand to.
+        loops = {
+            strand: (loop, place)
+            for loop, slots in enumerate(cycles(Braid(word, n_strands)))
+            for place, strand in enumerate(slots)
+        }
+        grouped(
+            result,
+            "Loop",
+            [loops[int(k)][0] if int(k) in loops else None for k in keys],
+            [loops[int(k)][1] if int(k) in loops else 0 for k in keys],
+        )
     return result
 
 
