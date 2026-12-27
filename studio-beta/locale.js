@@ -763,6 +763,7 @@ export const catalogs = {
 "Another draw": "Un autre tirage",
 "Track": "Parcours",
 "Cycle": "Cycle",
-"Bundle": "Faisceau"
+"Bundle": "Faisceau",
+"Loop": "Boucle"
 }
 };
