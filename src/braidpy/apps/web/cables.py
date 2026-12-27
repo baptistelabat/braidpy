@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, cast
 
+from braidpy.apps.web._result import grouped
 from braidpy.apps.web._settings import Cabled
 from braidpy.apps.web._types import Example, Result, Source, Spec
 from braidpy.braidword import parse_word
@@ -135,7 +136,11 @@ def _from_cabled(spec: Spec) -> Result:
     colors = bundle_colors(sizes, Cabled.shade_step)
     for strand, color in zip(result["strands"], colors):
         strand["colour"] = color
-    return result
+    return grouped(
+        result,
+        [bundle for bundle, size in enumerate(sizes) for _ in range(size)],
+        "Bundle",
+    )
 
 
 def _cabled_entry() -> Source:

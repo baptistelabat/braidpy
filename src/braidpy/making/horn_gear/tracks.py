@@ -326,6 +326,27 @@ def slot_cycles(machine: BraidingMachine) -> list[Track]:
     return tracks
 
 
+def carrier_tracks(
+    machine: BraidingMachine, carriers: dict[int, Position]
+) -> dict[int, int]:
+    """The track each carrier goes round, as its place in
+    :func:`slot_cycles`: the order the tracks are drawn and coloured in.
+
+    Args:
+        machine: The machine definition, with fixed tracks.
+        carriers: Carrier number -> (gear, slot) it starts at.
+
+    Returns:
+        Carrier number -> the number of its track, from 0; a carrier starting
+        where no track goes is left out.
+    """
+    where: dict[Position, int] = {}
+    for number, track in enumerate(slot_cycles(machine)):
+        for position in track:
+            where.setdefault(position, number)
+    return {k: where[p] for k, p in carriers.items() if p in where}
+
+
 def slot_cycles_summary(tracks: list[Track]) -> dict[str, int]:
     """Return summary statistics for a list of tracks.
 

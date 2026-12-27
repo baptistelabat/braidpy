@@ -544,6 +544,18 @@ The studio has a form and a 3D view.
   colours several at once. Groups are only colours, so the link says them as
   it says the colours.
 
+  The **Colors** menu above them colours all the strands by a scheme, at
+  once and without making the braid again: *Random* (each strand a different
+  color of the rainbow, *Another draw* for another), *Rainbow* (in order),
+  and, for a braid whose strands are in groups — a machine's yarns by the
+  track their carrier goes round, or by band on a multiband machine, a
+  cable's by bundle — *A color for each group*, *Shades of each group's
+  color* (as a cable and a multiband machine are drawn) and, for any braid,
+  *Alternating light and dark* within each group, which gives a track its
+  stripes. *As made* puts back the braid's own. The schemes are only colours
+  chosen, which the link keeps as it keeps any (`web/schemes.js`, tested
+  against `braidpy.utils.bundle_colors`).
+
   ```{screenshot} strands_colors
   A colour for each strand.
   ```

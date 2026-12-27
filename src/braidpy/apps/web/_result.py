@@ -155,6 +155,28 @@ def recolored(result: Result, chosen: Sequence[str | None]) -> Result:
     return result
 
 
+def grouped(result: Result, groups: Sequence[int | None], what: str) -> Result:
+    """The braid with its strands put into groups: the strands of one track,
+    one band, one bundle, which a page may colour together.
+
+    Args:
+        result: The braid, as data for a page.
+        groups: One group number per strand, counted from 0, None for a
+            strand in none (a core).
+        what: What a group is, as a page names it: "Track", "Band".
+
+    Returns:
+        The same braid, each strand with its ``group``, and the result's
+        ``groups`` named ``what`` and a number from 1.
+    """
+    for strand, group in zip(result["strands"], groups):
+        if group is not None:
+            strand["group"] = group
+    most = max((g for g in groups if g is not None), default=-1)
+    result["groups"] = [f"{what} {g + 1}" for g in range(most + 1)]
+    return result
+
+
 def _result(
     title: str,
     paths,

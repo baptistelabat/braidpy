@@ -92,6 +92,7 @@ from .take_off import (
 )
 from .tracks import (
     NoFixedTracks,
+    carrier_tracks,
     circulation,
     ring_order,
     simulation_period,
@@ -135,6 +136,7 @@ __all__ = [
     "bands_of",
     "carrier_places",
     "carrier_radius",
+    "carrier_tracks",
     "carrier_trajectories",
     "carrier_xy",
     "circulation",

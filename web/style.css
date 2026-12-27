@@ -1021,6 +1021,20 @@ footer {
   margin-top: 0;
 }
 
+/* The menu of colour schemes above the strands. */
+.schemes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.schemes[hidden],
+.schemes button[hidden] {
+  display: none;
+}
+
 .strands {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));

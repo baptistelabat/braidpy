@@ -88,6 +88,9 @@ class Strand(_Strand, total=False):
     # A flat yarn's: per point, the way its thickness lies, its width across
     # it (a basket's splints lie flat on what they cover).
     normals: list[Point]
+    # The group it is in (a track, a band, a bundle), counted from 0, named
+    # in the result's ``groups``: for colouring strands together.
+    group: int
 
 
 class Garside(TypedDict):
@@ -342,6 +345,8 @@ class Result(_Result, total=False):
     # A flat yarn's width, its thickness being yarn_diameter: drawn
     # elliptical, lying as each strand's normals say.
     yarn_width: float
+    # What the strands' groups are called, by number: "Track 1", "Band 2".
+    groups: list[str]
 
 
 # --------------------------------------------------------------- catalogue
