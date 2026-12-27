@@ -326,6 +326,39 @@ def slot_cycles(machine: BraidingMachine) -> list[Track]:
     return tracks
 
 
+def carrier_cycles(
+    machine: BraidingMachine, carriers: dict[int, Position]
+) -> dict[int, tuple[int, int]]:
+    """The slot cycle each carrier goes round, as its place in
+    :func:`slot_cycles` (finer than the tracks the track plan draws: several
+    cycles run round one curve, :func:`~braidpy.making.horn_gear.visualization.carrier_curves`),
+    and its place along it: the carriers in the order the cycle meets them.
+
+    Args:
+        machine: The machine definition, with fixed tracks.
+        carriers: Carrier number -> (gear, slot) it starts at.
+
+    Returns:
+        Carrier number -> (the number of its cycle, from 0; its place among
+        that cycle's carriers, from 0); a carrier starting where no track
+        goes is left out.
+    """
+    where: dict[Position, tuple[int, int]] = {}
+    for number, track in enumerate(slot_cycles(machine)):
+        for index, position in enumerate(track):
+            where.setdefault(position, (number, index))
+    along: dict[int, list[tuple[int, int]]] = {}
+    for k, p in carriers.items():
+        if p in where:
+            number, index = where[p]
+            along.setdefault(number, []).append((index, k))
+    found: dict[int, tuple[int, int]] = {}
+    for number, there in along.items():
+        for place, (_, k) in enumerate(sorted(there)):
+            found[k] = (number, place)
+    return found
+
+
 def slot_cycles_summary(tracks: list[Track]) -> dict[str, int]:
     """Return summary statistics for a list of tracks.
 

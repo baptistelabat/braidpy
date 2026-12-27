@@ -92,6 +92,7 @@ from .take_off import (
 )
 from .tracks import (
     NoFixedTracks,
+    carrier_cycles,
     circulation,
     ring_order,
     simulation_period,
@@ -99,7 +100,12 @@ from .tracks import (
     slot_cycles,
     walk,
 )
-from .visualization import animate, visualize_machine, visualize_tracks
+from .visualization import (
+    animate,
+    carrier_curves,
+    visualize_machine,
+    visualize_tracks,
+)
 
 __all__ = [
     "MULTIBAND_10_15_10_LOADING",
@@ -133,6 +139,8 @@ __all__ = [
     "axial_positions",
     "axial_spots",
     "bands_of",
+    "carrier_curves",
+    "carrier_cycles",
     "carrier_places",
     "carrier_radius",
     "carrier_trajectories",

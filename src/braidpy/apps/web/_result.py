@@ -155,6 +155,44 @@ def recolored(result: Result, chosen: Sequence[str | None]) -> Result:
     return result
 
 
+def grouped(
+    result: Result,
+    kind: str,
+    groups: Sequence[int | None],
+    places: Optional[Sequence[int]] = None,
+) -> Result:
+    """The braid with its strands put into groups of a kind: the strands of
+    one track, one cycle, one bundle, which a page may colour together.  A
+    braid may be grouped in several kinds.
+
+    Args:
+        result: The braid, as data for a page.
+        kind: What a group is, as a page names it: "Track", "Cycle",
+            "Bundle".
+        groups: One group number per strand, counted from 0, None for a
+            strand in none (a core).
+        places: Each strand's place in its group, in the order its strands
+            follow each other along it, a track's or a loop's; the strands'
+            own order where none is given.
+
+    Returns:
+        The same braid: each strand with its ``group`` and its ``place`` in
+        it, by kind, and the result's ``groupings`` naming the groups of each
+        kind, "Track 1", "Track 2".
+    """
+    for i, (strand, group) in enumerate(zip(result["strands"], groups)):
+        if group is not None:
+            strand.setdefault("group", {})[kind] = group
+            strand.setdefault("place", {})[kind] = (
+                places[i] if places is not None else i
+            )
+    most = max((g for g in groups if g is not None), default=-1)
+    result.setdefault("groupings", []).append(
+        {"name": kind, "groups": [f"{kind} {g + 1}" for g in range(most + 1)]}
+    )
+    return result
+
+
 def _result(
     title: str,
     paths,

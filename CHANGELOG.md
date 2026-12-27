@@ -6,6 +6,20 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio colours all the strands by a scheme from the **Colors** menu
+  above them: random (and another draw), rainbow, a color for each group,
+  shades of each group's color, and a pattern of shades along each group
+  that repeats with each period that fits every group (light and dark in
+  turn for an even number of strands, three shades for a multiple of
+  three). A group is a track, the closed path strands go round: a
+  machine's yarns are grouped by the curve the track plan draws their
+  carrier on, and by slot cycle, a sinnet's by the track of the moves
+  that take them, a disk's by the slots they go through, a word's by the
+  cycles of its repeating unit's permutation, a cable's by bundle (`strand["group"]`,
+  `strand["place"]` and `result["groupings"]`, `horn_gear.carrier_curves`,
+  `horn_gear.carrier_cycles`, `making.ashley_solid_sinnet.strand_tracks`,
+  `making.mobidai.strand_orbits`).
+
 - Kaku yatsu's moves are made in pairs, each with the one across the disk
   from it, as the braid is made by hand: 6 steps a cycle, not 12. The braid
   is the same.

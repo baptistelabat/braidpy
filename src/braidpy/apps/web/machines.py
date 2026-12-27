@@ -30,6 +30,7 @@ from braidpy.apps.web._result import (
     _tighten,
     _timeline,
     _with_core,
+    grouped,
 )
 from braidpy.apps.web._settings import (
     CORE,
@@ -248,6 +249,8 @@ def _from_machine(spec: Spec) -> Result:
             possible=not machine.has_fixed_tracks,
         ),
     )
+    if machine.has_fixed_tracks:
+        _grouped_carriers(result, machine, keys, carriers_at)
     if Machine.settle.read(spec) == Carried.settle:
         if n_steps is None:
             from braidpy.making.horn_gear.simulation import state_period
@@ -256,6 +259,26 @@ def _from_machine(spec: Spec) -> Result:
             n_steps = cycles * (own_period or machine.contact_period())
         _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)
     return result
+
+
+def _grouped_carriers(result: Result, machine: Any, keys, loading) -> None:
+    """The yarns put into groups to colour together: by the track their
+    carrier goes round, as the track plan draws it (a multiband machine's
+    bands are its tracks), and by the slot cycle, which several of a
+    machine's carriers may share a track with."""
+    from braidpy.making.horn_gear import carrier_curves, carrier_cycles
+
+    start = loading if loading is not None else machine.default_carriers()
+    for kind, found in (
+        ("Track", carrier_curves(machine, start)),
+        ("Cycle", carrier_cycles(machine, start)),
+    ):
+        grouped(
+            result,
+            kind,
+            [found[k][0] if k in found else None for k in keys],
+            [found[k][1] if k in found else 0 for k in keys],
+        )
 
 
 def _by_carriers(
