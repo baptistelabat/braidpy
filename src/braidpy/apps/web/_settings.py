@@ -28,10 +28,6 @@ ITERATIONS = Count("iterations", 150, low=0, high=2000)
 # can be recoloured, so this belongs to none of the sources in particular.
 COLORS = Colors("colours")
 
-# The longest braid word a shorter one is looked for, in crossings, for the
-# info card of any braid (braidpy.shortening): a second or so in a browser.
-MOST_CROSSINGS_SHORTENED = 300
-
 # The most braids of a super summit set looked through, for the info card to
 # say which of periodic, reducible or pseudo-Anosov a braid is
 # (Braid.is_reducible): past it, the card says it cannot tell.
@@ -67,7 +63,19 @@ class Word:
     # mirrored across its length, flipped across its width, its handles
     # taken away, in its normal form, repeated until pure, cut to its
     # smallest repeating unit.
-    rewrites = ("mirror", "flip", "turn", "handles", "normal", "pure", "unit")
+    # How a braid word may be rewritten in place (braidpy.apps.web.rewritten),
+    # and the layouts of word each is offered for: a normal form is had in
+    # a row and in band letters, none round a ring.  A word is also written
+    # in another layout, the same braid, as its layout is changed.
+    rewrites: ClassVar[dict[str, tuple[str, ...]]] = {
+        "mirror": layouts,
+        "flip": layouts,
+        "turn": layouts,
+        "handles": layouts,
+        "normal": ("row", "band"),
+        "pure": layouts,
+        "unit": layouts,
+    }
     # The most braids, of a super summit set and of the roots to try, the
     # smallest repeating unit is looked for among (conjugacy.largest_root):
     # past them, the word's own unit is taken.
@@ -281,6 +289,10 @@ class Shape:
     turned = Text("turned", "")
     extra = Text("extra", "")
     corners = Count("corners", 0, low=0, high=3)
+    # How many rings of cells round the shape the drawing offers, to paint
+    # a shape in many at once; it changes how the shape is drawn, not the
+    # braid.
+    room = Count("room", 1, low=1, high=12)
     # As the book makes #3047, the 19-strand triangle these defaults draw:
     # the page opens on it, chosen in the list of the book's braids.
     cycles = Count("cycles", 8, low=1, high=12)
@@ -314,7 +326,7 @@ class Shape:
         "book": "The book's, alternating",
         "spaces": "Space by space",
     }
-    shown = (grid, shape, size, height, order, corners, cycles)
+    shown = (grid, shape, size, height, order, corners, room, cycles)
     # What makes the braid what it is: two descriptions alike in these are
     # of one braid (braidpy.apps.topology_catalog).
     defining = (grid, shape, size, height, cells, order, turned, extra, corners)

@@ -362,11 +362,12 @@ def main() -> int:
             ok = status.startswith("Made") and drawn == n_yarns and not errors
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
-                ok = ok and "Settled by physics" in page.inner_text("body")
+                # In the notes, on their own tab of the card over the view.
+                ok = ok and "Settled by physics" in (page.text_content("#notes") or "")
             # Made on a marudai, a moment of its making shows that
             # moment's beads, halfway through its history.
             if spec["source"] == "kumihimo":
-                page.evaluate("document.querySelector('details.menu').open = true")
+                page.evaluate("document.getElementById('view-menu').open = true")
                 page.check("#showbeads")
                 page.evaluate(
                     "() => { const s = document.getElementById('made');"
@@ -380,7 +381,7 @@ def main() -> int:
                 ok = ok and not page.evaluate(
                     "document.getElementById('beads-check').hidden"
                 )
-                page.evaluate("document.querySelector('details.menu').open = true")
+                page.evaluate("document.getElementById('view-menu').open = true")
                 page.check("#showbeads")
                 page.check("#wireframe")
                 ok = (
@@ -402,11 +403,13 @@ def main() -> int:
                 except PlaywrightTimeout:
                     ok = False
                     errors.append("the machine's handle did not turn")
-            # A sinnet's moves stepped through, the moves typed left as they are.
+            # A sinnet's moves stepped through from their start, where they
+            # open, going back greyed; the moves typed left as they are.
             if spec["source"] == "sinnet" and "moves" in spec:
                 try:
                     typed = page.input_value("textarea[name=moves]")
-                    page.click("button[title='Before the first move']")
+                    if not page.is_disabled("button[title='Before the first move']"):
+                        raise PlaywrightTimeout("the moves did not open at their start")
                     page.click("button[title='A move on']")
                     page.wait_for_function(
                         "() => [...document.querySelectorAll('.handle .step')]"
@@ -421,6 +424,8 @@ def main() -> int:
             # Two strands coloured at once are a group, recoloured together.
             if spec["source"] == "word":
                 try:
+                    # On their own tab of the card over the view.
+                    page.click("#tab-strands")
                     page.click("#strand-list button[data-strand='0']")
                     page.click(
                         "#strand-list button[data-strand='1']", modifiers=["Shift"]

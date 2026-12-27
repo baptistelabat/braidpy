@@ -37,7 +37,14 @@ from braidpy.apps.web._settings import (
     Shape,
     Sinnet,
 )
-from braidpy.apps.web._spec import _moves_text, _numbers, defaults, parse_moves
+from braidpy.apps.web._spec import (
+    _moves_text,
+    _numbers,
+    defaults,
+    parse_move_groups,
+    parse_moves,
+    together_in,
+)
 from braidpy.apps.web._types import (
     Clock,
     DiskProgram,
@@ -249,7 +256,8 @@ def _from_mobidai(spec: Spec) -> Result:
             raise ValueError("Two strands start in the same slot.")
         if not all(1 <= slot <= n_slots for slot in slots):
             raise ValueError(f"Slots are numbered from 1 to {n_slots}.")
-        moves = parse_moves(str(spec.get("moves", "")))
+        typed = parse_move_groups(str(spec.get("moves", "")))
+        moves = [move for step in typed for move in step]
         if not all(1 <= p <= n_slots for move in moves for p in move):
             raise ValueError(f"Moves are between slots 1 to {n_slots}.")
         entry = CatalogedMobidai(
@@ -259,6 +267,7 @@ def _from_mobidai(spec: Spec) -> Result:
             moves=tuple(moves),
             n_shift_after_cycle=Mobidai.shift.read(spec),
             source="",
+            together=together_in(typed),
         )
     elif name in mobidais:
         entry = mobidais[name].make()
@@ -341,7 +350,7 @@ def from_b3d(text: str) -> Spec:
             "name": OWN,
             "n_slots": entry.n_slots,
             "slots": " ".join(str(slot) for slot, _ in entry.initial_slots),
-            "moves": _moves_text(entry.moves),
+            "moves": _moves_text(entry.moves, entry.together),
             "shift": 0,
             "cycles": cycles,
             "colours": ",".join(color for _, color in entry.initial_slots),
@@ -380,26 +389,34 @@ def _cell_text(grid: str, cell: tuple[int, ...]) -> str:
     return f"{cell[0]},{cell[1]}" + (which[cell[2]] if which else "")
 
 
-def _beside(grid: str, cells: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
-    """The cells sharing a side with these, not among them: those a shape
-    can grow by."""
+def _beside(
+    grid: str, cells: list[tuple[int, ...]], room: int = 1
+) -> list[tuple[int, ...]]:
+    """The cells within so many rings of these, not among them: those a
+    shape can grow by.  The first ring is the cells sharing a side with the
+    shape; each next ring those sharing a side with the one before."""
     from braidpy.making.ashley import CELL_PARTS, _cell_points
 
     def sides(cell):
         points = _cell_points(grid, cell)
         return {frozenset(side) for side in zip(points, points[1:] + points[:1])}
 
-    taken = set(cells)
-    edges = set().union(*(sides(cell) for cell in cells))
     parts: list[tuple[int, ...]] = [(part,) for part in CELL_PARTS[grid]] or [()]
-    near = {
-        (cell[0] + di, cell[1] + dj, *which)
-        for cell in cells
-        for di in (-1, 0, 1)
-        for dj in (-1, 0, 1)
-        for which in parts
-    }
-    return sorted(cell for cell in near - taken if sides(cell) & edges)
+    taken = set(cells)
+    ring = list(cells)
+    offered: set[tuple[int, ...]] = set()
+    for _ in range(room):
+        edges = set().union(*(sides(cell) for cell in ring))
+        near = {
+            (cell[0] + di, cell[1] + dj, *which)
+            for cell in ring
+            for di in (-1, 0, 1)
+            for dj in (-1, 0, 1)
+            for which in parts
+        }
+        ring = [cell for cell in near - taken - offered if sides(cell) & edges]
+        offered.update(ring)
+    return sorted(offered)
 
 
 def _clickable(grid: str, cells: list[tuple[int, ...]], cell: tuple[int, ...]) -> bool:
@@ -569,7 +586,8 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
                 "target": b,
             }
         )
-    beside = _beside(grid, cells)
+    beside = _beside(grid, cells, Shape.room.read(spec))
+    first_ring = set(_beside(grid, cells))
     images = cell_images(grid, cells, [*sorted(set(cells)), *beside])
     drawing: ShapeDrawing = {
         "outline": [list(corner) for corner in outline],
@@ -589,7 +607,13 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
                 "name": _cell_text(grid, cell),
                 "points": [list(p) for p in cell_outline(grid, cell)],
                 "in": taken,
-                "clickable": _clickable(grid, cells, cell),
+                # Checked alone only for the cells to add or take off by a
+                # click; further cells are for painting, many at once.
+                "clickable": (
+                    _clickable(grid, cells, cell)
+                    if taken or cell in first_ring
+                    else True
+                ),
                 "images": {
                     name: _cell_text(grid, image)
                     for name, image in images[cell].items()
@@ -844,7 +868,7 @@ def _mobidai_entry() -> Source:
             "pattern": {
                 "n_slots": braid.n_slots,
                 "slots": " ".join(str(slot) for slot, _ in braid.initial_slots),
-                "moves": _moves_text(braid.moves),
+                "moves": _moves_text(braid.moves, braid.together),
                 "shift": braid.n_shift_after_cycle,
             },
         }

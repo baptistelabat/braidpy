@@ -59,7 +59,7 @@ const FIELDS = {
       name: "word",
       label: "Braid word",
       kind: "textarea",
-      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
+      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 behind those between, 1:4 the other way.",
     },
     { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50, times: true },
   ],
@@ -144,7 +144,7 @@ const FIELDS = {
       label: "Moves, in order",
       kind: "textarea",
       custom: true,
-      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
+      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Moves in parentheses are made at the same time, as (1>15, 17>31): they are one step, made in the order written, each finding its slot free then. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
     },
     { name: "n_slots", label: "Slots", kind: "number", min: 3, max: 128, custom: true },
     {
@@ -231,6 +231,14 @@ const FIELDS = {
       min: 0,
       max: 3,
       hint: "Strands more in each space at a corner, or alone on a side, as the book sharpens a triangle's edges (#3049) or a flat oblong's (#3072).",
+    },
+    {
+      name: "room",
+      label: "Room to paint",
+      kind: "number",
+      min: 1,
+      max: 12,
+      hint: "How many rings of cells the drawing offers round the shape: more, to paint a shape in many cells at once, dragging over them, or with Shift dragging a rectangle.",
     },
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],
@@ -390,7 +398,8 @@ function fitRows(holder) {
 
 // A field of the form by its name, wherever it sits: among the source's
 // fields, or by the button, as how many times the braid is made.
-const named = (name) => $("form").querySelector(`[name=${name}]`);
+// A field of the form by its name, the one by the button too.
+const named = (name) => [...$("form").elements].find((element) => element.name === name);
 
 export function renderFields(source, values = {}) {
   const about = catalog[source];
@@ -464,6 +473,8 @@ export function renderFields(source, values = {}) {
     if (field.times) {
       // How many times the braid is made, by the button: "Braid 6 times".
       input.title = field.label;
+      // By the button, under the form, still one of its fields.
+      input.setAttribute("form", "form");
       timesField.replaceChildren(input);
       continue;
     }

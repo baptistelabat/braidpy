@@ -129,12 +129,6 @@ class Info(TypedDict, total=False):
 
     n_strands: int
     word: str
-    # The same braid in fewer crossings, if a shorter word is found
-    # (Braid.shortened).
-    shorter_word: str
-    # The same braid in band letters (Braid.band_word), if shorter than
-    # either word.
-    band_word: str
     annular_word: str
     # A braid made round a core, as a tube (horn_gear.word.ring_unit): the
     # ring word of what is made over and over, round how many strands, and
@@ -323,6 +317,15 @@ class _Result(TypedDict):
     notes: list[str]
 
 
+class Facts(TypedDict):
+    """What is known of a braid before its yarns are laid, as
+    :func:`braidpy.apps.web.facts` gives it: its ``title`` and ``info``,
+    as :func:`braidpy.apps.web.build` would give them."""
+
+    title: str
+    info: Info
+
+
 class Result(_Result, total=False):
     """A braid, as :func:`braidpy.apps.web.build` gives it."""
 
@@ -387,6 +390,9 @@ class Source(_Source, total=False):
 
     entries: list[Entry]
     examples: list[Example]
+    # How a braid word may be rewritten in place, and the layouts of word
+    # each is offered for (Word.rewrites).
+    rewrites: dict[str, list[str]]
     # The grids a sinnet's shape is drawn on, the shapes on each, and the
     # orders of its moves, by name, with their titles.
     grids: dict[str, str]

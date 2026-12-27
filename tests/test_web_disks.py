@@ -547,3 +547,30 @@ def test_a_sinnet_s_shape_is_told_from_its_moves_before_it_is_made():
     spec = {"source": "sinnet", "name": "abok_3045"}
     assert shape_of(spec) == build(spec, tighten=False)["shape_of"]
     assert shape_of({"source": "sinnet", "name": "abok_3079"}) is None
+
+
+def test_a_shape_offers_as_many_rings_of_cells_as_there_is_room_for():
+    """Room 1 offers the cells beside the shape, as before; each more ring
+    adds those beside the last, none twice, and the shape drawn is the same."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {
+        "source": "shape",
+        "grid": "square",
+        "shape": "oblong",
+        "size": 3,
+        "height": 2,
+    }
+    sizes = []
+    for room in (1, 2, 3):
+        drawing = shape_drawing({**spec, "room": room})
+        cells = drawing["cells"]
+        names = [c["name"] for c in cells]
+        assert len(names) == len(set(names))
+        sizes.append(sum(not c["in"] for c in cells))
+        assert sum(c["in"] for c in cells) == 2
+    # A 2 by 1 oblong: 6 cells beside it, then 10 more, then 14.
+    assert sizes == [6, 16, 30]
+    assert (
+        shape_drawing(spec)["outline"] == shape_drawing({**spec, "room": 3})["outline"]
+    )

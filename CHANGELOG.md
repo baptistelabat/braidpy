@@ -6,6 +6,79 @@ What changed in each release of braidpy.
 
 ### New
 
+- Kaku yatsu's moves are made in pairs, each with the one across the disk
+  from it, as the braid is made by hand: 6 steps a cycle, not 12. The braid
+  is the same.
+
+- Moves made at the same time on a kumihimo disk are written in a
+  parenthesis, `(1>15, 17>31), (25>7, 9>23)`: one step for the page's
+  stepping and the disk's animation, as the hands make them, the braid
+  being the one the moves one after the other make
+  (`apps.web.parse_move_groups`, `Move.together`,
+  `CatalogedMobidai.together`). Strands moving together in a step now
+  make their crossings in the order listed, where they were refused.
+
+- Kaku yatsu, a kumihimo disk braid of 8 strands (12 moves a cycle, on 32
+  slots, in blue and orange), among the mobidai braids
+  (`catalogs.mobidai.KAKU_YATSU`), from the photo of it that issue 120 points
+  to.
+
+- Hayatomo genji, a kumihimo disk braid of 20 strands (32 moves a cycle, on
+  32 slots, in orange, green and pink), among the mobidai braids, from
+  mojikou.sakura.ne.jp's video of it
+  (`catalogs.mobidai.HAYATOMO_GENJI`).
+
+- Braid Studio's shapes can be painted: drag over cells to mark or unmark
+  them all, or with Shift drag a rectangle round them, and **Room to
+  paint** offers up to 12 rings of cells round the shape, not only the
+  one beside it, so any shape is made in a few strokes. The braid made
+  from a shape is unchanged.
+
+- Braid Studio places a disk braid's and a sinnet's strands where they start,
+  on the drawing, at its very first step (or the caret in **Strands start in
+  slots**, **Strands in each space**): on a disk, click an empty slot for a
+  strand there, drag a strand to start it in another slot (its moves
+  follow), click it to take it off (Shift-click to start a move from it; with its moves and its colour); on a
+  sinnet, a **+** in each space adds a strand, a strand dragged to another
+  space starts there, a click takes one off. **Undo placing** undoes the
+  last. The edits are `web/starts.js`, tested on every braid of the mobidai
+  catalogue against braidpy (`tests/test_starts_js.py`).
+
+- On Braid Studio, a disk braid's or a sinnet's moves open at their start,
+  none made, to step through — they opened at the last — and a shape's
+  move buttons are greyed where they do nothing: going back at the start,
+  all of them before the shape is drawn.
+
+- Braid Studio's card says which braid it is of, under its title, when it
+  is not the one drawn as asked: a word as typed, not made yet, or the
+  braid drawn, the form changed since.
+
+- Braid Studio laid out anew, each part with one job: a bar across the
+  top — the name, **Look braids up**, the sponsor link, **ⓘ** for what the
+  page is, the language; on the left the form, its fields scrolling and
+  **Braid** always in sight under them; on the right the braid — a card
+  with a tab each for **This braid**, **Strands** (its colours, which were
+  under the form) and **Other ways** (also made as, nearest braids, make it
+  as…, notes), folded to its tabs when not wanted, and under it the 3D
+  view, the cross-section and the view from above one above the other at
+  its right. The form changed, each value of the card shows `--` until the
+  braid is made again; a word's are found again as it is typed, before its
+  yarns are laid (`braidpy.apps.web.facts`, new).
+
+- A band word drawn on Braid Studio: its diagram, which stopped at the
+  first colon (*Cannot read “:2 …” as a generator*), has a row for each
+  letter, the two strands swapping behind those between; a cell clicked
+  between neighbours writes their letter, a drag across a row the letter
+  of the strands at either end. `web/word.js` reads band letters as
+  `braidword.parse_band_word` does, `tests/test_word_js.py` running both.
+  A band letter's strands cross *behind* those between, as
+  `σ_{t-1} ⋯ σ_s ⋯ σ_{t-1}⁻¹` makes them, σᵢ's strand in place `i` in
+  front: the docs said in front.
+
+- Braid Studio's braid diagram has an empty row above the first, as under
+  the last: a crossing clicked there goes before the others, the word
+  written again around it.
+
 - From Ashley's moves back to the shape on Braid Studio: a sinnet made
   from a shape has **From its shape** above its drawing, which opens the
   shape — the book's that a shape draws, by the catalogue
@@ -91,7 +164,34 @@ What changed in each release of braidpy.
   (`apps.web.rewritten`). The normal form's word is
   `garside_canonical_form.normal_form_word`.
 
+### Changed
+
+- Braid Studio is ready to make a braid a second sooner on every visit:
+  Python no longer works out what can be made, which the page already has
+  from the site (`catalog.json`, made with it) — 1.2 s of the 3.8 s
+  before braidpy was ready, here. A site without it is still given
+  braidpy's.
+
+- Braid Studio's card no longer looks for a shorter word, which took
+  seconds for a word of some hundreds of crossings (4.5 s of the 4.8 s
+  #3045 took to lay, more in a browser) before the braid could be shown —
+  a braid word's page shortens it, **No handles** and **Smallest repeating
+  unit** — nor writes the braid in band letters: choosing **band** as a
+  word's layout does.
+- Braid Studio's layout control converts a word typed: the same braid
+  written in a row, round a ring or in band letters, instead of the text
+  read anew. The rewrites under the diagram apply to every layout, each
+  worked on the braid and written back in the word's own; **Normal form**
+  is Garside's in a row, Birman, Ko and Lee's in band letters, and not
+  offered round a ring. Which layouts each rewrite is offered for is data,
+  `Word.rewrites`, sent to the page in the catalogue.
+  `MOST_CROSSINGS_SHORTENED` goes.
+
 ### Fixed
+
+- On Braid Studio, the strands on the drawing of a kumihimo disk are in the
+  colors of the braid — the catalogue's, or those chosen, changing as they
+  are — not in colors of their own.
 
 - A braid of a few strands made on a marudai round a core — a lace
   machine's card, or a disk's moves — is laid on a ring wide enough for

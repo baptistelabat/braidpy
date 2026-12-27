@@ -18,7 +18,6 @@ import numpy as np
 from braidpy.apps.web._settings import (
     MOST_BRAIDS_CLASSIFIED,
     MOST_CROSSINGS_CLASSIFIED,
-    MOST_CROSSINGS_SHORTENED,
     MOST_STRANDS_CLASSIFIED,
 )
 from braidpy.apps.web._types import Cabled, Info
@@ -54,17 +53,8 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
         # before: one curve at even phases, so a period of at least as many
         # yarns as there are strands (braidpy.one_track).
         info["uniform"] = is_uniform(braid)
-        if len(word) <= MOST_CROSSINGS_SHORTENED:
-            shorter = [int(g) for g in braid.shortened().generators]
-            if len(shorter) < len(word):
-                info["shorter_word"] = " ".join(str(g) for g in shorter)
-            # In band letters, where that is shorter still: strands carried
-            # across a disk, each crossing one letter (band_canonical_form).
-            band = braid.band_word()
-            if len(band) < min(len(word), len(shorter)):
-                from braidpy.band_canonical_form import band_text
-
-                info["band_word"] = band_text(band)
+        # A shorter word, or the braid in band letters, is found on a braid
+        # word's own page, when asked (braidpy.apps.web.rewritten).
         # The Garside normal form costs more the more strands there are:
         # beyond this, minutes in a browser; and taking out each strand in
         # turn to see the braid come apart (Brunnian), more again.
