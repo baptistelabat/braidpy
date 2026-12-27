@@ -203,6 +203,12 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- An Ashley sinnet made from a shape is made on a marudai, as the same sinnet
+  from its moves is, the default now: it was only tightened sideways, a
+  thin bundle of yarns on a ring, where the sinnet from its moves took its
+  cross-section's shape (a triangle for #3047). Its moves are the same (a
+  test says so for #3059), and its track plan is still the view.
+
 - On Braid Studio, the bobbins of an Ashley sinnet, drawn from a shape or
   on the drawing of a solid sinnet, are in the colors of its strands: those
   chosen for them, changing as they are.
