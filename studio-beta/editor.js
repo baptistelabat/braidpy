@@ -9,13 +9,13 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=a32aeef394";
-import { chosenColors, useColors } from "./colours.js?v=a32aeef394";
-import { movesTyped, pairs, spans } from "./movetext.js?v=a32aeef394";
-import { helpButton, inTime } from "./page.js?v=a32aeef394";
-import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=a32aeef394";
-import { writeSpec } from "./spec.js?v=a32aeef394";
-import { submit } from "./workers.js?v=a32aeef394";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=0c4c19fdcb";
+import { chosenColors, onChosen, trueColor, useColors } from "./colours.js?v=0c4c19fdcb";
+import { movesTyped, pairs, spans } from "./movetext.js?v=0c4c19fdcb";
+import { helpButton, inTime } from "./page.js?v=0c4c19fdcb";
+import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=0c4c19fdcb";
+import { writeSpec } from "./spec.js?v=0c4c19fdcb";
+import { submit } from "./workers.js?v=0c4c19fdcb";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -24,7 +24,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=a32aeef394";
+} from "./trackmarks.js?v=0c4c19fdcb";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -218,7 +218,11 @@ export function attachEditor(source, holder) {
           if (!at.has(to)) at.set(to, who[i]);
         });
       }
-      return { n, at, strands: start.length };
+      // Each strand's place among those of the braid made, which lists them
+      // from slot 1 round the disk: where its colour is kept (colours.js).
+      const order = [...start].sort((a, b) => a - b);
+      const rank = start.map((slot) => order.indexOf(slot));
+      return { n, at, strands: start.length, rank };
     }
     const counts = (holder.querySelector("[name=counts]").value.match(/\d+/g) || []).map(Number);
     return { n: counts.length, ...sinnetMoved(counts, upTo) };
@@ -421,7 +425,8 @@ export function attachEditor(source, holder) {
       }
       for (const [slot, strand] of view.at) {
         const [x, y] = place(slot, view.n, size);
-        ctx.fillStyle = hue(strand, view.strands);
+        // As the braid is coloured, the strand's own colour once it is made.
+        ctx.fillStyle = trueColor(view.rank[strand], hue(strand, view.strands));
         ctx.beginPath();
         ctx.arc(c + r * x, c + r * y, slot === chosen ? 8 : 5.5, 0, 2 * Math.PI);
         ctx.fill();
@@ -618,6 +623,11 @@ export function attachEditor(source, holder) {
   });
   const observer = new ResizeObserver(draw);
   observer.observe(canvas);
+  // The strands are drawn in the braid's colors: again once it is made, or
+  // a color is chosen (the braid's, after this one, is made from the event).
+  const recolor = () => canvas.isConnected && draw();
+  onChosen(recolor);
+  document.addEventListener("braid-laid", () => requestAnimationFrame(recolor));
   draw();
 }
 
