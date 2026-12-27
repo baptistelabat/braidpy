@@ -37,20 +37,28 @@ __all__ = ["CATALOG", "CatalogedBraid", "CatalogedMobidai"]
 DELAGE_CALVET = "Delage-Calvet, Bracelets Kumihimo"
 
 
-# Colors beyond those named in :mod:`braidpy.utils`, each defined once: the
-# video's orange and lime of Hayatomo genji; a dark gray; and the spectrum the
-# two rainbow braids share.
+# Colors beyond those named in :mod:`braidpy.utils`, all defined here, before
+# any braid: the video's orange and lime of Hayatomo genji, a dark gray, and
+# the spectrum of the rainbow braids, around the color wheel from red.
 ORANGE = "#ff4d00"
 LIME = "#33ff00"
 DARK_GRAY = "#555555"
 PURE_RED = "#ff0000"
+VERMILION = "#ff6000"
 AMBER = "#ffbf00"
+LEMON = "#dfff00"
 CHARTREUSE = "#80ff00"
+BRIGHT_GREEN = "#20ff00"
 SPRING_GREEN = "#00ff40"
+AQUA_GREEN = "#00ff9f"
 CYAN = "#00ffff"
+SKY_BLUE = "#009fff"
 ROYAL_BLUE = "#0040ff"
+INDIGO = "#2000ff"
 VIOLET = "#8000ff"
+PURPLE = "#df00ff"
 ROSE = "#ff00bf"
+CRIMSON = "#ff0060"
 
 
 @dataclass(frozen=True)
@@ -222,21 +230,21 @@ NAIKI = CatalogedMobidai(
     n_slots=32,
     initial_slots=(
         (32, PURE_RED),
-        (1, "#ff6000"),
+        (1, VERMILION),
         (4, AMBER),
-        (5, "#dfff00"),
+        (5, LEMON),
         (12, CHARTREUSE),
-        (13, "#20ff00"),
+        (13, BRIGHT_GREEN),
         (17, SPRING_GREEN),
-        (16, "#00ff9f"),
+        (16, AQUA_GREEN),
         (20, CYAN),
-        (21, "#009fff"),
+        (21, SKY_BLUE),
         (25, ROYAL_BLUE),
-        (24, "#2000ff"),
+        (24, INDIGO),
         (28, VIOLET),
-        (29, "#df00ff"),
+        (29, PURPLE),
         (8, ROSE),
-        (9, "#ff0060"),
+        (9, CRIMSON),
     ),
     moves=(
         (32, 3),
