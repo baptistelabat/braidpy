@@ -9,12 +9,13 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=c55bcc42fd";
-import { chosenColors, useColors } from "./colours.js?v=c55bcc42fd";
-import { helpButton, inTime } from "./page.js?v=c55bcc42fd";
-import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=c55bcc42fd";
-import { writeSpec } from "./spec.js?v=c55bcc42fd";
-import { submit } from "./workers.js?v=c55bcc42fd";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=a32aeef394";
+import { chosenColors, useColors } from "./colours.js?v=a32aeef394";
+import { movesTyped, pairs, spans } from "./movetext.js?v=a32aeef394";
+import { helpButton, inTime } from "./page.js?v=a32aeef394";
+import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=a32aeef394";
+import { writeSpec } from "./spec.js?v=a32aeef394";
+import { submit } from "./workers.js?v=a32aeef394";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -23,7 +24,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=c55bcc42fd";
+} from "./trackmarks.js?v=a32aeef394";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -37,22 +38,6 @@ const GHOST_RADIUS = 6;
 const GHOST_HIT = 10;
 // How far a pointer goes, in pixels, before a press on a strand is a drag.
 const DRAG_FROM = 4;
-
-function pairs(text) {
-  return spans(text).map(({ move }) => move);
-}
-
-// Each move typed, and where it is in the text: from its first number to
-// the end of its second.
-function spans(text) {
-  const numbers = [...String(text).matchAll(/\d+/g)];
-  const out = [];
-  for (let i = 0; i + 1 < numbers.length; i += 2) {
-    const [a, b] = [numbers[i], numbers[i + 1]];
-    out.push({ move: [Number(a[0]), Number(b[0])], start: a.index, end: b.index + b[0].length });
-  }
-  return out;
-}
 
 function button(text, title) {
   const made = document.createElement("button");
@@ -148,7 +133,7 @@ export function attachEditor(source, holder) {
   // How many moves are made where the drawing is; null, all of them.  A
   // braid opens at its start, its moves there to step through.
   let cursor = 0;
-  const count = () => pairs(moves.value).length;
+  const count = () => spans(moves.value).length;
   const made = () => Math.min(cursor ?? Infinity, count());
   // Moves changed here are changed as if typed: the braid becomes your own.
   const changed = () => {
@@ -173,9 +158,8 @@ export function attachEditor(source, holder) {
   undo.addEventListener("click", () => {
     const at = made();
     if (!at) return;
-    const list = pairs(moves.value);
-    list.splice(at - 1, 1);
-    moves.value = list.map(([a, b]) => `${a}>${b}`).join(", ");
+    const list = pairs(moves.value).filter(([, , step]) => step !== at - 1);
+    moves.value = movesTyped(list);
     if (cursor !== null) cursor = at - 1;
     changed();
   });
@@ -217,15 +201,22 @@ export function attachEditor(source, holder) {
   // What there is to draw and click: places round a circle, and who is
   // where once the moves up to the cursor are made (or the first ``upTo``).
   function state(upTo = made()) {
-    upTo = pairs(moves.value).slice(0, upTo);
+    // The moves of the first steps, each step's together.
+    const stepsMade = spans(moves.value).slice(0, upTo);
+    upTo = stepsMade.flatMap(({ moves }) => moves);
     if (source === "mobidai") {
       const n = Math.max(3, Number(holder.querySelector("[name=n_slots]").value) || 32);
       const start = (holder.querySelector("[name=slots]").value.match(/\d+/g) || []).map(Number);
       const at = new Map(start.map((slot, i) => [slot, i]));
-      for (const [from, to] of upTo) {
-        if (!at.has(from) || at.has(to)) continue;
-        at.set(to, at.get(from));
-        at.delete(from);
+      for (const { moves } of stepsMade) {
+        // Together: each strand leaves before any arrives, as the moves of
+        // a step are made at once.
+        const going = moves.filter(([from]) => at.has(from));
+        const who = going.map(([from]) => at.get(from));
+        for (const [from] of going) at.delete(from);
+        going.forEach(([, to], i) => {
+          if (!at.has(to)) at.set(to, who[i]);
+        });
       }
       return { n, at, strands: start.length };
     }
@@ -253,7 +244,7 @@ export function attachEditor(source, holder) {
   // (starts.js): the slots they start in, or how many a space holds.
   const startField = holder.querySelector(source === "mobidai" ? "[name=slots]" : "[name=counts]");
   const numbers = (field) => (field.value.match(/\d+/g) || []).map(Number);
-  const movesText = (list) => list.map(([a, b]) => `${a}>${b}`).join(", ");
+  const movesText = movesTyped;
   // At the very first step: none of the moves made.
   const atStart = () => made() === 0;
   // The start, moves and colors as they were before the last placing.
@@ -511,8 +502,8 @@ export function attachEditor(source, holder) {
     }
     // The last move made, from where the strand left to where it went.
     const shown = made();
-    const last = shown ? pairs(moves.value)[shown - 1] : null;
-    if (last && chosen === null) {
+    const lastStep = shown ? spans(moves.value)[shown - 1].moves : [];
+    for (const last of chosen === null ? lastStep : []) {
       const reach = source === "mobidai" ? r - 9 : r - 22;
       const at = (where) => {
         const [x, y] = place(where, view.n, size);
@@ -568,7 +559,9 @@ export function attachEditor(source, holder) {
       ctx.fill();
     }
     const n = count();
-    reading.textContent = n ? `Move ${shown} of ${n}${last ? `: ${last[0]}>${last[1]}` : ""}` : "";
+    reading.textContent = n
+      ? `Move ${shown} of ${n}${lastStep.length ? `: ${lastStep.map(([a, b]) => `${a}>${b}`).join(" + ")}` : ""}`
+      : "";
     first.disabled = back.disabled = !shown;
     forward.disabled = end.disabled = shown >= n;
     placing.hidden = !(atStart() && chosen === null);

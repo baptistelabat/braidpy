@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=c55bcc42fd";
-import { attachEditor, attachShape } from "./editor.js?v=c55bcc42fd";
-import { attachMachine } from "./machine.js?v=c55bcc42fd";
-import { attachGears } from "./gears.js?v=c55bcc42fd";
-import { $, helpButton } from "./page.js?v=c55bcc42fd";
-import { submit } from "./workers.js?v=c55bcc42fd";
+import { attachDiagram } from "./diagram.js?v=a32aeef394";
+import { attachEditor, attachShape } from "./editor.js?v=a32aeef394";
+import { attachMachine } from "./machine.js?v=a32aeef394";
+import { attachGears } from "./gears.js?v=a32aeef394";
+import { $, helpButton } from "./page.js?v=a32aeef394";
+import { submit } from "./workers.js?v=a32aeef394";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -144,7 +144,7 @@ const FIELDS = {
       label: "Moves, in order",
       kind: "textarea",
       custom: true,
-      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
+      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Moves in parentheses are made at the same time, as (1>15, 17>31): they are one step, made in the order written, each finding its slot free then. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
     },
     { name: "n_slots", label: "Slots", kind: "number", min: 3, max: 128, custom: true },
     {

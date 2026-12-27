@@ -181,7 +181,7 @@ export const catalogs = {
 "Strands start in slots": "Les brins partent des fentes",
 "One slot per strand; slots are numbered clockwise from the top.": "Une fente par brin ; les fentes sont numérotées dans le sens horaire depuis le haut.",
 "Moves, in order": "Mouvements, dans l'ordre",
-"From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.": "De la fente > à la fente, par exemple 1>15, 17>31. Un brin fait le tour par le plus court, par-dessus les brins qu'il passe. Changez-les, ici ou sur le disque, pour faire votre propre tresse : celle choisie reste telle quelle.",
+"From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Moves in parentheses are made at the same time, as (1>15, 17>31): they are one step, made in the order written, each finding its slot free then. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.": "De la fente > à la fente, par exemple 1>15, 17>31. Un brin fait le tour par le plus court, par-dessus les brins qu'il passe. Les mouvements entre parenthèses se font en même temps, comme (1>15, 17>31) : un seul pas, dans l'ordre écrit, chacun trouvant alors sa fente libre. Changez-les, ici ou sur le disque, pour faire votre propre tresse : celle choisie reste telle quelle.",
 "Slots": "Fentes",
 "Turn after a cycle": "Tour après un cycle",
 "Cycles": "Cycles",

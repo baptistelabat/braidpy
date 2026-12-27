@@ -31,7 +31,7 @@ export function startMoved(slots, moves, from, to) {
   const first = moves.findIndex(([source]) => source === from);
   return {
     slots: slots.map((slot) => (slot === from ? to : slot)),
-    moves: moves.map((move, i) => (i === first ? [to, move[1]] : move)),
+    moves: moves.map((move, i) => (i === first ? [to, ...move.slice(1)] : move)),
   };
 }
 
