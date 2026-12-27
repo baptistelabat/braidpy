@@ -9,13 +9,13 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=0c4c19fdcb";
-import { chosenColors, onChosen, trueColor, useColors } from "./colours.js?v=0c4c19fdcb";
-import { movesTyped, pairs, spans } from "./movetext.js?v=0c4c19fdcb";
-import { helpButton, inTime } from "./page.js?v=0c4c19fdcb";
-import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=0c4c19fdcb";
-import { writeSpec } from "./spec.js?v=0c4c19fdcb";
-import { submit } from "./workers.js?v=0c4c19fdcb";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=b24c61306d";
+import { chosenColors, onChosen, trueColor, useColors } from "./colours.js?v=b24c61306d";
+import { movesTyped, pairs, spans } from "./movetext.js?v=b24c61306d";
+import { helpButton, inTime } from "./page.js?v=b24c61306d";
+import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=b24c61306d";
+import { writeSpec } from "./spec.js?v=b24c61306d";
+import { submit } from "./workers.js?v=b24c61306d";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -24,7 +24,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=0c4c19fdcb";
+} from "./trackmarks.js?v=b24c61306d";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
@@ -452,7 +452,7 @@ export function attachEditor(source, holder) {
         const group = view.groups[space - 1];
         group.forEach((strand, i) => {
           const [x, y] = place(space, view.n, size, inSpace(i, group.length));
-          ctx.fillStyle = hue(strand, view.strands);
+          ctx.fillStyle = trueColor(strand, hue(strand, view.strands));
           ctx.beginPath();
           ctx.arc(c + (r - 12) * x, c + (r - 12) * y, 5, 0, 2 * Math.PI);
           ctx.fill();
@@ -536,7 +536,7 @@ export function attachEditor(source, holder) {
           };
           [x0, y0] = strand(from, end, leaving.length);
           [x1, y1] = strand(to, joined.indexOf(mover), joined.length);
-          left = hue(mover, view.strands);
+          left = trueColor(mover, hue(mover, view.strands));
         }
       }
       const bend = 0.35;
@@ -794,7 +794,8 @@ function beadsOn(shape, drawing, radius, say, take, add) {
         cx: at[0],
         cy: at[1],
         r: BEAD,
-        fill: hue(strand, total),
+        // As the braid is coloured: the colors chosen for its strands.
+        fill: trueColor(strand, hue(strand, total)),
         stroke: "currentColor",
         "stroke-width": RIM_WIDTH / 2,
       });
@@ -1423,6 +1424,8 @@ export function attachShape(holder) {
   document.addEventListener("braid-laid", ({ detail }) => {
     if (detail?.ashley_shape && holder.isConnected) draw(detail.ashley_shape);
   });
+  // The bobbins are in the braid's colors: drawn again when one is chosen.
+  onChosen(() => holder.isConnected && beads && beads(shownAt));
   // Drawn as soon as braidpy has the shape, before the yarns are laid.
   document.addEventListener("braid-shape", ({ detail }) => {
     if (detail && holder.isConnected) draw(detail);

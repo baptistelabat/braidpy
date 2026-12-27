@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=0c4c19fdcb";
-import { wholeFrame } from "./frames.js?v=0c4c19fdcb";
-import { describe } from "./info.js?v=0c4c19fdcb";
-import { drawSection, drawTop } from "./insets.js?v=0c4c19fdcb";
-import { $ } from "./page.js?v=0c4c19fdcb";
-import { pending } from "./workers.js?v=0c4c19fdcb";
+import { onChosen, paint } from "./colours.js?v=b24c61306d";
+import { wholeFrame } from "./frames.js?v=b24c61306d";
+import { describe } from "./info.js?v=b24c61306d";
+import { drawSection, drawTop } from "./insets.js?v=b24c61306d";
+import { $ } from "./page.js?v=b24c61306d";
+import { pending } from "./workers.js?v=b24c61306d";
 
 export let lastResult = null;
 
