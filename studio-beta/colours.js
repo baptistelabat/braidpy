@@ -18,7 +18,8 @@
 // were made; only what they are painted with changes, so it is immediate
 // however long the braid took.
 
-import { $ } from "./page.js?v=b24c61306d";
+import { $ } from "./page.js?v=81dbac3426";
+import { SCHEMES, colorsFor, patternScheme, periods } from "./schemes.js?v=81dbac3426";
 
 // The colours braidpy gives a braid's strands (braidpy.utils.PALETTE).
 export const PALETTE = [
@@ -43,6 +44,11 @@ let picked = null;
 let editing = null;
 let preview = null;
 const listeners = [];
+// The braid last painted, for a scheme to colour; and the draw of a random
+// scheme, which "Another" makes again.
+let current = null;
+let seed = 1;
+let lastScheme = "";
 
 /**
  * Run `callback` whenever a colour changes, to draw the braid again.
@@ -145,6 +151,7 @@ export function useColors(text) {
  */
 export function paint(result) {
   if (!result || !result.strands) return result;
+  current = result;
   result.strands.forEach((strand, i) => {
     strand.colour = strandColor(i, trueColor(i, strand.colour));
   });
@@ -188,7 +195,109 @@ function list(result) {
     swatch.closest("li").classList.toggle("changing", Boolean(openFor()?.includes(i)));
   }
   listGroups(strands);
+  offerSchemes(result);
 }
+
+// The ways the braid's strands are put into groups (result.groupings): a
+// machine's by the track they go round and by slot cycle, a cable's by
+// bundle.  Which is used is chosen from a menu when there are several.
+let grouping = null;
+
+function groupings(result) {
+  return Array.isArray(result?.groupings) ? result.groupings : [];
+}
+
+// The group of each strand, and its place along it, by the grouping chosen;
+// one group of all where the braid has none, and no group for a core.
+function groupingOf(result) {
+  const kinds = groupings(result);
+  const kind = kinds.find((k) => k.name === grouping)?.name ?? kinds[0]?.name;
+  const groups = result.strands.map((strand) => (kind ? (strand.group?.[kind] ?? null) : 0));
+  const places = result.strands.map((strand, i) => strand.place?.[kind] ?? i);
+  return { groups, places, kind };
+}
+
+// The colour schemes on offer, a menu above the strands: each colours them
+// all at once, as the braid is not made again.  Those that go by group are
+// offered when the braid has groups; a repeating pattern along each group
+// for each period that goes a whole number of times into the number of
+// strands of every group (schemes.periods).
+function offerSchemes(result) {
+  const menu = $("strand-scheme");
+  if (!menu) return;
+  const hasGroups = groupings(result).length > 0;
+  const { groups } = groupingOf(result);
+  const wanted = [
+    ...SCHEMES,
+    ...periods(groups).map(patternScheme),
+  ];
+  const list = [{ name: "", label: "Choose a scheme…", needsGroups: false }, ...wanted];
+  const same = [...menu.options].map((o) => o.value).join() === list.map((o) => o.name).join();
+  if (!same) {
+    menu.replaceChildren(
+      ...list.map(({ name, label, period }) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = period > 2 ? label.replace("{#}", String(period)) : label;
+        return option;
+      }),
+    );
+  }
+  for (const { name, needsGroups } of list) {
+    const option = [...menu.options].find((o) => o.value === name);
+    if (option) option.disabled = needsGroups && !hasGroups;
+  }
+  // Which grouping, when there is a choice.
+  const by = $("strand-grouping");
+  if (by) {
+    const kinds = groupings(result);
+    by.parentElement.hidden = kinds.length < 2;
+    if ([...by.options].map((o) => o.value).join() !== kinds.map((k) => k.name).join()) {
+      by.replaceChildren(
+        ...kinds.map(({ name }) => {
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = name;
+          return option;
+        }),
+      );
+    }
+    by.value = groupingOf(result).kind ?? "";
+  }
+  const again = $("strand-reroll");
+  if (again) again.hidden = lastScheme !== "random";
+}
+
+/** Colour every strand by a scheme (schemes.js). */
+function applyScheme(name) {
+  if (!current?.strands) return;
+  lastScheme = name;
+  if (name === "made") {
+    chosen = [];
+  } else {
+    const { groups, places } = groupingOf(current);
+    chosen = trimmed(colorsFor(name, groups, seed, places).map((color) => color || null));
+  }
+  tell(true);
+}
+
+document.addEventListener("change", (event) => {
+  if (event.target.id !== "strand-scheme" || !event.target.value) return;
+  seed = 1 + Math.floor(Math.random() * 0x7fffffff);
+  applyScheme(event.target.value);
+  event.target.value = "";
+});
+document.addEventListener("change", (event) => {
+  if (event.target.id !== "strand-grouping") return;
+  grouping = event.target.value;
+  if (current) offerSchemes(current);
+});
+document.addEventListener("click", (event) => {
+  if (event.target.id === "strand-reroll") {
+    seed = 1 + Math.floor(Math.random() * 0x7fffffff);
+    applyScheme(lastScheme);
+  }
+});
 
 // The braid's strands by colour, in the order the colours first come.
 function groupsOf(strands) {
