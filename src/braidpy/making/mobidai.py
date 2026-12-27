@@ -64,11 +64,16 @@ class Move:
         to_slot (int): The slot number where the strand will be placed.
         force_direction (int): The way round it goes: 1 clockwise, -1
             anticlockwise, 0 (the default) the shorter way.
+        together (bool): Whether it is made at the same time as the move
+            before it, as a braider's hands make two at once.  The two
+            are made in the order they are listed, so each must find its
+            slot free then.
     """
 
     from_slot: int
     to_slot: int
     force_direction: int = 0
+    together: bool = False
 
 
 @dataclass

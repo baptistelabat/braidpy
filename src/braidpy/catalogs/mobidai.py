@@ -73,6 +73,8 @@ class CatalogedMobidai:
             cycle.
         n_shift_after_cycle: How far the disk turns before repeating; some
             braids are a cycle of moves plus a rotation.
+        together: The indexes in ``moves`` of the moves made at the same time
+            as the one before them, as a braider's hands make two at once.
         source: Where in the book it comes from.
     """
 
@@ -82,6 +84,7 @@ class CatalogedMobidai:
     moves: tuple[tuple[int, int], ...]
     n_shift_after_cycle: int = 0
     source: str = DELAGE_CALVET
+    together: tuple[int, ...] = ()
 
     @property
     def n_strands(self) -> int:
@@ -103,7 +106,10 @@ class CatalogedMobidai:
         settings = {
             "n_slots": self.n_slots,
             "strands": [Strand(color, slot) for slot, color in self.initial_slots],
-            "moves": [Move(source, target) for source, target in self.moves],
+            "moves": [
+                Move(source, target, together=k in self.together)
+                for k, (source, target) in enumerate(self.moves)
+            ],
             "n_shift_after_cycle": self.n_shift_after_cycle,
         }
         settings.update(overrides)

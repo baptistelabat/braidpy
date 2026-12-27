@@ -439,8 +439,10 @@ def test_crossings_are_read_off_the_moves():
     )
     assert order == ["a", "b", "c"]
     assert crossings == [("a", "b"), ("a", "c"), ("c", "a")]
-    with pytest.raises(ValueError, match="several strands"):
-        disk_crossings({"a": 1, "b": 3}, [{"a": 1, "b": -1}], 8)
+    # Two strands moving at once make their moves one after the other, in
+    # the order the step lists them: b stays where it is for a's move to 2.
+    _, together = disk_crossings({"a": 1, "b": 3}, [{"a": 1, "b": -1}], 8)
+    assert together == []
 
 
 @pytest.mark.parametrize(
@@ -502,12 +504,18 @@ def test_strands_sliding_together_cross_nobody():
         {"a": 1, "b": 3, "c": 4}, [{"b": 1, "c": 1}, {"a": 5}], 8
     )
     assert crossings == [("a", "b"), ("a", "c")]
-    with pytest.raises(ValueError, match="several strands"):
-        # Not together: b would pass c.
-        disk_crossing_steps({"a": 1, "b": 3, "c": 4}, [{"b": 2, "c": 1}], 8)
-    with pytest.raises(ValueError, match="several strands"):
-        # c is in the way.
-        disk_crossing_steps({"a": 1, "b": 2, "c": 4}, [{"a": 3, "b": 3}], 8)
+    # Not sliding together, b passing c, each makes its move in turn, in the
+    # time of the one step.
+    _, crossings, made_at = disk_crossing_steps(
+        {"a": 1, "b": 3, "c": 4}, [{"b": 2, "c": 1}], 8
+    )
+    assert crossings == [("b", "c")]
+    assert made_at == [0.5]
+    # a to 4 passes b, then b to 5 passes c, now in its way: a slot per move.
+    _, crossings, _ = disk_crossing_steps(
+        {"a": 1, "b": 2, "c": 4}, [{"a": 3, "b": 3}], 8
+    )
+    assert crossings == [("a", "b"), ("b", "c")]
 
 
 def test_the_annular_word_of_a_disk():
