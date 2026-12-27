@@ -14,6 +14,13 @@ What changed in each release of braidpy.
   as the book's, where a shape's own order made another, asymmetric, one that
   looked like a diamond.
 
+- Braid Studio groups a kumihimo disk's strands, and a braid word's, a
+  second way, by **loop**: the cycles of the permutation of the braid made,
+  after the tracks. A drifting disk's tracks, which come out the same
+  whatever the cycles, become fewer loops as cycles are made (kongo gumi's
+  two groups of four are one loop after two cycles, two again after eight);
+  the **Groups** menu chooses.
+
 - Braid Studio colours all the strands by a scheme from the **Colors** menu
   above them: random (and another draw), rainbow, a color for each group,
   shades of each group's color, and a pattern of shades along each group
