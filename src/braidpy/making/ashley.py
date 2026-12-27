@@ -906,6 +906,7 @@ def sinnet_from_shape(
     holes: Sequence[Sequence[tuple[float, float]]] = (),
     across: Optional[Sequence[float]] = None,
     halfway: Optional[float] = None,
+    all_right: bool = False,
 ) -> AshleySolidSinnet:
     """The sinnet the book's method makes of a shape.
 
@@ -946,6 +947,9 @@ def sinnet_from_shape(
             diagonal grid (:func:`shape_lines`).
         halfway: The direction of lines halfway between the others'
             crossings, as on the skewed grid (:func:`shape_lines`).
+        all_right: Every strand is led anticlockwise, as for the book's #3058
+            and #3059, not only those from odd spaces
+            (:attr:`AshleySolidSinnet.all_right`).
 
     Returns:
         The sinnet.
@@ -989,7 +993,7 @@ def sinnet_from_shape(
         counts = symmetric_counts(counts)
     if extra is not None:
         counts = [c + e for c, e in zip(counts, extra)]
-    return AshleySolidSinnet(counts, moves)
+    return AshleySolidSinnet(counts, moves, all_right=all_right)
 
 
 # ------------------------------------------------------------- to a shape

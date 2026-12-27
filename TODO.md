@@ -13,10 +13,9 @@ What is known and left for later, each with enough said to pick it up.
 ## Later
 
 - **Ashley's method, from a shape**: what the book does that it does not.
-  - The direction strands go round: the book's #3058 and #3059 send every
-    strand anticlockwise (`all_right`), where a shape's sinnet sends those of
-    even spaces the other way, so the same moves cross other strands: the
-    shape could take the direction along its tracks, or a setting.
+  - The direction strands go round, chosen for the shape (`direction`), is not
+    carried to *On Ashley's stand* (own sinnets have no such setting yet):
+    it makes the moves the usual way.
   - The order of the moves of an oblong on a corner (#3075), whose lines the
     shape does not draw as the book does: #3070, #3073 and #3074 are made
     with opposite strands together (`order="opposite"`).

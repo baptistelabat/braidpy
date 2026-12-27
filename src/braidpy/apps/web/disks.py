@@ -580,6 +580,11 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
     across = grid_lines(grid)
     halfway = grid_halfway(grid)
     lines, joins, bights = shape_diagram(outline, holes, across, halfway)
+    direction = Shape.direction.read(spec)
+    if direction not in Shape.directions:
+        raise ValueError(
+            f"No direction {direction!r}: one of {sorted(Shape.directions)}."
+        )
     turned = sorted(set(_numbers(Shape.turned.read(spec) or "0", "tracks")) - {0})
     # A space named holds a strand more from the start; named with a minus,
     # a strand less, down to none.
@@ -596,6 +601,7 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
         extra=extra,
         turned=turned,
         order=Shape.order.read(spec),
+        all_right=direction == "anticlockwise",
         holes=holes,
         across=across,
         halfway=halfway,
@@ -772,6 +778,7 @@ def _shape_of(sinnet, name: str, cycles: int) -> Spec | None:
                     "size": found.size,
                     "height": found.height,
                     **({"order": order} if order != Shape.order.default else {}),
+                    **({"direction": "anticlockwise"} if sinnet.all_right else {}),
                     **({"extra": " ".join(extra)} if extra else {}),
                     "cycles": cycles,
                 },
@@ -972,6 +979,7 @@ def _shape_entry() -> Source:
         "grids": dict(Shape.grids),
         "shapes": {grid: dict(shapes) for grid, shapes in Shape.shapes.items()},
         "orders": dict(Shape.orders),
+        "directions": dict(Shape.directions),
         "examples": _shape_examples(),
         "grouped_by": Shape.grouped_by,
     }

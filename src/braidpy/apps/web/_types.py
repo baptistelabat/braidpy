@@ -408,6 +408,7 @@ class Source(_Source, total=False):
     grids: dict[str, str]
     shapes: dict[str, dict[str, str]]
     orders: dict[str, str]
+    directions: dict[str, str]
     # The field its examples are grouped by, in the order of its choices.
     grouped_by: str
 

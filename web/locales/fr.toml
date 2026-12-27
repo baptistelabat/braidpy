@@ -819,3 +819,7 @@
 "Cycle" = "Cycle"
 "Bundle" = "Faisceau"
 "Loop" = "Boucle"
+"Way strands go round" = "Sens de parcours des brins"
+"Odd spaces anticlockwise, even spaces clockwise" = "Espaces impairs dans le sens trigonométrique, pairs dans le sens horaire"
+"All anticlockwise, as the book has it for 'all strands move to the right'" = "Tous dans le sens trigonométrique, comme le livre pour « tous les brins vont vers la droite »"
+"Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way." = "Dans quel sens un brin est mené autour du disque, par-dessus tous les autres : le sens habituel du livre, espaces impairs dans le sens trigonométrique et pairs dans le sens horaire, ou tous dans le sens trigonométrique comme pour le n° 3058 et le n° 3059. La tresse est la même, mais les brins tournent dans l'autre sens et croisent d'autres brins en route."

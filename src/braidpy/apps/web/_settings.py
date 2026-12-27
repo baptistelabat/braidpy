@@ -286,6 +286,7 @@ class Shape:
     height = Count("height", 2, low=2, high=12)
     cells = Text("cells", "")
     order = Text("order", "book")
+    direction = Text("direction", "alternate")
     turned = Text("turned", "")
     extra = Text("extra", "")
     corners = Count("corners", 0, low=0, high=3)
@@ -327,10 +328,26 @@ class Shape:
         "spaces": "Space by space",
         "opposite": "Opposite strands together, as for a square on a corner",
     }
-    shown = (grid, shape, size, height, order, corners, room, cycles)
+    # The way strands are led round the disk (AshleySolidSinnet.all_right).
+    directions: ClassVar[dict[str, str]] = {
+        "alternate": "Odd spaces anticlockwise, even spaces clockwise",
+        "anticlockwise": "All anticlockwise, as the book has it for 'all strands move to the right'",
+    }
+    shown = (grid, shape, size, height, order, direction, corners, room, cycles)
     # What makes the braid what it is: two descriptions alike in these are
     # of one braid (braidpy.apps.topology_catalog).
-    defining = (grid, shape, size, height, cells, order, turned, extra, corners)
+    defining = (
+        grid,
+        shape,
+        size,
+        height,
+        cells,
+        order,
+        direction,
+        turned,
+        extra,
+        corners,
+    )
     # Braids made so, offered as they come, each as it is described,
     # after the book's that a shape draws (catalogs.solid_sinnets.DRAWN).
     examples: ClassVar[list[dict[str, Default]]] = [
