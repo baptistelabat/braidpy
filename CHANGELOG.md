@@ -307,6 +307,10 @@ What changed in each release of braidpy.
   `GRIDS`, `cell_images`...), is `braidpy.making.ashley_grid`. The old names
   answer, warning, for this release and the next. The same shapes and sinnets.
 
+- Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
+  from `schemes.js` rather than writing it a second time. Nothing changes on
+  the page.
+
 - **braidpy needs Python 3.11 or later**, and is tested on 3.11 to 3.15. Python
   3.10 had been failing the daily run since the web app took `typing.NotRequired`
   and the tests `tomllib`; both are in 3.11, and 3.10 is nearly at its end of
