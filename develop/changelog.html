@@ -386,6 +386,11 @@ written out until pure, or cut to its smallest repeating unit
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>braidpy needs Python 3.11 or later</strong>, and is tested on 3.11 to 3.15. Python
+3.10 had been failing the daily run since the web app took <code class="docutils literal notranslate"><span class="pre">typing.NotRequired</span></code>
+and the tests <code class="docutils literal notranslate"><span class="pre">tomllib</span></code>; both are in 3.11, and 3.10 is nearly at its end of
+life. (<code class="docutils literal notranslate"><span class="pre">braidpy.geometry.weave.mesh</span></code>’s edge normal is also typed so that
+mypy accepts it on every numpy.)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy_class</span></code> and <code class="docutils literal notranslate"><span class="pre">properties.conjugacy_class</span></code>, which listed a
 few conjugates by the generators, are now <code class="docutils literal notranslate"><span class="pre">braidpy.conjugates</span></code> and
 <code class="docutils literal notranslate"><span class="pre">properties.conjugates</span></code>: it was not the conjugacy class, which is
