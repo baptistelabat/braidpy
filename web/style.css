@@ -1327,6 +1327,90 @@ table.braids {
   background: var(--stage);
 }
 
+.braids tr.openable {
+  cursor: pointer;
+}
+
+.braids tr.openable:hover td {
+  background: var(--stage);
+}
+
+.braids .zoomable {
+  display: block;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+/* The picture at its own size beside the pointer: never in its way. */
+.zoom-hover {
+  position: fixed;
+  z-index: 20;
+  margin: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+
+.zoom-hover img {
+  display: block;
+  background: var(--stage);
+}
+
+/* A picture's legend: the braid's name. */
+.zoom-hover figcaption,
+.zoom-overlay figcaption {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* The picture enlarged over the page, closed by a click outside it. */
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+  cursor: zoom-out;
+}
+
+.zoom-overlay figure {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+  cursor: default;
+}
+
+.zoom-overlay img {
+  display: block;
+  max-width: 90vw;
+  max-height: 80vh;
+  object-fit: contain;
+  background: var(--stage);
+}
+
+.zoom-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--panel);
+  cursor: pointer;
+}
+
 .braids a.title {
   font-weight: 600;
   text-decoration: none;
