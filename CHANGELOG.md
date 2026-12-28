@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Round curves** (`braidpy.round_curves`): `kept_round_curve` says which
+  round curve a reducible braid keeps, and in which conjugate (the braid
+  read from another start, with the conjugator): `RoundCurve`, `round_curves(n)`
+  (Caruso's figure 3: nine for five strands) and `round_curve_path`, where
+  the strands inside go through each factor. `Braid.is_reducible` asks it,
+  the same answer. Braid Studio's card draws the curve about the strands that
+  run together as a tube, and gives the braid read from where it is round.
+  `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
+  circuit set with what conjugates to it.
+
 - Braid Studio's card **draws the normal form** of a braid word of up to 400
   crossings in it, as Caruso's figures do: the half twists Δ, each a heavier
   line, and the permutation braids, each set apart from the next by a line

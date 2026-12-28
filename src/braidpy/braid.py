@@ -1129,33 +1129,9 @@ class Braid:
             braidpy.conjugacy.SuperSummitSetTooLarge: If it cannot tell within
                 ``limit`` braids.
         """
-        from braidpy.conjugacy import (
-            SuperSummitSetTooLarge,
-            sliding_circuit_set,
-            super_summit_set,
-        )
+        from braidpy.round_curves import kept_round_curve
 
-        n = self.n_strands
-        # The super summit set is searched while it is short; when it is not,
-        # the sliding circuit set, a part of it that keeps a round curve of a
-        # braid that is not periodic (González-Meneses and Wiest 2011) and is
-        # far smaller for braids like Caruso's, whose super summit sets grow
-        # exponentially while their circuits grow linearly.
-        try:
-            conjugates = super_summit_set(self, limit)
-        except SuperSummitSetTooLarge:
-            if self.is_periodic():
-                raise
-            conjugates = sliding_circuit_set(self, limit)
-        for twists, factors in conjugates:
-            for first in range(n - 1):
-                for last in range(first + 1, n):
-                    if first == 0 and last == n - 1:
-                        continue
-                    inside = set(range(first, last + 1))
-                    if _round_back(inside, twists, factors, n):
-                        return True
-        return False
+        return kept_round_curve(self, limit) is not None
 
     def slot_history(self) -> list[list[int]]:
         """Which slot every strand occupies, before and after each generator.
@@ -1249,18 +1225,3 @@ def weave_strand(n_slide: int, start_index: int = 1, sign: int = +1) -> Braid:
             sign * (start_index + i) * (-1) ** i, n_strands=n_slide + start_index
         )
     return b.no_zero()
-
-
-def _round_back(
-    inside: set[int], twists: int, factors: Sequence[Sequence[int]], n: int
-) -> bool:
-    """Whether ``∆^twists · A_1 ⋯ A_r`` keeps the round curve round the
-    strands ``inside`` (positions from 0): followed through ``∆`` and each
-    factor ``A_k`` (``A_k[j]``, where position j ends), the strands stay
-    side by side, and end where they began."""
-    now = {n - 1 - s for s in inside} if twists % 2 else set(inside)
-    for a in factors:
-        now = {a[s] for s in now}
-        if max(now) - min(now) != len(now) - 1:
-            return False
-    return now == inside

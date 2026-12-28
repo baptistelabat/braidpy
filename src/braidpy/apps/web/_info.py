@@ -132,17 +132,26 @@ def _kind(braid) -> Info:
 
     if braid.is_periodic():
         return {"nielsen_thurston": "periodic"}
+    from braidpy.round_curves import kept_round_curve
+
     try:
-        reducible = braid.is_reducible(limit=MOST_BRAIDS_CLASSIFIED)
+        curve = kept_round_curve(braid, limit=MOST_BRAIDS_CLASSIFIED)
     except SuperSummitSetTooLarge:
         return {"nielsen_thurston": None}
-    if not reducible:
+    if curve is None:
         return {"nielsen_thurston": "pseudo-Anosov"}
     # Reducible: its bundles, wherever in the braid they come together
     # (find_cabling's conjugates), the super summit set looked through again.
     from braidpy.cabling import find_cabling
 
     kind: Info = {"nielsen_thurston": "reducible"}
+    kind["round_curve"] = {
+        "first": curve.first + 1,
+        "last": curve.last + 1,
+        "n": curve.n_strands,
+        "conjugate": " ".join(str(int(g)) for g in curve.conjugate.generators),
+        "conjugator": " ".join(str(int(g)) for g in curve.conjugator.generators),
+    }
     try:
         found = find_cabling(braid, conjugates=True, limit=MOST_BRAIDS_CLASSIFIED)
     except SuperSummitSetTooLarge:

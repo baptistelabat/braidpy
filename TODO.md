@@ -56,10 +56,11 @@ What is known and left for later, each with enough said to pick it up.
     González-Meneses' reducible families), so the answer is "cannot tell"
     past a limit; the ultra summit set (Lee and Lee, J. Algebra 2008)
     would take fewer, and libbraiding's way is faster still;
-  - reducible says a round curve is kept, not which one: finding the
-    reducing curves would let the card show the tubes (Caruso's figure 3
-    draws the nine round curves of five strands, and follows them through
-    each factor);
+  - reducible now says which round curve is kept
+    (`round_curves.kept_round_curve`) but in the braid read from another
+    start, not in the word's own: the curve there is the conjugator's image
+    of a round one, not round. Drawing it in the braid as given, and the
+    tubes in 3D, wants the curve followed back through the conjugator;
   - Bestvina and Handel's train-tracks (Topology, 1995), flipper's way,
     remain the other road, slow in Python so far.
 - **Lace braids on the front page**: they have no topology, so their

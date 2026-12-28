@@ -124,6 +124,10 @@ export function describe(result, seconds, facts = false) {
     // permutation braids each set apart by a line (braidpy.garside_canonical_form).
     ["Normal form drawn", info.garside?.word && true, { figure: () => normalFormFigure(info) }],
     ["Full twists", info.garside && info.garside.full_twists],
+    // A reducible braid's strands that run together as a tube: a round curve
+    // it keeps, in the braid read from where it is round (braidpy.round_curves).
+    ["Round curve", info.round_curve && true, { figure: () => roundCurveFigure(info.round_curve) }],
+    ["Read from", info.round_curve?.conjugate, { layout: "row" }],
     // Each strand of another braid made a bundle (braidpy.cabling): the
     // braid of the bundles, to make on its own, and what runs inside each.
     ["Cabled", info.cabled && cabledText(info.cabled)],
@@ -439,6 +443,45 @@ function normalFormFigure(info) {
   const marks = [...info.garside.marks];
   marks.deltas = Math.abs(info.garside.half_twists);
   const draw = () => drawDiagram(canvas, caption, info.garside.word, info.n_strands, "row", null, marks);
+  return { figure, draw };
+}
+
+// The punctures of the disk in a row, the strands, and a curve round those
+// that run together as a tube.
+const CURVE_FIGURE = { width: 240, height: 56, dot: 4, reach: 14 };
+function roundCurveFigure({ first, last, n }) {
+  const figure = document.createElement("div");
+  figure.className = "round-curve";
+  const canvas = document.createElement("canvas");
+  const caption = document.createElement("small");
+  caption.textContent = `strands ${first} to ${last} of ${n} run together as a tube: a round curve about them is kept`;
+  figure.append(canvas, caption);
+  const draw = () => {
+    const { height, dot, reach } = CURVE_FIGURE;
+    // As wide as the card lets it, no wider than it needs.
+    const width = Math.max(120, Math.min(CURVE_FIGURE.width, figure.clientWidth || CURVE_FIGURE.width));
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const color = getComputedStyle(canvas).color;
+    const step = (width - 2 * reach) / Math.max(n - 1, 1);
+    const X = (place) => reach + (place - 1) * step;
+    ctx.fillStyle = color;
+    for (let place = 1; place <= n; place++) {
+      ctx.beginPath();
+      ctx.arc(X(place), height / 2, dot, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse((X(first) + X(last)) / 2, height / 2, (X(last) - X(first)) / 2 + reach * 0.7, height / 2 - 6, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+  };
   return { figure, draw };
 }
 

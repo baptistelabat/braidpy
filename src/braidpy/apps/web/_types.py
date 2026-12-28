@@ -116,6 +116,18 @@ class Collision(TypedDict):
     at: list[list[str | int]]
 
 
+class RoundCurveInfo(TypedDict):
+    """A round curve a reducible braid keeps (:mod:`braidpy.round_curves`):
+    the strands inside it, as places counted from 1, in the braid read from
+    where it is round, as a word, and what conjugates the braid to that."""
+
+    first: int
+    last: int
+    n: int
+    conjugate: str
+    conjugator: str
+
+
 class Cabled(TypedDict):
     """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
     braid's word and strands, how many strands each of its bundles has, and
@@ -172,6 +184,8 @@ class Info(TypedDict, total=False):
     nielsen_thurston: str | None
     # Each strand of another braid made a bundle (braidpy.cabling).
     cabled: Cabled
+    # A round curve it keeps, if reducible (braidpy.round_curves).
+    round_curve: RoundCurveInfo
     # Its kind left for later (braidpy.apps.web.classify), by a page drawing the
     # braid first: the strands to classify it on.
     kind_later: int
