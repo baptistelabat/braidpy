@@ -457,6 +457,8 @@ export const catalogs = {
 "Splits": "Se scinde",
 "into {#} parts that never cross: strands {}": "en {} parties qui ne se croisent jamais : brins {}",
 "Normal form": "Forme normale",
+"Show the tube": "Montrer le tube",
+"A braid that keeps a round curve, written c · y · c⁻¹, the same braid: a round curve is drawn round the strands that run together as a tube, in the stretch y": "Une tresse qui garde une courbe ronde, écrite c · y · c⁻¹, la même tresse : une courbe ronde est dessinée autour des brins qui courent ensemble comme un tube, dans le tronçon y",
 "Round curve": "Courbe ronde",
 "Read from": "Lue depuis",
 "strands {} run together as a tube: a round curve about them is kept": "les brins {} courent ensemble comme un tube : une courbe ronde autour d'eux est conservée",

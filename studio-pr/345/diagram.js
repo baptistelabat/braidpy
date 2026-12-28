@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=d0ea278213";
-import { catalog } from "./fields.js?v=d0ea278213";
-import { helpButton } from "./page.js?v=d0ea278213";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=d0ea278213";
-import { rewrite } from "./workers.js?v=d0ea278213";
+import { PALETTE, strandColor } from "./colours.js?v=1e5f62cd06";
+import { catalog } from "./fields.js?v=1e5f62cd06";
+import { helpButton } from "./page.js?v=1e5f62cd06";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=1e5f62cd06";
+import { rewrite } from "./workers.js?v=1e5f62cd06";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -62,6 +62,7 @@ const REWRITES = [
   ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
   ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
+  ["tube", "Show the tube", "A braid that keeps a round curve, written c · y · c⁻¹, the same braid: a round curve is drawn round the strands that run together as a tube, in the stretch y"],
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
@@ -77,10 +78,8 @@ let normal = null;
 let redraw = null;
 const tokens = (text) => text.trim().split(/\s+/).join(" ");
 // The word typed as many times as the braid is made.
-const repeated = (text) => {
-  const times = Math.max(1, Number(document.querySelector("[name=repeat]")?.value) || 1);
-  return Array(times).fill(tokens(text)).join(" ");
-};
+const repeatCount = () => Math.max(1, Number(document.querySelector("[name=repeat]")?.value) || 1);
+const repeated = (text) => Array(repeatCount()).fill(tokens(text)).join(" ");
 export function showNormalForm(garside) {
   normal = garside?.word
     ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
@@ -95,6 +94,22 @@ export function showNormalForm(garside) {
 let tube = null;
 export function showTube(strands, word) {
   tube = strands ? { strands: new Set(strands.map((strand) => strand - 1)), word } : null;
+  if (redraw) redraw();
+}
+
+// A word written to show its tube (braidpy.apps.web.tube_section): where the
+// curve is round in it, drawn while the word typed is that word, once.
+let section = null;
+export function showTubeSection(found) {
+  section = found
+    ? {
+        word: found.word,
+        rows: found.rows,
+        first: found.first,
+        last: found.last,
+        strands: new Set(found.strands),
+      }
+    : null;
   if (redraw) redraw();
 }
 
@@ -182,6 +197,28 @@ export function attachDiagram(holder) {
   // The grid as last drawn, and the cell under the pointer.
   let grid = null;
   let hover = null;
+  // What the word typed is known to be, as the normal form of the braid, or
+  // written to show its tube, or whose strands run as a tube: drawn only while
+  // the word is the very one.
+  const shown = () => {
+    if (layoutField.value !== "row") return null;
+    const typed = tokens(wordField.value);
+    if (section && typed === section.word && repeatCount() === 1) {
+      const [start, end] = section.rows;
+      const marks = [...new Set([start, end])];
+      marks.deltas = 0;
+      return {
+        marks,
+        strands: section.strands,
+        rings: [start, end].map((row) => [row, section.first, section.last]),
+      };
+    }
+    if (normal && typed === normal.word) return { marks: normal.marks, strands: tubeNow() };
+    return { marks: [], strands: tubeNow() };
+  };
+  // The strands of the braid described that run as a tube, while the word
+  // typed, repeated as it is, is that braid's.
+  const tubeNow = () => (tube && repeated(wordField.value) === tube.word ? tube.strands : null);
   const draw = () => {
     grid = drawDiagram(
       canvas,
@@ -190,12 +227,9 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
-      normal && layoutField.value === "row" && tokens(wordField.value) === normal.word
-        ? normal.marks
-        : [],
-      tube && layoutField.value === "row" && repeated(wordField.value) === tube.word
-        ? tube.strands
-        : null,
+      shown()?.marks ?? [],
+      shown()?.strands ?? null,
+      shown()?.rings ?? [],
     );
   };
   redraw = () => draw();
@@ -294,7 +328,7 @@ export function attachDiagram(holder) {
 // two neighbouring strands (and, round a ring, one across the seam): what
 // it takes to click one, or null when the word cannot be read.  In band
 // letters, a row per letter, [first, second].
-export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null) {
+export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null, rings = []) {
   const ring = layout === "ring";
   const band = layout === "band";
   let rows;
@@ -511,6 +545,21 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.lineTo(gridLeft + column * across, Y(at + 1));
       ctx.stroke();
     });
+    ctx.restore();
+  }
+  // A curve round the strands of a tube, where the word has it round: an
+  // ellipse across the places it goes round, at the line between two rows.
+  if (rings.length) {
+    ctx.save();
+    ctx.strokeStyle = style.color;
+    ctx.lineWidth = 2;
+    for (const [at, first, last] of rings) {
+      const left = X(first);
+      const right = X(last);
+      ctx.beginPath();
+      ctx.ellipse((left + right) / 2, Y(at + 1), (right - left) / 2 + column * 0.45, row * 0.4, 0, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
     ctx.restore();
   }
   // The cell at a point of the drawing: its step, -1 for the empty row

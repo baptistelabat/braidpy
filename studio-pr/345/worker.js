@@ -39,7 +39,7 @@
 //                {type: "geometry", name, shape}
 //                {type: "b3d", spec}
 //                  the design read, as a description to make
-//                {type: "rewritten", spec}
+//                {type: "rewritten", spec, tube}
 //                  the word rewritten (web.rewritten), as a description to make
 //                {type: "turned", id, turned}
 //                  a machine's handle turned by hand (web.machine_turned)
@@ -341,7 +341,14 @@ job = json.loads(rewrite_job)
 json.dumps(web.rewritten(job["spec"], job["how"]))
 `),
     );
-    self.postMessage({ type: "rewritten", spec });
+    // Written to show its tube: where the curve is round in the word, to draw.
+    const tube =
+      message.how === "tube"
+        ? JSON.parse(
+            await pyodide.runPythonAsync('json.dumps(web.tube_section(json.loads(rewrite_job)["spec"]))'),
+          )
+        : null;
+    self.postMessage({ type: "rewritten", spec, tube });
   } catch (error) {
     self.postMessage({ type: "error", message: pythonMessage(error) });
   }
