@@ -472,6 +472,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.shapes_from_moves"><code class="docutils literal notranslate"><span class="pre">shapes_from_moves()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.sinnet_from_shape"><code class="docutils literal notranslate"><span class="pre">sinnet_from_shape()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.sinnet_spec"><code class="docutils literal notranslate"><span class="pre">sinnet_spec()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.symmetric_counts"><code class="docutils literal notranslate"><span class="pre">symmetric_counts()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.triangle"><code class="docutils literal notranslate"><span class="pre">triangle()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.b3d.Design"><code class="docutils literal notranslate"><span class="pre">Design</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.b3d.mobidai_from_b3d"><code class="docutils literal notranslate"><span class="pre">mobidai_from_b3d()</span></code></a></li>
@@ -12181,8 +12182,11 @@ book’s bottom left.</p></li>
 <li><p><strong>extra</strong> – Strands to add to each space, space 1 first; none if None.</p></li>
 <li><p><strong>turned</strong> – The tracks made the other way round, numbered from 1 as
 <a class="reference internal" href="#braidpy.making.ashley.shape_tracks" title="braidpy.making.ashley.shape_tracks"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_tracks()</span></code></a> lists them.</p></li>
-<li><p><strong>order</strong> – “book”, the book’s order; or “spaces”, space by space, as
-the book makes the moves where it cannot alternate them.</p></li>
+<li><p><strong>order</strong> – “book”, the book’s order; “spaces”, space by space, as
+the book makes the moves where it cannot alternate them; or
+“opposite”, opposite strands together, as the book makes a
+square or an oblong on a corner, its counts as symmetric as the
+shape.</p></li>
 <li><p><strong>holes</strong> – The corners of each hole in the shape, clockwise: its
 bights are numbered with the outline’s, by the way they lie
 from the middle (<a class="reference internal" href="#braidpy.making.ashley.shape_diagram" title="braidpy.making.ashley.shape_diagram"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_diagram()</span></code></a>).</p></li>
@@ -12216,6 +12220,13 @@ crossings, as on the skewed grid (<a class="reference internal" href="#braidpy.m
 <dd class="field-even"><p>The description.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.ashley.symmetric_counts">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.ashley.</span></span><span class="sig-name descname"><span class="pre">symmetric_counts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">counts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.making.ashley.symmetric_counts" title="Link to this definition"></a></dt>
+<dd><p>The fewest strands, no fewer than these in any space, that are the same
+across the centre: each space with as many as it or its opposite needs.</p>
 </dd></dl>
 
 <dl class="py function">
