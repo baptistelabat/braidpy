@@ -79,3 +79,19 @@ def test_caruso_s_class_is_told_from_its_inverse_and_mirror(k):
     c = caruso(k, draw=False)[0].conjugacy_class()
     assert c.key()[3:] == (0, 4 * k - 1)
     assert c != c.inverse()
+
+
+def test_the_function_that_listed_some_conjugates_keeps_its_old_name():
+    """``conjugacy_class`` listed a few conjugates, not the class: it is
+    ``conjugates`` now, the old name answering with a warning."""
+    import braidpy
+    from braidpy import properties
+
+    with pytest.warns(DeprecationWarning, match="conjugates"):
+        assert braidpy.conjugacy_class is braidpy.conjugates
+    with pytest.warns(DeprecationWarning, match="conjugates"):
+        assert properties.conjugacy_class is properties.conjugates
+    some = braidpy.conjugates(Braid([1, 2], 3))
+    assert some and all(
+        c.conjugacy_class() == Braid([1, 2], 3).conjugacy_class() for c in some
+    )

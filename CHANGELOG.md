@@ -233,6 +233,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
+  few conjugates by the generators, are now `braidpy.conjugates` and
+  `properties.conjugates`: it was not the conjugacy class, which is
+  `braid.conjugacy_class()` now. The old names keep working, warning, for
+  this release and one more.
+
 - Braid Studio is ready to make a braid a second sooner on every visit:
   Python no longer works out what can be made, which the page already has
   from the site (`catalog.json`, made with it) — 1.2 s of the 3.8 s
