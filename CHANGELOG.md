@@ -294,6 +294,10 @@ What changed in each release of braidpy.
   `apps.web.hexes`. The sources are offered in the same order, and the page's
   JSON is the same for every build.
 
+- `braidpy.apps.web.disks` (1041 lines) keeps the kumihimo and mobidai
+  sources; Ashley's sinnets and shapes are `apps.web.shapes` (`shape_drawing`
+  and `shape_of` too). `braidpy.web.disks` still answers for both, warning.
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is

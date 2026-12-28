@@ -406,7 +406,22 @@ What the web page asks of braidpy.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.apps.web.shapes
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.apps.web.machines
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.apps.web.laces
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.apps.web.hexes
    :members:
    :undoc-members:
    :show-inheritance:
