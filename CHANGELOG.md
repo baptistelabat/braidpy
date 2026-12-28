@@ -379,8 +379,9 @@ What changed in each release of braidpy.
   word, with another writhe, and the fingerprints told them apart before any
   search. The pattern is now the braid's own root repeated the most times
   (`largest_root`), found only where the word's unit could be a power, up to
-  `conjugacy.ROOT_MOST_STRANDS` (7) strands; beyond them the word's unit stands
-  for it as before. `similarity.fingerprint` is still of the word's unit, which
+  `conjugacy.ROOT_MOST_STRANDS` (7) strands, and not for a unit whose crossings
+  cancel (any number of repeats would be possible); beyond these the word's unit
+  stands for it as before. `similarity.fingerprint` is still of the word's unit, which
   its module now says.
 
 - The documentation builds with no warning of its own: a field list in

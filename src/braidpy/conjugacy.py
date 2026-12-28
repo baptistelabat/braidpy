@@ -653,7 +653,7 @@ def same_pattern(a: Braid, b: Braid, limit: int | None = 10000) -> bool:
     could be a power (:func:`_could_be_a_power`), the braids' own roots repeated
     the most times (:func:`largest_root`) are compared instead, up to
     :data:`ROOT_MOST_STRANDS` strands, the search for them going through the
-    ``n!`` permutation braids.  Braids whose roots' fingerprints differ
+    ``n!`` permutation braids, and for braids whose crossings do not cancel.  Braids whose roots' fingerprints differ
     (:func:`~braidpy.similarity.same_fingerprint`) are different already: no
     conjugacy search is made.
 
@@ -700,14 +700,14 @@ ROOT_MOST_STRANDS = 7
 def _could_be_a_power(unit: Braid) -> bool:
     """Whether a braid might be the ``k``-th power of another, ``k`` 2 or
     more, by what is cheap to know: its crossings' signs add up to a multiple
-    of ``k`` (any ``k``, if they cancel), and its strands' permutation has a
-    ``k``-th root."""
-    if unit.n_strands > ROOT_MOST_STRANDS:
-        return False
+    of ``k``, and its strands' permutation has a ``k``-th root.  A braid whose
+    crossings cancel is not asked: any ``k`` up to its crossings would be
+    possible, each a search of its own, and it is left to its word's unit."""
     total = abs(unit.writhe())
+    if unit.n_strands > ROOT_MOST_STRANDS or not total:
+        return False
     return any(
-        (not total or total % k == 0) and _has_root_permutation(unit, k)
-        for k in range(2, (total or len(unit.generators)) + 1)
+        total % k == 0 and _has_root_permutation(unit, k) for k in range(2, total + 1)
     )
 
 
