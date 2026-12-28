@@ -301,6 +301,15 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- **The Dehornoy floor, said as it is.** `GarsideCanonicalFactors.dehornoy_floor`
+  was only a bound, and the same one for both normal forms, though the field it
+  halves counts Δ in Artin's form and δ, a `1/n` turn, in Birman, Ko and Lee's:
+  a full twist, floor 1, came out `n // 2` in the second (3 on six strands).
+  It is now `dehornoy_floor_lower_bound`, which takes the form into account
+  (`kind`, `"artin"` or `"band"`: `n_half_twist // 2` or `// n_strands`); the
+  old name answers, warning, for this release and the next. The floor itself
+  is `Braid.dehornoy_floor()`, found by Dehornoy's order from that bound.
+
 - The page's "Track" and "Loop" groups of a word and a disk are made by one
   function, `apps.web._result.grouped_by_cycles`, rather than three copies of
   the same comprehension: the same groups for every build.

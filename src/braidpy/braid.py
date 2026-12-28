@@ -606,6 +606,54 @@ class Braid:
         """
         return self.half_twist(sign=sign).half_twist(sign=sign)
 
+    def dehornoy_floor(self) -> int:
+        """The braid's Dehornoy floor: the whole number ``m`` with
+        ``Δ^{2m} ≤ β < Δ^{2m+2}`` in Dehornoy's order, ``Δ²`` being the full
+        twist.  Where the braid is on that scale: ``Δ^{2m}`` has floor ``m``,
+        a braid and its full twist's floor differ by 1.
+
+        It is found from the left normal form's bound
+        (:attr:`~braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor_lower_bound`,
+        a floor it never exceeds), going up from it, the braid compared
+        with each ``Δ^{2m}`` by the sign of Dehornoy's handle reduction of
+        ``β·Δ^{-2m}``
+        (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`).
+
+        Returns:
+            int: the floor, negative for a braid below the trivial one's
+            turns.
+
+        Raises:
+            HandleReducedButUnexpectedResult: if a handle reduction does not
+                end in ``HANDLE_REDUCTION_S`` seconds.
+        """
+        from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
+
+        def at_least(m: int) -> bool:
+            """Whether ``Δ^{2m} ≤ β``."""
+            shifted = self
+            for _ in range(2 * abs(m)):
+                shifted = shifted.half_twist(-1 if m > 0 else +1)
+            crossings = shifted.no_zero().generators
+            reduced = dehornoy_reduce_core(
+                crossings, HandleReductionMode.COMPARE, time_out_s=HANDLE_REDUCTION_S
+            )
+            return reduced.sign >= 0
+
+        low = self.get_canonical_factors().dehornoy_floor_lower_bound
+        step = 1
+        # Doubling steps up from the bound, which is at most the floor...
+        while at_least(low + step):
+            low += step
+            step *= 2
+        # ...then halving them: ``low`` is at most the floor, ``low + step``
+        # more than it.
+        while step > 1:
+            step //= 2
+            if at_least(low + step):
+                low += step
+        return low
+
     def full_twists(self) -> int:
         """How many whole turns of every strand together the braid contains.
 
@@ -775,7 +823,9 @@ class Braid:
 
         n = StrictlyPositiveInt(self.n_strands)
         p, factors = band_left_normal_form(self.generators, n)
-        return GarsideCanonicalFactors(n_half_twist=p, n_strands=n, Ai=factors)
+        return GarsideCanonicalFactors(
+            n_half_twist=p, n_strands=n, Ai=factors, kind="band"
+        )
 
     def band_word(self) -> list[tuple[int, int]]:
         """The braid in band generators, as its band normal form spells it

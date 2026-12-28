@@ -11,11 +11,43 @@ def test_init():
     GarsideCanonicalFactors(n_half_twist=2, n_strands=5, Ai=[1, 2])
 
 
-def test_floor():
+def test_floor_bound():
     assert (
-        GarsideCanonicalFactors(n_half_twist=2, n_strands=5, Ai=[1, 2]).dehornoy_floor
+        GarsideCanonicalFactors(
+            n_half_twist=2, n_strands=5, Ai=[1, 2]
+        ).dehornoy_floor_lower_bound
         == 1
     )
+
+
+def test_the_old_name_of_the_bound_answers_with_a_warning():
+    import pytest
+
+    factors = GarsideCanonicalFactors(n_half_twist=5, n_strands=5, Ai=())
+    with pytest.warns(DeprecationWarning, match="dehornoy_floor_lower_bound"):
+        assert factors.dehornoy_floor == factors.dehornoy_floor_lower_bound == 2
+
+
+def test_the_bound_counts_a_full_twist_in_the_units_of_each_form():
+    """A full twist is 2 half twists Δ in Artin's form and ``n_strands``
+    rotations δ in Birman, Ko and Lee's, and floors to 1 in both."""
+    for n in range(2, 8):
+        artin = GarsideCanonicalFactors(n_half_twist=2, n_strands=n, Ai=())
+        band = GarsideCanonicalFactors(n_half_twist=n, n_strands=n, Ai=(), kind="band")
+        assert artin.dehornoy_floor_lower_bound == band.dehornoy_floor_lower_bound == 1
+        # Short of a full twist, still under it, and negative ones below 0.
+        assert (
+            GarsideCanonicalFactors(
+                n_half_twist=n - 1, n_strands=n, Ai=(), kind="band"
+            ).dehornoy_floor_lower_bound
+            == 0
+        )
+        assert (
+            GarsideCanonicalFactors(
+                n_half_twist=-1, n_strands=n, Ai=(), kind="band"
+            ).dehornoy_floor_lower_bound
+            == -1
+        )
 
 
 def test_length():
