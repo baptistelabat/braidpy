@@ -873,7 +873,8 @@ _FEWEST_CROSSINGS = 12
 def word_examples() -> list[dict[str, Any]]:
     """Braids to try as braid words, as plain data: each of
     :data:`CATALOG` reduced to the word it repeats, then
-    :data:`WORD_EXAMPLES`.  A braid is repeated as many times as brings
+    :data:`WORD_EXAMPLES`, then the weaves
+    (:func:`braidpy.catalogs.weaves.word_examples`).  A braid is repeated as many times as brings
     every strand home, twice or more: at least :data:`_FEWEST_CROSSINGS`
     crossings.
 
@@ -898,7 +899,9 @@ def word_examples() -> list[dict[str, Any]]:
                 "title": entry.title,
             }
         )
-    return examples + [dict(example) for example in WORD_EXAMPLES]
+    from braidpy.catalogs.weaves import word_examples as weave_examples
+
+    return examples + [dict(example) for example in WORD_EXAMPLES] + weave_examples()
 
 
 # The catalogue's name as 0.3.0 shipped it, kept working.
