@@ -126,10 +126,11 @@ round curve a reducible braid keeps, and in which conjugate (the braid
 read from another start, with the conjugator): <code class="docutils literal notranslate"><span class="pre">RoundCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">round_curves(n)</span></code>
 (Caruso’s figure 3: nine for five strands) and <code class="docutils literal notranslate"><span class="pre">round_curve_path</span></code>, where
 the strands inside go through each factor. <code class="docutils literal notranslate"><span class="pre">Braid.is_reducible</span></code> asks it,
-the same answer. Braid Studio’s card draws the braid read from where the curve is
-round, in its normal form, the strands in the curve in colour and the rest
-faded, and the curve round them after the half twists and after each
-permutation braid, as in Caruso’s proof.
+the same answer. <code class="docutils literal notranslate"><span class="pre">RoundCurve.tube()</span></code> says which strands of the braid as
+given run together as the tube. Braid Studio’s card says which, and the
+braid diagram draws the other strands fainter (not hidden) while the word
+typed is the braid described, with <em>Read from</em> the braid read from where
+the curve is round.
 <code class="docutils literal notranslate"><span class="pre">conjugacy.sliding_circuit_conjugators</span></code> gives each braid of the sliding
 circuit set with what conjugates to it.</p></li>
 <li><p><strong>Weaves as braids</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.weaving</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.weaves</span></code>): one weft strand
