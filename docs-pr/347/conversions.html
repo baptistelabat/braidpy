@@ -19,8 +19,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Braid algebra" href="braid_algebra.html" />
-    <link rel="prev" title="Braid representations" href="braid_representations.html" /> 
+    <link rel="next" title="braidpy for AI assistants" href="ai_assistants.html" />
+    <link rel="prev" title="Making a braid by hand or on a machine" href="making.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -43,10 +43,11 @@
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="user_manual.html">User manual</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="theory_manual.html">Theory manual</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="geometric_braids.html">Braids in space: geometric and parametric</a></li>
-<li class="toctree-l2"><a class="reference internal" href="braid_representations.html">Braid representations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="user_manual.html">User manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="usage.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visualization.html">Visualizing braids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Converting between braiding methods</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#the-braiding-methods">The braiding methods</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-table">The table</a><ul>
@@ -56,20 +57,13 @@
 <li class="toctree-l3"><a class="reference internal" href="#what-is-missing-and-what-is-uneven">What is missing, and what is uneven</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="braid_algebra.html">Braid algebra</a></li>
-<li class="toctree-l2"><a class="reference internal" href="comparing_braids.html">Comparing braids</a></li>
-<li class="toctree-l2"><a class="reference internal" href="laid_rope.html">The shape of a laid rope</a></li>
-<li class="toctree-l2"><a class="reference internal" href="braided_tube.html">The shape of a braided tube</a></li>
-<li class="toctree-l2"><a class="reference internal" href="why_no_closed_form.html">Why a braid’s shape has no closed form</a></li>
-<li class="toctree-l2"><a class="reference internal" href="one_track_braids.html">Braids of one track</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solving_numerically.html">Solving a braid’s shape numerically</a></li>
-<li class="toctree-l2"><a class="reference internal" href="horn_gear_layout.html">Laying out a horn gear machine</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rope_physics.html">Settling a braid by physics</a></li>
-<li class="toctree-l2"><a class="reference internal" href="marudai.html">Making a braid on a marudai</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mesh_braids.html">Braiding over a mesh</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html">Further reading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ai_assistants.html">braidpy for AI assistants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference.html">API reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html">Changelog</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="theory_manual.html">Theory manual</a></li>
 <li class="toctree-l1"><a class="reference internal" href="developer_guide.html">Developer guide</a></li>
 </ul>
 
@@ -87,7 +81,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="theory_manual.html">Theory manual</a></li>
+          <li class="breadcrumb-item"><a href="user_manual.html">User manual</a></li>
       <li class="breadcrumb-item active">Converting between braiding methods</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/conversions.md.txt" rel="nofollow"> View page source</a>
@@ -304,9 +298,9 @@ physics are; <strong>?</strong> found by a search that can find nothing.</p></li
 </table>
 <section id="what-each-cell-is">
 <h3>What each cell is<a class="headerlink" href="#what-each-cell-is" title="Link to this heading"></a></h3>
-<p><strong>The word is the hub.</strong> Every braiding method gives its braid word, and every
-one is made from one, so a conversion between two others is the word between
-them: ◐ in Braid Studio, which makes the braid and offers the others on its
+<p><strong>The word is the hub.</strong> Every braiding method gives its braid word, and most
+are made from one (not a machine, nor a weave: nothing makes those from a word
+yet), so a conversion between two others is the word between them: ◐ in Braid Studio, which makes the braid and offers the others on its
 card, ◌ in braidpy, which is two calls. Only a few go direct, from one to another
 without the word: a stand to a disk (<code class="docutils literal notranslate"><span class="pre">AshleySolidSinnet.to_mobidai</span></code>), a cable
 of laid bundles to a disk with yarns wound together
@@ -391,8 +385,8 @@ theirs as functions of different names and in different places.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="braid_representations.html" class="btn btn-neutral float-left" title="Braid representations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="braid_algebra.html" class="btn btn-neutral float-right" title="Braid algebra" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="making.html" class="btn btn-neutral float-left" title="Making a braid by hand or on a machine" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ai_assistants.html" class="btn btn-neutral float-right" title="braidpy for AI assistants" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

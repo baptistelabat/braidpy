@@ -57,9 +57,9 @@ what is done inside one braiding method.
 
 ### What each cell is
 
-**The word is the hub.** Every braiding method gives its braid word, and every
-one is made from one, so a conversion between two others is the word between
-them: ◐ in Braid Studio, which makes the braid and offers the others on its
+**The word is the hub.** Every braiding method gives its braid word, and most
+are made from one (not a machine, nor a weave: nothing makes those from a word
+yet), so a conversion between two others is the word between them: ◐ in Braid Studio, which makes the braid and offers the others on its
 card, ◌ in braidpy, which is two calls. Only a few go direct, from one to another
 without the word: a stand to a disk (`AshleySolidSinnet.to_mobidai`), a cable
 of laid bundles to a disk with yarns wound together
