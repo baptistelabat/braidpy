@@ -328,3 +328,22 @@ def test_a_hexagonal_machine_is_seen_off_its_grids_rows(name):
     assert machine.view_angle == VIEW_ANGLE
     assert seen(None) == seen(VIEW_ANGLE - NUDGE) == seen(VIEW_ANGLE + NUDGE)
     assert not seen(-NUDGE) == seen(0.0) == seen(NUDGE)
+
+
+def test_a_ring_program_routes_without_a_word():
+    """routed_from_program is routed_program's own step, and refuses a program
+    that is not a row (strands elsewhere, or across the seam)."""
+    from braidpy.making.hexagonal import routed_from_program, routed_program
+    from braidpy.making.ring_program import RingProgram, Swap, from_braid
+
+    braid = Braid((1, -2, 3, 1, -2), 4)
+    assert routed_from_program(from_braid(braid)) == routed_program(braid)
+    # Strands begun from place 1, or going across the seam: not a row.
+    with pytest.raises(ValueError, match="row"):
+        routed_from_program(from_braid(braid, n_places=6, offset=1))
+    seam = RingProgram(4, (0, 1, 2, 3), ((Swap(3, 1),),))
+    with pytest.raises(ValueError, match="row"):
+        routed_from_program(seam)
+    # A row with empty places after it is still a row.
+    spare = from_braid(braid, n_places=7)
+    assert routed_from_program(spare) == routed_program(braid)

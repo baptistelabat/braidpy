@@ -27,6 +27,21 @@ What changed in each release of braidpy.
   keeps its curve as it is needs no conjugator.
   `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
   circuit set with what conjugates to it.
+
+- **The ring program, without a braid word between** (`docs/source/ring_program.md`,
+  its own page, moved out of *Making a braid*): `lace.card_from_program` makes
+  a lace card from a ring program, the step back from `card_program`, and
+  `hexagonal.routed_from_program` a hexagonal programme from one that is a row;
+  `routed_program(braid)` is now `routed_from_program(from_braid(braid))`, the
+  same programmes. A program a machine's rule does not allow is refused, with
+  why.
+
+- A page of the documentation, **Converting between braiding methods**
+  (`docs/source/conversions.md`), tables from which braiding method to which
+  braidpy converts, directly in Braid Studio or in braidpy, or through the
+  braid word, and how exactly; with the diagonal the conversions inside one braiding
+  method, and the list of what is missing and uneven.
+
 - **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand
   going out and back over and under the warp threads, a crossing each way it
   goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,
