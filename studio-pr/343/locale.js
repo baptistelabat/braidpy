@@ -457,7 +457,6 @@ export const catalogs = {
 "Splits": "Se scinde",
 "into {#} parts that never cross: strands {}": "en {} parties qui ne se croisent jamais : brins {}",
 "Normal form": "Forme normale",
-"Normal form drawn": "Forme normale dessinée",
 "Δ^{#} and {#} permutation braids": "Δ^{} et {} tresses de permutation",
 "Full twists": "Tours complets",
 "Word": "Mot",

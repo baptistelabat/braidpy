@@ -7,14 +7,14 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { drawDiagram } from "./diagram.js?v=f8939fe6dc";
-import { catalog } from "./fields.js?v=f8939fe6dc";
-import { englishText, tr } from "./i18n.js?v=f8939fe6dc";
-import { $, round } from "./page.js?v=f8939fe6dc";
-import { lastResult } from "./scene.js?v=f8939fe6dc";
-import { widestAcross } from "./section.js?v=f8939fe6dc";
-import { writeSpec } from "./spec.js?v=f8939fe6dc";
-import { pending, submit, worker } from "./workers.js?v=f8939fe6dc";
+import { showNormalForm } from "./diagram.js?v=de47553b58";
+import { catalog } from "./fields.js?v=de47553b58";
+import { englishText, tr } from "./i18n.js?v=de47553b58";
+import { $, round } from "./page.js?v=de47553b58";
+import { lastResult } from "./scene.js?v=de47553b58";
+import { widestAcross } from "./section.js?v=de47553b58";
+import { writeSpec } from "./spec.js?v=de47553b58";
+import { pending, submit, worker } from "./workers.js?v=de47553b58";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -47,6 +47,9 @@ const PENDING = "--";
 export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
+  // The braid diagram sets the parts of the normal form apart, if the word
+  // typed is the braid's normal form.
+  showNormalForm(facts ? null : result.info?.garside);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
@@ -120,9 +123,6 @@ export function describe(result, seconds, facts = false) {
       info.garside &&
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
-    // The normal form drawn, a row a crossing, its half twists and its
-    // permutation braids each set apart by a line (braidpy.garside_canonical_form).
-    ["Normal form drawn", info.garside?.word && true, { figure: () => normalFormFigure(info) }],
     ["Full twists", info.garside && info.garside.full_twists],
     // Each strand of another braid made a bundle (braidpy.cabling): the
     // braid of the bundles, to make on its own, and what runs inside each.
@@ -157,12 +157,7 @@ export function describe(result, seconds, facts = false) {
     const term = document.createElement("dt");
     term.textContent = name;
     const detail = document.createElement("dd");
-    if (code?.figure) {
-      const { figure, draw } = code.figure();
-      detail.append(figure);
-      // Measured once it is on the page.
-      requestAnimationFrame(draw);
-    } else if (code) {
+    if (code) {
       const text = String(value);
       const element = document.createElement("code");
       element.textContent = text;
@@ -423,23 +418,6 @@ function cabledText({ n, sizes, laid, inside }) {
   return alike
     ? `${n} strands, each made of ${sizes[0]} ${how}`
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;
-}
-
-// The normal form of the braid as a drawing, its parts set apart: the half
-// twists Δ first, each a heavier line, then the permutation braids.
-function normalFormFigure(info) {
-  const figure = document.createElement("div");
-  figure.className = "diagram normal-form";
-  const scroller = document.createElement("div");
-  scroller.className = "diagram-scroll";
-  const canvas = document.createElement("canvas");
-  scroller.append(canvas);
-  const caption = document.createElement("small");
-  figure.append(scroller, caption);
-  const marks = [...info.garside.marks];
-  marks.deltas = Math.abs(info.garside.half_twists);
-  const draw = () => drawDiagram(canvas, caption, info.garside.word, info.n_strands, "row", null, marks);
-  return { figure, draw };
 }
 
 function wordActions(word, layout, strands) {

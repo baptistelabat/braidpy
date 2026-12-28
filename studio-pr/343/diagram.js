@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=f8939fe6dc";
-import { catalog } from "./fields.js?v=f8939fe6dc";
-import { helpButton } from "./page.js?v=f8939fe6dc";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=f8939fe6dc";
-import { rewrite } from "./workers.js?v=f8939fe6dc";
+import { PALETTE, strandColor } from "./colours.js?v=de47553b58";
+import { catalog } from "./fields.js?v=de47553b58";
+import { helpButton } from "./page.js?v=de47553b58";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=de47553b58";
+import { rewrite } from "./workers.js?v=de47553b58";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -65,6 +65,19 @@ const REWRITES = [
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
+
+// The normal form of the braid last described (braidpy.apps.web), its word and
+// where its half twists and permutation braids begin: lines are drawn between
+// them while the word typed is that word.
+let normal = null;
+let redraw = null;
+const tokens = (text) => text.trim().split(/\s+/).join(" ");
+export function showNormalForm(garside) {
+  normal = garside?.word
+    ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
+    : null;
+  if (redraw) redraw();
+}
 
 export function attachDiagram(holder) {
   const wordField = holder.querySelector("[name=word]");
@@ -158,8 +171,12 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
+      normal && layoutField.value === "row" && tokens(wordField.value) === normal.word
+        ? normal.marks
+        : [],
     );
   };
+  redraw = () => draw();
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);
   // In band letters, the cell a drag started from: the letter crosses the
   // strands at either end of the cells dragged across.
