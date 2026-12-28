@@ -26,9 +26,9 @@ similar(mine, count=3)
 # [Match(name='flat3', distance=0.0, same_fingerprint=True), ...]
 ```
 
-## Four kinds of "the same"
+## Five kinds of "the same"
 
-"The same braid" can mean four things, each coarser than a word, and
+"The same braid" can mean five things, each coarser than a word, and
 braidpy gives each its own type, its own `==` and its own hash,
 so that a set or a dict of them keeps one of each:
 
@@ -36,8 +36,15 @@ so that a set or a dict of them keeps one of each:
 |---|---|---|
 | `BraidWord` (`braid.word()`) | the same crossings in the same order | exactly |
 | `Braid` | the same braid, its ends held where they are | exactly |
+| `ConjugacyClass` (`braid.conjugacy_class()`) | the same braid read from another start, however it is repeated: conjugate | proven where it can be, else by its key |
 | `BraidPattern` (`braid.pattern()`) | the same braid made over and over: read from another start, or a power of it | proven where it can be, else by fingerprint |
 | `ClosedBraid` (`braid.closed()`) | the same knot or link once each strand's end is tied back to its start, however many strands | by invariants |
+
+A class is finer than a pattern, which is the class of a braid brought home,
+repeats ignored, and finer than a closed braid, since conjugate braids close
+into one link. Classes do not multiply, but the inverse, the mirror image,
+powers and roots go through to them
+({class}`~braidpy.conjugacy_class.ConjugacyClass`).
 
 A pattern and a closed braid are both coarser than a braid, but neither is
 coarser than the other: the plait and the plait twice are one pattern and
