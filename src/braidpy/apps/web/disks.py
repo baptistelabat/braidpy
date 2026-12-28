@@ -23,6 +23,7 @@ from braidpy.apps.web._result import (
     _timeline,
     _with_core,
     grouped,
+    grouped_by_cycles,
     tracks_colored,
 )
 from braidpy.apps.web._settings import (
@@ -327,26 +328,14 @@ def _loops(result: Result, config, keys) -> None:
     the cycles of the permutation of the braid of the cycles made.  The word
     numbers the strands in order round the disk from slot 1."""
     from braidpy.braid import Braid
-    from braidpy.pure_braid import cycles
 
     word = result["info"].get("word")
     if not word:
         return
     order = sorted(range(len(config.strands)), key=lambda i: config.strands[i].position)
     ring = {strand: place for place, strand in enumerate(order)}
-    found = {
-        strand: (loop, place)
-        for loop, slots in enumerate(
-            cycles(Braid([int(g) for g in word.split()], result["info"]["n_strands"]))
-        )
-        for place, strand in enumerate(slots)
-    }
-    grouped(
-        result,
-        "Loop",
-        [found[ring[k]][0] if k in ring and ring[k] in found else None for k in keys],
-        [found[ring[k]][1] if k in ring and ring[k] in found else 0 for k in keys],
-    )
+    braid = Braid([int(g) for g in word.split()], result["info"]["n_strands"])
+    grouped_by_cycles(result, "Loop", braid, keys, lambda k: ring.get(k))
 
 
 def from_b3d(text: str) -> Spec:

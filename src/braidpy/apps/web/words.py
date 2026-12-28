@@ -12,7 +12,12 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from braidpy.apps.web._info import _braid_info, _unit
-from braidpy.apps.web._result import _result, _tighten, _timeline, grouped
+from braidpy.apps.web._result import (
+    _result,
+    _tighten,
+    _timeline,
+    grouped_by_cycles,
+)
 from braidpy.apps.web._settings import DISK_ITERATIONS, Word
 from braidpy.apps.web._spec import parse_word
 from braidpy.apps.web._types import (
@@ -287,7 +292,7 @@ def _from_word(spec: Spec) -> Result:
     from braidpy.annulus_braid import ring_moves
     from braidpy.braid import Braid
     from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
-    from braidpy.pure_braid import cycles, repeating_unit
+    from braidpy.pure_braid import repeating_unit
 
     word, n_strands, moves = _read_word(spec)
     ring = moves is not None
@@ -340,30 +345,10 @@ def _from_word(spec: Spec) -> Result:
         # cycles of the unit's permutation.  A word that repeats nothing is
         # its own unit; a pure unit leaves every strand alone on its track.
         unit = repeating_unit(word) if len(word) <= _MOST_UNIT_LETTERS else word
-        found = {
-            strand: (loop, place)
-            for loop, slots in enumerate(cycles(Braid(unit, n_strands)))
-            for place, strand in enumerate(slots)
-        }
-        grouped(
-            result,
-            "Track",
-            [found[int(k)][0] if int(k) in found else None for k in keys],
-            [found[int(k)][1] if int(k) in found else 0 for k in keys],
-        )
+        grouped_by_cycles(result, "Track", Braid(unit, n_strands), keys)
         # And the loops of the closure of the whole word, which a pure word
         # leaves one strand to.
-        loops = {
-            strand: (loop, place)
-            for loop, slots in enumerate(cycles(Braid(word, n_strands)))
-            for place, strand in enumerate(slots)
-        }
-        grouped(
-            result,
-            "Loop",
-            [loops[int(k)][0] if int(k) in loops else None for k in keys],
-            [loops[int(k)][1] if int(k) in loops else 0 for k in keys],
-        )
+        grouped_by_cycles(result, "Loop", Braid(word, n_strands), keys)
     return result
 
 
