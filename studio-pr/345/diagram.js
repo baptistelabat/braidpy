@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=1e5f62cd06";
-import { catalog } from "./fields.js?v=1e5f62cd06";
-import { helpButton } from "./page.js?v=1e5f62cd06";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=1e5f62cd06";
-import { rewrite } from "./workers.js?v=1e5f62cd06";
+import { PALETTE, strandColor } from "./colours.js?v=4590e70d6f";
+import { catalog } from "./fields.js?v=4590e70d6f";
+import { helpButton } from "./page.js?v=4590e70d6f";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=4590e70d6f";
+import { rewrite } from "./workers.js?v=4590e70d6f";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -62,7 +62,8 @@ const REWRITES = [
   ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
   ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
-  ["tube", "Show the tube", "A braid that keeps a round curve, written c · y · c⁻¹, the same braid: a round curve is drawn round the strands that run together as a tube, in the stretch y"],
+  ["bundles", "Show the bundles", "A braid whose strands lie together as bundles, written start · cable · start⁻¹, the same braid: in the stretch cable the bundles lie side by side"],
+  ["tube", "Show one tube", "A braid that keeps round curves, written c · y · c⁻¹, the same braid: a round curve is drawn round the strands of one tube, in the stretch y; again, the next tube, until every tube is shown"],
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
@@ -107,7 +108,10 @@ export function showTubeSection(found) {
         rows: found.rows,
         first: found.first,
         last: found.last,
-        strands: new Set(found.strands),
+        strands: new Set(found.strands ?? []),
+        number: found.number,
+        of: found.of,
+        sizes: found.sizes,
       }
     : null;
   if (redraw) redraw();
@@ -118,6 +122,12 @@ export function attachDiagram(holder) {
   const strandsField = holder.querySelector("[name=n_strands]");
   const layoutField = holder.querySelector("[name=layout]");
   const wordLabel = wordField.closest("label");
+  // The strands of the tube the word was last written to show, if the word
+  // typed is that word: the next tube is shown after it.
+  const tubeShown = () =>
+    section && section.sizes === undefined && tokens(wordField.value) === section.word
+      ? [...section.strands]
+      : null;
   const titled = () => {
     const [title, hint] = WORD_HINTS[layoutField.value] || WORD_HINTS.row;
     // Only the name's words: its help's "?" (fields.js) stays beside it.
@@ -182,7 +192,7 @@ export function attachDiagram(holder) {
     button.type = "button";
     button.textContent = text;
     button.title = title;
-    button.addEventListener("click", () => rewrite(how));
+    button.addEventListener("click", () => rewrite(how, how === "tube" ? tubeShown() : null));
     rewrites.append(button);
     offered.push([button, layouts]);
   }
@@ -203,14 +213,22 @@ export function attachDiagram(holder) {
   const shown = () => {
     if (layoutField.value !== "row") return null;
     const typed = tokens(wordField.value);
-    if (section && typed === section.word && repeatCount() === 1) {
+    if (section && typed === section.word) {
       const [start, end] = section.rows;
-      const marks = [...new Set([start, end])];
-      marks.deltas = 0;
+      const total = section.word.split(" ").length;
+      // The parts with crossings: c, then y where a curve is round, then c⁻¹;
+      // or start, then the cable, where the bundles lie together, then start⁻¹.
+      const bundles = section.sizes !== undefined;
+      const names = bundles ? ["start", "cable", "start⁻¹"] : ["c", "y", "c⁻¹"];
+      const parts = [[0, start, names[0]], [start, end, names[1]], [end, total, names[2]]].filter(([a, b]) => b > a);
       return {
-        marks,
-        strands: section.strands,
-        rings: [start, end].map((row) => [row, section.first, section.last]),
+        marks: [],
+        parts,
+        strands: bundles ? null : section.strands,
+        rings: bundles ? [] : [start, end].map((row) => [row, section.first, section.last]),
+        said: bundles
+          ? `The braid is start · cable · start⁻¹: in cable its bundles, of ${section.sizes.join(" ")} strands, lie side by side`
+          : `Tube ${section.number} of ${section.of}: strands ${[...section.strands].map((k) => k + 1).join(" ")}. The braid is c · y · c⁻¹: the curve is round in y`,
       };
     }
     if (normal && typed === normal.word) return { marks: normal.marks, strands: tubeNow() };
@@ -220,6 +238,7 @@ export function attachDiagram(holder) {
   // typed, repeated as it is, is that braid's.
   const tubeNow = () => (tube && repeated(wordField.value) === tube.word ? tube.strands : null);
   const draw = () => {
+    const shownNow = shown();
     grid = drawDiagram(
       canvas,
       caption,
@@ -227,10 +246,12 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
-      shown()?.marks ?? [],
-      shown()?.strands ?? null,
-      shown()?.rings ?? [],
+      shownNow?.marks ?? [],
+      shownNow?.strands ?? null,
+      shownNow?.rings ?? [],
+      shownNow?.parts ?? [],
     );
+    if (shownNow?.said) caption.textContent = shownNow.said;
   };
   redraw = () => draw();
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);
@@ -328,7 +349,7 @@ export function attachDiagram(holder) {
 // two neighbouring strands (and, round a ring, one across the seam): what
 // it takes to click one, or null when the word cannot be read.  In band
 // letters, a row per letter, [first, second].
-export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null, rings = []) {
+export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null, rings = [], parts = []) {
   const ring = layout === "ring";
   const band = layout === "band";
   let rows;
@@ -560,6 +581,27 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.ellipse((left + right) / 2, Y(at + 1), (right - left) / 2 + column * 0.45, row * 0.4, 0, 0, 2 * Math.PI);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+  // The parts a word is written in, each set apart by a line right across the
+  // drawing and named in the margin: a braid written c · y · c⁻¹.
+  if (parts.length) {
+    ctx.save();
+    ctx.strokeStyle = style.color;
+    ctx.fillStyle = style.color;
+    ctx.lineWidth = 2;
+    ctx.font = `italic ${LABEL_FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    parts.forEach(([from, to, name], k) => {
+      if (k > 0) {
+        ctx.beginPath();
+        ctx.moveTo(0, Y(from + 1));
+        ctx.lineTo(width, Y(from + 1));
+        ctx.stroke();
+      }
+      ctx.fillText(name, gridLeft + column * across + MARGIN, (Y(from + 1) + Y(to + 1)) / 2);
+    });
     ctx.restore();
   }
   // The cell at a point of the drawing: its step, -1 for the empty row

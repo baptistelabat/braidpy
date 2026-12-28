@@ -7,14 +7,14 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm, showTube } from "./diagram.js?v=1e5f62cd06";
-import { catalog } from "./fields.js?v=1e5f62cd06";
-import { englishText, tr } from "./i18n.js?v=1e5f62cd06";
-import { $, round } from "./page.js?v=1e5f62cd06";
-import { lastResult } from "./scene.js?v=1e5f62cd06";
-import { widestAcross } from "./section.js?v=1e5f62cd06";
-import { writeSpec } from "./spec.js?v=1e5f62cd06";
-import { pending, submit, worker } from "./workers.js?v=1e5f62cd06";
+import { showNormalForm, showTube } from "./diagram.js?v=4590e70d6f";
+import { catalog } from "./fields.js?v=4590e70d6f";
+import { englishText, tr } from "./i18n.js?v=4590e70d6f";
+import { $, round } from "./page.js?v=4590e70d6f";
+import { lastResult } from "./scene.js?v=4590e70d6f";
+import { widestAcross } from "./section.js?v=4590e70d6f";
+import { writeSpec } from "./spec.js?v=4590e70d6f";
+import { pending, submit, worker } from "./workers.js?v=4590e70d6f";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -140,7 +140,7 @@ export function describe(result, seconds, facts = false) {
     ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
     // Its bundles together only read from another point of the braid: the
     // crossings to start after (braidpy.cabling.Cabling.start).
-    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    ["Bundles together once read from", info.cabled?.start || undefined, { layout: "row" }],
     [
       "Inner braids",
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
