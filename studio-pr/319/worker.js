@@ -15,7 +15,7 @@
 //                {type: "sinnet", id}
 //                {type: "turn", id, name, loading, time}
 //                {type: "origin", name, place, time}
-//                {type: "rewrite", how, spec}
+//                {type: "rewrite", how, spec, after}
 //                  a braid word rewritten in place, as a button by it asks
 //                {type: "b3d", text}
 //                  a design saved by braid3d, to read as your own mobidai
@@ -39,7 +39,7 @@
 //                {type: "geometry", name, shape}
 //                {type: "b3d", spec}
 //                  the design read, as a description to make
-//                {type: "rewritten", spec}
+//                {type: "rewritten", spec, tube}
 //                  the word rewritten (web.rewritten), as a description to make
 //                {type: "turned", id, turned}
 //                  a machine's handle turned by hand (web.machine_turned)
@@ -90,6 +90,12 @@ async function init(pyodideUrl) {
   const topologiesFound = fetch(new URL("topologies.json", self.location.href), {
     cache: "no-cache",
   }).catch(() => null);
+  // What can be made, made with the site: the page fills its form from it
+  // (make.html), and braidpy need not work it out again — a second or more
+  // of every visit.  Only a site without it is offered braidpy's.
+  const catalogMade = fetch(new URL("catalog.json", self.location.href), { cache: "no-cache" })
+    .then((response) => response.ok)
+    .catch(() => false);
 
   status("Loading Python…");
   importScripts(pyodideUrl + "pyodide.js");
@@ -111,9 +117,9 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 import json
 from braidpy.apps import web
 `);
-  const catalog = JSON.parse(
-    await pyodide.runPythonAsync("json.dumps(web.catalog())"),
-  );
+  const catalog = (await catalogMade)
+    ? null
+    : JSON.parse(await pyodide.runPythonAsync("json.dumps(web.catalog())"));
   try {
     const found = await topologiesFound;
     if (found?.ok) {
@@ -332,10 +338,19 @@ async function rewrite(message) {
     const spec = JSON.parse(
       await pyodide.runPythonAsync(`
 job = json.loads(rewrite_job)
-json.dumps(web.rewritten(job["spec"], job["how"]))
+json.dumps(web.rewritten(job["spec"], job["how"], job.get("after")))
 `),
     );
-    self.postMessage({ type: "rewritten", spec });
+    // Written to show its tube, or its bundles: where they are in the word, to draw.
+    const shows = { tube: "tube_section", bundles: "bundle_section" }[message.how];
+    const tube = shows
+      ? JSON.parse(
+          await pyodide.runPythonAsync(
+            `job = json.loads(rewrite_job)\njson.dumps(web.${shows}(job["spec"]${message.how === "tube" ? ', job.get("after")' : ""}))`,
+          ),
+        )
+      : null;
+    self.postMessage({ type: "rewritten", spec, tube });
   } catch (error) {
     self.postMessage({ type: "error", message: pythonMessage(error) });
   }
@@ -375,9 +390,28 @@ async function machinery() {
   self.postMessage({ type: "loaded" });
 }
 
+// What is known of a word before its yarns are laid (braidpy.apps.web.facts),
+// asked as it is typed: only the newest asked is answered, and a word that
+// cannot be read yet has none.
+let factsAsked = 0;
+async function facts(message) {
+  if (message.asked !== factsAsked) return;
+  pyodide.globals.set("facts_spec", JSON.stringify(message.spec));
+  let found = null;
+  try {
+    found = JSON.parse(
+      await pyodide.runPythonAsync("json.dumps(web.facts(json.loads(facts_spec)))"),
+    );
+  } catch {
+    found = null;
+  }
+  self.postMessage({ type: "facts", id: message.id, facts: found });
+}
+
 self.onmessage = (event) => {
   const message = event.data;
   if (message.type === "build") latest = message.id;
+  if (message.type === "facts") message.asked = ++factsAsked;
   if (message.type === "geometry") message.asked = ++geometryAsked;
   // A catalog braid made with the site is laid at once, Python or not:
   // only what is found from it — its kin, its other ways — waits for Python.
@@ -407,6 +441,7 @@ self.onmessage = (event) => {
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
       else if (message.type === "rewrite") await rewrite(message);
+      else if (message.type === "facts") await facts(message);
     } catch (error) {
       self.postMessage({
         type: "error",

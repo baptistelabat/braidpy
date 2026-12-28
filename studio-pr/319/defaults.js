@@ -5,8 +5,8 @@
 // Settings left empty, and choices not made, take the braid's own: shown
 // greyed with "default" once it is made.
 
-import { englishText } from "./i18n.js?v=393e3d7b5f";
-import { $, round } from "./page.js?v=393e3d7b5f";
+import { englishText } from "./i18n.js?v=c1e544f2d0";
+import { $, round } from "./page.js?v=c1e544f2d0";
 
 // A setting left empty takes the braid's own default, shown greyed with
 // "default" once the braid is made.  Going into the field puts the default
@@ -71,9 +71,10 @@ const SETTLES = {
   // marudai makes that.  Its carriers pull their yarns up through a forming
   // ring as a horn gear machine's do.
   hexagonal: ["sideways", "endless", "physics", "crossing", "carriers"],
-  // A sinnet from a shape, seen as its track plan: its bobbins go over
-  // the crown, which no marudai nor carriers on a deck make (yet).
-  shape: ["sideways", "endless", "physics", "crossing"],
+  // A sinnet from a shape, seen as its track plan, is made on a marudai from
+  // the same moves as the sinnet from its moves; its bobbins go over the
+  // crown, which no carriers on a deck make (yet).
+  shape: ["marudai", "sideways", "endless", "physics", "crossing"],
   // Woven over a surface, the braid has the shape the surface gives it:
   // nothing to tighten or settle, only its yarn's diameter to choose.
   weave: [],
