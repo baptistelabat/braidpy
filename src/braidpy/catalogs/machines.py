@@ -157,12 +157,12 @@ def _ring(n_gears: int) -> Callable[[], LaceRing]:
 def _card(braid: str, n_gears: int) -> Callable[[], LaceRing]:
     """A lace ring of ``n_gears`` gears driven by the punchcard for a braid
     of :data:`braidpy.catalogs.braids.CATALOG`, its repeating unit
-    (:func:`~braidpy.making.lace.lace_card`), threaded as the card says."""
+    (:func:`~braidpy.making.lace_search.lace_card`), threaded as the card says."""
 
     def make() -> LaceRing:
         from braidpy.braid import Braid
         from braidpy.catalogs.braids import CATALOG as BRAIDS
-        from braidpy.making.lace import lace_card
+        from braidpy.making.lace_search import lace_card
         from braidpy.pure_braid import repeating_unit
 
         made = BRAIDS[braid].make()
