@@ -319,6 +319,10 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- The documentation builds with no warning of its own: a field list in
+  `carriers_job`'s docstring, and the README's link to the licence (now the
+  address on GitHub, which PyPI shows too).
+
 - An Ashley sinnet made from a shape is made on a marudai, as the same sinnet
   from its moves is, the default now: it was only tightened sideways, a
   thin bundle of yarns on a ring, where the sinnet from its moves took its

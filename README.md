@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/braidpy?style=flat-square)](https://pypi.org/project/braidpy/)
 [![Python](https://img.shields.io/pypi/pyversions/braidpy?style=flat-square)](https://pypi.org/project/braidpy/)
 [![Documentation](https://img.shields.io/website?label=docs&style=flat-square&url=https%3A%2F%2Fbaptistelabat.github.io%2Fbraidpy)](https://baptistelabat.github.io/braidpy)
-[![License](https://img.shields.io/badge/license-MPL%202.0-brightgreen?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/license-MPL%202.0-brightgreen?style=flat-square)](https://github.com/baptistelabat/braidpy/blob/main/LICENSE)
 
 An open-source Python library for the design, simulation and manufacturing
 of braids: from braid theory to the braids people make, by hand on a kumihimo
