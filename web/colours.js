@@ -19,13 +19,11 @@
 // however long the braid took.
 
 import { $ } from "./page.js";
-import { SCHEMES, colorsFor, patternScheme, periods } from "./schemes.js";
+import { PALETTE, SCHEMES, colorsFor, patternScheme, periods } from "./schemes.js";
 
-// The colours braidpy gives a braid's strands (braidpy.utils.PALETTE).
-export const PALETTE = [
-  "#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#a65628",
-  "#f781bf", "#999999", "#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3",
-];
+// The palette (braidpy.utils.PALETTE) is schemes.js's, and every page that
+// draws a strand takes it from here.
+export { PALETTE };
 
 // Colour chosen per strand, by its place in the braid; null where none was.
 let chosen = [];
