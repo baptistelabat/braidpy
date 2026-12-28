@@ -289,6 +289,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
+  from `schemes.js` rather than writing it a second time. Nothing changes on
+  the page.
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is
