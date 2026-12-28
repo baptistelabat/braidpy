@@ -12,7 +12,7 @@ What is known and left for later, each with enough said to pick it up.
 
 ## Later
 
-- **Conversions between the ways of making a braid**: the table of what goes
+- **Conversions between braiding methods**: the table of what goes
   from which to which, direct or through the word, exact or approximate, is
   `docs/source/conversions.md`; its list of what is missing is the to do:
   a machine and a weave to convert *to*, strands read back exactly, the ring
