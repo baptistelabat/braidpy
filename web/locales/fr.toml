@@ -262,9 +262,9 @@
 "Square" = "Carré"
 "Triangle" = "Triangle"
 "Hexagon" = "Hexagone"
-"The book's, alternating" = "Celui du livre, en alternance"
-"Space by space" = "Espace par espace"
-"Opposite strands together, as for a square on a corner" = "Brins opposés ensemble, comme pour un carré sur la pointe"
+"Alternating along the shape, as the book usually does" = "En alternance le long de la forme, comme le livre le fait d'ordinaire"
+"Space by space, as the book does where it cannot alternate" = "Espace par espace, comme le livre là où il ne peut alterner"
+"Opposite strands together, as the book does for a square on a corner" = "Brins opposés ensemble, comme le livre pour un carré sur la pointe"
 
 # The word as it is typed (diagram.js).
 "Ring word" = "Mot d'anneau"

@@ -324,9 +324,9 @@ class Shape:
         },
     }
     orders: ClassVar[dict[str, str]] = {
-        "book": "The book's, alternating",
-        "spaces": "Space by space",
-        "opposite": "Opposite strands together, as for a square on a corner",
+        "book": "Alternating along the shape, as the book usually does",
+        "spaces": "Space by space, as the book does where it cannot alternate",
+        "opposite": "Opposite strands together, as the book does for a square on a corner",
     }
     # The way strands are led round the disk (AshleySolidSinnet.all_right).
     directions: ClassVar[dict[str, str]] = {
