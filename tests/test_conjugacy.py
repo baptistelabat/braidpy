@@ -223,3 +223,14 @@ def test_a_braid_rigid_is_its_own_sliding_circuit():
         braid = Braid(tuple(word), 4)
         if is_rigid(braid):
             assert cyclic_sliding(braid) == braid
+
+
+def test_the_sliding_circuit_set_is_given_with_what_conjugates_to_each():
+    from braidpy.catalogs.braids import caruso
+    from braidpy.conjugacy import sliding_circuit_conjugators, sliding_circuit_set
+
+    braid = caruso(2, draw=False)[0]
+    found = sliding_circuit_conjugators(braid)
+    assert set(found) == sliding_circuit_set(braid)
+    for form, c in found.items():
+        assert artin_left_normal_form((c.inverse() * braid * c).generators, 5) == form

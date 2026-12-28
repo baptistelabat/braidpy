@@ -96,7 +96,10 @@ The studio has a form and a 3D view.
   once closed; **No handles**, its handles taken away, Dehornoy's
   reduction; **Normal form**, its left normal form written out, Garside's
   for a braid word in a row, Birman, Ko and Lee's for a band word, none for
-  a ring word; **Repeat until pure**, the word written out as many times as
+  a ring word; **Show one tube**, for a braid in a row that keeps round curves, written
+  `c · y · c⁻¹` (the same braid), one curve round in the stretch `y`, set apart
+  in the diagram by two lines and a ring each, the next tube each time it is
+  pressed ({func}`~braidpy.round_curves.round_tubes`); **Repeat until pure**, the word written out as many times as
   bring every strand home, the repeats kept; **Smallest repeating unit**,
   the braid cut to the unit it repeats, made as many times more: found
   however the word is written — in normal form, with handles — as the

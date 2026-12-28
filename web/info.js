@@ -7,7 +7,7 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm } from "./diagram.js";
+import { showNormalForm, showTube } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
 import { $, round } from "./page.js";
@@ -50,6 +50,8 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form.
   showNormalForm(facts ? null : result.info?.garside);
+  // and the strands that run together as a tube, if there is one.
+  showTube(facts ? null : result.info?.round_curve?.strands, result.info?.word);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
@@ -124,13 +126,21 @@ export function describe(result, seconds, facts = false) {
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
     ["Full twists", info.garside && info.garside.full_twists],
+    // A reducible braid's strands that run together as a tube: a round curve
+    // it keeps, in the braid read from where it is round (braidpy.round_curves).
+    [
+      "Round curve",
+      info.round_curve &&
+        `strands ${info.round_curve.strands.join(" ")} run together as a tube: a round curve about them is kept`,
+    ],
+    ["Read from", info.round_curve?.conjugate, { layout: "row" }],
     // Each strand of another braid made a bundle (braidpy.cabling): the
     // braid of the bundles, to make on its own, and what runs inside each.
     ["Cabled", info.cabled && cabledText(info.cabled)],
     ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
     // Its bundles together only read from another point of the braid: the
     // crossings to start after (braidpy.cabling.Cabling.start).
-    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    ["Bundles together once read from", info.cabled?.start || undefined, { layout: "row" }],
     [
       "Inner braids",
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,

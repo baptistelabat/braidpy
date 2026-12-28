@@ -80,6 +80,7 @@ __all__ = [
     "largest_root",
     "same_braid",
     "same_pattern",
+    "sliding_circuit_conjugators",
     "sliding_circuit_set",
     "summit_conjugators",
     "summit_values",
@@ -445,14 +446,21 @@ def _in_circuit(x: NormalForm) -> bool:
     return True
 
 
-def _slide_into_circuit(x: NormalForm) -> NormalForm:
-    """A braid of ``x``'s sliding circuit: slid until it comes round again."""
+def _slide_into_circuit(x: NormalForm) -> tuple[NormalForm, Conjugator]:
+    """A braid of ``x``'s sliding circuit: slid until it comes round again,
+    and what conjugates ``x`` to it."""
     seen = {x}
+    taken: Conjugator = []
     while True:
-        x = _slid(x)
-        if x in seen:
-            return x
-        seen.add(x)
+        if x[1]:
+            prefix = _preferred_prefix(x)
+            y, taken = _conjugated(x, prefix), taken + permutation_word(prefix)
+        else:
+            y = x
+        if y in seen:
+            return y, taken
+        seen.add(y)
+        x = y
 
 
 def cyclic_sliding(braid: Braid) -> Braid:
@@ -479,7 +487,7 @@ def cyclic_sliding(braid: Braid) -> Braid:
 _TRIES_PER_BRAID = 10
 
 
-def sliding_circuit_set(braid: Braid, limit: int | None = 10000) -> set[NormalForm]:
+def _circuit_search(braid: Braid, limit: int | None) -> dict[NormalForm, Conjugator]:
     """Every conjugate of a braid that cyclic sliding brings back to itself,
     its *sliding circuit set* (Gebhardt and González-Meneses).
 
@@ -499,8 +507,8 @@ def sliding_circuit_set(braid: Braid, limit: int | None = 10000) -> set[NormalFo
         SuperSummitSetTooLarge: if it has more than ``limit`` braids, or takes
             more steps than that to find.
     """
-    start = _slide_into_circuit(_normal_form(braid))
-    found = {start}
+    start, taken = _slide_into_circuit(_normal_form(braid))
+    found: dict[NormalForm, Conjugator] = {start: taken}
     queue = deque([start])
     tried = 0
     while queue:
@@ -524,13 +532,52 @@ def sliding_circuit_set(braid: Braid, limit: int | None = 10000) -> set[NormalFo
                 )
             y = _conjugated(x, u)
             if y not in found and _in_circuit(y):
-                found.add(y)
+                found[y] = found[x] + permutation_word(u)
                 if limit is not None and len(found) > limit:
                     raise SuperSummitSetTooLarge(
                         f"more than {limit} braids in the sliding circuit set"
                     )
                 queue.append(y)
     return found
+
+
+def sliding_circuit_set(braid: Braid, limit: int | None = 10000) -> set[NormalForm]:
+    """Every conjugate of a braid that cyclic sliding brings back to itself,
+    its *sliding circuit set* (Gebhardt and González-Meneses).
+
+    It lies in the super summit set, and is found from one of its braids by
+    conjugating with every simple element that begins the first factor or
+    the complement of the last, and with ``Δ``, keeping those that are in it.
+
+    Args:
+        braid: The braid.
+        limit: The most braids to find, and, ten times as many, the steps
+            to take in finding them; None for no limit.
+
+    Returns:
+        The set, each braid in left normal form.
+
+    Raises:
+        SuperSummitSetTooLarge: if it has more than ``limit`` braids, or takes
+            more steps than that to find.
+    """
+    return set(_circuit_search(braid, limit))
+
+
+def sliding_circuit_conjugators(
+    braid: Braid, limit: int | None = 10000
+) -> dict[NormalForm, Braid]:
+    """Every braid of the sliding circuit set (:func:`sliding_circuit_set`),
+    each with a braid ``c`` that conjugates the braid to it: the conjugate is
+    ``c⁻¹ · braid · c``, as :func:`summit_conjugators` gives.
+
+    Raises:
+        SuperSummitSetTooLarge: as :func:`sliding_circuit_set`.
+    """
+    n = braid.n_strands
+    return {
+        x: Braid(tuple(word), n) for x, word in _circuit_search(braid, limit).items()
+    }
 
 
 def is_rigid(braid: Braid) -> bool:
@@ -560,7 +607,7 @@ def has_rigid_conjugate(braid: Braid) -> bool:
     Returns:
         True if there is a rigid conjugate.
     """
-    p, factors = _slide_into_circuit(_normal_form(braid))
+    p, factors = _slide_into_circuit(_normal_form(braid))[0]
     return not factors or _weighted(factors[-1], _turned(factors[0], p)) is None
 
 

@@ -116,6 +116,54 @@ class Collision(TypedDict):
     at: list[list[str | int]]
 
 
+class RoundCurveInfo(TypedDict):
+    """A round curve a reducible braid keeps (:mod:`braidpy.round_curves`):
+    the strands inside it, as places counted from 1, in the braid read from
+    where it is round, as a word, and what conjugates the braid to that."""
+
+    first: int
+    last: int
+    n: int
+    conjugate: str
+    conjugator: str
+    # The strands of the braid as given that run together as the tube, by
+    # the place each starts at, from 1 (RoundCurve.tube).
+    strands: list[int]
+
+
+class TubeSection(TypedDict):
+    """A braid word written to show its tube (:func:`braidpy.apps.web.words
+    .tube_section`): the same braid as ``c · y · c⁻¹``, the curve round in the
+    stretch ``y`` of it."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before the stretch where the curve is round
+    # begins, and before it ends.
+    rows: list[int]
+    # The places of its first and last strand there, from 0.
+    first: int
+    last: int
+    # The strands of the braid that run as the tube, by where each starts.
+    strands: list[int]
+    # Which tube this is, of how many the braid has.
+    number: int
+    of: int
+
+
+class BundleSection(TypedDict):
+    """A braid word written to show its bundles (:func:`braidpy.apps.web.words
+    .bundle_section`): the same braid as ``start · cable · start⁻¹``, its
+    bundles side by side in the stretch ``cable``."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before ``cable`` begins, and before it ends.
+    rows: list[int]
+    # How many strands each bundle has, by the strand it starts as.
+    sizes: list[int]
+
+
 class Cabled(TypedDict):
     """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
     braid's word and strands, how many strands each of its bundles has, and
@@ -172,6 +220,8 @@ class Info(TypedDict, total=False):
     nielsen_thurston: str | None
     # Each strand of another braid made a bundle (braidpy.cabling).
     cabled: Cabled
+    # A round curve it keeps, if reducible (braidpy.round_curves).
+    round_curve: RoundCurveInfo
     # Its kind left for later (braidpy.apps.web.classify), by a page drawing the
     # braid first: the strands to classify it on.
     kind_later: int

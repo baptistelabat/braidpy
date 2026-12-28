@@ -500,8 +500,11 @@ class TestBraid:
         assert not Braid([1, 2], 3).is_reducible()
         assert not Braid([1, -2, 1, -2], 3).is_reducible()
         assert not Braid([1, 2, -3], 4).is_reducible()
+        # Where there is a curve to find in the braid as written, no search
+        # is needed; where it must be looked for, too many braids stop it.
+        assert Braid([1], 3).is_reducible(limit=1)
         with pytest.raises(SuperSummitSetTooLarge):
-            Braid([1], 3).is_reducible(limit=1)
+            Braid([1, 2, -3], 4).is_reducible(limit=1)
 
     def test_is_palindromic(self):
         assert Braid([1, 2, 1]).is_palindromic()

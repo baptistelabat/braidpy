@@ -109,7 +109,8 @@ def _cabled_info(found) -> Cabled:
     """A cabling as the card shows it: the start it is read from, if it is
     not the word's own, as a word."""
     return {
-        "outer": " ".join(str(int(g)) for g in found.outer.generators),
+        # As short as it is found: a crossing and its inverse is no outer braid.
+        "outer": " ".join(str(int(g)) for g in found.outer.shortened().generators),
         "n": found.outer.n_strands,
         "sizes": list(found.sizes),
         "inner": [" ".join(str(int(g)) for g in b.generators) for b in found.inner],
@@ -132,17 +133,27 @@ def _kind(braid) -> Info:
 
     if braid.is_periodic():
         return {"nielsen_thurston": "periodic"}
+    from braidpy.round_curves import kept_round_curve
+
     try:
-        reducible = braid.is_reducible(limit=MOST_BRAIDS_CLASSIFIED)
+        curve = kept_round_curve(braid, limit=MOST_BRAIDS_CLASSIFIED)
     except SuperSummitSetTooLarge:
         return {"nielsen_thurston": None}
-    if not reducible:
+    if curve is None:
         return {"nielsen_thurston": "pseudo-Anosov"}
     # Reducible: its bundles, wherever in the braid they come together
     # (find_cabling's conjugates), the super summit set looked through again.
     from braidpy.cabling import find_cabling
 
     kind: Info = {"nielsen_thurston": "reducible"}
+    kind["round_curve"] = {
+        "first": curve.first + 1,
+        "last": curve.last + 1,
+        "n": curve.n_strands,
+        "conjugate": " ".join(str(int(g)) for g in curve.conjugate.generators),
+        "conjugator": " ".join(str(int(g)) for g in curve.conjugator.generators),
+        "strands": [q + 1 for q in curve.tube()],
+    }
     try:
         found = find_cabling(braid, conjugates=True, limit=MOST_BRAIDS_CLASSIFIED)
     except SuperSummitSetTooLarge:

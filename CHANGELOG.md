@@ -6,6 +6,28 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Round curves** (`braidpy.round_curves`): `kept_round_curve` says which
+  round curve a reducible braid keeps, and in which conjugate (the braid
+  read from another start, with the conjugator): `RoundCurve`, `round_curves(n)`
+  (Caruso's figure 3: nine for five strands) and `round_curve_path`, where
+  the strands inside go through each factor. `Braid.is_reducible` asks it,
+  the same answer. `RoundCurve.tube()` says which strands of the braid as
+  given run together as the tube. Braid Studio's card says which, and the
+  braid diagram draws the other strands fainter (not hidden) while the word
+  typed is the braid described, with *Read from* the braid read from where
+  the curve is round. A new rewrite button, **Show one tube**, writes the
+  braid `c · y · c⁻¹` (the same braid, only the word changes), `y` the braid
+  read from where the curve is round, and the diagram sets `y` apart by two
+  lines with a ring round the tube at each (`RoundCurve.tube_form`,
+  `words.tube_section`). A braid may have several tubes
+  (`round_curves.round_tubes`, each told once): pressed again, the button shows
+  the next, with the same word for the same tube, until the last, then says
+  every tube is shown. `Braid.is_reducible` looks at the braid as written, and
+  as read from each of its crossings, before the summit sets, so a braid that
+  keeps its curve as it is needs no conjugator.
+  `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
+  circuit set with what conjugates to it.
+
 - **The ring program, without a braid word between** (`docs/source/ring_program.md`,
   its own page, moved out of *Making a braid*): `lace.card_from_program` makes
   a lace card from a ring program, the step back from `card_program`, and
