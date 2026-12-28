@@ -26,6 +26,7 @@ export const catalogs = {
 "Writhe, from": "Vrillage, de",
 "With links only": "Avec liens seulement",
 "Clear": "Effacer",
+"Close": "Fermer",
 "Picture": "Image",
 "Braid": "Tresse",
 "times": "fois",

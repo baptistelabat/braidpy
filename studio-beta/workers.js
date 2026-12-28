@@ -7,17 +7,17 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=7a0955d13a";
-import { showTubeSection } from "./diagram.js?v=7a0955d13a";
-import { describe, markStale, showKin, showKind, showMaking } from "./info.js?v=7a0955d13a";
+import { onChosen, rebase } from "./colours.js?v=3d3243eb03";
+import { showTubeSection } from "./diagram.js?v=3d3243eb03";
+import { describe, markStale, showKin, showKind, showMaking } from "./info.js?v=3d3243eb03";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=7a0955d13a";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=7a0955d13a";
-import { unpack } from "./frames.js?v=7a0955d13a";
-import { machineShapes, machineWanted } from "./machine.js?v=7a0955d13a";
-import { $ } from "./page.js?v=7a0955d13a";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=7a0955d13a";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=7a0955d13a";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=3d3243eb03";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=3d3243eb03";
+import { unpack } from "./frames.js?v=3d3243eb03";
+import { machineShapes, machineWanted } from "./machine.js?v=3d3243eb03";
+import { $ } from "./page.js?v=3d3243eb03";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=3d3243eb03";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=3d3243eb03";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -45,7 +45,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=7a0955d13a");
+  settler = new Worker("settle.js?v=3d3243eb03");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
