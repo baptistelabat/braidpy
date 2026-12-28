@@ -11,6 +11,7 @@ usage.md
 visualization.md
 braid_studio.md
 making.md
+conversions.md
 ai_assistants.md
 reference.md
 glossary.md

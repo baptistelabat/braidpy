@@ -1,0 +1,415 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Converting between braiding methods &mdash; braidpy 0.5.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=1dd76d02"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="braidpy for AI assistants" href="ai_assistants.html" />
+    <link rel="prev" title="Making a braid by hand or on a machine" href="making.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            braidpy
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="user_manual.html">User manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="usage.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visualization.html">Visualizing braids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Converting between braiding methods</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-braiding-methods">The braiding methods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-table">The table</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-each-cell-is">What each cell is</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-missing-and-what-is-uneven">What is missing, and what is uneven</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ai_assistants.html">braidpy for AI assistants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference.html">API reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="theory_manual.html">Theory manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="developer_guide.html">Developer guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">braidpy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="user_manual.html">User manual</a></li>
+      <li class="breadcrumb-item active">Converting between braiding methods</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/conversions.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="converting-between-braiding-methods">
+<h1>Converting between braiding methods<a class="headerlink" href="#converting-between-braiding-methods" title="Link to this heading"></a></h1>
+<p>A braid is given by a <strong>braiding method</strong>: a braid word, moves on a kumihimo
+disk, moves on Ashley’s stand, the carriers of a braiding machine, a lace
+machine’s punchcard, a hexagonal machine’s programme, a cable of other braids,
+or strands laid in space. This page lists what braidpy does to go from one
+braiding method to another, how directly, and how exactly: the table is what
+there is today, and the list under it what is missing or uneven.</p>
+<p>A word on words. <em>Braiding method</em> is what a braid is made or described by,
+and <em>conversion</em> going from one to another. The documentation also says <em>a way
+of making</em> a braid (<a class="reference internal" href="making.html"><span class="doc">Making a braid by hand or on a machine</span></a>), and <em>a method</em> for the catalog; Braid Studio
+says a <em>source</em> (the <em>Made by</em> menu) and <em>Make it as…</em>; they are the same
+thing. <em>Representation</em> is left to its mathematical sense, a group acting on a
+space (the Burau matrices of <a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>).</p>
+<section id="the-braiding-methods">
+<h2>The braiding methods<a class="headerlink" href="#the-braiding-methods" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Short</p></th>
+<th class="head"><p>Braiding method</p></th>
+<th class="head"><p>Braid Studio’s <em>Made by</em></p></th>
+<th class="head"><p>Where</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Word</strong></p></td>
+<td><p>a braid word, in a row, round a ring or in band letters</p></td>
+<td><p>Braid word</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.braid" title="braidpy.braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.braid</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Disk</strong></p></td>
+<td><p>moves on a kumihimo disk (a mobidai)</p></td>
+<td><p>Kumihimo, Mobidai</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.making.disk" title="braidpy.making.disk"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.disk</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Stand</strong></p></td>
+<td><p>moves of a sinnet on Ashley’s stand, or the shape it takes</p></td>
+<td><p>Sinnet, Shape</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.making.ashley" title="braidpy.making.ashley"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ashley</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Machine</strong></p></td>
+<td><p>a horn gear braiding machine’s carriers</p></td>
+<td><p>Machine</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.making.horn_gear" title="braidpy.making.horn_gear"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Lace</strong></p></td>
+<td><p>a Jacquard lace machine’s punchcard</p></td>
+<td><p>Lace</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.making.lace" title="braidpy.making.lace"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.lace</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Hex</strong></p></td>
+<td><p>a hexagonal machine’s programme</p></td>
+<td><p>Hexagonal</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.making.hexagonal" title="braidpy.making.hexagonal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.hexagonal</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Cable</strong></p></td>
+<td><p>a braid of braids: each strand a bundle</p></td>
+<td><p>Cabled</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.cabling" title="braidpy.cabling"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.cabling</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Strands</strong></p></td>
+<td><p>strands laid in space: curves, or settled by physics</p></td>
+<td><p>every braid’s 3D view</p></td>
+<td><p><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.geometry</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Weave</strong></p></td>
+<td><p>strands woven over a shape</p></td>
+<td><p>Woven over a shape</p></td>
+<td><p><a class="reference internal" href="reference.html#module-braidpy.geometry.weave" title="braidpy.geometry.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.geometry.weave</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-table">
+<h2>The table<a class="headerlink" href="#the-table" title="Link to this heading"></a></h2>
+<p>Read it from a row, <em>from</em>, to a column, <em>to</em>. The diagonal, in bold, is
+what is done inside one braiding method.</p>
+<ul class="simple">
+<li><p><strong>●</strong> a button or a source in Braid Studio, from that braiding method to that
+one; <strong>◐</strong> Braid Studio offers it for any braid it has made (its <em>Make it
+as…</em> card), by way of the braid word; <strong>○</strong> a function of braidpy, not on
+the page; <strong>◌</strong> two or more calls through the braid word, nothing ready
+made; <strong>✕</strong> none.</p></li>
+<li><p><strong>=</strong> exact: the braid made is the same braid, as the word read back off it
+says (up to where it is read from, a conjugate, once repeated); <strong>≈</strong>
+approximate: numerical, as laying strands in space or settling them by
+physics are; <strong>?</strong> found by a search that can find nothing.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>from \ to</p></th>
+<th class="head"><p>Word</p></th>
+<th class="head"><p>Disk</p></th>
+<th class="head"><p>Stand</p></th>
+<th class="head"><p>Machine</p></th>
+<th class="head"><p>Lace</p></th>
+<th class="head"><p>Hex</p></th>
+<th class="head"><p>Cable</p></th>
+<th class="head"><p>Strands</p></th>
+<th class="head"><p>Weave</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Word</strong></p></td>
+<td><p><strong>●=</strong></p></td>
+<td><p>●=</p></td>
+<td><p>●?</p></td>
+<td><p>✕</p></td>
+<td><p>●=</p></td>
+<td><p>●=</p></td>
+<td><p>●?</p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Disk</strong></p></td>
+<td><p>●=</p></td>
+<td><p><strong>●=</strong></p></td>
+<td><p>◐?</p></td>
+<td><p>✕</p></td>
+<td><p>◐=</p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Stand</strong></p></td>
+<td><p>●=</p></td>
+<td><p>○= ◐</p></td>
+<td><p><strong>●= ≈</strong></p></td>
+<td><p>✕</p></td>
+<td><p>◐=</p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Machine</strong></p></td>
+<td><p>●=</p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p><strong>●=</strong></p></td>
+<td><p>◐=</p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Lace</strong></p></td>
+<td><p>●=</p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p>✕</p></td>
+<td><p><strong>●=</strong></p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Hex</strong></p></td>
+<td><p>●=</p></td>
+<td><p>◐=</p></td>
+<td><p>◐?</p></td>
+<td><p>✕</p></td>
+<td><p>◐=</p></td>
+<td><p><strong>●=</strong></p></td>
+<td><p>◐?</p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Cable</strong></p></td>
+<td><p>●=</p></td>
+<td><p>●=</p></td>
+<td><p>◐?</p></td>
+<td><p>✕</p></td>
+<td><p>◐=</p></td>
+<td><p>◐=</p></td>
+<td><p><strong>●=</strong></p></td>
+<td><p>●≈</p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Strands</strong></p></td>
+<td><p>○≈</p></td>
+<td><p>◌≈</p></td>
+<td><p>◌≈</p></td>
+<td><p>✕</p></td>
+<td><p>◌≈</p></td>
+<td><p>◌≈</p></td>
+<td><p>◌≈</p></td>
+<td><p><strong>●≈</strong></p></td>
+<td><p>✕</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Weave</strong></p></td>
+<td><p>●= (forks, tubes)</p></td>
+<td><p>◌=</p></td>
+<td><p>◌?</p></td>
+<td><p>✕</p></td>
+<td><p>◌=</p></td>
+<td><p>◌=</p></td>
+<td><p>◌?</p></td>
+<td><p>●≈</p></td>
+<td><p><strong>○=</strong></p></td>
+</tr>
+</tbody>
+</table>
+<section id="what-each-cell-is">
+<h3>What each cell is<a class="headerlink" href="#what-each-cell-is" title="Link to this heading"></a></h3>
+<p><strong>The word is the hub.</strong> Every braiding method gives its braid word, and most
+are made from one (not a machine, nor a weave: nothing makes those from a word
+yet), so a conversion between two others is the word between them: ◐ in Braid Studio, which makes the braid and offers the others on its
+card, ◌ in braidpy, which is two calls. Only a few go direct, from one to another
+without the word: a stand to a disk (<code class="docutils literal notranslate"><span class="pre">AshleySolidSinnet.to_mobidai</span></code>), a cable
+of laid bundles to a disk with yarns wound together
+(<a class="reference internal" href="reference.html#braidpy.apps.web.making.for_page" title="braidpy.apps.web.making.for_page"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.making.for_page()</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">bundled</span></code>), and the ring program
+(<a class="reference internal" href="reference.html#module-braidpy.making.ring_program" title="braidpy.making.ring_program"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ring_program</span></code></a>) between a word, a disk and a lace
+card.</p>
+<p><strong>Diagonal, inside a braiding method:</strong></p>
+<ul class="simple">
+<li><p><strong>Word</strong>: the same braid in another word, in Braid Studio’s buttons: its
+Garside normal form or Birman, Ko and Lee’s, its handles taken away
+(Dehornoy), a shorter word (<a class="reference internal" href="reference.html#braidpy.braid.Braid.shortened" title="braidpy.braid.Braid.shortened"><code class="xref py py-meth docutils literal notranslate"><span class="pre">shortened()</span></code></a>), its
+smallest repeating unit, repeated until pure, its mirror, flip or turn, and
+in a row, round a ring or in band letters. All exact; the same braid, the
+normal form unique (<a class="reference internal" href="braid_algebra.html"><span class="doc">Braid algebra</span></a>).</p></li>
+<li><p><strong>Disk</strong>: the moves as text and as a description
+(<a class="reference internal" href="reference.html#braidpy.making.disk.DiskMoves.text" title="braidpy.making.disk.DiskMoves.text"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DiskMoves.text</span></code></a>, <code class="docutils literal notranslate"><span class="pre">spec()</span></code>), with
+simultaneous moves in parentheses.</p></li>
+<li><p><strong>Stand</strong>: the shape a sinnet takes to its moves and back
+(<a class="reference internal" href="reference.html#braidpy.making.ashley.sinnet_from_shape" title="braidpy.making.ashley.sinnet_from_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">sinnet_from_shape()</span></code></a>, exact, and
+<a class="reference internal" href="reference.html#braidpy.making.ashley.shapes_from_moves" title="braidpy.making.ashley.shapes_from_moves"><code class="xref py py-func docutils literal notranslate"><span class="pre">shapes_from_moves()</span></code></a>, strands more or less in
+their spaces): so exact one way, approximate the other.</p></li>
+<li><p><strong>Machine</strong>: the word as three words, flat, round the machine’s ring and
+round a core (<a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.word" title="braidpy.making.horn_gear.word"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.word</span></code></a>), and the machine’s
+tracks (<a class="reference internal" href="reference.html#module-braidpy.making.horn_gear.tracks" title="braidpy.making.horn_gear.tracks"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.horn_gear.tracks</span></code></a>).</p></li>
+<li><p><strong>Lace</strong>: a card as text, as gears’ names and as digits, and the shortest
+conjugate of its braid that makes it in fewer steps
+(<a class="reference internal" href="reference.html#braidpy.making.lace.card_conjugate" title="braidpy.making.lace.card_conjugate"><code class="xref py py-func docutils literal notranslate"><span class="pre">card_conjugate()</span></code></a>).</p></li>
+<li><p><strong>Hex</strong>: a programme as text, and the bobbins routed across the grid.</p></li>
+<li><p><strong>Cable</strong>: a braid of braids built (<a class="reference internal" href="reference.html#braidpy.cabling.cable" title="braidpy.cabling.cable"><code class="xref py py-func docutils literal notranslate"><span class="pre">cable()</span></code></a>,
+<code class="docutils literal notranslate"><span class="pre">cable_each</span></code>), slid to where its bundles lie together (<code class="docutils literal notranslate"><span class="pre">slid_to_end</span></code>) and
+found again (<a class="reference internal" href="reference.html#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a>).</p></li>
+<li><p><strong>Strands</strong>: curves laid, tightened and settled by physics
+(<a class="reference internal" href="reference.html#module-braidpy.geometry.take_off" title="braidpy.geometry.take_off"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.geometry.take_off</span></code></a>, <a class="reference internal" href="rope_physics.html"><span class="doc">Settling a braid by physics</span></a>): approximate.</p></li>
+<li><p><strong>Weave</strong>: strands woven over a mesh (<a class="reference internal" href="reference.html#module-braidpy.geometry.weave" title="braidpy.geometry.weave"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.geometry.weave</span></code></a>).</p></li>
+</ul>
+<p><strong>Only some conversions are exact.</strong> Everything to a braid word is exact,
+except from strands in space: the word is read off numerically, with a
+tolerance (<a class="reference internal" href="reference.html#braidpy.geometry.symmetric_braid.braid_word" title="braidpy.geometry.symmetric_braid.braid_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.geometry.symmetric_braid.braid_word()</span></code></a>). From a word,
+a disk, a lace card and a hexagonal programme are exact (a test reads each
+back); a sinnet and a cabling are looked for, and may not exist; strands in
+space are laid by a chosen profile, so the braid is exact and the shape is
+only one of many. A machine, or a weave, has no way made <em>to</em> it: no
+general way to find the machine that makes a given braid, and a woven
+shape is not found from a word.</p>
+</section>
+</section>
+<section id="what-is-missing-and-what-is-uneven">
+<h2>What is missing, and what is uneven<a class="headerlink" href="#what-is-missing-and-what-is-uneven" title="Link to this heading"></a></h2>
+<p>To do, the aim being to fill the table and make the conversions alike:</p>
+<ul class="simple">
+<li><p><strong>✕ in the Machine column.</strong> Finding a horn gear machine, its loading and
+its programme, that makes a given braid, as for lace and hexagonal ones;
+for uniform and one-track braids <a class="reference internal" href="reference.html#module-braidpy.one_track" title="braidpy.one_track"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.one_track</span></code></a> goes part of the
+way (the track, not the machine).</p></li>
+<li><p><strong>✕ in the Weave column.</strong> Which shape a braid could be woven over.</p></li>
+<li><p><strong>Strands → word</strong> is numerical; a reading with a proof of its
+tolerance, or the word kept with the strands, would make it exact.</p></li>
+<li><p><strong>Direct conversions where the word is the only road</strong>: disk, lace and
+hexagonal programme could meet at the ring program
+(<a class="reference internal" href="reference.html#module-braidpy.making.ring_program" title="braidpy.making.ring_program"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ring_program</span></code></a>), without a word in between, and keep what
+they know (the card’s repeats, a disk’s slots) on the way.</p></li>
+<li><p><strong>Names and shapes differ.</strong> The way to is <code class="docutils literal notranslate"><span class="pre">disk_moves</span></code>, <code class="docutils literal notranslate"><span class="pre">lace_card</span></code>,
+<code class="docutils literal notranslate"><span class="pre">routed_program</span></code>, <code class="docutils literal notranslate"><span class="pre">ashley_sinnet</span></code>, <code class="docutils literal notranslate"><span class="pre">find_cabling</span></code>, <code class="docutils literal notranslate"><span class="pre">from_braid</span></code>; the way
+back is <code class="docutils literal notranslate"><span class="pre">disk_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">lace_braid</span></code>, nothing, <code class="docutils literal notranslate"><span class="pre">.braid()</span></code>, <code class="docutils literal notranslate"><span class="pre">cable</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.braid()</span></code>. Their results are a <code class="docutils literal notranslate"><span class="pre">DiskMoves</span></code>, a <code class="docutils literal notranslate"><span class="pre">LaceCard</span></code>, a <code class="docutils literal notranslate"><span class="pre">RoutedProgram</span></code>,
+an <code class="docutils literal notranslate"><span class="pre">AshleySearch</span></code> holding an <code class="docutils literal notranslate"><span class="pre">AshleySolidSinnet</span></code>, a <code class="docutils literal notranslate"><span class="pre">Cabling</span></code>, a <code class="docutils literal notranslate"><span class="pre">RingProgram</span></code>:
+each with its own <code class="docutils literal notranslate"><span class="pre">text()</span></code>, <code class="docutils literal notranslate"><span class="pre">spec()</span></code> and ways of saying how many times it is
+repeated (<code class="docutils literal notranslate"><span class="pre">cycles</span></code>, <code class="docutils literal notranslate"><span class="pre">repeat</span></code>, <code class="docutils literal notranslate"><span class="pre">passes</span></code>).</p></li>
+<li><p><strong>Exactness is not said.</strong> Some conversions give the very word, some a
+conjugate that makes the same braid once repeated, some only a braid
+whose pattern is alike
+(<a class="reference internal" href="reference.html#braidpy.braid_pattern.alike" title="braidpy.braid_pattern.alike"><code class="xref py py-func docutils literal notranslate"><span class="pre">alike()</span></code></a>); none says which. Saying it, in one
+field, would let the table be generated and tested.</p></li>
+<li><p><strong>Internal conversions differ too.</strong> A word has its rewrites as buttons
+(<a class="reference internal" href="reference.html#braidpy.apps.web.words.rewritten" title="braidpy.apps.web.words.rewritten"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.words.rewritten()</span></code></a>); the other braiding methods have
+theirs as functions of different names and in different places.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="making.html" class="btn btn-neutral float-left" title="Making a braid by hand or on a machine" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ai_assistants.html" class="btn btn-neutral float-right" title="braidpy for AI assistants" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
