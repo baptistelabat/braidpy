@@ -305,6 +305,10 @@ What changed in each release of braidpy.
   function, `apps.web._result.grouped_by_cycles`, rather than three copies of
   the same comprehension: the same groups for every build.
 
+- Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
+  from `schemes.js` rather than writing it a second time. Nothing changes on
+  the page.
+
 - **braidpy needs Python 3.11 or later**, and is tested on 3.11 to 3.15. Python
   3.10 had been failing the daily run since the web app took `typing.NotRequired`
   and the tests `tomllib`; both are in 3.11, and 3.10 is nearly at its end of
