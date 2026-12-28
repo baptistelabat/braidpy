@@ -193,6 +193,38 @@ def grouped(
     return result
 
 
+def family_colored(result: Result, kind: str) -> Result:
+    """The braid with its strands in shades of one colour a group of ``kind``,
+    lighter and darker in turn along the group: what the page's *Shades of
+    each group's color* scheme does (``web/schemes.js``), as the braid is
+    first made.  Strands in no group keep their colour.
+
+    Args:
+        result: The braid, grouped in this kind (:func:`grouped`).
+        kind: The kind of group, as it was grouped: "Track", "Bundle".
+
+    Returns:
+        The same braid, recoloured.
+    """
+    from braidpy.utils import bundle_colors
+
+    strands = result["strands"]
+    members: dict[int, list[int]] = {}
+    for i, strand in enumerate(strands):
+        group = strand.get("group", {}).get(kind)
+        if group is not None:
+            members.setdefault(group, []).append(i)
+    ordered = sorted(members)
+    shades = bundle_colors([len(members[g]) for g in ordered])
+    at = 0
+    for group in ordered:
+        along = sorted(members[group], key=lambda i: (strands[i]["place"][kind], i))
+        for i in along:
+            strands[i]["colour"] = shades[at]
+            at += 1
+    return result
+
+
 def _result(
     title: str,
     paths,

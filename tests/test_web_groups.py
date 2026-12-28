@@ -165,3 +165,22 @@ def test_a_drifting_disks_loops_come_together_as_cycles_are_made():
     assert loops(1) == [1, 1, 1, 1, 4]
     assert loops(2) == [8]
     assert loops(8) == [4, 4]
+
+
+def test_a_word_with_several_tracks_is_coloured_by_track():
+    """Strands that go round one another when the word repeats are shades of
+    one colour; with every strand alone, or all on one track, the palette
+    stays, a colour each."""
+    from braidpy.apps.web import build
+    from braidpy.utils import PALETTE
+
+    def colours(word, n):
+        spec = {"source": "word", "layout": "row", "n_strands": n, "word": word}
+        return [s["colour"] for s in build({**spec, "repeat": 1})["strands"]]
+
+    mixed = colours("1 3 2 4 1 3", 5)
+    # Strands 1 and 4 are one track, 3 and 5 another: shades of one colour.
+    assert mixed[:3] == PALETTE[:3]
+    assert mixed[3] not in PALETTE and mixed[4] not in PALETTE
+    assert colours("1 1 2 2", 3) == PALETTE[:3]  # pure: a track each
+    assert colours("1 2 3", 4) == PALETTE[:4]  # one track of four

@@ -12,7 +12,13 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from braidpy.apps.web._info import _braid_info, _unit
-from braidpy.apps.web._result import _result, _tighten, _timeline, grouped
+from braidpy.apps.web._result import (
+    _result,
+    _tighten,
+    _timeline,
+    family_colored,
+    grouped,
+)
 from braidpy.apps.web._settings import DISK_ITERATIONS, Word
 from braidpy.apps.web._spec import parse_word
 from braidpy.apps.web._types import (
@@ -351,6 +357,14 @@ def _from_word(spec: Spec) -> Result:
             [found[int(k)][0] if int(k) in found else None for k in keys],
             [found[int(k)][1] if int(k) in found else 0 for k in keys],
         )
+        # Tracks tell something where there are several, one of them of
+        # several strands: each in shades of one colour, along it (what the
+        # page's "Shades of each group's color" does).  Where every strand is
+        # alone on its track, or all go round one, the palette stays, a
+        # colour each.
+        tracks = [loop for loop, _ in found.values()]
+        if 1 < len(set(tracks)) < len(tracks):
+            family_colored(result, "Track")
         # And the loops of the closure of the whole word, which a pure word
         # leaves one strand to.
         loops = {
