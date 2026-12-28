@@ -301,6 +301,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- *Further reading* lists Krauskopf, Rauh and Hein (2025), on listing all the
+  collision-free carrier arrangements of maypole braiding machines, beside the
+  other maypole machine simulations.
+
 - `braidpy.apps.web.machines` (1144 lines) is three: the lace machine's and
   the hexagonal machine's sources, with their entries, are `apps.web.lace_machines` and
   `apps.web.hexagonal_machines`. The sources are offered in the same order, and the page's
