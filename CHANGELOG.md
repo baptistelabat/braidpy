@@ -10,8 +10,9 @@ What changed in each release of braidpy.
   going out and back over and under the warp threads, a crossing each way it
   goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,
   satin of 5, basket 2×2 and herringbone twill are in the catalog and among
-  Braid Studio's examples (with French titles); honeycomb wants a verified
-  draft and is left for later. A test follows the strands to check that the
+  Braid Studio's examples (with French titles), each as a weaver's draft
+  (threading, tie-up, treadling: `weaving.drawdown`); honeycomb wants a draft
+  checked against a source and is left for later. A test follows the strands to check that the
   weft goes over just the threads each pick says.
 
 - An Ashley sinnet from a shape can lead its strands round the disk the way

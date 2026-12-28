@@ -94,3 +94,33 @@ def test_a_pattern_has_picks_of_one_length_and_nothing_but_o_and_u():
 def test_the_weaves_are_the_braids_the_catalog_makes():
     braid = CATALOG["weave_plain"].make()
     assert braid == Braid(tuple(weft_word(pattern(WEAVES["plain"]))), 9)
+
+
+# The weaves as weavers draw their picks, across one repeat.
+PICKS = {
+    "plain": ("ou", "uo"),
+    "twill": ("oouu", "uoou", "uuoo", "ouuo"),
+    "satin": ("uoooo", "oouoo", "oooou", "ouooo", "ooouo"),
+    "basket": ("oouu", "oouu", "uuoo", "uuoo"),
+    "herringbone": ("oouuuuoo", "uoouuoou", "uuoooouu", "ouuoouuo"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(PICKS))
+def test_each_weave_draft_works_out_to_the_picks_it_is_known_by(name):
+    from braidpy.weaving import drawdown
+
+    weave = WEAVES[name]
+    width = len(PICKS[name][0])
+    assert drawdown(weave.threading, weave.tie_up, weave.treadling) == PICKS[name]
+    assert pattern(weave)[0][:width] == PICKS[name][0]
+
+
+def test_a_draft_is_threaded_across_as_often_as_it_takes():
+    from braidpy.weaving import drawdown
+
+    # A rising shed: a lifted thread is up, the weft under it.
+    assert drawdown((1, 2), {1: (1,), 2: (2,)}, (1, 2), warps=5) == (
+        "uouou",
+        "ououo",
+    )

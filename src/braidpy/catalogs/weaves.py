@@ -5,65 +5,80 @@
 """A catalog of common weaves, each as the braid of one weft going back and
 forth over and under the warp (:mod:`braidpy.weaving`).
 
-A weave is data: its picks, one string of ``o`` (the weft goes over this warp
-thread) and ``u`` (under) for each pass of the weft, as many threads as the
-pattern takes to repeat; :func:`pattern` lays it across as many as asked.
-Plain, twill, satin and basket weaves; herringbone is a twill whose lines
-reverse across the warp.  Honeycomb, whose ridges and hollows come of longer
-floats, wants a verified draft and is not here yet.
+A weave is a weaver's draft, data: the threading, the tie-up and the
+treadling, from which :func:`pattern` works out the picks, one string of ``o``
+(the weft goes over this warp thread) and ``u`` (under) for each pass of the
+weft.  Plain, twill, satin and basket weaves; herringbone is a twill threaded
+to a point, whose lines reverse across the warp.  Honeycomb, whose ridges and
+hollows come of longer floats, wants a draft checked against a source and is
+not here yet.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 from typing import Any
 
 from braidpy.braid import Braid
 from braidpy.catalogs.entry import Entry, Link
-from braidpy.weaving import weft_word
+from braidpy.weaving import drawdown, weft_word
 
 __all__ = ["CATALOG", "WEAVES", "Weave", "pattern", "word_examples"]
 
 
 @dataclass(frozen=True)
 class Weave:
-    """A weave.
+    """A weave, as a weaver's draft (:func:`braidpy.weaving.drawdown`).
 
     Args:
         title: What it is called, to show.
-        picks: One string per pass of the weft, ``o`` over a warp thread and
-            ``u`` under: the pattern's repeat, or the whole width if it
-            does not repeat across.
+        threading: The shaft each warp thread goes through, across a repeat.
+        tie_up: The shafts each treadle lifts (a rising shed).
+        treadling: The treadle trodden for each pick, across a repeat.
         warps: How many warp threads it is woven across: a whole number of
-            repeats.
-        repeats_across: Whether the pattern repeats across the warp, or is
-            as wide as it is.
+            repeats of the threading.
     """
 
     title: str
-    picks: tuple[str, ...]
+    threading: tuple[int, ...]
+    tie_up: Mapping[int, Sequence[int]]
+    treadling: tuple[int, ...]
     warps: int
-    repeats_across: bool = True
 
 
-# The weaves: how a weaver draws them, picks from the first up.
+# Four treadles lifting two shafts side by side, in turn: a twill's tie-up.
+_TWILL_TIE_UP = {1: (1, 2), 2: (2, 3), 3: (3, 4), 4: (4, 1)}
+
+# The weaves, as drafts.
 WEAVES: dict[str, Weave] = {
-    # Over one, under one: each pick the one before, the other way.
-    "plain": Weave("Plain weave", ("ou", "uo"), 8),
-    # Over two, under two, each pick shifted one thread: diagonal ribs.
-    "twill": Weave("Twill 2/2", ("oouu", "uoou", "uuoo", "ouuo"), 8),
-    # Five threads: over four, under one, the one shifted two threads a pick,
-    # so no two meet: a smooth face.
-    "satin": Weave("Satin, 5-end", ("uoooo", "oouoo", "oooou", "ouooo", "ooouo"), 10),
+    # Two shafts, one up and the other down, then the other way: over one,
+    # under one.
+    "plain": Weave("Plain weave", (1, 2), {1: (1,), 2: (2,)}, (2, 1), 8),
+    # Over two, under two, each pick one thread on: diagonal ribs.
+    "twill": Weave("Twill 2/2", (1, 2, 3, 4), _TWILL_TIE_UP, (3, 4, 1, 2), 8),
+    # Five threads: each pick lifts one shaft, the next two on, so no two
+    # meet: over four, under one, a smooth face.
+    "satin": Weave(
+        "Satin, 5-end",
+        (1, 2, 3, 4, 5),
+        {k: (k,) for k in range(1, 6)},
+        (1, 3, 5, 2, 4),
+        10,
+    ),
     # Plain weave in pairs of threads and of picks.
-    "basket": Weave("Basket weave 2×2", ("oouu", "oouu", "uuoo", "uuoo"), 8),
-    # A twill whose diagonals reverse half way across: chevrons.
+    "basket": Weave(
+        "Basket weave 2×2", (1, 2, 3, 4), {1: (1, 2), 2: (3, 4)}, (2, 2, 1, 1), 8
+    ),
+    # A twill threaded to a point, whose diagonals reverse half way across:
+    # chevrons.
     "herringbone": Weave(
         "Herringbone twill",
-        ("oouuuuoo", "uoouuoou", "uuoooouu", "ouuoouuo"),
+        (1, 2, 3, 4, 4, 3, 2, 1),
+        _TWILL_TIE_UP,
+        (3, 4, 1, 2),
         8,
-        False,
     ),
 }
 
@@ -73,14 +88,8 @@ WEAVING = Link(
 
 
 def pattern(weave: Weave) -> tuple[str, ...]:
-    """A weave's picks, laid across as many warp threads as it is woven on:
-    the repeat as often as it takes."""
-    if not weave.repeats_across:
-        return weave.picks
-    width = len(weave.picks[0])
-    return tuple(
-        (pick * -(-weave.warps // width))[: weave.warps] for pick in weave.picks
-    )
+    """A weave's picks, as many warp threads wide as it is woven on."""
+    return drawdown(weave.threading, weave.tie_up, weave.treadling, weave.warps)
 
 
 def _braid(weave: Weave) -> Braid:

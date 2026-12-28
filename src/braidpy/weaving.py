@@ -24,13 +24,46 @@ the right (:func:`weft_word` repeats the pattern as often as it asks).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
-__all__ = ["warp_count", "weft_word"]
+__all__ = ["drawdown", "warp_count", "weft_word"]
 
 #: Over and under, as a pick writes them.
 OVER = "o"
 UNDER = "u"
+
+
+def drawdown(
+    threading: Sequence[int],
+    tie_up: Mapping[int, Sequence[int]],
+    treadling: Sequence[int],
+    warps: int | None = None,
+) -> tuple[str, ...]:
+    """The picks of a weave from its draft, as weavers write one.
+
+    A draft says which shaft each warp thread is threaded through
+    (``threading``, the shafts from 1), which shafts each treadle lifts
+    (``tie_up``, the treadles from 1), and the treadles trodden for each pick
+    (``treadling``).  On a rising shed a lifted thread is up and the weft goes
+    under it, ``u``; a thread that is not lifted is down and the weft goes over
+    it, ``o``.
+
+    Args:
+        threading: The shaft of each warp thread, across one repeat.
+        tie_up: The shafts each treadle lifts.
+        treadling: The treadle of each pick.
+        warps: How many warp threads to weave, the threading repeated as
+            often as it takes; as many as the threading if None.
+
+    Returns:
+        One string of ``o`` and ``u`` per pick, as :func:`weft_word` reads.
+    """
+    width = len(threading) if warps is None else warps
+    ends = [threading[k % len(threading)] for k in range(width)]
+    return tuple(
+        "".join(UNDER if shaft in tie_up[treadle] else OVER for shaft in ends)
+        for treadle in treadling
+    )
 
 
 def warp_count(picks: Sequence[str]) -> int:
