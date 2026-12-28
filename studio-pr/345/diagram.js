@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=ac84b13953";
-import { catalog } from "./fields.js?v=ac84b13953";
-import { helpButton } from "./page.js?v=ac84b13953";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=ac84b13953";
-import { rewrite } from "./workers.js?v=ac84b13953";
+import { PALETTE, strandColor } from "./colours.js?v=f1cb9cf18e";
+import { catalog } from "./fields.js?v=f1cb9cf18e";
+import { helpButton } from "./page.js?v=f1cb9cf18e";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=f1cb9cf18e";
+import { rewrite } from "./workers.js?v=f1cb9cf18e";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -65,6 +65,19 @@ const REWRITES = [
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
+
+// The normal form of the braid last described (braidpy.apps.web), its word and
+// where its half twists and permutation braids begin: lines are drawn between
+// them while the word typed is that word.
+let normal = null;
+let redraw = null;
+const tokens = (text) => text.trim().split(/\s+/).join(" ");
+export function showNormalForm(garside) {
+  normal = garside?.word
+    ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
+    : null;
+  if (redraw) redraw();
+}
 
 export function attachDiagram(holder) {
   const wordField = holder.querySelector("[name=word]");
@@ -158,8 +171,12 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
+      normal && layoutField.value === "row" && tokens(wordField.value) === normal.word
+        ? normal.marks
+        : [],
     );
   };
+  redraw = () => draw();
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);
   // In band letters, the cell a drag started from: the letter crosses the
   // strands at either end of the cells dragged across.
@@ -255,7 +272,7 @@ export function attachDiagram(holder) {
 // two neighbouring strands (and, round a ring, one across the seam): what
 // it takes to click one, or null when the word cannot be read.  In band
 // letters, a row per letter, [first, second].
-export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = []) {
+export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null) {
   const ring = layout === "ring";
   const band = layout === "band";
   let rows;
@@ -336,6 +353,8 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
   const lineWidth = Math.max(1.5, Math.min(3, column / 8));
   const style = getComputedStyle(canvas);
   const background = style.backgroundColor;
+  // The strands outside a tube, drawn so as to leave it to stand out.
+  const faded = style.borderTopColor;
   // The grid: a cell between each two neighbouring slots, row by row; round
   // a ring, the seam's is half at each edge.
   ctx.save();
@@ -398,7 +417,9 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.bezierCurveTo(a, y + row / 2, b, y + row / 2, b, y + row);
       ctx.strokeStyle = wide
         ? background
-        : strandColor(strand, PALETTE[strand % PALETTE.length]);
+        : tube && !tube.inside.has(strand)
+          ? faded
+          : strandColor(strand, PALETTE[strand % PALETTE.length]);
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
       // The gap round a strand in front ends flat, at its own row: round,
       // it would rub out the end of the strand coming down into it.
@@ -470,6 +491,21 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.lineTo(gridLeft + column * across, Y(at + 1));
       ctx.stroke();
     });
+    ctx.restore();
+  }
+  // A curve round the strands of a tube, where the braid has it round: an
+  // ellipse across the places it goes round, at the line between two rows.
+  if (tube) {
+    ctx.save();
+    ctx.strokeStyle = style.color;
+    ctx.lineWidth = 2;
+    for (const [at, places] of tube.rings) {
+      const left = X(Math.min(...places));
+      const right = X(Math.max(...places));
+      ctx.beginPath();
+      ctx.ellipse((left + right) / 2, Y(at + 1), (right - left) / 2 + column * 0.45, row * 0.4, 0, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
     ctx.restore();
   }
   // The cell at a point of the drawing: its step, -1 for the empty row

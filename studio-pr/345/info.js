@@ -7,14 +7,14 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { drawDiagram } from "./diagram.js?v=ac84b13953";
-import { catalog } from "./fields.js?v=ac84b13953";
-import { englishText, tr } from "./i18n.js?v=ac84b13953";
-import { $, round } from "./page.js?v=ac84b13953";
-import { lastResult } from "./scene.js?v=ac84b13953";
-import { widestAcross } from "./section.js?v=ac84b13953";
-import { writeSpec } from "./spec.js?v=ac84b13953";
-import { pending, submit, worker } from "./workers.js?v=ac84b13953";
+import { drawDiagram, showNormalForm } from "./diagram.js?v=f1cb9cf18e";
+import { catalog } from "./fields.js?v=f1cb9cf18e";
+import { englishText, tr } from "./i18n.js?v=f1cb9cf18e";
+import { $, round } from "./page.js?v=f1cb9cf18e";
+import { lastResult } from "./scene.js?v=f1cb9cf18e";
+import { widestAcross } from "./section.js?v=f1cb9cf18e";
+import { writeSpec } from "./spec.js?v=f1cb9cf18e";
+import { pending, submit, worker } from "./workers.js?v=f1cb9cf18e";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -47,6 +47,9 @@ const PENDING = "--";
 export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
+  // The braid diagram sets the parts of the normal form apart, if the word
+  // typed is the braid's normal form.
+  showNormalForm(facts ? null : result.info?.garside);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
@@ -120,9 +123,6 @@ export function describe(result, seconds, facts = false) {
       info.garside &&
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
-    // The normal form drawn, a row a crossing, its half twists and its
-    // permutation braids each set apart by a line (braidpy.garside_canonical_form).
-    ["Normal form drawn", info.garside?.word && true, { figure: () => normalFormFigure(info) }],
     ["Full twists", info.garside && info.garside.full_twists],
     // A reducible braid's strands that run together as a tube: a round curve
     // it keeps, in the braid read from where it is round (braidpy.round_curves).
@@ -429,58 +429,28 @@ function cabledText({ n, sizes, laid, inside }) {
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;
 }
 
-// The normal form of the braid as a drawing, its parts set apart: the half
-// twists Δ first, each a heavier line, then the permutation braids.
-function normalFormFigure(info) {
+// A reducible braid read from where it keeps a round curve, in its normal
+// form, the strands in the curve drawn in colour, the rest faded, and the curve
+// itself round them where it is round: after the half twists and after each
+// permutation braid (braidpy.round_curves.RoundCurve.rings).
+function roundCurveFigure(curve) {
   const figure = document.createElement("div");
-  figure.className = "diagram normal-form";
+  figure.className = "diagram round-curve";
   const scroller = document.createElement("div");
   scroller.className = "diagram-scroll";
   const canvas = document.createElement("canvas");
   scroller.append(canvas);
   const caption = document.createElement("small");
   figure.append(scroller, caption);
-  const marks = [...info.garside.marks];
-  marks.deltas = Math.abs(info.garside.half_twists);
-  const draw = () => drawDiagram(canvas, caption, info.garside.word, info.n_strands, "row", null, marks);
-  return { figure, draw };
-}
-
-// The punctures of the disk in a row, the strands, and a curve round those
-// that run together as a tube.
-const CURVE_FIGURE = { width: 240, height: 56, dot: 4, reach: 14 };
-function roundCurveFigure({ first, last, n }) {
-  const figure = document.createElement("div");
-  figure.className = "round-curve";
-  const canvas = document.createElement("canvas");
-  const caption = document.createElement("small");
-  caption.textContent = `strands ${first} to ${last} of ${n} run together as a tube: a round curve about them is kept`;
-  figure.append(canvas, caption);
+  const { first, last, n } = curve;
   const draw = () => {
-    const { height, dot, reach } = CURVE_FIGURE;
-    // As wide as the card lets it, no wider than it needs.
-    const width = Math.max(120, Math.min(CURVE_FIGURE.width, figure.clientWidth || CURVE_FIGURE.width));
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const color = getComputedStyle(canvas).color;
-    const step = (width - 2 * reach) / Math.max(n - 1, 1);
-    const X = (place) => reach + (place - 1) * step;
-    ctx.fillStyle = color;
-    for (let place = 1; place <= n; place++) {
-      ctx.beginPath();
-      ctx.arc(X(place), height / 2, dot, 0, 2 * Math.PI);
-      ctx.fill();
+    if (curve.rings) {
+      const marks = [...curve.marks];
+      marks.deltas = curve.half_twists;
+      const inside = new Set(Array.from({ length: last - first + 1 }, (_, k) => first - 1 + k));
+      drawDiagram(canvas, caption, curve.conjugate, n, "row", null, marks, { inside, rings: curve.rings });
     }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse((X(first) + X(last)) / 2, height / 2, (X(last) - X(first)) / 2 + reach * 0.7, height / 2 - 6, 0, 0, 2 * Math.PI);
-    ctx.stroke();
+    caption.textContent = `strands ${first} to ${last} of ${n} run together as a tube: a round curve about them is kept, round again after each part of the normal form`;
   };
   return { figure, draw };
 }
