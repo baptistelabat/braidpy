@@ -25,6 +25,7 @@ from braidpy.apps.web._result import (
     _timeline,
     _with_core,
     grouped,
+    tracks_colored,
 )
 from braidpy.apps.web._settings import (
     CORE_COLOR,
@@ -882,6 +883,7 @@ def _sinnet_result(
         [on[int(k)][0] if int(k) in on else None for k in paths.points],
         [on[int(k)][1] if int(k) in on else 0 for k in paths.points],
     )
+    tracks_colored(result)
     return result
 
 

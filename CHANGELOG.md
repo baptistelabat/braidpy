@@ -6,13 +6,15 @@ What changed in each release of braidpy.
 
 ### New
 
-- **A word's strands start coloured by track** in Braid Studio where that tells
-  something: with several tracks (the strands that go round one another when
-  the word repeats), one of them of several strands, each track is in shades
-  of one colour along it, as the *Shades of each group's color* scheme does,
-  instead of a colour taken from the palette by strand number. Where every
-  strand is alone on its track, or all go round one, the palette stays.
-  Colours chosen by hand still win.
+- **Structured braids start coloured by track** in Braid Studio: a horn gear
+  machine (one with colours of its own, as a multiband's bands, keeps them)
+  and an Ashley sinnet. Where they have several
+  tracks, one of them of several strands, each track is in shades of one color
+  along it, as the *Shades of each group's color* scheme does, instead of a
+  color taken by strand number; with every strand alone on its track, or all
+  going round one, the colors they had stay. Disks, catalogued or of your own,
+  and braid words keep theirs. Colors chosen by hand
+  still win.
 
 - **Round curves** (`braidpy.round_curves`): `kept_round_curve` says which
   round curve a reducible braid keeps, and in which conjugate (the braid

@@ -167,20 +167,32 @@ def test_a_drifting_disks_loops_come_together_as_cycles_are_made():
     assert loops(8) == [4, 4]
 
 
-def test_a_word_with_several_tracks_is_colored_by_track():
-    """Strands that go round one another when the word repeats are shades of
-    one colour; with every strand alone, or all on one track, the palette
-    stays, a colour each."""
-    from braidpy.apps.web import build
+def _colors(spec):
+    return [strand["colour"] for strand in build(spec, tighten=False)["strands"]]
+
+
+def test_structured_braids_start_in_shades_of_a_color_a_track():
+    """A machine and a sinnet, where there are several tracks and one of them
+    has several strands, start with each track in shades of one color of the
+    palette; with every strand alone on its track, or all on one, the colors
+    they had stay; and a catalogued disk keeps its author's."""
     from braidpy.utils import PALETTE
 
-    def colors(word, n):
-        spec = {"source": "word", "layout": "row", "n_strands": n, "word": word}
-        return [s["colour"] for s in build({**spec, "repeat": 1})["strands"]]
-
-    mixed = colors("1 3 2 4 1 3", 5)
-    # Strands 1 and 4 are one track, 3 and 5 another: shades of one colour.
-    assert mixed[:3] == PALETTE[:3]
-    assert mixed[3] not in PALETTE and mixed[4] not in PALETTE
-    assert colors("1 1 2 2", 3) == PALETTE[:3]  # pure: a track each
-    assert colors("1 2 3", 4) == PALETTE[:4]  # one track of four
+    # Two tracks of four: a color each, each in shades.
+    machine = _colors({"source": "machine", "name": "tubular_8", "cycles": 1})
+    assert [c in PALETTE for c in machine].count(True) == 2
+    assert machine[0] != machine[1] and machine[4] != machine[5]
+    sinnet = _colors({"source": "sinnet", "name": "abok_3042", "cycles": 1})
+    assert len(set(sinnet)) == len(sinnet) and sum(c in PALETTE for c in sinnet) == 2
+    # One track: the colors each strand had.
+    assert _colors({"source": "machine", "name": "flat_9", "cycles": 1}) == PALETTE[:9]
+    assert _colors({"source": "sinnet", "name": "abok_2965", "cycles": 1}) == [
+        "#ff0000",
+        "#00ff00",
+        "#0000ff",
+    ]
+    # A catalogued disk has its own colors.
+    assert set(_colors({"source": "mobidai", "name": "KONGO_8", "cycles": 1})) == {
+        "red",
+        "green",
+    }

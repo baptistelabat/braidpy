@@ -193,33 +193,37 @@ def grouped(
     return result
 
 
-def family_colored(result: Result, kind: str) -> Result:
-    """The braid with its strands in shades of one colour a group of ``kind``,
-    lighter and darker in turn along the group: what the page's *Shades of
-    each group's color* scheme does (``web/schemes.js``), as the braid is
-    first made.  Strands in no group keep their colour.
+def tracks_colored(result: Result) -> Result:
+    """The braid with its strands in shades of one colour a track, lighter and
+    darker in turn along it: what the page's *Shades of each group's color*
+    scheme does (``web/schemes.js``), as the braid is first made, where the
+    tracks tell something: several of them, one of several strands.  Where
+    every strand is alone on its track, or all go round one, shades of one
+    colour would only tell the strands apart worse, and the colours stay.
 
     Args:
-        result: The braid, grouped in this kind (:func:`grouped`).
-        kind: The kind of group, as it was grouped: "Track", "Bundle".
+        result: The braid, grouped by "Track" (:func:`grouped`).
 
     Returns:
-        The same braid, recoloured.
+        The same braid, recoloured or not.
     """
     from braidpy.utils import bundle_colors
 
     strands = result["strands"]
     members: dict[int, list[int]] = {}
     for i, strand in enumerate(strands):
-        group = strand.get("group", {}).get(kind)
+        group = strand.get("group", {}).get("Track")
         if group is not None:
             members.setdefault(group, []).append(i)
+    if len(members) < 2 or len(members) == sum(map(len, members.values())):
+        return result
     ordered = sorted(members)
     shades = bundle_colors([len(members[g]) for g in ordered])
     at = 0
     for group in ordered:
-        along = sorted(members[group], key=lambda i: (strands[i]["place"][kind], i))
-        for i in along:
+        for i in sorted(
+            members[group], key=lambda i: (strands[i]["place"]["Track"], i)
+        ):
             strands[i]["colour"] = shades[at]
             at += 1
     return result
