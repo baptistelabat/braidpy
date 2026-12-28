@@ -109,7 +109,8 @@ def _cabled_info(found) -> Cabled:
     """A cabling as the card shows it: the start it is read from, if it is
     not the word's own, as a word."""
     return {
-        "outer": " ".join(str(int(g)) for g in found.outer.generators),
+        # As short as it is found: a crossing and its inverse is no outer braid.
+        "outer": " ".join(str(int(g)) for g in found.outer.shortened().generators),
         "n": found.outer.n_strands,
         "sizes": list(found.sizes),
         "inner": [" ".join(str(int(g)) for g in b.generators) for b in found.inner],

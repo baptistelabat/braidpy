@@ -173,3 +173,12 @@ def test_showing_one_tube_after_another_ends_and_stays_ended():
     # Asked again from the start, the first tube, in the same length.
     again = tube_section(spec, None)
     assert again["number"] == 1 and len(again["word"].split()) == lengths[0]
+
+
+def test_the_card_says_no_outer_braid_where_the_bundles_only_cross_and_uncross():
+    """σ₂σ₁²σ₂⁻¹σ₃²: found as one strand and a bundle of three, whose outer
+    braid is a crossing and its inverse: nothing, not "1 -1"."""
+    from braidpy.apps.web._info import _braid_info
+
+    cabled = _braid_info([2, 1, 1, -2, 3, 3], 4)["cabled"]
+    assert cabled["sizes"] == [1, 3] and cabled["outer"] == ""
