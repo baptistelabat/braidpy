@@ -301,6 +301,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- `horn_gear.visualization.animate` (296 lines) is a scene of what its frames
+  share and three functions that build a frame's traces; the same figure, byte
+  for byte, for the machines compared.
+
 - Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
   from `schemes.js` rather than writing it a second time. Nothing changes on
   the page.
