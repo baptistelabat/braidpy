@@ -248,8 +248,9 @@ export const catalogs = {
 "Square": "Carré",
 "Triangle": "Triangle",
 "Hexagon": "Hexagone",
-"The book's, alternating": "Celui du livre, en alternance",
-"Space by space": "Espace par espace",
+"Alternating along the shape, as the book usually does": "En alternance le long de la forme, comme le livre le fait d'ordinaire",
+"Space by space, as the book does where it cannot alternate": "Espace par espace, comme le livre là où il ne peut alterner",
+"Opposite strands together, as the book does for a square on a corner": "Brins opposés ensemble, comme le livre pour un carré sur la pointe",
 "Ring word": "Mot d'anneau",
 "Band word": "Mot de bande",
 "As a braid word, round a ring of n strands: n crosses the last strand and the first, across the seam; n + 1 turns every strand one place round. Drawn on a cylinder cut at the seam.": "Comme un mot de tresse, autour d'un anneau de n brins : n croise le dernier brin et le premier, à travers la couture ; n + 1 fait tourner chaque brin d'une place. Dessiné sur un cylindre coupé à la couture.",
@@ -764,6 +765,10 @@ export const catalogs = {
 "Track": "Parcours",
 "Cycle": "Cycle",
 "Bundle": "Faisceau",
-"Loop": "Boucle"
+"Loop": "Boucle",
+"Way strands go round": "Sens de parcours des brins",
+"Odd spaces anticlockwise, even spaces clockwise": "Espaces impairs dans le sens trigonométrique, pairs dans le sens horaire",
+"All anticlockwise, as the book has it for 'all strands move to the right'": "Tous dans le sens trigonométrique, comme le livre pour « tous les brins vont vers la droite »",
+"Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way.": "Dans quel sens un brin est mené autour du disque, par-dessus tous les autres : le sens habituel du livre, espaces impairs dans le sens trigonométrique et pairs dans le sens horaire, ou tous dans le sens trigonométrique comme pour le n° 3058 et le n° 3059. La tresse est la même, mais les brins tournent dans l'autre sens et croisent d'autres brins en route."
 }
 };

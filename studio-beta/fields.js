@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=d041d3ac05";
-import { attachEditor, attachShape } from "./editor.js?v=d041d3ac05";
-import { attachMachine } from "./machine.js?v=d041d3ac05";
-import { attachGears } from "./gears.js?v=d041d3ac05";
-import { $, helpButton } from "./page.js?v=d041d3ac05";
-import { submit } from "./workers.js?v=d041d3ac05";
+import { attachDiagram } from "./diagram.js?v=1729dcb933";
+import { attachEditor, attachShape } from "./editor.js?v=1729dcb933";
+import { attachMachine } from "./machine.js?v=1729dcb933";
+import { attachGears } from "./gears.js?v=1729dcb933";
+import { $, helpButton } from "./page.js?v=1729dcb933";
+import { submit } from "./workers.js?v=1729dcb933";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -196,6 +196,13 @@ const FIELDS = {
       hint: "The shape's own cells, changed by clicking on the drawing: i,j a square, or a rhomb on the skewed grid; on the diamond grid, i,jb, i,jr, i,jt, i,jl the quarter of that square below, right of, above or left of its middle; i,j^ the triangle pointing up from point i,j, i,jv the one down beside it. Empty, the shape chosen. A hole is a hole once a point of the grid is left out, Ashley's lines running through the points.",
     },
     { name: "order", label: "Order of the moves", kind: "choice", from: "orders" },
+    {
+      name: "direction",
+      label: "Way strands go round",
+      kind: "choice",
+      from: "directions",
+      hint: "Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way.",
+    },
     {
       name: "turned",
       label: "Tracks reversed",
