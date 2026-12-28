@@ -12,6 +12,13 @@ What is known and left for later, each with enough said to pick it up.
 
 ## Later
 
+- **Conversions between the ways of making a braid**: the table of what goes
+  from which to which, direct or through the word, exact or approximate, is
+  {doc}`docs/source/conversions.md`; its list of what is missing is the to do:
+  a machine and a weave to convert *to*, strands read back exactly, the ring
+  program as the way between a disk, a lace card and a hexagonal programme, and
+  alike names, results and a said exactness for every conversion.
+
 - **Ashley's method, from a shape**: what the book does that it does not.
   - The direction strands go round, chosen for the shape (`direction`), is not
     carried to *On Ashley's stand* (own sinnets have no such setting yet):

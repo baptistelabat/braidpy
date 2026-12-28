@@ -6,6 +6,12 @@ What changed in each release of braidpy.
 
 ### New
 
+- A page of the documentation, **Converting between ways of making a braid**
+  (`docs/source/conversions.md`), tables from which way of making to which
+  braidpy converts, directly in Braid Studio or in braidpy, or through the
+  braid word, and how exactly; with the diagonal the conversions inside one way
+  of making, and the list of what is missing and uneven.
+
 - **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand
   going out and back over and under the warp threads, a crossing each way it
   goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,

@@ -201,4 +201,5 @@ parametric braid, and reads the word back off any shape
 A braid is also what a kumihimo disk's moves, a braiding machine's carriers,
 a lace machine's punchcard or a sinnet on Ashley's stand make. braidpy reads
 the braid word off each, and goes back from a braid to each
-({doc}`making`).
+({doc}`making`). {doc}`conversions` tables what goes from which to which,
+and how exactly.
