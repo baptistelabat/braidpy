@@ -66,6 +66,19 @@ const REWRITES = [
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
 
+// The normal form of the braid last described (braidpy.apps.web), its word and
+// where its half twists and permutation braids begin: lines are drawn between
+// them while the word typed is that word.
+let normal = null;
+let redraw = null;
+const tokens = (text) => text.trim().split(/\s+/).join(" ");
+export function showNormalForm(garside) {
+  normal = garside?.word
+    ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
+    : null;
+  if (redraw) redraw();
+}
+
 export function attachDiagram(holder) {
   const wordField = holder.querySelector("[name=word]");
   const strandsField = holder.querySelector("[name=n_strands]");
@@ -158,8 +171,12 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
+      normal && layoutField.value === "row" && tokens(wordField.value) === normal.word
+        ? normal.marks
+        : [],
     );
   };
+  redraw = () => draw();
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);
   // In band letters, the cell a drag started from: the letter crosses the
   // strands at either end of the cells dragged across.
