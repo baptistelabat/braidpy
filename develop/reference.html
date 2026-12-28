@@ -437,13 +437,13 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.gear_name"><code class="docutils literal notranslate"><span class="pre">gear_name()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.gear_number"><code class="docutils literal notranslate"><span class="pre">gear_number()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.lace_braid"><code class="docutils literal notranslate"><span class="pre">lace_braid()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.lace_card"><code class="docutils literal notranslate"><span class="pre">lace_card()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.punchcard_text"><code class="docutils literal notranslate"><span class="pre">punchcard_text()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.read_card"><code class="docutils literal notranslate"><span class="pre">read_card()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.repeat_floor"><code class="docutils literal notranslate"><span class="pre">repeat_floor()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.ring_braid"><code class="docutils literal notranslate"><span class="pre">ring_braid()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.ring_card"><code class="docutils literal notranslate"><span class="pre">ring_card()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.step_floor"><code class="docutils literal notranslate"><span class="pre">step_floor()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace_search.lace_card"><code class="docutils literal notranslate"><span class="pre">lace_card()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace_search.ring_card"><code class="docutils literal notranslate"><span class="pre">ring_card()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.HEX_SLOTS"><code class="docutils literal notranslate"><span class="pre">HEX_SLOTS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.DIRECTIONS"><code class="docutils literal notranslate"><span class="pre">DIRECTIONS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.ROTOR_SLOTS"><code class="docutils literal notranslate"><span class="pre">ROTOR_SLOTS</span></code></a></li>
@@ -11159,7 +11159,7 @@ the machine’s own motion, with each crossing the sign of the gear’s turn.</p
 <dt class="sig sig-object py" id="braidpy.making.lace.CardSearch">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">CardSearch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tried_crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crossings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reordered</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anywhere</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">next_nearest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.making.lace.CardSearch" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>How <a class="reference internal" href="#braidpy.making.lace.lace_card" title="braidpy.making.lace.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> searches for a card of fewer steps: first each
+<p>How <a class="reference internal" href="#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> searches for a card of fewer steps: first each
 way of beginning the strands on each number of gears, then tries of
 the crossings in other orders, the strands begun anywhere, a crossing
 at times at the next nearest gear of its sign.  Seeded, so that a braid
@@ -11420,7 +11420,7 @@ already ask for it: a swap of two strands has the sign of the gear it
 falls on, + at an even one, - at an odd.  A swap with an empty place
 crosses nothing and may have either.  A program that asks otherwise
 needs its strands routed through the empty notches first, which is what
-<a class="reference internal" href="#braidpy.making.lace.lace_card" title="braidpy.making.lace.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> searches for, from the braid.</p>
+<a class="reference internal" href="#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> searches for, from the braid.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>program</strong> – The ring program, its places the notches.</p>
@@ -11499,32 +11499,6 @@ machine itself (<a class="reference internal" href="#braidpy.making.lace.ring_br
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The braid.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="braidpy.making.lace.lace_card">
-<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">lace_card</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">search</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.lace.CardSearch" title="braidpy.making.lace.CardSearch"><span class="pre">CardSearch</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CardSearch(tried_crossings=100000,</span> <span class="pre">runs=300,</span> <span class="pre">crossings=30000,</span> <span class="pre">gears=3,</span> <span class="pre">reordered=0.7,</span> <span class="pre">anywhere=0.3,</span> <span class="pre">next_nearest=0.2,</span> <span class="pre">seed=0)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.making.lace.LaceCard" title="braidpy.making.lace.LaceCard"><span class="pre">LaceCard</span></a></span></span><a class="headerlink" href="#braidpy.making.lace.lace_card" title="Link to this definition"></a></dt>
-<dd><p>A braid as a lace machine’s punchcard of as few steps as are found;
-see the module.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>braid</strong> – The braid.</p></li>
-<li><p><strong>n_gears</strong> – Gears round the ring: even, at least <code class="docutils literal notranslate"><span class="pre">FEWEST_GEARS</span></code>, and
-more than the strands, a notch being spare.  If None, each
-number from the fewest that do to <code class="docutils literal notranslate"><span class="pre">MOST_GEARS_PER_STRAND</span></code> a
-strand is tried.</p></li>
-<li><p><strong>search</strong> – How the card is searched for.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The card.  <a class="reference internal" href="#braidpy.making.lace.lace_braid" title="braidpy.making.lace.lace_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_braid()</span></code></a> reads back the same braid, exactly.</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_gears</span></code> cannot hold the strands with a notch to
-    spare, or is odd or below <code class="docutils literal notranslate"><span class="pre">FEWEST_GEARS</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -11622,16 +11596,72 @@ strands, numbered in the order they are given.</p></li>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="braidpy.making.lace.ring_card">
-<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">ring_card</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">moves</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">search</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.lace.CardSearch" title="braidpy.making.lace.CardSearch"><span class="pre">CardSearch</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CardSearch(tried_crossings=100000,</span> <span class="pre">runs=300,</span> <span class="pre">crossings=30000,</span> <span class="pre">gears=3,</span> <span class="pre">reordered=0.7,</span> <span class="pre">anywhere=0.3,</span> <span class="pre">next_nearest=0.2,</span> <span class="pre">seed=0)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.making.lace.LaceCard" title="braidpy.making.lace.LaceCard"><span class="pre">LaceCard</span></a></span></span><a class="headerlink" href="#braidpy.making.lace.ring_card" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="braidpy.making.lace.step_floor">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">step_floor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.making.lace.step_floor" title="Link to this definition"></a></dt>
+<dd><p>The fewest steps any card for a word can take, on any lace ring: no
+fewer than its longest chain of crossings each waiting for the last,
+a crossing waiting a step more when a strand of it crossed last the
+same way with the same sign.  Neighbouring gears turn opposite ways,
+so its two gears are of the same way, a notch apart: it must move a
+notch between.  On the small braids of the catalogue, the fewest steps
+there are, found by trying every turn of every gear, are this or a
+few more.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>word</strong> – The crossings, <code class="docutils literal notranslate"><span class="pre">i</span></code> for <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> and <code class="docutils literal notranslate"><span class="pre">-i</span></code> for <code class="docutils literal notranslate"><span class="pre">σᵢ⁻¹</span></code>.</p></li>
+<li><p><strong>n_strands</strong> – The strands.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The floor, in steps.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p id="module-braidpy.making.lace_search">A braid as a punchcard, searched for: <a class="reference internal" href="#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a>, and <a class="reference internal" href="#braidpy.making.lace_search.ring_card" title="braidpy.making.lace_search.ring_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_card()</span></code></a>
+for a braid round a core.</p>
+<p>How the card is found, and what the machine does with it, is in
+<a class="reference internal" href="#module-braidpy.making.lace" title="braidpy.making.lace"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.lace</span></code></a>; this is the search: each number of gears and each
+way of placing the strands tried, then a few hundred seeded tries more
+(<a class="reference internal" href="#braidpy.making.lace.CardSearch" title="braidpy.making.lace.CardSearch"><code class="xref py py-class docutils literal notranslate"><span class="pre">CardSearch</span></code></a>), the card of fewest steps kept.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.lace_search.lace_card">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace_search.</span></span><span class="sig-name descname"><span class="pre">lace_card</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">search</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.lace.CardSearch" title="braidpy.making.lace.CardSearch"><span class="pre">CardSearch</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CardSearch(tried_crossings=100000,</span> <span class="pre">runs=300,</span> <span class="pre">crossings=30000,</span> <span class="pre">gears=3,</span> <span class="pre">reordered=0.7,</span> <span class="pre">anywhere=0.3,</span> <span class="pre">next_nearest=0.2,</span> <span class="pre">seed=0)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.making.lace.LaceCard" title="braidpy.making.lace.LaceCard"><span class="pre">LaceCard</span></a></span></span><a class="headerlink" href="#braidpy.making.lace_search.lace_card" title="Link to this definition"></a></dt>
+<dd><p>A braid as a lace machine’s punchcard of as few steps as are found;
+see the module.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>n_gears</strong> – Gears round the ring: even, at least <code class="docutils literal notranslate"><span class="pre">FEWEST_GEARS</span></code>, and
+more than the strands, a notch being spare.  If None, each
+number from the fewest that do to <code class="docutils literal notranslate"><span class="pre">MOST_GEARS_PER_STRAND</span></code> a
+strand is tried.</p></li>
+<li><p><strong>search</strong> – How the card is searched for.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The card.  <code class="xref py py-func docutils literal notranslate"><span class="pre">lace_braid()</span></code> reads back the same braid, exactly.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_gears</span></code> cannot hold the strands with a notch to
+    spare, or is odd or below <code class="docutils literal notranslate"><span class="pre">FEWEST_GEARS</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.lace_search.ring_card">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace_search.</span></span><span class="sig-name descname"><span class="pre">ring_card</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">moves</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_gears</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">search</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.lace.CardSearch" title="braidpy.making.lace.CardSearch"><span class="pre">CardSearch</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CardSearch(tried_crossings=100000,</span> <span class="pre">runs=300,</span> <span class="pre">crossings=30000,</span> <span class="pre">gears=3,</span> <span class="pre">reordered=0.7,</span> <span class="pre">anywhere=0.3,</span> <span class="pre">next_nearest=0.2,</span> <span class="pre">seed=0)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.making.lace.LaceCard" title="braidpy.making.lace.LaceCard"><span class="pre">LaceCard</span></a></span></span><a class="headerlink" href="#braidpy.making.lace_search.ring_card" title="Link to this definition"></a></dt>
 <dd><p>A braid round a core, as a ring word, as a lace machine’s punchcard:
 a tube made as a tube.</p>
-<p><a class="reference internal" href="#braidpy.making.lace.lace_card" title="braidpy.making.lace.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> keeps its strands off the ring’s seam, as a braid
+<p><a class="reference internal" href="#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> keeps its strands off the ring’s seam, as a braid
 word’s are in a row, and so makes a flat braid curled up; here they go
 round, across the seam as a tube’s do.  A ring word’s moves
 (<a class="reference internal" href="#module-braidpy.annulus_braid" title="braidpy.annulus_braid"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.annulus_braid</span></code></a>) say which two neighbours round the ring
 cross, with which sign, and how far round each strand ends; the
-crossings are made as <a class="reference internal" href="#braidpy.making.lace.lace_card" title="braidpy.making.lace.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> makes them — the two strands
+crossings are made as <a class="reference internal" href="#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> makes them — the two strands
 brought through the empty notches between and beside them to a gear
 turning the way of the sign, the strands beside pushed along if hemmed
 in — but round the ring, and every strand then walks to where it ends,
@@ -11639,7 +11669,7 @@ as many times round the ring as the word takes it.  A pass of the card
 need not bring a strand home: the notches threaded are the same, each
 perhaps holding another strand, so the card runs round and round.</p>
 <p>The same starts and the same seeded search are tried as for
-<a class="reference internal" href="#braidpy.making.lace.lace_card" title="braidpy.making.lace.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a>, a crossing always at the nearest gear of its sign.</p>
+<a class="reference internal" href="#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a>, a crossing always at the nearest gear of its sign.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -11661,30 +11691,6 @@ each number from the fewest that hold the strands to
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no card is found: the strands fill the ring, and its
     gears do not turn the ways the crossings want.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="braidpy.making.lace.step_floor">
-<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">step_floor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.making.lace.step_floor" title="Link to this definition"></a></dt>
-<dd><p>The fewest steps any card for a word can take, on any lace ring: no
-fewer than its longest chain of crossings each waiting for the last,
-a crossing waiting a step more when a strand of it crossed last the
-same way with the same sign.  Neighbouring gears turn opposite ways,
-so its two gears are of the same way, a notch apart: it must move a
-notch between.  On the small braids of the catalogue, the fewest steps
-there are, found by trying every turn of every gear, are this or a
-few more.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>word</strong> – The crossings, <code class="docutils literal notranslate"><span class="pre">i</span></code> for <code class="docutils literal notranslate"><span class="pre">σᵢ</span></code> and <code class="docutils literal notranslate"><span class="pre">-i</span></code> for <code class="docutils literal notranslate"><span class="pre">σᵢ⁻¹</span></code>.</p></li>
-<li><p><strong>n_strands</strong> – The strands.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The floor, in steps.</p>
 </dd>
 </dl>
 </dd></dl>

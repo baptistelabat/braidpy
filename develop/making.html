@@ -134,7 +134,8 @@ two notches: the notches are the ring’s places, a half turn a swap.</p>
 <p><span class="caption-text">The plait on the lace machine: its card, punched, turns the gears. <a class="studio-link reference external" href="../studio-beta/make.html#source=lace&amp;name=lace_plait">Open in Braid Studio ↗</a></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.lace</span><span class="w"> </span><span class="kn">import</span> <span class="n">lace_braid</span><span class="p">,</span> <span class="n">lace_card</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.lace</span><span class="w"> </span><span class="kn">import</span> <span class="n">lace_braid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.lace_search</span><span class="w"> </span><span class="kn">import</span> <span class="n">lace_card</span>
 
 <span class="n">plait</span> <span class="o">=</span> <span class="n">Braid</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">card</span> <span class="o">=</span> <span class="n">lace_card</span><span class="p">(</span><span class="n">plait</span><span class="p">)</span>
@@ -223,7 +224,7 @@ its two. Every catalogue braid comes back exactly.</p>
 <p>A card made from a braid word keeps its strands off the ring’s seam, so it
 makes a flat braid curled up: the same braid with nothing in its middle,
 not a tube round a core (see <a class="reference internal" href="braid_representations.html"><span class="doc">Braid representations</span></a>, <em>A ring word,
-round a core</em>). <a class="reference internal" href="reference.html#braidpy.making.lace.ring_card" title="braidpy.making.lace.ring_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_card()</span></code></a> makes a ring word
+round a core</em>). <a class="reference internal" href="reference.html#braidpy.making.lace_search.ring_card" title="braidpy.making.lace_search.ring_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">ring_card()</span></code></a> makes a ring word
 instead, its strands going round across the seam as a tube’s do: each
 crossing of two neighbours round the ring made as above, but round it, and
 every strand then walked to where the word takes it, so many notches round
