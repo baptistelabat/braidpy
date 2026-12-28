@@ -19,6 +19,10 @@ What changed in each release of braidpy.
 - Braid Studio's card **draws the normal form** of a braid word of up to 400
   crossings in it, as Caruso's figures do: the half twists Δ, each a heavier
   line, and the permutation braids, each set apart from the next by a line
+- Braid Studio's braid diagram **sets apart the parts of the normal form**: when
+  the word typed is the braid's left normal form (after **Normal form**, then
+  **Braid**), a line runs between the permutation braids, and a heavier one
+  between the half twists, as in Caruso's figures, up to 400 crossings
   (`garside_canonical_form.normal_form_marks`).
 
 - **Caruso's pseudo-Anosov braids** (`catalogs.braids.caruso`, k = 2 and 3 in

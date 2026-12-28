@@ -107,8 +107,11 @@ class RoundCurve:
         first: The place of the first strand in the curve, from 0.
         last: The place of the last strand in it.
         n_strands: The strands of the braid.
-        conjugate: The braid, read from where the curve is round.
+        conjugate: The braid, read from where the curve is round, written as
+            its left normal form.
         conjugator: A braid ``c`` with ``conjugate = c⁻¹ · braid · c``.
+        twists: The half twists the conjugate's normal form starts with.
+        factors: Its permutation braids, each as where every place ends.
     """
 
     first: int
@@ -116,11 +119,39 @@ class RoundCurve:
     n_strands: int
     conjugate: Braid
     conjugator: Braid
+    twists: int
+    factors: tuple[tuple[int, ...], ...]
 
     @property
     def strands(self) -> list[int]:
         """The places inside the curve, from 0."""
         return list(range(self.first, self.last + 1))
+
+    def rings(self) -> list[tuple[int, list[int]]]:
+        """The curve followed through the conjugate's normal form, as it can
+        be drawn: where it is round, the crossings (counted from 0) in the
+        conjugate's word before which the curve stands, and the places it
+        goes round there.  It is round before the half twists, after them,
+        and after each permutation braid, where one part ends and the next
+        begins (:func:`~braidpy.garside_canonical_form.normal_form_marks`).
+
+        Returns:
+            ``(crossings before, places)`` for each of these, in order; the
+            last is the end of the word.
+        """
+        from braidpy.garside_canonical_form import normal_form_marks, normal_form_word
+
+        n = self.n_strands
+        form = (self.twists, self.factors)
+        path = round_curve_path(set(self.strands), self.twists, self.factors, n)
+        marks = normal_form_marks(form, n)
+        end = len(normal_form_word(form, n))
+        half = abs(self.twists)
+        # Before the half twists; after them, where the factors begin; after
+        # each factor, where the next begins, or the word ends.
+        rows = [0, marks[half] if half < len(marks) else end]
+        rows += [*marks[half + 1 :], end][: len(self.factors)]
+        return [(row, sorted(places)) for row, places in zip(rows, path)]
 
 
 def kept_round_curve(braid: Braid, limit: int | None = 10000) -> RoundCurve | None:
@@ -165,5 +196,7 @@ def kept_round_curve(braid: Braid, limit: int | None = 10000) -> RoundCurve | No
                 # The conjugate as its left normal form writes it: c⁻¹ b c as
                 # a product is far longer, the same braid.
                 conjugate = Braid(tuple(normal_form_word((twists, factors), n)), n)
-                return RoundCurve(first, last, n, conjugate, conjugator)
+                return RoundCurve(
+                    first, last, n, conjugate, conjugator, twists, tuple(factors)
+                )
     return None

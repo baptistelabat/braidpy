@@ -53,3 +53,25 @@ def test_the_curve_is_found_exactly_when_the_braid_is_reducible():
 def test_the_half_twists_turn_the_places_end_for_end():
     path = round_curve_path({0, 1}, 1, [], 5)
     assert path == [{0, 1}, {3, 4}]
+
+
+def test_the_curve_is_followed_through_the_normal_form_round_each_time():
+    """Round before the half twists, after them, and after each factor, at
+    the crossings the parts begin; the last at the end of the word."""
+    from braidpy.garside_canonical_form import normal_form_marks, normal_form_word
+
+    braid = Braid([2, 2, 4, 4, -2, 3, 4, 3, 4], 5)
+    curve = kept_round_curve(braid)
+    assert curve is not None
+    rings = curve.rings()
+    assert len(rings) == len(curve.factors) + 2
+    form = (curve.twists, curve.factors)
+    rows = [row for row, _ in rings]
+    assert rows == sorted(rows) and rows[0] == 0
+    assert rows[-1] == len(normal_form_word(form, 5))
+    # Each factor but the first begins where a ring stands.
+    assert set(normal_form_marks(form, 5)[abs(curve.twists) :]) <= set(rows)
+    for _, places in rings:
+        assert places == list(range(places[0], places[0] + len(places)))
+    assert rings[0][1] == curve.strands
+    assert rings[-1][1] == curve.strands
