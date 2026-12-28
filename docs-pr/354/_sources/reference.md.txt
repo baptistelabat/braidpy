@@ -273,6 +273,11 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.making.lace_search
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.making.hexagonal
    :members:
    :undoc-members:
