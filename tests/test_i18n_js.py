@@ -8,10 +8,10 @@ import json
 import re
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 from test_site_build import PRIVATE, WEB, _build
 
 build = _build()
