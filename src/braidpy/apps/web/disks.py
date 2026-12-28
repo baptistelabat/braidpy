@@ -25,6 +25,7 @@ from braidpy.apps.web._result import (
     _timeline,
     _with_core,
     grouped,
+    tracks_colored,
 )
 from braidpy.apps.web._settings import (
     CORE_COLOR,
@@ -270,6 +271,7 @@ def _from_mobidai(spec: Spec) -> Result:
             n_shift_after_cycle=Mobidai.shift.read(spec),
             source="",
             together=together_in(typed),
+            by_track=True,
         )
     elif name in mobidais:
         entry = mobidais[name].make()
@@ -328,6 +330,10 @@ def _from_mobidai(spec: Spec) -> Result:
         [orbit[k][0] if k in orbit else None for k in keys],
         [orbit[k][1] if k in orbit else 0 for k in keys],
     )
+    # Colors nobody chose, a catalogued braid's default or a disk of your own:
+    # each track in shades of one color.
+    if entry.by_track:
+        tracks_colored(result)
     # And the loops of the braid made, which a drifting disk spreads over
     # more of its strands than a track holds: the tracks, seen as the cycles
     # go on, exchange their places and become one.
@@ -882,6 +888,7 @@ def _sinnet_result(
         [on[int(k)][0] if int(k) in on else None for k in paths.points],
         [on[int(k)][1] if int(k) in on else 0 for k in paths.points],
     )
+    tracks_colored(result)
     return result
 
 
