@@ -50,8 +50,8 @@ from typing import Any, Optional, cast
 from braidpy.apps.web import (
     cables,
     disks,
-    hexes,
-    laces,
+    hexagonal_machines,
+    lace_machines,
     machines,
     shapes,
     weaves,
@@ -110,8 +110,8 @@ _SOURCES = {
     **disks.SOURCES,
     **shapes.SOURCES,
     **machines.SOURCES,
-    **laces.SOURCES,
-    **hexes.SOURCES,
+    **lace_machines.SOURCES,
+    **hexagonal_machines.SOURCES,
     **cables.SOURCES,
     **weaves.SOURCES,
 }

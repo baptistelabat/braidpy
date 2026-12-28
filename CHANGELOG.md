@@ -6,6 +6,18 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Structured braids start colored by track** in Braid Studio: a horn gear
+  machine (one with colors of its own, as a multiband's bands, keeps them), an
+  Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
+  own, Edo yatsu, Naiki, and mojikou.sakura.ne.jp's, which the file gives no
+  colors for). Where they have several tracks, one of them of several strands,
+  each track is in shades of one color along it, as the *Shades of each
+  group's color* scheme does, instead of a color taken by strand number; with
+  every strand alone on its track, or all going round one, the colors they had
+  stay, and so do the colors an author chose (Kongo, Hira naiki, Kaku yatsu,
+  Hayatomo genji, Rikyu arare...). Braid words keep the palette. Colors chosen
+  by hand still win. `CatalogedMobidai.by_track` says which.
+
 - **The front page's catalog opens a braid from anywhere on its line**, as its
   title does (a link inside it, a selection of its text, Ctrl or Cmd click
   keep their own meaning). The picture, clicked, is enlarged over the page
@@ -290,13 +302,19 @@ What changed in each release of braidpy.
 ### Changed
 
 - `braidpy.apps.web.machines` (1144 lines) is three: the lace machine's and
-  the hexagonal machine's sources, with their entries, are `apps.web.laces` and
-  `apps.web.hexes`. The sources are offered in the same order, and the page's
+  the hexagonal machine's sources, with their entries, are `apps.web.lace_machines` and
+  `apps.web.hexagonal_machines`. The sources are offered in the same order, and the page's
   JSON is the same for every build.
 
 - `braidpy.apps.web.disks` (1041 lines) keeps the kumihimo and mobidai
   sources; Ashley's sinnets and shapes are `apps.web.shapes` (`shape_drawing`
   and `shape_of` too). `braidpy.web.disks` still answers for both, warning.
+
+- **braidpy needs Python 3.11 or later**, and is tested on 3.11 to 3.15. Python
+  3.10 had been failing the daily run since the web app took `typing.NotRequired`
+  and the tests `tomllib`; both are in 3.11, and 3.10 is nearly at its end of
+  life. (`braidpy.geometry.weave.mesh`'s edge normal is also typed so that
+  mypy accepts it on every numpy.)
 
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and

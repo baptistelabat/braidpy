@@ -7,10 +7,10 @@ paths still answer, warning, for this release and the next, and the MCP
 server's command points at the new one."""
 
 import importlib
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 
 MOVED = {
     "braidpy.web": "build",
