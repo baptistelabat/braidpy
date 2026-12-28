@@ -48,6 +48,8 @@
 <li class="toctree-l2"><a class="reference internal" href="visualization.html">Visualizing braids</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
 <li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ring_program.html">The ring program</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conversions.html">Converting between braiding methods</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ai_assistants.html">braidpy for AI assistants</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference.html">API reference</a></li>
 <li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
@@ -142,6 +144,18 @@ as read from each of its crossings, before the summit sets, so a braid that
 keeps its curve as it is needs no conjugator.
 <code class="docutils literal notranslate"><span class="pre">conjugacy.sliding_circuit_conjugators</span></code> gives each braid of the sliding
 circuit set with what conjugates to it.</p></li>
+<li><p><strong>The ring program, without a braid word between</strong> (<code class="docutils literal notranslate"><span class="pre">docs/source/ring_program.md</span></code>,
+its own page, moved out of <em>Making a braid</em>): <code class="docutils literal notranslate"><span class="pre">lace.card_from_program</span></code> makes
+a lace card from a ring program, the step back from <code class="docutils literal notranslate"><span class="pre">card_program</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">hexagonal.routed_from_program</span></code> a hexagonal programme from one that is a row;
+<code class="docutils literal notranslate"><span class="pre">routed_program(braid)</span></code> is now <code class="docutils literal notranslate"><span class="pre">routed_from_program(from_braid(braid))</span></code>, the
+same programmes. A program a machine’s rule does not allow is refused, with
+why.</p></li>
+<li><p>A page of the documentation, <strong>Converting between braiding methods</strong>
+(<code class="docutils literal notranslate"><span class="pre">docs/source/conversions.md</span></code>), tables from which braiding method to which
+braidpy converts, directly in Braid Studio or in braidpy, or through the
+braid word, and how exactly; with the diagonal the conversions inside one braiding
+method, and the list of what is missing and uneven.</p></li>
 <li><p><strong>Weaves as braids</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.weaving</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.weaves</span></code>): one weft strand
 going out and back over and under the warp threads, a crossing each way it
 goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,

@@ -12,6 +12,7 @@ page says what braidpy computes and why, with the code that does it.
 
 geometric_braids.md
 braid_representations.md
+braiding_methods.md
 braid_algebra.md
 comparing_braids.md
 ```
