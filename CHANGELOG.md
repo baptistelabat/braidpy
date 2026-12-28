@@ -307,6 +307,15 @@ What changed in each release of braidpy.
   `GRIDS`, `cell_images`...), is `braidpy.making.ashley_grid`. The old names
   answer, warning, for this release and the next. The same shapes and sinnets.
 
+- `braidpy.apps.web.machines` (1144 lines) is three: the lace machine's and
+  the hexagonal machine's sources, with their entries, are `apps.web.lace_machines` and
+  `apps.web.hexagonal_machines`. The sources are offered in the same order, and the page's
+  JSON is the same for every build.
+
+- `braidpy.apps.web.disks` (1041 lines) keeps the kumihimo and mobidai
+  sources; Ashley's sinnets and shapes are `apps.web.shapes` (`shape_drawing`
+  and `shape_of` too). `braidpy.web.disks` still answers for both, warning.
+
 - `horn_gear.visualization.animate` (296 lines) is a scene of what its frames
   share and three functions that build a frame's traces; the same figure, byte
   for byte, for the machines compared.

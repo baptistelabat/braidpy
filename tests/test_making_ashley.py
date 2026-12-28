@@ -517,12 +517,12 @@ def test_a_square_on_a_corner_is_made_with_opposite_strands_together(name):
     """The book's squares on a corner are made, from the shape, with opposite
     strands together: its counts are the same across the centre, as the
     shape is, and its braid is the book's."""
-    from braidpy.apps.web import disks
+    from braidpy.apps.web import shapes
     from braidpy.catalogs import solid_sinnets as books
 
     drawn = {k: v for k, v in books.DRAWN[name].items() if k not in ("makes", "cycles")}
     assert drawn["order"] == "opposite"
-    made, _, _ = disks._shape_sinnet({"source": "shape", **drawn})
+    made, _, _ = shapes._shape_sinnet({"source": "shape", **drawn})
     counts = list(made.initial_counts_per_space)
     n = len(counts)
     assert counts == [counts[(i + n // 2) % n] for i in range(n)]
@@ -531,10 +531,10 @@ def test_a_square_on_a_corner_is_made_with_opposite_strands_together(name):
 
 def test_opposite_order_asks_for_a_shape_with_a_center():
     """A triangle has no opposite moves to make together: it is refused."""
-    from braidpy.apps.web import disks
+    from braidpy.apps.web import shapes
 
     with pytest.raises(ValueError, match="opposite pairs"):
-        disks._shape_sinnet(
+        shapes._shape_sinnet(
             {
                 "source": "shape",
                 "grid": "triangle",
@@ -552,11 +552,11 @@ def test_a_shape_leads_the_strands_round_the_disk_as_the_book_does(name):
     """Where a shape makes the book's moves in the book's order, the strands
     go round the disk the way the book's do, so the marudai makes the same
     braid move for move: #3058 and #3059 lead every strand anticlockwise."""
-    from braidpy.apps.web import disks
+    from braidpy.apps.web import shapes
     from braidpy.catalogs import solid_sinnets as books
 
     drawn = {k: v for k, v in books.DRAWN[name].items() if k not in ("makes", "cycles")}
-    made, _, _ = disks._shape_sinnet({"source": "shape", **drawn})
+    made, _, _ = shapes._shape_sinnet({"source": "shape", **drawn})
     book = getattr(books, name)
     assert list(map(tuple, made.moves)) == list(map(tuple, book.moves))
     assert made.all_right == book.all_right
@@ -564,15 +564,15 @@ def test_a_shape_leads_the_strands_round_the_disk_as_the_book_does(name):
 
 
 def test_the_direction_strands_go_round_is_a_choice_of_the_shape():
-    from braidpy.apps.web import disks
+    from braidpy.apps.web import shapes
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 3}
-    usual, _, _ = disks._shape_sinnet(spec)
-    right, _, _ = disks._shape_sinnet({**spec, "direction": "anticlockwise"})
+    usual, _, _ = shapes._shape_sinnet(spec)
+    right, _, _ = shapes._shape_sinnet({**spec, "direction": "anticlockwise"})
     assert not usual.all_right and right.all_right
     assert usual.disk(1).steps != right.disk(1).steps
     with pytest.raises(ValueError, match="direction"):
-        disks._shape_sinnet({**spec, "direction": "sideways"})
+        shapes._shape_sinnet({**spec, "direction": "sideways"})
 
 
 def test_the_grids_and_the_shapes_found_still_answer_at_the_old_path_with_a_warning():

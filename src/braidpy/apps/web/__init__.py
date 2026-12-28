@@ -47,7 +47,16 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional, cast
 
-from braidpy.apps.web import cables, disks, machines, weaves, words
+from braidpy.apps.web import (
+    cables,
+    disks,
+    hexagonal_machines,
+    lace_machines,
+    machines,
+    shapes,
+    weaves,
+    words,
+)
 from braidpy.apps.web._info import _KIND_LATER, _kind
 from braidpy.apps.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.apps.web._settings import COLORS, OWN
@@ -61,8 +70,9 @@ from braidpy.apps.web._types import (
     Source,
     Spec,
 )
-from braidpy.apps.web.disks import from_b3d, shape_drawing, shape_of
+from braidpy.apps.web.disks import from_b3d
 from braidpy.apps.web.machines import machine_geometry, machine_origin, machine_turned
+from braidpy.apps.web.shapes import shape_drawing, shape_of
 from braidpy.apps.web.words import bundle_section, rewritten, tube_section
 
 __all__ = [
@@ -98,7 +108,10 @@ __all__ = [
 _SOURCES = {
     **words.SOURCES,
     **disks.SOURCES,
+    **shapes.SOURCES,
     **machines.SOURCES,
+    **lace_machines.SOURCES,
+    **hexagonal_machines.SOURCES,
     **cables.SOURCES,
     **weaves.SOURCES,
 }
