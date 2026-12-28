@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand
+  going out and back over and under the warp threads, a crossing each way it
+  goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,
+  satin of 5, basket 2×2 and herringbone twill are in the catalog and among
+  Braid Studio's examples (with French titles); honeycomb wants a verified
+  draft and is left for later. A test follows the strands to check that the
+  weft goes over just the threads each pick says.
+
 - An Ashley sinnet from a shape can lead its strands round the disk the way
   the book's #3058 and #3059 do, all anticlockwise (**Way strands go
   round**, `direction="anticlockwise"`, `sinnet_from_shape(all_right=True)`),
