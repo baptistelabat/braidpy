@@ -289,6 +289,11 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- `braidpy.apps.web.machines` (1144 lines) is three: the lace machine's and
+  the hexagonal machine's sources, with their entries, are `apps.web.laces` and
+  `apps.web.hexes`. The sources are offered in the same order, and the page's
+  JSON is the same for every build.
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is

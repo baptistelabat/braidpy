@@ -47,7 +47,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional, cast
 
-from braidpy.apps.web import cables, disks, machines, weaves, words
+from braidpy.apps.web import cables, disks, hexes, laces, machines, weaves, words
 from braidpy.apps.web._info import _KIND_LATER, _kind
 from braidpy.apps.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.apps.web._settings import COLORS, OWN
@@ -99,6 +99,8 @@ _SOURCES = {
     **words.SOURCES,
     **disks.SOURCES,
     **machines.SOURCES,
+    **laces.SOURCES,
+    **hexes.SOURCES,
     **cables.SOURCES,
     **weaves.SOURCES,
 }
