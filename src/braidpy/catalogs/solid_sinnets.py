@@ -1098,7 +1098,7 @@ LINKS: dict[str, tuple[Link, ...]] = {
 
 
 # The book's sinnets that a shape on a grid draws, as Ashley draws them
-# (braidpy.making.ashley.grid_shape, sinnet_from_shape): its grid, shape and
+# (braidpy.making.ashley_grid.grid_shape, sinnet_from_shape): its grid, shape and
 # size, in lines, as Braid Studio asks for them, the order of its moves if
 # not the book's alternating one, the direction strands go round if not the
 # usual (odd spaces anticlockwise, even clockwise) and the strands added at its
