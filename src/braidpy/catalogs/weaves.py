@@ -16,6 +16,7 @@ floats, wants a verified draft and is not here yet.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 
 from braidpy.braid import Braid
@@ -93,7 +94,7 @@ def _braid(weave: Weave) -> Braid:
 CATALOG: dict[str, Entry[Braid]] = {
     f"weave_{name}": Entry(
         weave.title,
-        lambda weave=weave: _braid(weave),
+        partial(_braid, weave),
         (WEAVING,),
     )
     for name, weave in WEAVES.items()
