@@ -310,6 +310,10 @@ What changed in each release of braidpy.
   sources; Ashley's sinnets and shapes are `apps.web.shapes` (`shape_drawing`
   and `shape_of` too). `braidpy.web.disks` still answers for both, warning.
 
+- Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
+  from `schemes.js` rather than writing it a second time. Nothing changes on
+  the page.
+
 - **braidpy needs Python 3.11 or later**, and is tested on 3.11 to 3.15. Python
   3.10 had been failing the daily run since the web app took `typing.NotRequired`
   and the tests `tomllib`; both are in 3.11, and 3.10 is nearly at its end of
