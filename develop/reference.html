@@ -155,6 +155,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.largest_root"><code class="docutils literal notranslate"><span class="pre">largest_root()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_braid"><code class="docutils literal notranslate"><span class="pre">same_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_pattern"><code class="docutils literal notranslate"><span class="pre">same_pattern()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_conjugators"><code class="docutils literal notranslate"><span class="pre">sliding_circuit_conjugators()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_set"><code class="docutils literal notranslate"><span class="pre">sliding_circuit_set()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_conjugators"><code class="docutils literal notranslate"><span class="pre">summit_conjugators()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_values"><code class="docutils literal notranslate"><span class="pre">summit_values()</span></code></a></li>
@@ -661,6 +662,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.Spec"><code class="docutils literal notranslate"><span class="pre">Spec</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.braids"><code class="docutils literal notranslate"><span class="pre">braids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.build"><code class="docutils literal notranslate"><span class="pre">build()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.bundle_section"><code class="docutils literal notranslate"><span class="pre">bundle_section()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.catalog"><code class="docutils literal notranslate"><span class="pre">catalog()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.facts"><code class="docutils literal notranslate"><span class="pre">facts()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
@@ -675,6 +677,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.rewritten"><code class="docutils literal notranslate"><span class="pre">rewritten()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shape_of"><code class="docutils literal notranslate"><span class="pre">shape_of()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.tube_section"><code class="docutils literal notranslate"><span class="pre">tube_section()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.shape_of"><code class="docutils literal notranslate"><span class="pre">shape_of()</span></code></a></li>
@@ -686,6 +689,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.making.sinnet_for_page"><code class="docutils literal notranslate"><span class="pre">sinnet_for_page()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.words.place_program"><code class="docutils literal notranslate"><span class="pre">place_program()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.words.rewritten"><code class="docutils literal notranslate"><span class="pre">rewritten()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.words.tube_section"><code class="docutils literal notranslate"><span class="pre">tube_section()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.words.bundle_section"><code class="docutils literal notranslate"><span class="pre">bundle_section()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-braidpy.utils">Utilities</a><ul>
@@ -3906,6 +3911,19 @@ different already: no search is made.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it cannot tell within <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.sliding_circuit_conjugators">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">sliding_circuit_conjugators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.sliding_circuit_conjugators" title="Link to this definition"></a></dt>
+<dd><p>Every braid of the sliding circuit set (<a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_set" title="braidpy.conjugacy.sliding_circuit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">sliding_circuit_set()</span></code></a>),
+each with a braid <code class="docutils literal notranslate"><span class="pre">c</span></code> that conjugates the braid to it: the conjugate is
+<code class="docutils literal notranslate"><span class="pre">c⁻¹</span> <span class="pre">·</span> <span class="pre">braid</span> <span class="pre">·</span> <span class="pre">c</span></code>, as <a class="reference internal" href="#braidpy.conjugacy.summit_conjugators" title="braidpy.conjugacy.summit_conjugators"><code class="xref py py-func docutils literal notranslate"><span class="pre">summit_conjugators()</span></code></a> gives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – as <a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_set" title="braidpy.conjugacy.sliding_circuit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">sliding_circuit_set()</span></code></a>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -17930,6 +17948,28 @@ machine’s axial cores are yarns among the others, named <code class="docutils 
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.bundle_section">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">bundle_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">BundleSection</span></span></span><a class="headerlink" href="#braidpy.apps.web.bundle_section" title="Link to this definition"></a></dt>
+<dd><p>A braid word written to show its bundles: a braid that is a cable, once
+read from another start (<a class="reference internal" href="#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a>), as
+<code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">·</span> <span class="pre">cable</span> <span class="pre">·</span> <span class="pre">start⁻¹</span></code>: the same braid, its bundles side by side in
+the stretch <code class="docutils literal notranslate"><span class="pre">cable</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>spec</strong> – The braid word’s description, as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a>
+takes it.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The word, where <code class="docutils literal notranslate"><span class="pre">cable</span></code> is in it, and the bundles’ sizes.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no bundles are found, or it cannot be told in reasonable
+    time, or the word would be too long.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.catalog">
 <span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">catalog</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.apps.web.Source" title="braidpy.apps.web._types.Source"><span class="pre">Source</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.apps.web.catalog" title="Link to this definition"></a></dt>
 <dd><p>What the page can make, with sensible defaults for each source.</p>
@@ -18153,7 +18193,7 @@ source’s defaults is left to them.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.rewritten">
-<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.rewritten" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.rewritten" title="Link to this definition"></a></dt>
 <dd><p>A braid word, in a row, round a ring or in band letters, rewritten in
 place, as the page’s buttons by the word ask: the description with its
 word, and its repeats, changed.  Each is worked on the braid, and the
@@ -18187,6 +18227,8 @@ more: the word’s own (<a class="reference internal" href="#braidpy.pure_braid.
 or the braid’s root repeated most
 (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however the word is
 written, if that is repeated more.</p></li>
+<li><p><strong>after</strong> – For <code class="docutils literal notranslate"><span class="pre">&quot;tube&quot;</span></code>, the strands of the tube shown last, if the word
+is its rewriting: the next is shown (<a class="reference internal" href="#braidpy.apps.web.tube_section" title="braidpy.apps.web.tube_section"><code class="xref py py-func docutils literal notranslate"><span class="pre">tube_section()</span></code></a>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -18229,6 +18271,36 @@ are laid (<code class="xref py py-func docutils literal notranslate"><span class
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The shape, as Braid Studio asks for it; None if no shape makes it.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.tube_section">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.</span></span><span class="sig-name descname"><span class="pre">tube_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">TubeSection</span></span></span><a class="headerlink" href="#braidpy.apps.web.tube_section" title="Link to this definition"></a></dt>
+<dd><p>A braid word written to show one of its tubes: the braid, which keeps a
+round curve once read from another start, as <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">·</span> <span class="pre">y</span> <span class="pre">·</span> <span class="pre">c⁻¹</span></code>: the same
+braid, with a stretch <code class="docutils literal notranslate"><span class="pre">y</span></code> where the curve is round
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">tube_form()</span></code>).  A braid may have
+several tubes (<code class="xref py py-func docutils literal notranslate"><span class="pre">round_tubes()</span></code>): each is shown
+in turn, the next after the one shown last, until there are no more.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – The braid word’s description, as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a>
+takes it.</p></li>
+<li><p><strong>after</strong> – The strands, by where each starts from 0, of the tube shown
+last, if the word is its rewriting; None to start from the
+first.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The word, where the curve is round in it, and which tube of how many.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the braid keeps no round curve, or it cannot be found
+    in reasonable time, or the word would be too long, or every
+    tube has been shown.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -18470,7 +18542,7 @@ empty place holds no bobbin: a strand beside it moves into it.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="braidpy.apps.web.words.rewritten">
-<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.words.rewritten" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">rewritten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">how</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.words.rewritten" title="Link to this definition"></a></dt>
 <dd><p>A braid word, in a row, round a ring or in band letters, rewritten in
 place, as the page’s buttons by the word ask: the description with its
 word, and its repeats, changed.  Each is worked on the braid, and the
@@ -18504,6 +18576,8 @@ more: the word’s own (<a class="reference internal" href="#braidpy.pure_braid.
 or the braid’s root repeated most
 (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>), however the word is
 written, if that is repeated more.</p></li>
+<li><p><strong>after</strong> – For <code class="docutils literal notranslate"><span class="pre">&quot;tube&quot;</span></code>, the strands of the tube shown last, if the word
+is its rewriting: the next is shown (<a class="reference internal" href="#braidpy.apps.web.words.tube_section" title="braidpy.apps.web.words.tube_section"><code class="xref py py-func docutils literal notranslate"><span class="pre">tube_section()</span></code></a>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -18514,6 +18588,58 @@ the rewritten braid, and its <code class="docutils literal notranslate"><span cl
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the rewrite is not offered for the word’s layout, or
     nothing is left of it, or it would be repeated more than the
     page allows, or it is pure already.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.words.tube_section">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">tube_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">TubeSection</span></span></span><a class="headerlink" href="#braidpy.apps.web.words.tube_section" title="Link to this definition"></a></dt>
+<dd><p>A braid word written to show one of its tubes: the braid, which keeps a
+round curve once read from another start, as <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">·</span> <span class="pre">y</span> <span class="pre">·</span> <span class="pre">c⁻¹</span></code>: the same
+braid, with a stretch <code class="docutils literal notranslate"><span class="pre">y</span></code> where the curve is round
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">tube_form()</span></code>).  A braid may have
+several tubes (<code class="xref py py-func docutils literal notranslate"><span class="pre">round_tubes()</span></code>): each is shown
+in turn, the next after the one shown last, until there are no more.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – The braid word’s description, as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a>
+takes it.</p></li>
+<li><p><strong>after</strong> – The strands, by where each starts from 0, of the tube shown
+last, if the word is its rewriting; None to start from the
+first.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The word, where the curve is round in it, and which tube of how many.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the braid keeps no round curve, or it cannot be found
+    in reasonable time, or the word would be too long, or every
+    tube has been shown.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.apps.web.words.bundle_section">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.words.</span></span><span class="sig-name descname"><span class="pre">bundle_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">BundleSection</span></span></span><a class="headerlink" href="#braidpy.apps.web.words.bundle_section" title="Link to this definition"></a></dt>
+<dd><p>A braid word written to show its bundles: a braid that is a cable, once
+read from another start (<a class="reference internal" href="#braidpy.cabling.find_cabling" title="braidpy.cabling.find_cabling"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cabling()</span></code></a>), as
+<code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">·</span> <span class="pre">cable</span> <span class="pre">·</span> <span class="pre">start⁻¹</span></code>: the same braid, its bundles side by side in
+the stretch <code class="docutils literal notranslate"><span class="pre">cable</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>spec</strong> – The braid word’s description, as <a class="reference internal" href="#braidpy.apps.web.build" title="braidpy.apps.web.build"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.build()</span></code></a>
+takes it.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The word, where <code class="docutils literal notranslate"><span class="pre">cable</span></code> is in it, and the bundles’ sizes.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no bundles are found, or it cannot be told in reasonable
+    time, or the word would be too long.</p>
 </dd>
 </dl>
 </dd></dl>

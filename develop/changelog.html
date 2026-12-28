@@ -123,6 +123,27 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>Round curves</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.round_curves</span></code>): <code class="docutils literal notranslate"><span class="pre">kept_round_curve</span></code> says which
+round curve a reducible braid keeps, and in which conjugate (the braid
+read from another start, with the conjugator): <code class="docutils literal notranslate"><span class="pre">RoundCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">round_curves(n)</span></code>
+(Caruso’s figure 3: nine for five strands) and <code class="docutils literal notranslate"><span class="pre">round_curve_path</span></code>, where
+the strands inside go through each factor. <code class="docutils literal notranslate"><span class="pre">Braid.is_reducible</span></code> asks it,
+the same answer. <code class="docutils literal notranslate"><span class="pre">RoundCurve.tube()</span></code> says which strands of the braid as
+given run together as the tube. Braid Studio’s card says which, and the
+braid diagram draws the other strands fainter (not hidden) while the word
+typed is the braid described, with <em>Read from</em> the braid read from where
+the curve is round. A new rewrite button, <strong>Show one tube</strong>, writes the
+braid <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">·</span> <span class="pre">y</span> <span class="pre">·</span> <span class="pre">c⁻¹</span></code> (the same braid, only the word changes), <code class="docutils literal notranslate"><span class="pre">y</span></code> the braid
+read from where the curve is round, and the diagram sets <code class="docutils literal notranslate"><span class="pre">y</span></code> apart by two
+lines with a ring round the tube at each (<code class="docutils literal notranslate"><span class="pre">RoundCurve.tube_form</span></code>,
+<code class="docutils literal notranslate"><span class="pre">words.tube_section</span></code>). A braid may have several tubes
+(<code class="docutils literal notranslate"><span class="pre">round_curves.round_tubes</span></code>, each told once): pressed again, the button shows
+the next, with the same word for the same tube, until the last, then says
+every tube is shown. <code class="docutils literal notranslate"><span class="pre">Braid.is_reducible</span></code> looks at the braid as written, and
+as read from each of its crossings, before the summit sets, so a braid that
+keeps its curve as it is needs no conjugator.
+<code class="docutils literal notranslate"><span class="pre">conjugacy.sliding_circuit_conjugators</span></code> gives each braid of the sliding
+circuit set with what conjugates to it.</p></li>
 <li><p><strong>The ring program, without a braid word between</strong> (<code class="docutils literal notranslate"><span class="pre">docs/source/ring_program.md</span></code>,
 its own page, moved out of <em>Making a braid</em>): <code class="docutils literal notranslate"><span class="pre">lace.card_from_program</span></code> makes
 a lace card from a ring program, the step back from <code class="docutils literal notranslate"><span class="pre">card_program</span></code>, and
