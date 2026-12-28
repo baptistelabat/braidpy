@@ -9,13 +9,13 @@
 // changes no move; a move clicked goes in after the cursor, and Undo takes
 // out the one at it.
 
-import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=c1e544f2d0";
-import { chosenColors, onChosen, trueColor, useColors } from "./colours.js?v=c1e544f2d0";
-import { movesTyped, pairs, spans } from "./movetext.js?v=c1e544f2d0";
-import { helpButton, inTime } from "./page.js?v=c1e544f2d0";
-import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=c1e544f2d0";
-import { writeSpec } from "./spec.js?v=c1e544f2d0";
-import { submit } from "./workers.js?v=c1e544f2d0";
+import { TURN_STEPS, bobbinsAt, flip, sinnetMoved, turnOf } from "./bobbins.js?v=d0466f1f07";
+import { chosenColors, onChosen, trueColor, useColors } from "./colours.js?v=d0466f1f07";
+import { movesTyped, pairs, spans } from "./movetext.js?v=d0466f1f07";
+import { helpButton, inTime } from "./page.js?v=d0466f1f07";
+import { spaceAdded, spaceMoved, spaceTaken, startAdded, startMoved, startRemoved } from "./starts.js?v=d0466f1f07";
+import { writeSpec } from "./spec.js?v=d0466f1f07";
+import { submit } from "./workers.js?v=d0466f1f07";
 import {
   ARROW,
   TRACK_WIDTH,
@@ -24,7 +24,7 @@ import {
   TURN_WIDTH,
   lineArrow,
   turnArrow,
-} from "./trackmarks.js?v=c1e544f2d0";
+} from "./trackmarks.js?v=d0466f1f07";
 
 function hue(i, n) {
   return `hsl(${(360 * i) / Math.max(n, 1)}, 100%, 50%)`;
