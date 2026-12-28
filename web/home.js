@@ -59,6 +59,81 @@ function loopSizes(loops) {
   return [...counts].map(([size, count]) => (count > 1 ? `${size}×${count}` : `${size}`)).join(" · ");
 }
 
+// A picture that grows: at its native size beside the pointer while it is over
+// (where there is a pointer to hover with), and in a window of its own when it
+// is clicked, until closed.  The picture is taken twice the size it is shown
+// (web/snapshots.py), so the first is sharp.
+const HOVER_GAP_PX = 12;
+const ENLARGED = 2.5;
+
+let hovered = null;
+function hoverZoom(image) {
+  hovered?.remove();
+  const [wide, high] = [image.naturalWidth, image.naturalHeight];
+  const big = element("img", { className: "zoom-hover", src: image.src, alt: "", width: wide, height: high });
+  const box = image.getBoundingClientRect();
+  const room = window.innerWidth - box.right;
+  const left = room > wide + 2 * HOVER_GAP_PX ? box.right + HOVER_GAP_PX : box.left - wide - HOVER_GAP_PX;
+  big.style.left = `${Math.max(HOVER_GAP_PX, left)}px`;
+  const centred = box.top - (high - box.height) / 2;
+  big.style.top = `${Math.min(Math.max(HOVER_GAP_PX, centred), window.innerHeight - high - HOVER_GAP_PX)}px`;
+  document.body.append(big);
+  hovered = big;
+}
+const unhover = () => {
+  hovered?.remove();
+  hovered = null;
+};
+
+// The picture enlarged over the page: closed by its button, Escape, or a
+// click outside it, the focus going back to where it was.
+function enlarge(image, name) {
+  unhover();
+  const before = document.activeElement;
+  const close = element("button", { className: "zoom-close", type: "button", ariaLabel: tr("Close") }, "×");
+  const big = element("img", { src: image.src, alt: name ?? "" });
+  const shut = () => {
+    window.removeEventListener("keydown", keys, true);
+    overlay.remove();
+    before?.focus?.();
+  };
+  const keys = (event) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      shut();
+    }
+  };
+  const overlay = element("div", { className: "zoom-overlay", role: "dialog", ariaModal: "true" }, big, close);
+  overlay.addEventListener("click", (event) => {
+    if (event.target !== big) shut();
+  });
+  window.addEventListener("keydown", keys, true);
+  document.body.append(overlay);
+  big.style.width = `${image.width * ENLARGED}px`;
+  close.focus();
+}
+
+function zoomable(image, name) {
+  const frame = element("span", { className: "zoomable", tabIndex: 0, role: "button", ariaLabel: name }, image);
+  // A braid without a picture shows none, and has nothing to enlarge.
+  image.addEventListener("error", () => {
+    unhover();
+    frame.replaceWith(element("span", { className: "no-picture" }));
+  });
+  frame.addEventListener("click", () => enlarge(image, name));
+  frame.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      enlarge(image, name);
+    }
+  });
+  if (window.matchMedia("(hover: hover)").matches) {
+    frame.addEventListener("mouseenter", () => image.complete && image.naturalWidth && hoverZoom(image));
+    frame.addEventListener("mouseleave", unhover);
+  }
+  return frame;
+}
+
 function row(braid) {
   const open = studio(braid.spec);
   const image = element("img", {
@@ -68,7 +143,6 @@ function row(braid) {
     width: 96,
     height: 128,
   });
-  image.addEventListener("error", () => image.replaceWith(element("span", { className: "no-picture" })));
   const links = braid.links.length
     ? element(
         "ul",
@@ -94,10 +168,10 @@ function row(braid) {
         loopSizes(braid.loops),
       )
     : dash();
-  return element(
+  const line = element(
     "tr",
-    {},
-    element("td", { className: "pic" }, element("a", { href: open, tabIndex: -1 }, image)),
+    { className: "openable" },
+    element("td", { className: "pic" }, zoomable(image, braid.title)),
     element(
       "td",
       {},
@@ -115,6 +189,15 @@ function row(braid) {
     ),
     element("td", {}, links),
   );
+  // The whole line opens the braid, as its title does; a link inside it, the
+  // picture and a selection of its text keep their own meaning.
+  line.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.target.closest("a, button, .zoomable")) return;
+    if (window.getSelection()?.toString()) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) window.open(open, "_blank", "noopener");
+    else location.href = open;
+  });
+  return line;
 }
 
 const number = (id) => {
