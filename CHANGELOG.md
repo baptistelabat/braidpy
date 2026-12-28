@@ -301,6 +301,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- *Further reading* lists Krauskopf, Rauh and Hein (2025), on listing all the
+  collision-free carrier arrangements of maypole braiding machines, beside the
+  other maypole machine simulations.
+
 - `braidpy.making.lace` (1296 lines) keeps the card, its text and its reading
   back; the search for a card, `lace_card` and `ring_card`, is
   `braidpy.making.lace_search`. The old names answer, warning, for this release

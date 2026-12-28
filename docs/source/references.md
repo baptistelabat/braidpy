@@ -212,6 +212,12 @@ empty slots at full load are mechanism, not choice. *Half load* is 25% of slots.
 - [Discrete simulation of maypole braiding machines to create collision-free
   braiding programmes](https://www.sciencedirect.com/science/article/pii/S2405844025012988)
   (2025) — enumerating collision-free carrier arrangements. Paywalled.
+- [Krauskopf, Rauh & Hein, *A novel method for listing all collision-free
+  carrier arrangements of maypole braiding machines*](https://journals.sagepub.com/doi/10.1177/15280837251371994)
+  (2025, *Journal of Industrial Textiles*) — a multi-threaded approach to the
+  distributed computation of all collision-free, unique switch states and
+  carrier arrangements of maypole braiding machines, enabling an exhaustive
+  enumeration of the braids a machine can produce.
 - [Kyosev & Gleßner, *Extended horn gears in 3D maypole braiding*](https://journals.sagepub.com/doi/full/10.1177/2515221118786741)
   (2018, open access) — horn gear arrangement, transfer places, floating length.
 
