@@ -19,7 +19,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Converting between braiding methods" href="conversions.html" />
+    <link rel="next" title="The ring program" href="ring_program.html" />
     <link rel="prev" title="Braid Studio: braidpy on the web" href="braid_studio.html" /> 
 </head>
 
@@ -62,6 +62,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#in-braid-studio">In Braid Studio</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="ring_program.html">The ring program</a></li>
 <li class="toctree-l2"><a class="reference internal" href="conversions.html">Converting between braiding methods</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ai_assistants.html">braidpy for AI assistants</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reference.html">API reference</a></li>
@@ -114,53 +115,11 @@ off what it made, with the code that reads it off that way of making
 braids, and comparing.</p>
 <section id="neighbours-swapping-places-round-a-ring">
 <h2>Neighbours swapping places round a ring<a class="headerlink" href="#neighbours-swapping-places-round-a-ring" title="Link to this heading"></a></h2>
-<p>A braid word, a kumihimo disk and a lace machine all make a braid by
-moving strands round a ring of places, two neighbours at a time. A
-<a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram" title="braidpy.making.ring_program.RingProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">RingProgram</span></code></a> says so once, for all of them:</p>
-<ul class="simple">
-<li><p>the places round the ring, and which strand starts where — a place may be
-empty;</p></li>
-<li><p>rows of <strong>swaps</strong>: two neighbouring places exchanging what they hold, the
-swaps of a row sharing no place, so made at once. Two strands swapping
-make a crossing; a strand and an empty place make none, the strand only
-moving on by a place.</p></li>
-</ul>
-<p>The ring is seen from above, from the side the braider works from on a
-kumihimo disk, and the braid is made downwards, away from the eye, as it
-hangs below a disk. Places are numbered clockwise from 0, the ring’s seam
-between the last and place 0, and the swap of place <code class="docutils literal notranslate"><span class="pre">p</span></code> exchanges places
-<code class="docutils literal notranslate"><span class="pre">p</span></code> and <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code>. Its sign is the crossing’s, as a braid word writes it:</p>
-<ul class="simple">
-<li><p><strong>+1</strong>: the strand at <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code> goes first, anticlockwise, lifted over the
-one at <code class="docutils literal notranslate"><span class="pre">p</span></code> — over seen from above, so passing inside it, nearer the
-braid’s axis — and the strand at <code class="docutils literal notranslate"><span class="pre">p</span></code> moves clockwise into the place it
-left. With the strands at places 1 to n counted from the seam, the
-positive swap of place <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">-</span> <span class="pre">1</span></code> is σᵢ.</p></li>
-<li><p><strong>−1</strong>: the strand at <code class="docutils literal notranslate"><span class="pre">p</span></code> goes first, clockwise, over the one at <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code>:
-σᵢ⁻¹.</p></li>
-</ul>
-<p>A swap with an empty place crosses nothing, and its sign changes nothing.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Braid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ring_program</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_braid</span>
-
-<span class="n">plait</span> <span class="o">=</span> <span class="n">Braid</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">program</span> <span class="o">=</span> <span class="n">from_braid</span><span class="p">(</span><span class="n">plait</span><span class="p">,</span> <span class="n">n_places</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>  <span class="c1"># three strands, three empty places</span>
-<span class="n">program</span><span class="o">.</span><span class="n">braid</span><span class="p">()</span> <span class="o">==</span> <span class="n">plait</span>  <span class="c1"># True: read back off its disk moves</span>
-<span class="n">program</span><span class="o">.</span><span class="n">disk</span><span class="p">()</span>  <span class="c1"># the same, as a disk's moves</span>
-</pre></div>
-</div>
-<p>A braid word becomes a ring program crossing by crossing
-(<a class="reference internal" href="reference.html#braidpy.making.ring_program.from_braid" title="braidpy.making.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a>), the crossings packed into rows
-where they commute. It is read back as a disk braid is
-(<a class="reference internal" href="reference.html#braidpy.geometry.take_off.disk_annular_word" title="braidpy.geometry.take_off.disk_annular_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">disk_annular_word()</span></code></a>): a swap is the lifted strand
-moved over its neighbour, then the neighbour into the place it left.</p>
-<p>The ring has a seam, between its last place and its first. Strands carried
-across it twist the braid below them, as carriers going round a tubular
-braiding machine do: every strand once round the ring is a full twist. That
-is still a braid, and often a shorter way to make one; but a braid word has
-its strands in a row from the seam, so the ways made from a word keep them off
-it for now, and make that very word. Shorter programs, going over the seam,
-are for later.</p>
+<p>A braid word, a kumihimo disk and a lace machine all make a braid by moving
+strands round a ring of places, two neighbours at a time: a
+<a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram" title="braidpy.making.ring_program.RingProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">RingProgram</span></code></a> says so once, for all of
+them. <a class="reference internal" href="ring_program.html"><span class="doc">The ring program</span></a> has its places, swaps, signs and seam, and what goes
+through it.</p>
 </section>
 <section id="the-jacquard-lace-machine">
 <h2>The Jacquard lace machine<a class="headerlink" href="#the-jacquard-lace-machine" title="Link to this heading"></a></h2>
@@ -646,7 +605,7 @@ sinnet makes the braid (<a class="reference internal" href="reference.html#braid
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="braid_studio.html" class="btn btn-neutral float-left" title="Braid Studio: braidpy on the web" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="conversions.html" class="btn btn-neutral float-right" title="Converting between braiding methods" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ring_program.html" class="btn btn-neutral float-right" title="The ring program" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

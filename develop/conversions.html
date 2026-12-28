@@ -20,7 +20,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="braidpy for AI assistants" href="ai_assistants.html" />
-    <link rel="prev" title="Making a braid by hand or on a machine" href="making.html" /> 
+    <link rel="prev" title="The ring program" href="ring_program.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -48,6 +48,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visualization.html">Visualizing braids</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
 <li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ring_program.html">The ring program</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Converting between braiding methods</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#the-braiding-methods">The braiding methods</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-table">The table</a><ul>
@@ -305,8 +306,12 @@ card, ◌ in braidpy, which is two calls. Only a few go direct, from one to anot
 without the word: a stand to a disk (<code class="docutils literal notranslate"><span class="pre">AshleySolidSinnet.to_mobidai</span></code>), a cable
 of laid bundles to a disk with yarns wound together
 (<a class="reference internal" href="reference.html#braidpy.apps.web.making.for_page" title="braidpy.apps.web.making.for_page"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.apps.web.making.for_page()</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">bundled</span></code>), and the ring program
-(<a class="reference internal" href="reference.html#module-braidpy.making.ring_program" title="braidpy.making.ring_program"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ring_program</span></code></a>) between a word, a disk and a lace
-card.</p>
+(<a class="reference internal" href="ring_program.html"><span class="doc">The ring program</span></a>), which a word, a lace card and a hexagonal programme go
+through without each other: a lace card to a ring program and back
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">card_program()</span></code>,
+<a class="reference internal" href="reference.html#braidpy.making.lace.card_from_program" title="braidpy.making.lace.card_from_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">card_from_program()</span></code></a>), a ring program to a hexagonal
+programme (<a class="reference internal" href="reference.html#braidpy.making.hexagonal.routed_from_program" title="braidpy.making.hexagonal.routed_from_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">routed_from_program()</span></code></a>). A disk is not
+among them yet.</p>
 <p><strong>Diagonal, inside a braiding method:</strong></p>
 <ul class="simple">
 <li><p><strong>Word</strong>: the same braid in another word, in Braid Studio’s buttons: its
@@ -358,10 +363,14 @@ way (the track, not the machine).</p></li>
 <li><p><strong>✕ in the Weave column.</strong> Which shape a braid could be woven over.</p></li>
 <li><p><strong>Strands → word</strong> is numerical; a reading with a proof of its
 tolerance, or the word kept with the strands, would make it exact.</p></li>
-<li><p><strong>Direct conversions where the word is the only road</strong>: disk, lace and
-hexagonal programme could meet at the ring program
-(<a class="reference internal" href="reference.html#module-braidpy.making.ring_program" title="braidpy.making.ring_program"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.making.ring_program</span></code></a>), without a word in between, and keep what
-they know (the card’s repeats, a disk’s slots) on the way.</p></li>
+<li><p><strong>Direct conversions where the word is the only road</strong>: the ring program
+(<a class="reference internal" href="ring_program.html"><span class="doc">The ring program</span></a>) is the way between a lace card and a hexagonal
+programme only where the program keeps each machine’s own rule (a gear
+turning one way, a row of strands for the hexagonal grid); otherwise the
+strands must be routed, which the functions from a braid already do. A disk
+has no way from a ring program yet, as its move goes to an empty slot over
+the strands between: that routing is the next step, and a ring program that
+keeps a card’s repeats and a disk’s slots on the way.</p></li>
 <li><p><strong>Names and shapes differ.</strong> The way to is <code class="docutils literal notranslate"><span class="pre">disk_moves</span></code>, <code class="docutils literal notranslate"><span class="pre">lace_card</span></code>,
 <code class="docutils literal notranslate"><span class="pre">routed_program</span></code>, <code class="docutils literal notranslate"><span class="pre">ashley_sinnet</span></code>, <code class="docutils literal notranslate"><span class="pre">find_cabling</span></code>, <code class="docutils literal notranslate"><span class="pre">from_braid</span></code>; the way
 back is <code class="docutils literal notranslate"><span class="pre">disk_braid</span></code>, <code class="docutils literal notranslate"><span class="pre">lace_braid</span></code>, nothing, <code class="docutils literal notranslate"><span class="pre">.braid()</span></code>, <code class="docutils literal notranslate"><span class="pre">cable</span></code>,
@@ -385,7 +394,7 @@ theirs as functions of different names and in different places.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="making.html" class="btn btn-neutral float-left" title="Making a braid by hand or on a machine" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ring_program.html" class="btn btn-neutral float-left" title="The ring program" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="ai_assistants.html" class="btn btn-neutral float-right" title="braidpy for AI assistants" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

@@ -50,6 +50,7 @@
 <li class="toctree-l2"><a class="reference internal" href="visualization.html">Visualizing braids</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
 <li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ring_program.html">The ring program</a></li>
 <li class="toctree-l2"><a class="reference internal" href="conversions.html">Converting between braiding methods</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ai_assistants.html">braidpy for AI assistants</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">API reference</a><ul>
@@ -430,6 +431,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.ConjugateSearch"><code class="docutils literal notranslate"><span class="pre">ConjugateSearch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.LaceCard"><code class="docutils literal notranslate"><span class="pre">LaceCard</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.card_conjugate"><code class="docutils literal notranslate"><span class="pre">card_conjugate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.card_from_program"><code class="docutils literal notranslate"><span class="pre">card_from_program()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.card_names"><code class="docutils literal notranslate"><span class="pre">card_names()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.gear_name"><code class="docutils literal notranslate"><span class="pre">gear_name()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.lace.gear_number"><code class="docutils literal notranslate"><span class="pre">gear_number()</span></code></a></li>
@@ -461,6 +463,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.snake_cells"><code class="docutils literal notranslate"><span class="pre">snake_cells()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.RoutedProgram"><code class="docutils literal notranslate"><span class="pre">RoutedProgram</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.routed_program"><code class="docutils literal notranslate"><span class="pre">routed_program()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.making.hexagonal.routed_from_program"><code class="docutils literal notranslate"><span class="pre">routed_from_program()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.AshleySearch"><code class="docutils literal notranslate"><span class="pre">AshleySearch</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.FoundShape"><code class="docutils literal notranslate"><span class="pre">FoundShape</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.making.ashley.MoveGroups"><code class="docutils literal notranslate"><span class="pre">MoveGroups</span></code></a></li>
@@ -11381,6 +11384,33 @@ out with a floor a third of theirs or less.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.lace.card_from_program">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">card_from_program</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.ring_program.RingProgram" title="braidpy.making.ring_program.RingProgram"><span class="pre">RingProgram</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.making.lace.LaceCard" title="braidpy.making.lace.LaceCard"><span class="pre">LaceCard</span></a></span></span><a class="headerlink" href="#braidpy.making.lace.card_from_program" title="Link to this definition"></a></dt>
+<dd><p>A ring program as a lace machine’s punchcard, without a braid word
+between: the step back from <code class="xref py py-func docutils literal notranslate"><span class="pre">card_program()</span></code>.  A row of swaps is a
+step, each swap the turn of the gear between its two notches.</p>
+<p>A gear turns one way only (<code class="xref py py-func docutils literal notranslate"><span class="pre">card_program()</span></code>), so the program must
+already ask for it: a swap of two strands has the sign of the gear it
+falls on, + at an even one, - at an odd.  A swap with an empty place
+crosses nothing and may have either.  A program that asks otherwise
+needs its strands routed through the empty notches first, which is what
+<a class="reference internal" href="#braidpy.making.lace.lace_card" title="braidpy.making.lace.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a> searches for, from the braid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>program</strong> – The ring program, its places the notches.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The card, its strands threaded where the program starts them.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the gears are odd in number or fewer than
+    <code class="docutils literal notranslate"><span class="pre">FEWEST_GEARS</span></code>, or a swap of two strands has the sign of the
+    other kind of gear.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.making.lace.card_names">
 <span class="sig-prename descclassname"><span class="pre">braidpy.making.lace.</span></span><span class="sig-name descname"><span class="pre">card_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#braidpy.making.lace.card_names" title="Link to this definition"></a></dt>
 <dd><p>A lace machine’s card by the gears each step turns, as a link writes
@@ -11909,6 +11939,8 @@ runs round and round.</p>
 <p>Read back off the machine, the braid is the word’s, up to conjugacy: the
 strands are in a row along the line of gears, and in another across the
 machine as it is seen from the front.</p>
+<p>This is <a class="reference internal" href="#braidpy.making.hexagonal.routed_from_program" title="braidpy.making.hexagonal.routed_from_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">routed_from_program()</span></code></a> of the braid’s ring program
+(<a class="reference internal" href="#braidpy.making.ring_program.from_braid" title="braidpy.making.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -11921,6 +11953,34 @@ machine as it is seen from the front.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the grid has fewer gears than the braid has strands.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.making.hexagonal.routed_from_program">
+<span class="sig-prename descclassname"><span class="pre">braidpy.making.hexagonal.</span></span><span class="sig-name descname"><span class="pre">routed_from_program</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.making.ring_program.RingProgram" title="braidpy.making.ring_program.RingProgram"><span class="pre">RingProgram</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.making.hexagonal.RoutedProgram" title="braidpy.making.hexagonal.RoutedProgram"><span class="pre">RoutedProgram</span></a></span></span><a class="headerlink" href="#braidpy.making.hexagonal.routed_from_program" title="Link to this definition"></a></dt>
+<dd><p>A ring program as a programme for a hexagonal machine with switches:
+the step from a ring program, without a braid word between.  Each swap
+is made as <a class="reference internal" href="#braidpy.making.hexagonal.routed_program" title="braidpy.making.hexagonal.routed_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">routed_program()</span></code></a> makes a crossing, a row of swaps at
+once.</p>
+<p>The program must be a row, as a braid word’s is: its strands at places
+0 to <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">-</span> <span class="pre">1</span></code> in order, every swap between two of them, none across the
+ring’s seam.  A program whose strands are elsewhere, or go round the
+ring, has no such row to lay along the line of gears.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>program</strong> – The ring program.</p></li>
+<li><p><strong>radius</strong> – The grid’s; the smallest with a gear for each strand if None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The programme and its threading.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the program is not a row, or the grid has fewer gears
+    than it has strands.</p>
 </dd>
 </dl>
 </dd></dl>
