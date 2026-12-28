@@ -6,6 +6,8 @@
 
 import random
 
+import pytest
+
 from braidpy.braid import Braid
 from braidpy.conjugacy import SuperSummitSetTooLarge, super_summit_set
 from braidpy.garside_canonical_form import artin_left_normal_form
@@ -130,3 +132,44 @@ def test_a_braid_written_to_show_its_tube_is_the_braid_with_a_round_stretch():
     assert Braid(shown, 3) == braid
     assert shown[start:end] == [int(g) for g in curve.conjugate.generators]
     assert start > 0 or end < len(shown)
+
+
+def test_a_braid_has_each_of_its_tubes_once_and_each_is_its_braid_written_so():
+    """σ₂σ₁²σ₂⁻¹σ₃²: two tubes, one inside the other, found once each, each
+    shown by writing the same braid."""
+    from braidpy.round_curves import round_tubes
+
+    braid = Braid([2, 1, 1, -2, 3, 3], 4)
+    tubes = round_tubes(braid)
+    assert [curve.tube() for curve in tubes] == [[0, 3], [0, 2, 3]]
+    for curve in tubes:
+        word, (start, end) = curve.tube_form()
+        assert Braid(word, 4) == braid
+        assert word[start:end] == [int(g) for g in curve.conjugate.generators]
+
+
+def test_showing_one_tube_after_another_ends_and_stays_ended():
+    """Pressed again each time, the button shows the next tube until there
+    are none, and the words do not grow: a tube is shown the same whatever word
+    the braid is written in."""
+    from braidpy.apps.web import tube_section
+
+    spec = {
+        "source": "word",
+        "layout": "row",
+        "word": "2 1 1 -2 3 3",
+        "n_strands": 4,
+        "repeat": 1,
+    }
+    after, lengths = None, []
+    for number in (1, 2):
+        shown = tube_section(spec, after)
+        assert (shown["number"], shown["of"]) == (number, 2)
+        lengths.append(len(shown["word"].split()))
+        spec, after = {**spec, "word": shown["word"]}, shown["strands"]
+    with pytest.raises(ValueError, match="Every tube is shown"):
+        tube_section(spec, after)
+    assert max(lengths) <= 2 * len(spec["word"].split()) and len(set(lengths)) == 1
+    # Asked again from the start, the first tube, in the same length.
+    again = tube_section(spec, None)
+    assert again["number"] == 1 and len(again["word"].split()) == lengths[0]

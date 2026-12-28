@@ -62,7 +62,7 @@ const REWRITES = [
   ["turn", "Turn around", "Turned half a turn about its length, seen from behind: σᵢ becomes σₙ₋ᵢ, the same braid once closed"],
   ["handles", "No handles", "Its handles taken away (Dehornoy's reduction): the same braid"],
   ["normal", "Normal form", "Written in its left normal form: the same braid"],
-  ["tube", "Show the tube", "A braid that keeps a round curve, written c · y · c⁻¹, the same braid: a round curve is drawn round the strands that run together as a tube, in the stretch y"],
+  ["tube", "Show one tube", "A braid that keeps round curves, written c · y · c⁻¹, the same braid: a round curve is drawn round the strands of one tube, in the stretch y; again, the next tube, until every tube is shown"],
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
@@ -108,6 +108,8 @@ export function showTubeSection(found) {
         first: found.first,
         last: found.last,
         strands: new Set(found.strands),
+        number: found.number,
+        of: found.of,
       }
     : null;
   if (redraw) redraw();
@@ -118,6 +120,10 @@ export function attachDiagram(holder) {
   const strandsField = holder.querySelector("[name=n_strands]");
   const layoutField = holder.querySelector("[name=layout]");
   const wordLabel = wordField.closest("label");
+  // The strands of the tube the word was last written to show, if the word
+  // typed is that word: the next tube is shown after it.
+  const tubeShown = () =>
+    section && tokens(wordField.value) === section.word ? [...section.strands] : null;
   const titled = () => {
     const [title, hint] = WORD_HINTS[layoutField.value] || WORD_HINTS.row;
     // Only the name's words: its help's "?" (fields.js) stays beside it.
@@ -182,7 +188,7 @@ export function attachDiagram(holder) {
     button.type = "button";
     button.textContent = text;
     button.title = title;
-    button.addEventListener("click", () => rewrite(how));
+    button.addEventListener("click", () => rewrite(how, how === "tube" ? tubeShown() : null));
     rewrites.append(button);
     offered.push([button, layouts]);
   }
@@ -203,7 +209,7 @@ export function attachDiagram(holder) {
   const shown = () => {
     if (layoutField.value !== "row") return null;
     const typed = tokens(wordField.value);
-    if (section && typed === section.word && repeatCount() === 1) {
+    if (section && typed === section.word) {
       const [start, end] = section.rows;
       const marks = [...new Set([start, end])];
       marks.deltas = 0;
@@ -211,6 +217,7 @@ export function attachDiagram(holder) {
         marks,
         strands: section.strands,
         rings: [start, end].map((row) => [row, section.first, section.last]),
+        said: `Tube ${section.number} of ${section.of}: strands ${[...section.strands].map((k) => k + 1).join(" ")}`,
       };
     }
     if (normal && typed === normal.word) return { marks: normal.marks, strands: tubeNow() };
@@ -220,6 +227,7 @@ export function attachDiagram(holder) {
   // typed, repeated as it is, is that braid's.
   const tubeNow = () => (tube && repeated(wordField.value) === tube.word ? tube.strands : null);
   const draw = () => {
+    const shownNow = shown();
     grid = drawDiagram(
       canvas,
       caption,
@@ -227,10 +235,11 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
-      shown()?.marks ?? [],
-      shown()?.strands ?? null,
-      shown()?.rings ?? [],
+      shownNow?.marks ?? [],
+      shownNow?.strands ?? null,
+      shownNow?.rings ?? [],
     );
+    if (shownNow?.said) caption.textContent = shownNow.said;
   };
   redraw = () => draw();
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);

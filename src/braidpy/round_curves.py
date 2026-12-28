@@ -34,7 +34,13 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from braidpy.braid import Braid
 
-__all__ = ["RoundCurve", "kept_round_curve", "round_curve_path", "round_curves"]
+__all__ = [
+    "RoundCurve",
+    "kept_round_curve",
+    "round_curve_path",
+    "round_curves",
+    "round_tubes",
+]
 
 
 def round_curves(n_strands: int) -> list[tuple[int, int]]:
@@ -207,6 +213,84 @@ def kept_round_curve(braid: Braid, limit: int | None = 10000) -> RoundCurve | No
             conjugate = Braid(tuple(normal_form_word((twists, factors), n)), n)
             return RoundCurve(*found, n, conjugate, conjugator)
     return None
+
+
+def round_tubes(braid: Braid, limit: int | None = 10000) -> list[RoundCurve]:
+    """Every tube of a braid that can be found: each set of strands that runs
+    together as a tube, with the way of reading the braid that makes the curve
+    round round them: as it is, and from each conjugate of the super summit
+    set (the sliding circuit set where that is too large, of a braid that is
+    not periodic).
+
+    A tube is told once, with the shortest conjugator found; and the result is
+    of the braid, not of the word it is written in, but for a tube the braid
+    keeps as it is written, whose conjugator is none and whose stretch is the
+    whole word.  So a braid written to show one tube (:meth:`RoundCurve.tube_form`)
+    has the same tubes, in the same order.
+
+    Args:
+        braid: The braid.
+        limit: The most braids of the set to find; None for no limit.
+
+    Returns:
+        The tubes, the fewest strands first, then by which strands.
+
+    Raises:
+        braidpy.conjugacy.SuperSummitSetTooLarge: If it cannot tell within
+            ``limit`` braids.
+    """
+    from braidpy.braid import Braid
+    from braidpy.conjugacy import (
+        SuperSummitSetTooLarge,
+        sliding_circuit_conjugators,
+        summit_conjugators,
+    )
+    from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
+    from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
+
+    n = braid.n_strands
+    found: dict[tuple[int, ...], RoundCurve] = {}
+
+    def offer(twists, factors, conjugate: Braid, conjugator: Braid) -> None:
+        for first, last in _round_curves_of(twists, factors, n):
+            curve = RoundCurve(first, last, n, conjugate, conjugator)
+            key = tuple(curve.tube())
+            best = found.get(key)
+            if best is None or len(conjugator.generators) < len(
+                best.conjugator.generators
+            ):
+                found[key] = curve
+
+    twists, factors = artin_left_normal_form(braid.generators, n)
+    offer(twists, factors, braid, Braid((), n))
+    try:
+        conjugates = summit_conjugators(braid, limit)
+    except SuperSummitSetTooLarge:
+        if braid.is_periodic():
+            raise
+        conjugates = sliding_circuit_conjugators(braid, limit)
+    for (twists, factors), conjugator in conjugates.items():
+        # The conjugator is a long word of cycling and decycling: the same
+        # braid, with its handles taken away, is shorter.
+        reduced = dehornoy_reduce_core(
+            list(conjugator.generators), HandleReductionMode.FULL
+        )
+        shorter = Braid(tuple(int(g) for g in reduced.generators), n)
+        conjugate = Braid(tuple(normal_form_word((twists, factors), n)), n)
+        offer(twists, factors, conjugate, shorter)
+    return sorted(found.values(), key=lambda curve: (len(curve.tube()), curve.tube()))
+
+
+def _round_curves_of(
+    twists: int, factors: Sequence[Sequence[int]], n_strands: int
+) -> list[tuple[int, int]]:
+    """Every round curve ``Δ^twists · A_1 ⋯ A_r`` keeps, shortest first."""
+    kept = []
+    for first, last in round_curves(n_strands):
+        inside = set(range(first, last + 1))
+        if _stays_round(round_curve_path(inside, twists, factors, n_strands), inside):
+            kept.append((first, last))
+    return kept
 
 
 def _round_curve_of(

@@ -15,13 +15,16 @@ What changed in each release of braidpy.
   given run together as the tube. Braid Studio's card says which, and the
   braid diagram draws the other strands fainter (not hidden) while the word
   typed is the braid described, with *Read from* the braid read from where
-  the curve is round. A new rewrite button, **Show the tube**, writes the
+  the curve is round. A new rewrite button, **Show one tube**, writes the
   braid `c · y · c⁻¹` (the same braid, only the word changes), `y` the braid
   read from where the curve is round, and the diagram sets `y` apart by two
   lines with a ring round the tube at each (`RoundCurve.tube_form`,
-  `words.tube_section`). The braid as written, and as read from each of its
-  crossings, is looked at before the summit sets, so a braid that keeps its
-  curve as it is needs no conjugator.
+  `words.tube_section`). A braid may have several tubes
+  (`round_curves.round_tubes`, each told once): pressed again, the button shows
+  the next, with the same word for the same tube, until the last, then says
+  every tube is shown. `Braid.is_reducible` looks at the braid as written, and
+  as read from each of its crossings, before the summit sets, so a braid that
+  keeps its curve as it is needs no conjugator.
   `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
   circuit set with what conjugates to it.
 - **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand

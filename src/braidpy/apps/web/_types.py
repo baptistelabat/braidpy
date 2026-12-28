@@ -146,6 +146,9 @@ class TubeSection(TypedDict):
     last: int
     # The strands of the braid that run as the tube, by where each starts.
     strands: list[int]
+    # Which tube this is, of how many the braid has.
+    number: int
+    of: int
 
 
 class Cabled(TypedDict):

@@ -343,8 +343,8 @@ if (location.pathname.includes("/studio-beta/")) {
 // was being made.
 // A braid word rewritten in place, as a button by it asks: braidpy
 // rewrites it (braidpy.apps.web.rewritten), and it is made.
-export function rewrite(how) {
-  worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+export function rewrite(how, after = null) {
+  worker.postMessage({ type: "rewrite", how, spec: readSpec(), after });
 }
 
 export function submit() {
