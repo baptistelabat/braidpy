@@ -66,7 +66,7 @@ direct today, and what is not, as {doc}`conversions` tables it:
   {func}`~braidpy.making.lace.card_from_program`, exact both ways. A gear turns
   one way only, so a program becomes a card as it stands only if each swap of
   two strands has the sign of its gear; otherwise the strands must be routed
-  through the empty notches, which {func}`~braidpy.making.lace.lace_card`
+  through the empty notches, which {func}`~braidpy.making.lace_search.lace_card`
   searches for from the braid.
 - **Ring program → hexagonal programme**:
   {func}`~braidpy.making.hexagonal.routed_from_program`, exact, for a program
