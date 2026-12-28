@@ -255,7 +255,7 @@ export function attachDiagram(holder) {
 // two neighbouring strands (and, round a ring, one across the seam): what
 // it takes to click one, or null when the word cannot be read.  In band
 // letters, a row per letter, [first, second].
-function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null) {
+export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = []) {
   const ring = layout === "ring";
   const band = layout === "band";
   let rows;
@@ -457,6 +457,21 @@ function drawDiagram(canvas, caption, text, strands, layout = "row", hover = nul
       [order[i], order[j]] = [order[j], order[i]];
     }
   });
+  // Where the parts of a normal form begin, set apart by a line across the
+  // grid, the half twists' (the first, "marks.deltas") heavier.
+  if (marks.length) {
+    ctx.save();
+    ctx.strokeStyle = style.color;
+    ctx.globalAlpha = 0.7;
+    marks.forEach((at, index) => {
+      ctx.lineWidth = index < marks.deltas ? 2.5 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(gridLeft, Y(at + 1));
+      ctx.lineTo(gridLeft + column * across, Y(at + 1));
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
   // The cell at a point of the drawing: its step, -1 for the empty row
   // above the first, and its gap, σ's index.
   const cellAt = (x, y) => {

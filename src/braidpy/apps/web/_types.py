@@ -12,7 +12,7 @@ what it needs, checking it (:mod:`braidpy.apps.web._settings`).
 
 from __future__ import annotations
 
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 # A number as the page may give it: typed in, it comes as text.
 Value = str | float | None
@@ -98,11 +98,14 @@ class Strand(_Strand, total=False):
 
 
 class Garside(TypedDict):
-    """The Garside normal form, as counts."""
+    """The Garside normal form, as counts; and, if short enough to draw, as
+    a word, with where each half twist and each permutation braid begins."""
 
     half_twists: int
     factors: int
     full_twists: int
+    word: NotRequired[str]
+    marks: NotRequired[list[int]]
 
 
 class Collision(TypedDict):

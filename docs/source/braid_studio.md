@@ -593,7 +593,9 @@ The studio has a form and a 3D view.
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
   braid), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
-  normal form and full twists, how close the yarns come.
+  normal form (drawn, up to 400 crossings, its half twists and permutation
+  braids set apart by lines, as in Caruso's figures) and full twists, how close
+  the yarns come.
   Long words show three lines; **Make from it** makes the braid again from
   its own word or ring word, as a braid word — the same braid, made on the
   marudai much as the disk made it — and **Copy** copies it. **Other

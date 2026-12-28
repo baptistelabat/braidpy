@@ -7,6 +7,7 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
+import { drawDiagram } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
 import { $, round } from "./page.js";
@@ -119,6 +120,9 @@ export function describe(result, seconds, facts = false) {
       info.garside &&
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
+    // The normal form drawn, a row a crossing, its half twists and its
+    // permutation braids each set apart by a line (braidpy.garside_canonical_form).
+    ["Normal form drawn", info.garside?.word && true, { figure: () => normalFormFigure(info) }],
     ["Full twists", info.garside && info.garside.full_twists],
     // Each strand of another braid made a bundle (braidpy.cabling): the
     // braid of the bundles, to make on its own, and what runs inside each.
@@ -153,7 +157,12 @@ export function describe(result, seconds, facts = false) {
     const term = document.createElement("dt");
     term.textContent = name;
     const detail = document.createElement("dd");
-    if (code) {
+    if (code?.figure) {
+      const { figure, draw } = code.figure();
+      detail.append(figure);
+      // Measured once it is on the page.
+      requestAnimationFrame(draw);
+    } else if (code) {
       const text = String(value);
       const element = document.createElement("code");
       element.textContent = text;
@@ -414,6 +423,23 @@ function cabledText({ n, sizes, laid, inside }) {
   return alike
     ? `${n} strands, each made of ${sizes[0]} ${how}`
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;
+}
+
+// The normal form of the braid as a drawing, its parts set apart: the half
+// twists Δ first, each a heavier line, then the permutation braids.
+function normalFormFigure(info) {
+  const figure = document.createElement("div");
+  figure.className = "diagram normal-form";
+  const scroller = document.createElement("div");
+  scroller.className = "diagram-scroll";
+  const canvas = document.createElement("canvas");
+  scroller.append(canvas);
+  const caption = document.createElement("small");
+  figure.append(scroller, caption);
+  const marks = [...info.garside.marks];
+  marks.deltas = Math.abs(info.garside.half_twists);
+  const draw = () => drawDiagram(canvas, caption, info.garside.word, info.n_strands, "row", null, marks);
+  return { figure, draw };
 }
 
 function wordActions(word, layout, strands) {

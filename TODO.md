@@ -29,16 +29,20 @@ What is known and left for later, each with enough said to pick it up.
     makes could be offered its shape instead.
 
 - **Which of the three a braid is, said on Braid Studio's card**: it can
-  now be told — `Braid.is_reducible` asks the super summit sets
-  `conjugacy` computes, after Benardete, Gutiérrez and Nitecki 1993 and
-  Calvez 2014, and `Braid.is_periodic` asks whether the nth or (n − 1)st
-  power is a power of Δ.  What is left:
-  - the answer needs the whole super summit set, exponential at worst;
-    Lee and Lee's ultra summit set (J. Algebra 2008) or González-Meneses
-    and Wiest's sliding circuits (Algebr. Geom. Topol. 11, 2011),
-    libbraiding's way, would take fewer;
+  now be told — `Braid.is_reducible` asks the sliding circuit sets
+  `conjugacy` computes (Gebhardt and González-Meneses 2010; González-Meneses
+  and Wiest 2011), or the super summit sets for a periodic braid, after
+  Benardete, Gutiérrez and Nitecki 1993 and Calvez 2014, and
+  `Braid.is_periodic` asks whether the nth or (n − 1)st power is a power of
+  Δ.  What is left:
+  - a sliding circuit set can still be exponential (Prasolov's and
+    González-Meneses' reducible families), so the answer is "cannot tell"
+    past a limit; the ultra summit set (Lee and Lee, J. Algebra 2008)
+    would take fewer, and libbraiding's way is faster still;
   - reducible says a round curve is kept, not which one: finding the
-    reducing curves would let the card show the tubes;
+    reducing curves would let the card show the tubes (Caruso's figure 3
+    draws the nine round curves of five strands, and follows them through
+    each factor);
   - Bestvina and Handel's train-tracks (Topology, 1995), flipper's way,
     remain the other road, slow in Python so far.
 - **Lace braids on the front page**: they have no topology, so their

@@ -28,13 +28,17 @@ ITERATIONS = Count("iterations", 150, low=0, high=2000)
 # can be recoloured, so this belongs to none of the sources in particular.
 COLORS = Colors("colours")
 
-# The most braids of a super summit set looked through, for the info card to
+# The most braids of a sliding circuit set looked through, for the info card to
 # say which of periodic, reducible or pseudo-Anosov a braid is
 # (Braid.is_reducible): past it, the card says it cannot tell.
 MOST_BRAIDS_CLASSIFIED = 200
 
+# The most crossings of a braid's normal form that the info card draws, a row
+# each, with the half twists and permutation braids set apart.
+MOST_NORMAL_FORM_DRAWN = 400
+
 # The most strands, and the most crossings, of a braid whose kind is asked:
-# reducibility asks the super summit set, exponential at worst.
+# reducibility asks the sliding circuit set, exponential at worst.
 MOST_STRANDS_CLASSIFIED = 8
 MOST_CROSSINGS_CLASSIFIED = 100
 
