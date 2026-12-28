@@ -7,8 +7,8 @@
 // (braids.json, braidpy.apps.web.braids); this only shows it.  Each braid opens
 // in the studio (make.html), made with the site, so shown at once.
 
-import "./elsewhere.js?v=425d57679a";
-import { tr } from "./i18n.js?v=425d57679a";
+import "./elsewhere.js?v=46a1499dfc";
+import { tr } from "./i18n.js?v=46a1499dfc";
 
 const $ = (id) => document.getElementById(id);
 
@@ -67,17 +67,24 @@ const HOVER_GAP_PX = 12;
 const ENLARGED = 2.5;
 
 let hovered = null;
-function hoverZoom(image) {
+function hoverZoom(image, name) {
   hovered?.remove();
   const [wide, high] = [image.naturalWidth, image.naturalHeight];
-  const big = element("img", { className: "zoom-hover", src: image.src, alt: "", width: wide, height: high });
+  const big = element(
+    "figure",
+    { className: "zoom-hover" },
+    element("img", { src: image.src, alt: "", width: wide, height: high }),
+    element("figcaption", {}, name ?? ""),
+  );
+  big.style.width = `${wide}px`;
+  document.body.append(big);
   const box = image.getBoundingClientRect();
+  const tall = big.offsetHeight;
   const room = window.innerWidth - box.right;
   const left = room > wide + 2 * HOVER_GAP_PX ? box.right + HOVER_GAP_PX : box.left - wide - HOVER_GAP_PX;
   big.style.left = `${Math.max(HOVER_GAP_PX, left)}px`;
-  const centered = box.top - (high - box.height) / 2;
-  big.style.top = `${Math.min(Math.max(HOVER_GAP_PX, centered), window.innerHeight - high - HOVER_GAP_PX)}px`;
-  document.body.append(big);
+  const centered = box.top - (tall - box.height) / 2;
+  big.style.top = `${Math.min(Math.max(HOVER_GAP_PX, centered), window.innerHeight - tall - HOVER_GAP_PX)}px`;
   hovered = big;
 }
 const unhover = () => {
@@ -92,6 +99,7 @@ function enlarge(image, name) {
   const before = document.activeElement;
   const close = element("button", { className: "zoom-close", type: "button", ariaLabel: tr("Close") }, "×");
   const big = element("img", { src: image.src, alt: name ?? "" });
+  const figure = element("figure", {}, big, element("figcaption", {}, name ?? ""));
   const shut = () => {
     window.removeEventListener("keydown", keys, true);
     overlay.remove();
@@ -103,7 +111,7 @@ function enlarge(image, name) {
       shut();
     }
   };
-  const overlay = element("div", { className: "zoom-overlay", role: "dialog", ariaModal: "true" }, big, close);
+  const overlay = element("div", { className: "zoom-overlay", role: "dialog", ariaModal: "true", ariaLabel: name }, figure, close);
   overlay.addEventListener("click", (event) => {
     if (event.target !== big) shut();
   });
@@ -128,7 +136,7 @@ function zoomable(image, name) {
     }
   });
   if (window.matchMedia("(hover: hover)").matches) {
-    frame.addEventListener("mouseenter", () => image.complete && image.naturalWidth && hoverZoom(image));
+    frame.addEventListener("mouseenter", () => image.complete && image.naturalWidth && hoverZoom(image, name));
     frame.addEventListener("mouseleave", unhover);
   }
   return frame;
