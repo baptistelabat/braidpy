@@ -7,6 +7,7 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
+import { showNormalForm } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
 import { $, round } from "./page.js";
@@ -46,6 +47,9 @@ const PENDING = "--";
 export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
+  // The braid diagram sets the parts of the normal form apart, if the word
+  // typed is the braid's normal form.
+  showNormalForm(facts ? null : result.info?.garside);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);

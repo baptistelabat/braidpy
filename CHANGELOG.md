@@ -6,6 +6,28 @@ What changed in each release of braidpy.
 
 ### New
 
+- Braid Studio's braid diagram **sets apart the parts of the normal form**: when
+  the word typed is the braid's left normal form (after **Normal form**, then
+  **Braid**), a line runs between the permutation braids, and a heavier one
+  between the half twists, as in Caruso's figures, up to 400 crossings
+  (`garside_canonical_form.normal_form_marks`).
+
+- **Caruso's pseudo-Anosov braids** (`catalogs.braids.caruso`, k = 2 and 3 in
+  the catalog): five strands, `(σ₂σ₁)^(3k+1) σ₄^(2k+2) σ₃ σ₄^(2k−1)`, whose
+  super summit set grows exponentially. braidpy agrees with the paper:
+  infimum 0, supremum `4k − 1`, neither periodic nor reducible, and a super
+  summit set well over its `2^(2k−2)` bound (424, 2428 and 10784 braids at
+  k = 2, 3, 4). Issue 342.
+
+- **Cyclic sliding** (`conjugacy.cyclic_sliding`, `sliding_circuit_set`,
+  `is_rigid`, `has_rigid_conjugate`), after Gebhardt and González-Meneses:
+  a part of the super summit set that is often far smaller, 14, 22 and 30
+  braids for Caruso's k = 2, 3, 4. `Braid.is_reducible` asks it where the
+  super summit set is past the limit and the braid is not periodic (the same
+  answer as the super summit set's on 277 random braids and cables checked),
+  so Caruso's k = 10 is told pseudo-Anosov. `Braid.infimum`, `supremum`, `canonical_length`,
+  `summit_infimum` and `summit_supremum` give a braid's Garside invariants.
+
 - An Ashley sinnet from a shape can lead its strands round the disk the way
   the book's #3058 and #3059 do, all anticlockwise (**Way strands go
   round**, `direction="anticlockwise"`, `sinnet_from_shape(all_right=True)`),

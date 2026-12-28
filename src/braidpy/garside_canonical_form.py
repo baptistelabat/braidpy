@@ -281,3 +281,28 @@ def normal_form_word(
     for factor in factors:
         word += permutation_word(factor)
     return word
+
+
+def normal_form_marks(
+    form: tuple[int, tuple[Permutation, ...]], n_strands: int
+) -> list[int]:
+    """Where each part of a left normal form begins in its braid word
+    (:func:`normal_form_word`): the index of the first crossing of every
+    half twist Δ, then of every permutation braid, to draw them one from
+    another, as Caruso's figures do.
+
+    Args:
+        form: ``(k, factors)``, the half twists and the permutation braids.
+        n_strands: The braid's strands.
+
+    Returns:
+        ``|k|`` indices of the half twists, then the factors', ascending.
+    """
+    k, factors = form
+    half_twist = len(permutation_word(_delta(n_strands)))
+    marks = [turn * half_twist for turn in range(abs(k))]
+    at = abs(k) * half_twist
+    for factor in factors:
+        marks.append(at)
+        at += len(permutation_word(factor))
+    return marks

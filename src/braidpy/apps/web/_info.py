@@ -18,6 +18,7 @@ import numpy as np
 from braidpy.apps.web._settings import (
     MOST_BRAIDS_CLASSIFIED,
     MOST_CROSSINGS_CLASSIFIED,
+    MOST_NORMAL_FORM_DRAWN,
     MOST_STRANDS_CLASSIFIED,
 )
 from braidpy.apps.web._types import Cabled, Info
@@ -31,6 +32,7 @@ _KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 def _braid_info(word: Sequence[int], n_strands: int) -> Info:
     """What is known of a flat braid word: its crossings and permutation."""
     from braidpy.braid import Braid
+    from braidpy.garside_canonical_form import normal_form_marks, normal_form_word
     from braidpy.one_track import is_uniform
     from braidpy.pure_braid import closing_repeats
 
@@ -70,6 +72,12 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
                 # As Braid.full_twists has it, without computing it twice.
                 "full_twists": math.floor((least + most) / 4 + 0.5),
             }
+            # The normal form as a word, to draw with its parts set apart.
+            form = (least, factors.Ai)
+            normal = normal_form_word(form, n_strands)
+            if 0 < len(normal) <= MOST_NORMAL_FORM_DRAWN:
+                info["garside"]["word"] = " ".join(str(g) for g in normal)
+                info["garside"]["marks"] = normal_form_marks(form, n_strands)
             # Each strand of another braid made a bundle of strands: the
             # braid of the bundles, and what runs inside each.
             cabled = _cabled(braid)
@@ -118,8 +126,8 @@ def _cabled_info(found) -> Cabled:
 def _kind(braid) -> Info:
     """Which of periodic, reducible or pseudo-Anosov a braid is
     (Nielsen–Thurston): periodicity is cheap, but reducibility asks the
-    super summit set, exponential at worst — no more braids looked through
-    than MOST_BRAIDS_CLASSIFIED; past that, no saying (None)."""
+    sliding circuit set, which can still be exponential — no more braids
+    looked through than MOST_BRAIDS_CLASSIFIED; past that, no saying (None)."""
     from braidpy.conjugacy import SuperSummitSetTooLarge
 
     if braid.is_periodic():

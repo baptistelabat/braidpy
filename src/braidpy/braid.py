@@ -717,6 +717,39 @@ class Braid:
         k, factors = artin_left_normal_form(self.generators, n)
         return GarsideCanonicalFactors(n_half_twist=k, n_strands=n, Ai=factors)
 
+    def infimum(self) -> int:
+        """The infimum ``inf``: how many half twists ∆ the braid's left normal
+        form ``∆^p A_1 ⋯ A_r`` begins with, ``p``.  Negative when the braid
+        needs inverse crossings."""
+        return self.get_canonical_factors().n_half_twist
+
+    def supremum(self) -> int:
+        """The supremum ``sup = inf + r``: the infimum, and as many more
+        as the left normal form has factors."""
+        factors = self.get_canonical_factors()
+        return factors.n_half_twist + factors.garside_length
+
+    def canonical_length(self) -> int:
+        """The canonical length ``r = sup - inf``: the factors of the left
+        normal form, how far the braid is from a power of ∆."""
+        return self.get_canonical_factors().garside_length
+
+    def summit_infimum(self) -> int:
+        """The greatest infimum of any conjugate: ``inf`` in the super summit
+        set (:func:`braidpy.conjugacy.super_summit_set`), a conjugacy
+        invariant, which :meth:`infimum` is not.  Found by cycling, not by
+        searching the set."""
+        from braidpy.conjugacy import summit_values
+
+        return summit_values(self)[0]
+
+    def summit_supremum(self) -> int:
+        """The least supremum of any conjugate: ``sup`` in the super summit
+        set, a conjugacy invariant (:meth:`summit_infimum`)."""
+        from braidpy.conjugacy import summit_values
+
+        return summit_values(self)[1]
+
     def get_band_canonical_factors(self) -> GarsideCanonicalFactors:
         """Get decomposition in Birman, Ko and Lee's left normal form, in
         band generators, δ^p · A_1 ⋯ A_r
@@ -1070,7 +1103,10 @@ class Braid:
         reducible is pseudo-Anosov.
 
         Reducibility goes with a braid's conjugates, so it is asked of the
-        super summit set (:func:`braidpy.conjugacy.super_summit_set`): a
+        super summit set (:func:`braidpy.conjugacy.super_summit_set`), and,
+        where that is too large and the braid is not periodic, of the
+        sliding circuit set (:func:`braidpy.conjugacy.sliding_circuit_set`),
+        a part of it: a
         reducible braid has a conjugate there that keeps a round curve
         (Benardete, Gutiérrez and Nitecki 1993; Calvez, *Fast Nielsen–Thurston
         classification of braids*, theorem 10).  Of that set's braids
@@ -1093,10 +1129,25 @@ class Braid:
             braidpy.conjugacy.SuperSummitSetTooLarge: If it cannot tell within
                 ``limit`` braids.
         """
-        from braidpy.conjugacy import super_summit_set
+        from braidpy.conjugacy import (
+            SuperSummitSetTooLarge,
+            sliding_circuit_set,
+            super_summit_set,
+        )
 
         n = self.n_strands
-        for twists, factors in super_summit_set(self, limit):
+        # The super summit set is searched while it is short; when it is not,
+        # the sliding circuit set, a part of it that keeps a round curve of a
+        # braid that is not periodic (González-Meneses and Wiest 2011) and is
+        # far smaller for braids like Caruso's, whose super summit sets grow
+        # exponentially while their circuits grow linearly.
+        try:
+            conjugates = super_summit_set(self, limit)
+        except SuperSummitSetTooLarge:
+            if self.is_periodic():
+                raise
+            conjugates = sliding_circuit_set(self, limit)
+        for twists, factors in conjugates:
             for first in range(n - 1):
                 for last in range(first + 1, n):
                     if first == 0 and last == n - 1:
