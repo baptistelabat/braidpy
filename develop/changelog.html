@@ -121,6 +121,16 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ConjugacyClass</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">braid.conjugacy_class()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy_class</span></code>): a braid read from any starting point, equal
+when conjugate (proven, as for a pattern) and hashed by a key of its
+strands, writhe, permutation’s cycle type and summit infimum and
+supremum. <code class="docutils literal notranslate"><span class="pre">w</span></code> and <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">w</span></code> are two classes and one pattern. The inverse,
+mirror image, powers and roots go through to classes, and <code class="docutils literal notranslate"><span class="pre">circuit()</span></code>
+gives the sliding circuit set, a canonical piece of the class.</p></li>
+<li><p>Braid Studio’s card <strong>draws the normal form</strong> of a braid word of up to 400
+crossings in it, as Caruso’s figures do: the half twists Δ, each a heavier
+line, and the permutation braids, each set apart from the next by a line</p></li>
 <li><p>Braid Studio’s braid diagram <strong>sets apart the parts of the normal form</strong>: when
 the word typed is the braid’s left normal form (after <strong>Normal form</strong>, then
 <strong>Braid</strong>), a line runs between the permutation braids, and a heavier one
@@ -316,6 +326,12 @@ written out until pure, or cut to its smallest repeating unit
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy_class</span></code> and <code class="docutils literal notranslate"><span class="pre">properties.conjugacy_class</span></code>, which listed a
+few conjugates by the generators, are now <code class="docutils literal notranslate"><span class="pre">braidpy.conjugates</span></code> and
+<code class="docutils literal notranslate"><span class="pre">properties.conjugates</span></code>: it was not the conjugacy class, which is
+<code class="docutils literal notranslate"><span class="pre">braid.conjugacy_class()</span></code> now. The old names keep working, warning, for
+this release and one more; <code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy_class</span></code> is the module of that
+class now, and still answers a call as the function did.</p></li>
 <li><p>Braid Studio is ready to make a braid a second sooner on every visit:
 Python no longer works out what can be made, which the page already has
 from the site (<code class="docutils literal notranslate"><span class="pre">catalog.json</span></code>, made with it) — 1.2 s of the 3.8 s
