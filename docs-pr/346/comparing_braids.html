@@ -49,7 +49,7 @@
 <li class="toctree-l2"><a class="reference internal" href="braid_representations.html">Braid representations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="braid_algebra.html">Braid algebra</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Comparing braids</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#four-kinds-of-the-same">Four kinds of “the same”</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#five-kinds-of-the-same">Five kinds of “the same”</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#deciding-it-exactly">Deciding it exactly</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-fingerprint">The fingerprint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#why-the-alexander-polynomial-alone-is-not-enough">Why the Alexander polynomial alone is not enough</a></li>
@@ -128,9 +128,9 @@ fingerprints.</p>
 <span class="c1"># [Match(name='flat3', distance=0.0, same_fingerprint=True), ...]</span>
 </pre></div>
 </div>
-<section id="four-kinds-of-the-same">
-<h2>Four kinds of “the same”<a class="headerlink" href="#four-kinds-of-the-same" title="Link to this heading"></a></h2>
-<p>“The same braid” can mean four things, each coarser than a word, and
+<section id="five-kinds-of-the-same">
+<h2>Five kinds of “the same”<a class="headerlink" href="#five-kinds-of-the-same" title="Link to this heading"></a></h2>
+<p>“The same braid” can mean five things, each coarser than a word, and
 braidpy gives each its own type, its own <code class="docutils literal notranslate"><span class="pre">==</span></code> and its own hash,
 so that a set or a dict of them keeps one of each:</p>
 <table class="docutils align-default">
@@ -149,16 +149,25 @@ so that a set or a dict of them keeps one of each:</p>
 <td><p>the same braid, its ends held where they are</p></td>
 <td><p>exactly</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BraidPattern</span></code> (<code class="docutils literal notranslate"><span class="pre">braid.pattern()</span></code>)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ConjugacyClass</span></code> (<code class="docutils literal notranslate"><span class="pre">braid.conjugacy_class()</span></code>)</p></td>
+<td><p>the same braid read from another start, however it is repeated: conjugate</p></td>
+<td><p>proven where it can be, else by its key</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BraidPattern</span></code> (<code class="docutils literal notranslate"><span class="pre">braid.pattern()</span></code>)</p></td>
 <td><p>the same braid made over and over: read from another start, or a power of it</p></td>
 <td><p>proven where it can be, else by fingerprint</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ClosedBraid</span></code> (<code class="docutils literal notranslate"><span class="pre">braid.closed()</span></code>)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ClosedBraid</span></code> (<code class="docutils literal notranslate"><span class="pre">braid.closed()</span></code>)</p></td>
 <td><p>the same knot or link once each strand’s end is tied back to its start, however many strands</p></td>
 <td><p>by invariants</p></td>
 </tr>
 </tbody>
 </table>
+<p>A class is finer than a pattern, which is the class of a braid brought home,
+repeats ignored, and finer than a closed braid, since conjugate braids close
+into one link. Classes do not multiply, but the inverse, the mirror image,
+powers and roots go through to them
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">ConjugacyClass</span></code>).</p>
 <p>A pattern and a closed braid are both coarser than a braid, but neither is
 coarser than the other: the plait and the plait twice are one pattern and
 close into two knots (a plain loop, the figure-eight knot); σ₁ on two strands
