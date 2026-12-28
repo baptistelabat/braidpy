@@ -142,7 +142,10 @@ The studio has a form and a 3D view.
   that a shape on a grid makes, strands more or less in its spaces as they
   have ({func}`~braidpy.making.ashley.shapes_from_moves`) — has, once made,
   **From its shape** above its drawing: the shape, opened as *Ashley's
-  method, from a shape* draws it.
+  method, from a shape* draws it. **Way strands go round** there sets whether
+  every strand goes anticlockwise round the disk (as the book's #3058 and
+  #3059 have it) or odd spaces anticlockwise and even ones clockwise: the
+  braid is the same, the marudai's steps are not.
 
   ```{screenshot} disk_moves
   Kongo gumi's moves, typed and on the disk, the cursor at the last.
