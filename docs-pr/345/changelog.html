@@ -130,7 +130,13 @@ the same answer. <code class="docutils literal notranslate"><span class="pre">Ro
 given run together as the tube. Braid Studio’s card says which, and the
 braid diagram draws the other strands fainter (not hidden) while the word
 typed is the braid described, with <em>Read from</em> the braid read from where
-the curve is round.
+the curve is round. A new rewrite button, <strong>Show the tube</strong>, writes the
+braid <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">·</span> <span class="pre">y</span> <span class="pre">·</span> <span class="pre">c⁻¹</span></code> (the same braid, only the word changes), <code class="docutils literal notranslate"><span class="pre">y</span></code> the braid
+read from where the curve is round, and the diagram sets <code class="docutils literal notranslate"><span class="pre">y</span></code> apart by two
+lines with a ring round the tube at each (<code class="docutils literal notranslate"><span class="pre">RoundCurve.tube_form</span></code>,
+<code class="docutils literal notranslate"><span class="pre">words.tube_section</span></code>). The braid as written, and as read from each of its
+crossings, is looked at before the summit sets, so a braid that keeps its
+curve as it is needs no conjugator.
 <code class="docutils literal notranslate"><span class="pre">conjugacy.sliding_circuit_conjugators</span></code> gives each braid of the sliding
 circuit set with what conjugates to it.</p></li>
 <li><p><strong>Weaves as braids</strong> (<code class="docutils literal notranslate"><span class="pre">braidpy.weaving</span></code>, <code class="docutils literal notranslate"><span class="pre">catalogs.weaves</span></code>): one weft strand
