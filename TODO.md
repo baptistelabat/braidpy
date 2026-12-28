@@ -16,6 +16,10 @@ What is known and left for later, each with enough said to pick it up.
   (Textile Research Journal, 2021).  Read it for what braidpy could use or
   cite, and add it to `docs/source/references.md` if it does.
 
+- **A chapter to read**: <https://www.degruyterbrill.com/document/doi/10.1515/9783110574432-011/html>
+  (De Gruyter, doi 10.1515/9783110574432-011).  Same: what braidpy could use
+  or cite, and `docs/source/references.md` if it does.
+
 - **Conversions between braiding methods**: the table of what goes
   from which to which, direct or through the word, exact or approximate, is
   `docs/source/conversions.md`; its list of what is missing is the to do:
