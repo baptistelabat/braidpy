@@ -6,6 +6,15 @@ What changed in each release of braidpy.
 
 ### New
 
+- An Ashley sinnet from a shape can lead its strands round the disk the way
+  the book's #3058 and #3059 do, all anticlockwise (**Way strands go
+  round**, `direction="anticlockwise"`, `sinnet_from_shape(all_right=True)`),
+  where it led them only the usual way, odd spaces anticlockwise and even
+  ones clockwise. The braid word is the same; the marudai sends the strands
+  the other way round. Where a shape makes the book's moves in the book's
+  order (#3045, #3047, #3049, #3051, #3057 to #3059, #3070), the disk's
+  steps are now the book's exactly.
+
 - Ashley sinnets from a shape can be made with **opposite strands together**,
   as the book makes a square or an oblong on a corner: the moves in a
   new order and the strands as many across the centre as the shape is

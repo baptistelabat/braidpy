@@ -486,6 +486,7 @@ def test_the_book_s_sinnets_are_drawn_as_the_catalog_says(name):
         outline,
         extra=[int(drawn.get("corners", 0)) * (s in corners) for s in range(1, n + 1)],
         order=str(drawn.get("order", "book")),
+        all_right=drawn.get("direction") == "anticlockwise",
         holes=holes,
         across=across,
         halfway=halfway,
@@ -546,3 +547,34 @@ def test_opposite_order_asks_for_a_shape_with_a_center():
                 "order": "opposite",
             }
         )
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["abok_3045", "abok_3047", "abok_3057", "abok_3058", "abok_3059", "abok_3070"],
+)
+def test_a_shape_leads_the_strands_round_the_disk_as_the_book_does(name):
+    """Where a shape makes the book's moves in the book's order, the strands
+    go round the disk the way the book's do, so the marudai makes the same
+    braid move for move: #3058 and #3059 lead every strand anticlockwise."""
+    from braidpy.apps.web import disks
+    from braidpy.catalogs import solid_sinnets as books
+
+    drawn = {k: v for k, v in books.DRAWN[name].items() if k not in ("makes", "cycles")}
+    made, _, _ = disks._shape_sinnet({"source": "shape", **drawn})
+    book = getattr(books, name)
+    assert list(map(tuple, made.moves)) == list(map(tuple, book.moves))
+    assert made.all_right == book.all_right
+    assert made.disk(1).steps == book.disk(1).steps
+
+
+def test_the_direction_strands_go_round_is_a_choice_of_the_shape():
+    from braidpy.apps.web import disks
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 3}
+    usual, _, _ = disks._shape_sinnet(spec)
+    right, _, _ = disks._shape_sinnet({**spec, "direction": "anticlockwise"})
+    assert not usual.all_right and right.all_right
+    assert usual.disk(1).steps != right.disk(1).steps
+    with pytest.raises(ValueError, match="direction"):
+        disks._shape_sinnet({**spec, "direction": "sideways"})

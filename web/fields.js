@@ -197,6 +197,13 @@ const FIELDS = {
     },
     { name: "order", label: "Order of the moves", kind: "choice", from: "orders" },
     {
+      name: "direction",
+      label: "Way strands go round",
+      kind: "choice",
+      from: "directions",
+      hint: "Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way.",
+    },
+    {
       name: "turned",
       label: "Tracks reversed",
       kind: "text",
