@@ -66,16 +66,35 @@ const REWRITES = [
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
 
+// How much of its colour a strand outside a tube keeps, to leave the tube
+// standing out and the rest still to be followed.
+const TUBE_OUTSIDE_ALPHA = 0.3;
+
 // The normal form of the braid last described (braidpy.apps.web), its word and
 // where its half twists and permutation braids begin: lines are drawn between
 // them while the word typed is that word.
 let normal = null;
 let redraw = null;
 const tokens = (text) => text.trim().split(/\s+/).join(" ");
+// The word typed as many times as the braid is made.
+const repeated = (text) => {
+  const times = Math.max(1, Number(document.querySelector("[name=repeat]")?.value) || 1);
+  return Array(times).fill(tokens(text)).join(" ");
+};
 export function showNormalForm(garside) {
   normal = garside?.word
     ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
     : null;
+  if (redraw) redraw();
+}
+
+// The strands of the braid last described that run together as a tube
+// (braidpy.round_curves.RoundCurve.tube), by the place each starts at from 0,
+// and the word that braid is made of: shown in the diagram while the word
+// typed, repeated as it is, is that word.
+let tube = null;
+export function showTube(strands, word) {
+  tube = strands ? { strands: new Set(strands.map((strand) => strand - 1)), word } : null;
   if (redraw) redraw();
 }
 
@@ -174,6 +193,9 @@ export function attachDiagram(holder) {
       normal && layoutField.value === "row" && tokens(wordField.value) === normal.word
         ? normal.marks
         : [],
+      tube && layoutField.value === "row" && repeated(wordField.value) === tube.word
+        ? tube.strands
+        : null,
     );
   };
   redraw = () => draw();
@@ -353,8 +375,6 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
   const lineWidth = Math.max(1.5, Math.min(3, column / 8));
   const style = getComputedStyle(canvas);
   const background = style.backgroundColor;
-  // The strands outside a tube, drawn so as to leave it to stand out.
-  const faded = style.borderTopColor;
   // The grid: a cell between each two neighbouring slots, row by row; round
   // a ring, the seam's is half at each edge.
   ctx.save();
@@ -417,14 +437,14 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.bezierCurveTo(a, y + row / 2, b, y + row / 2, b, y + row);
       ctx.strokeStyle = wide
         ? background
-        : tube && !tube.inside.has(strand)
-          ? faded
-          : strandColor(strand, PALETTE[strand % PALETTE.length]);
+        : strandColor(strand, PALETTE[strand % PALETTE.length]);
+      ctx.globalAlpha = !wide && tube && !tube.has(strand) ? TUBE_OUTSIDE_ALPHA : 1;
       ctx.lineWidth = wide ? lineWidth * 3.5 : lineWidth;
       // The gap round a strand in front ends flat, at its own row: round,
       // it would rub out the end of the strand coming down into it.
       ctx.lineCap = wide ? "butt" : "round";
       ctx.stroke();
+      ctx.globalAlpha = 1;
     }
   };
   [[], ...rows, []].forEach((step, k) => {
@@ -491,21 +511,6 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.lineTo(gridLeft + column * across, Y(at + 1));
       ctx.stroke();
     });
-    ctx.restore();
-  }
-  // A curve round the strands of a tube, where the braid has it round: an
-  // ellipse across the places it goes round, at the line between two rows.
-  if (tube) {
-    ctx.save();
-    ctx.strokeStyle = style.color;
-    ctx.lineWidth = 2;
-    for (const [at, places] of tube.rings) {
-      const left = X(Math.min(...places));
-      const right = X(Math.max(...places));
-      ctx.beginPath();
-      ctx.ellipse((left + right) / 2, Y(at + 1), (right - left) / 2 + column * 0.45, row * 0.4, 0, 0, 2 * Math.PI);
-      ctx.stroke();
-    }
     ctx.restore();
   }
   // The cell at a point of the drawing: its step, -1 for the empty row

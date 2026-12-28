@@ -489,7 +489,7 @@
 "Normal form" = "Forme normale"
 "Round curve" = "Courbe ronde"
 "Read from" = "Lue depuis"
-"strands {#} to {#} of {#} run together as a tube: a round curve about them is kept, round again after each part of the normal form" = "les brins {1} à {2} sur {3} courent ensemble comme un tube : une courbe ronde autour d'eux est conservée, ronde de nouveau après chaque partie de la forme normale"
+"strands {} run together as a tube: a round curve about them is kept" = "les brins {} courent ensemble comme un tube : une courbe ronde autour d'eux est conservée"
 "Δ^{#} and {#} permutation braids" = "Δ^{} et {} tresses de permutation"
 "Full twists" = "Tours complets"
 "Word" = "Mot"

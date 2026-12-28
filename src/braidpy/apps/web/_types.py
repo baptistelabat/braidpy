@@ -126,13 +126,9 @@ class RoundCurveInfo(TypedDict):
     n: int
     conjugate: str
     conjugator: str
-    # To draw the conjugate with the curve followed through it, if short
-    # enough: where each part of its normal form begins (as for Garside), and
-    # where the curve is round, as [crossings before, places from 0]
-    # (RoundCurve.rings).
-    marks: NotRequired[list[int]]
-    half_twists: NotRequired[int]
-    rings: NotRequired[list[list[Any]]]
+    # The strands of the braid as given that run together as the tube, by
+    # the place each starts at, from 1 (RoundCurve.tube).
+    strands: list[int]
 
 
 class Cabled(TypedDict):

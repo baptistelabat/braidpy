@@ -11,10 +11,11 @@ What changed in each release of braidpy.
   read from another start, with the conjugator): `RoundCurve`, `round_curves(n)`
   (Caruso's figure 3: nine for five strands) and `round_curve_path`, where
   the strands inside go through each factor. `Braid.is_reducible` asks it,
-  the same answer. Braid Studio's card draws the braid read from where the curve is
-  round, in its normal form, the strands in the curve in colour and the rest
-  faded, and the curve round them after the half twists and after each
-  permutation braid, as in Caruso's proof.
+  the same answer. `RoundCurve.tube()` says which strands of the braid as
+  given run together as the tube. Braid Studio's card says which, and the
+  braid diagram draws the other strands fainter (not hidden) while the word
+  typed is the braid described, with *Read from* the braid read from where
+  the curve is round.
   `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
   circuit set with what conjugates to it.
 - **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand

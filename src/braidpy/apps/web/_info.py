@@ -151,14 +151,8 @@ def _kind(braid) -> Info:
         "n": curve.n_strands,
         "conjugate": " ".join(str(int(g)) for g in curve.conjugate.generators),
         "conjugator": " ".join(str(int(g)) for g in curve.conjugator.generators),
+        "strands": [q + 1 for q in curve.tube()],
     }
-    if len(curve.conjugate.generators) <= MOST_NORMAL_FORM_DRAWN:
-        from braidpy.garside_canonical_form import normal_form_marks
-
-        form = (curve.twists, curve.factors)
-        kind["round_curve"]["marks"] = normal_form_marks(form, curve.n_strands)
-        kind["round_curve"]["half_twists"] = abs(curve.twists)
-        kind["round_curve"]["rings"] = [[row, places] for row, places in curve.rings()]
     try:
         found = find_cabling(braid, conjugates=True, limit=MOST_BRAIDS_CLASSIFIED)
     except SuperSummitSetTooLarge:
