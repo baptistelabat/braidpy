@@ -11,7 +11,7 @@ braid, compare braids (:meth:`BraidWord.braid`).
 Braids are the same in five ways, each its own type with its own ``==``
 and hash — a word (:class:`~braidpy.braid_word.BraidWord`), a braid
 (:class:`~braidpy.braid.Braid`), a conjugacy class
-(:class:`~braidpy.conjugacy_classes.ConjugacyClass`), a pattern
+(:class:`~braidpy.conjugacy_class.ConjugacyClass`), a pattern
 (:class:`~braidpy.braid_pattern.BraidPattern`) and a closed braid
 (:class:`~braidpy.closed_braid.ClosedBraid`): see ``docs/source/comparing_braids.md``,
 *Five kinds of "the same"*.

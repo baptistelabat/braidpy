@@ -44,7 +44,7 @@ A class is finer than a pattern, which is the class of a braid brought home,
 repeats ignored, and finer than a closed braid, since conjugate braids close
 into one link. Classes do not multiply, but the inverse, the mirror image,
 powers and roots go through to them
-({class}`~braidpy.conjugacy_classes.ConjugacyClass`).
+({class}`~braidpy.conjugacy_class.ConjugacyClass`).
 
 A pattern and a closed braid are both coarser than a braid, but neither is
 coarser than the other: the plait and the plait twice are one pattern and

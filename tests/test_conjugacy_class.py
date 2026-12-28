@@ -2,12 +2,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""braidpy.conjugacy_classes: a braid read from any starting point."""
+"""braidpy.conjugacy_class: a braid read from any starting point."""
 
 import pytest
 
 from braidpy.braid import Braid
-from braidpy.conjugacy_classes import ConjugacyClass
+from braidpy.conjugacy_class import ConjugacyClass
 
 
 def test_a_braid_read_from_another_point_is_one_class():
@@ -83,15 +83,17 @@ def test_caruso_s_class_is_told_from_its_inverse_and_mirror(k):
 
 def test_the_function_that_listed_some_conjugates_keeps_its_old_name():
     """``conjugacy_class`` listed a few conjugates, not the class: it is
-    ``conjugates`` now, the old name answering with a warning."""
+    ``conjugates`` now, the old name answering with a warning.  The module of
+    that name has taken the name in braidpy: it answers as the function did."""
     import braidpy
+    from braidpy import conjugacy_class as module
     from braidpy import properties
 
+    assert module.ConjugacyClass is ConjugacyClass
+    braid = Braid([1, 2], 3)
     with pytest.warns(DeprecationWarning, match="conjugates"):
-        assert braidpy.conjugacy_class is braidpy.conjugates
+        assert module(braid) == braidpy.conjugates(braid)
     with pytest.warns(DeprecationWarning, match="conjugates"):
         assert properties.conjugacy_class is properties.conjugates
-    some = braidpy.conjugates(Braid([1, 2], 3))
-    assert some and all(
-        c.conjugacy_class() == Braid([1, 2], 3).conjugacy_class() for c in some
-    )
+    some = braidpy.conjugates(braid)
+    assert some and all(c.conjugacy_class() == braid.conjugacy_class() for c in some)

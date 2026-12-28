@@ -7,7 +7,7 @@ What changed in each release of braidpy.
 ### New
 
 - **`ConjugacyClass`** (`braid.conjugacy_class()`,
-  `braidpy.conjugacy_classes`): a braid read from any starting point, equal
+  `braidpy.conjugacy_class`): a braid read from any starting point, equal
   when conjugate (proven, as for a pattern) and hashed by a key of its
   strands, writhe, permutation's cycle type and summit infimum and
   supremum. `w` and `w w` are two classes and one pattern. The inverse,
@@ -242,7 +242,8 @@ What changed in each release of braidpy.
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is
   `braid.conjugacy_class()` now. The old names keep working, warning, for
-  this release and one more.
+  this release and one more; `braidpy.conjugacy_class` is the module of that
+  class now, and still answers a call as the function did.
 
 - Braid Studio is ready to make a braid a second sooner on every visit:
   Python no longer works out what can be made, which the page already has

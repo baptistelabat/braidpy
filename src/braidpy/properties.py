@@ -504,7 +504,7 @@ def burau_polynomial_mod(braid: Braid, t: int, repeats: int = 1) -> tuple[int, .
 def conjugates(braid: Braid, conjugators: Optional[list[Braid]] = None) -> list[Braid]:
     """Some conjugates of a braid, by a list of other braids: not its
     conjugacy class, which is all of them
-    (:class:`~braidpy.conjugacy_classes.ConjugacyClass`).  Once called
+    (:class:`~braidpy.conjugacy_class.ConjugacyClass`).  Once called
     ``conjugacy_class``, a name kept working for now.
 
     Args:

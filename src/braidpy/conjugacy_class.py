@@ -22,6 +22,8 @@ gives the class's sliding circuit set, a canonical piece of it.
 
 from __future__ import annotations
 
+import sys
+import types
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -172,3 +174,21 @@ class ConjugacyClass:
         """The class closed, each strand's end tied to its start: every braid
         of it closes into the same link (Markov)."""
         return self.braid.closed()
+
+
+class _CallableModule(types.ModuleType):
+    """This module answering as the function it displaced: ``conjugacy_class``
+    listed a few conjugates, and is :func:`braidpy.properties.conjugates`
+    now.  Once this module is imported it is what ``braidpy.conjugacy_class``
+    names, so calling it must still work, warning, for the release that
+    renames the function and one more (:mod:`braidpy._renamed`)."""
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        from braidpy._renamed import _warn
+        from braidpy.properties import conjugates
+
+        _warn("braidpy.conjugacy_class()", "braidpy.conjugates()")
+        return conjugates(*args, **kwargs)
+
+
+sys.modules[__name__].__class__ = _CallableModule
