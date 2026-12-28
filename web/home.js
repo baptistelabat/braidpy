@@ -75,8 +75,8 @@ function hoverZoom(image) {
   const room = window.innerWidth - box.right;
   const left = room > wide + 2 * HOVER_GAP_PX ? box.right + HOVER_GAP_PX : box.left - wide - HOVER_GAP_PX;
   big.style.left = `${Math.max(HOVER_GAP_PX, left)}px`;
-  const centred = box.top - (high - box.height) / 2;
-  big.style.top = `${Math.min(Math.max(HOVER_GAP_PX, centred), window.innerHeight - high - HOVER_GAP_PX)}px`;
+  const centered = box.top - (high - box.height) / 2;
+  big.style.top = `${Math.min(Math.max(HOVER_GAP_PX, centered), window.innerHeight - high - HOVER_GAP_PX)}px`;
   document.body.append(big);
   hovered = big;
 }
