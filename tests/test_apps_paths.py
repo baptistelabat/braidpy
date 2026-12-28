@@ -40,8 +40,7 @@ def test_the_shapes_that_left_the_disks_module_still_answer_at_its_old_path():
     with pytest.warns(DeprecationWarning, match="braidpy.apps.web.shapes"):
         moved = old.shape_drawing
     assert moved is shapes.shape_drawing
-    with pytest.raises(AttributeError):
-        old.no_such_name
+    assert not hasattr(old, "no_such_name")
 
 
 def test_the_mcp_command_runs_the_moved_server():
