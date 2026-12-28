@@ -679,8 +679,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shape_of"><code class="docutils literal notranslate"><span class="pre">shape_of()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.tube_section"><code class="docutils literal notranslate"><span class="pre">tube_section()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.from_b3d"><code class="docutils literal notranslate"><span class="pre">from_b3d()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.disks.shape_of"><code class="docutils literal notranslate"><span class="pre">shape_of()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shapes.shape_drawing"><code class="docutils literal notranslate"><span class="pre">shape_drawing()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.shapes.shape_of"><code class="docutils literal notranslate"><span class="pre">shape_of()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machines.machine_geometry"><code class="docutils literal notranslate"><span class="pre">machine_geometry()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machines.tracks"><code class="docutils literal notranslate"><span class="pre">tracks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.web.machines.machine_turned"><code class="docutils literal notranslate"><span class="pre">machine_turned()</span></code></a></li>
@@ -16528,19 +16528,17 @@ from: each carrier’s eye at each moment, going round its track
 <li><p><strong>n_steps</strong> – Steps of the machine to make.</p></li>
 <li><p><strong>carriers</strong> – The loading; the machine’s own if None.</p></li>
 <li><p><strong>gear_diameter</strong> – The machine’s mean gear, across, in yarn diameters.</p></li>
-<li><p><strong>ring_height</strong> – tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
-<li><p><strong>ring_radius</strong> – tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
-<li><p><strong>take_off</strong> – tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
-<li><p><strong>tension</strong> – tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
-<li><p><strong>friction</strong> – tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
-<li><p><strong>substeps</strong> – tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>ring_height</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>ring_radius</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>take_off</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>tension</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>friction</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>substeps</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
+<li><p><strong>tied</strong> – As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p></li>
 </ul>
 </dd>
-</dl>
-<p>:param : tied: As <a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a> takes them.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The job (<a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a>), its <code class="docutils literal notranslate"><span class="pre">deck</span></code> the machine’s gears.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The job (<a class="reference internal" href="#braidpy.making.carried.eyes_job" title="braidpy.making.carried.eyes_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">eyes_job()</span></code></a>), its <code class="docutils literal notranslate"><span class="pre">deck</span></code> the machine’s gears.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -18337,9 +18335,11 @@ starts, in its colour, a cycle’s moves and how many cycles.</p>
 </dl>
 </dd></dl>
 
+<p id="module-braidpy.apps.web.shapes">Ashley’s sinnets and shapes, as Braid Studio makes them: a sinnet by its name,
+and one drawn as a shape on a grid, made on a disk or settled.</p>
 <dl class="py function">
-<dt class="sig sig-object py" id="braidpy.apps.web.disks.shape_drawing">
-<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.disks.</span></span><span class="sig-name descname"><span class="pre">shape_drawing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ShapeDrawing</span></span></span><a class="headerlink" href="#braidpy.apps.web.disks.shape_drawing" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="braidpy.apps.web.shapes.shape_drawing">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.shapes.</span></span><span class="sig-name descname"><span class="pre">shape_drawing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ShapeDrawing</span></span></span><a class="headerlink" href="#braidpy.apps.web.shapes.shape_drawing" title="Link to this definition"></a></dt>
 <dd><p>A sinnet from a shape, drawn as Ashley draws it, without its braid:
 for Braid Studio to show at once, before the yarns are laid, which takes
 many times longer.</p>
@@ -18354,8 +18354,8 @@ many times longer.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="braidpy.apps.web.disks.shape_of">
-<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.disks.</span></span><span class="sig-name descname"><span class="pre">shape_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.disks.shape_of" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="braidpy.apps.web.shapes.shape_of">
+<span class="sig-prename descclassname"><span class="pre">braidpy.apps.web.shapes.</span></span><span class="sig-name descname"><span class="pre">shape_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.apps.web.Spec" title="braidpy.apps.web._types.Spec"><span class="pre">Spec</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#braidpy.apps.web.shapes.shape_of" title="Link to this definition"></a></dt>
 <dd><p>The shape a sinnet asked for is made from, from its moves alone,
 without making it: for Braid Studio to offer at once, before the yarns
 are laid (<code class="xref py py-func docutils literal notranslate"><span class="pre">_shape_of()</span></code>).</p>
@@ -18465,6 +18465,10 @@ where a carrier put on the machine there goes in its loading.</p>
 </dl>
 </dd></dl>
 
+<p id="module-braidpy.apps.web.lace_machines">A Jacquard lace machine, as Braid Studio makes it: the braid a punchcard makes
+on its ring of gears, made as its machine, on a disk or settled.</p>
+<p id="module-braidpy.apps.web.hexagonal_machines">A hexagonal braiding machine, as Braid Studio makes it: the braid a programme
+makes on its grid of gears, with or without switches.</p>
 <p id="module-braidpy.apps.web.making">What Braid Studio shows of the other ways of making the braid it made:
 its repeating unit as moves on a kumihimo disk, a lace machine’s
 punchcard, a hexagonal machine’s programme, and, when asked, a sinnet on
