@@ -122,6 +122,16 @@ Whether braids are alike, and the braids braidpy knows.
    :members:
    :undoc-members:
    :show-inheritance:
+
+.. automodule:: braidpy.catalogs.weaves
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.weaving
+   :members:
+   :undoc-members:
+   :show-inheritance:
 ```
 
 ## Making braids
