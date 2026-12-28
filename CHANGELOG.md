@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- **The ring program, without a braid word between** (`docs/source/ring_program.md`,
+  its own page, moved out of *Making a braid*): `lace.card_from_program` makes
+  a lace card from a ring program, the step back from `card_program`, and
+  `hexagonal.routed_from_program` a hexagonal programme from one that is a row;
+  `routed_program(braid)` is now `routed_from_program(from_braid(braid))`, the
+  same programmes. A program a machine's rule does not allow is refused, with
+  why.
+
 - A page of the documentation, **Converting between braiding methods**
   (`docs/source/conversions.md`), tables from which braiding method to which
   braidpy converts, directly in Braid Studio or in braidpy, or through the
