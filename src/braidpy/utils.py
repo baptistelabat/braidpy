@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, Optional
 if TYPE_CHECKING:
     # typing.Self is 3.11's; braidpy does not depend on typing_extensions,
     # nor does a browser load it (Pyodide).
-    from typing_extensions import Self
+    from typing import Self
 
 # Colours to tell strands apart, one after the other: the carriers of a
 # braiding machine's animation, and the yarns drawn from them.
