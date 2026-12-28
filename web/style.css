@@ -1345,10 +1345,27 @@ table.braids {
 .zoom-hover {
   position: fixed;
   z-index: 20;
+  margin: 0;
   pointer-events: none;
   border-radius: 8px;
-  background: var(--stage);
+  overflow: hidden;
+  background: var(--panel);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+
+.zoom-hover img {
+  display: block;
+  background: var(--stage);
+}
+
+/* A picture's legend: the braid's name. */
+.zoom-hover figcaption,
+.zoom-overlay figcaption {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
 }
 
 /* The picture enlarged over the page, closed by a click outside it. */
@@ -1363,13 +1380,20 @@ table.braids {
   cursor: zoom-out;
 }
 
-.zoom-overlay img {
-  max-width: 90vw;
-  max-height: 90vh;
-  object-fit: contain;
+.zoom-overlay figure {
+  margin: 0;
   border-radius: 10px;
-  background: var(--stage);
+  overflow: hidden;
+  background: var(--panel);
   cursor: default;
+}
+
+.zoom-overlay img {
+  display: block;
+  max-width: 90vw;
+  max-height: 80vh;
+  object-fit: contain;
+  background: var(--stage);
 }
 
 .zoom-close {

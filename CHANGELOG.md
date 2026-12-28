@@ -10,7 +10,8 @@ What changed in each release of braidpy.
   title does (a link inside it, a selection of its text, Ctrl or Cmd click
   keep their own meaning). The picture, clicked, is enlarged over the page
   until closed (the button, Escape, or a click outside); where there is a
-  pointer, it grows beside it at its own size on hover.
+  pointer, it grows beside it at its own size on hover. Both have the braid's
+  name as a legend.
 
 - **Round curves** (`braidpy.round_curves`): `kept_round_curve` says which
   round curve a reducible braid keeps, and in which conjugate (the braid
