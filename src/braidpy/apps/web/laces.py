@@ -52,11 +52,11 @@ from braidpy.apps.web.machines import (
     _core_note,
     _cored,
     _loading,
+    _machine_result,
     _notch_names,
     _own_gears,
     _own_lace,
     _stopped_note,
-    tracks,
 )
 from braidpy.utils import PALETTE
 
@@ -250,21 +250,16 @@ def _from_lace(spec: Spec) -> Result:
     bobbins = [k for k in keys if k not in cores]
     color = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(bobbins)}
     color.update({k: CORE_COLOR for k in cores})
-    result = _result(
+    result = _machine_result(
         title + f", {cycles} passes",
         paths,
         diameter,
-        colors=[color[k] for k in keys],
+        machine,
         names=[f"Core {k}" if k in cores else f"Bobbin {k}" for k in keys],
+        keys=keys,
+        colors=[color[k] for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(
-            paths.trajectories,
-            keys,
-            "machine",
-            tracks=tracks(machine),
-            possible=not machine.has_fixed_tracks,
-        ),
     )
     if Lace.settle.read(spec) == Carried.settle and n_steps is not None:
         _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)

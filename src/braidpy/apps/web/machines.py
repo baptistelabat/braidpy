@@ -9,7 +9,7 @@ draws it from above, to load it by hand."""
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Collection, Hashable
+from collections.abc import Callable, Collection, Hashable, Sequence
 from functools import lru_cache
 from typing import (
     Any,
@@ -224,21 +224,16 @@ def _from_machine(spec: Spec) -> Result:
     own = machine.carrier_colors(carriers_at) or {}
     color = {k: own.get(k, PALETTE[i % len(PALETTE)]) for i, k in enumerate(carriers)}
     color.update({k: CORE_COLOR for k in cores})
-    result = _result(
+    result = _machine_result(
         title + f", {cycles} cycles",
         paths,
         diameter,
-        colors=[color[k] for k in keys],
+        machine,
         names=[f"Core {k}" if k in cores else f"Yarn {k}" for k in keys],
+        keys=keys,
+        colors=[color[k] for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(
-            paths.trajectories,
-            keys,
-            "machine",
-            tracks=tracks(machine),
-            possible=not machine.has_fixed_tracks,
-        ),
     )
     if machine.has_fixed_tracks:
         _grouped_carriers(result, machine, keys, carriers_at)
@@ -250,6 +245,54 @@ def _from_machine(spec: Spec) -> Result:
             n_steps = cycles * (own_period or machine.contact_period())
         _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)
     return result
+
+
+def _machine_result(
+    title: str,
+    paths: Any,
+    diameter: float,
+    machine: Any,
+    *,
+    names: Sequence[str],
+    keys: Sequence[Hashable],
+    colors: Sequence[str],
+    info: Any,
+    notes: Sequence[str],
+) -> Result:
+    """What a machine's braid is made of for the page, its timeline being the
+    machine's carriers going round its tracks: the one call a horn gear, a
+    lace and a hexagonal machine make alike.
+
+    Args:
+        title: The braid's title.
+        paths: Its yarns laid.
+        diameter: A yarn's, in the drawing's units.
+        machine: The machine, whose tracks the timeline follows.
+        names: Each yarn's name.
+        keys: The yarns, in order.
+        colors: Each yarn's color.
+        info: What the card says of the braid.
+        notes: What the page says beneath it.
+
+    Returns:
+        The braid as data for the page.
+    """
+    return _result(
+        title,
+        paths,
+        diameter,
+        colors=colors,
+        names=names,
+        info=info,
+        notes=notes,
+        timeline=_timeline(
+            paths.trajectories,
+            keys,
+            "machine",
+            tracks=tracks(machine),
+            possible=not machine.has_fixed_tracks,
+        ),
+    )
 
 
 def _grouped_carriers(result: Result, machine: Any, keys, loading) -> None:
