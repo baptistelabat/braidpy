@@ -301,6 +301,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- **braidpy needs Python 3.11 or later**, and is tested on 3.11 to 3.15. Python
+  3.10 had been failing the daily run since the web app took `typing.NotRequired`
+  and the tests `tomllib`; both are in 3.11, and 3.10 is nearly at its end of
+  life. (`braidpy.geometry.weave.mesh`'s edge normal is also typed so that
+  mypy accepts it on every numpy.)
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is
