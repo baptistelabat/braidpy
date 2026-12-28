@@ -75,6 +75,7 @@ __all__ = [
     "ConjugateSearch",
     "LaceCard",
     "card_conjugate",
+    "card_from_program",
     "card_names",
     "gear_name",
     "gear_number",
@@ -978,6 +979,65 @@ class _Moves:
             strand = self.order[k]
             if self.start[k] > self.notch[strand]:
                 self._walk(strand, self.start[k])
+
+
+def card_from_program(program: RingProgram) -> LaceCard:
+    """A ring program as a lace machine's punchcard, without a braid word
+    between: the step back from :func:`card_program`.  A row of swaps is a
+    step, each swap the turn of the gear between its two notches.
+
+    A gear turns one way only (:func:`card_program`), so the program must
+    already ask for it: a swap of two strands has the sign of the gear it
+    falls on, + at an even one, - at an odd.  A swap with an empty place
+    crosses nothing and may have either.  A program that asks otherwise
+    needs its strands routed through the empty notches first, which is what
+    :func:`lace_card` searches for, from the braid.
+
+    Args:
+        program: The ring program, its places the notches.
+
+    Returns:
+        The card, its strands threaded where the program starts them.
+
+    Raises:
+        ValueError: If the gears are odd in number or fewer than
+            ``FEWEST_GEARS``, or a swap of two strands has the sign of the
+            other kind of gear.
+    """
+    gears = program.n_places
+    if gears < FEWEST_GEARS or gears % 2:
+        raise ValueError(
+            f"A lace ring needs an even number of at least {FEWEST_GEARS} "
+            f"gears: the program has {gears} places."
+        )
+    held = list(program.start)
+    for number, row in enumerate(program.rows):
+        for swap in row:
+            right = (swap.place + 1) % gears
+            gear = right
+            if (
+                held[swap.place] is not None
+                and held[right] is not None
+                and swap.sign != _gear_sign(gear)
+            ):
+                way = "anticlockwise" if _gear_sign(gear) > 0 else "clockwise"
+                raise ValueError(
+                    f"Row {number}: the swap of places {swap.place} and "
+                    f"{right} is on gear {gear_name(gear)}, which turns "
+                    f"{way}: a sign of {_gear_sign(gear):+d}, not "
+                    f"{swap.sign:+d}."
+                )
+            held[swap.place], held[right] = held[right], held[swap.place]
+    steps = []
+    for row in program.rows or ((),):
+        turning = {(swap.place + 1) % gears for swap in row}
+        steps.append(
+            (
+                tuple(g in turning and g % 2 == 0 for g in range(gears)),
+                tuple(g in turning and g % 2 == 1 for g in range(gears)),
+            )
+        )
+    return LaceCard(gears, tuple(steps), program.start, program)
 
 
 def card_program(

@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from braidpy.braid import Braid
+    from braidpy.making.ring_program import RingProgram
 
 #: A gear's slots, one facing each of its six neighbours on the grid.
 HEX_SLOTS = 6
@@ -296,6 +297,9 @@ def routed_program(braid: Braid, radius: Optional[int] = None) -> RoutedProgram:
     strands are in a row along the line of gears, and in another across the
     machine as it is seen from the front.
 
+    This is :func:`routed_from_program` of the braid's ring program
+    (:func:`~braidpy.making.ring_program.from_braid`).
+
     Args:
         braid: The braid.
         radius: The grid's; the smallest with a gear for each strand if None.
@@ -308,7 +312,42 @@ def routed_program(braid: Braid, radius: Optional[int] = None) -> RoutedProgram:
     """
     from braidpy.making.ring_program import from_braid
 
-    n = braid.n_strands
+    return routed_from_program(from_braid(braid), radius)
+
+
+def routed_from_program(
+    program: RingProgram, radius: Optional[int] = None
+) -> RoutedProgram:
+    """A ring program as a programme for a hexagonal machine with switches:
+    the step from a ring program, without a braid word between.  Each swap
+    is made as :func:`routed_program` makes a crossing, a row of swaps at
+    once.
+
+    The program must be a row, as a braid word's is: its strands at places
+    0 to ``n - 1`` in order, every swap between two of them, none across the
+    ring's seam.  A program whose strands are elsewhere, or go round the
+    ring, has no such row to lay along the line of gears.
+
+    Args:
+        program: The ring program.
+        radius: The grid's; the smallest with a gear for each strand if None.
+
+    Returns:
+        The programme and its threading.
+
+    Raises:
+        ValueError: If the program is not a row, or the grid has fewer gears
+            than it has strands.
+    """
+    n = program.n_strands
+    if program.start[:n] != tuple(range(n)) or any(
+        not 0 <= swap.place < n - 1 for swap in program.swaps()
+    ):
+        raise ValueError(
+            "A hexagonal machine takes a ring program that is a row: strands "
+            "at places 0 to n - 1 in order, swaps between them, none across "
+            "the seam."
+        )
     if radius is None:
         radius = next(
             (r for r in range(MOST_RADIUS + 1) if len(hexagon_cells(r)) >= n),
@@ -360,7 +399,7 @@ def routed_program(braid: Braid, radius: Optional[int] = None) -> RoutedProgram:
                     left[p] -= way
             step(turns, {})
 
-    for row in from_braid(braid).rows:
+    for row in program.rows:
         wanted = {}
         rotor_turns = {}
         for swap in row:

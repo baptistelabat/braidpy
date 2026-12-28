@@ -16,56 +16,11 @@ braids, and comparing.
 
 ## Neighbours swapping places round a ring
 
-A braid word, a kumihimo disk and a lace machine all make a braid by
-moving strands round a ring of places, two neighbours at a time. A
-{class}`~braidpy.making.ring_program.RingProgram` says so once, for all of them:
-
-- the places round the ring, and which strand starts where — a place may be
-  empty;
-- rows of **swaps**: two neighbouring places exchanging what they hold, the
-  swaps of a row sharing no place, so made at once. Two strands swapping
-  make a crossing; a strand and an empty place make none, the strand only
-  moving on by a place.
-
-The ring is seen from above, from the side the braider works from on a
-kumihimo disk, and the braid is made downwards, away from the eye, as it
-hangs below a disk. Places are numbered clockwise from 0, the ring's seam
-between the last and place 0, and the swap of place `p` exchanges places
-`p` and `p + 1`. Its sign is the crossing's, as a braid word writes it:
-
-- **+1**: the strand at `p + 1` goes first, anticlockwise, lifted over the
-  one at `p` — over seen from above, so passing inside it, nearer the
-  braid's axis — and the strand at `p` moves clockwise into the place it
-  left. With the strands at places 1 to n counted from the seam, the
-  positive swap of place `i - 1` is σᵢ.
-- **−1**: the strand at `p` goes first, clockwise, over the one at `p + 1`:
-  σᵢ⁻¹.
-
-A swap with an empty place crosses nothing, and its sign changes nothing.
-
-```python
-from braidpy import Braid
-from braidpy.making.ring_program import from_braid
-
-plait = Braid((1, -2) * 3, 3)
-program = from_braid(plait, n_places=6)  # three strands, three empty places
-program.braid() == plait  # True: read back off its disk moves
-program.disk()  # the same, as a disk's moves
-```
-
-A braid word becomes a ring program crossing by crossing
-({func}`~braidpy.making.ring_program.from_braid`), the crossings packed into rows
-where they commute. It is read back as a disk braid is
-({func}`~braidpy.geometry.take_off.disk_annular_word`): a swap is the lifted strand
-moved over its neighbour, then the neighbour into the place it left.
-
-The ring has a seam, between its last place and its first. Strands carried
-across it twist the braid below them, as carriers going round a tubular
-braiding machine do: every strand once round the ring is a full twist. That
-is still a braid, and often a shorter way to make one; but a braid word has
-its strands in a row from the seam, so the ways made from a word keep them off
-it for now, and make that very word. Shorter programs, going over the seam,
-are for later.
+A braid word, a kumihimo disk and a lace machine all make a braid by moving
+strands round a ring of places, two neighbours at a time: a
+{class}`~braidpy.making.ring_program.RingProgram` says so once, for all of
+them. {doc}`ring_program` has its places, swaps, signs and seam, and what goes
+through it.
 
 ## The Jacquard lace machine
 

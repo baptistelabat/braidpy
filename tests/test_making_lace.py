@@ -372,3 +372,31 @@ def test_random_ring_words_are_made_round_the_core():
             tuple(cored_word(moves * 3, n)), n + 1
         )
         assert lace_braid(card) == Braid(tuple(solid_word(moves, n)), n)
+
+
+def test_a_ring_program_is_a_card_without_a_word():
+    """card_from_program is card_program's step back: a card run on its ring
+    is the program it came from, and a program asking a gear to turn the way
+    it does not is refused."""
+    from braidpy.making.lace import card_from_program, card_program, lace_braid
+    from braidpy.making.ring_program import RingProgram, Swap
+
+    card = lace_card(Braid((1, -2, 1, -2), 3))
+    again = card_from_program(card.program)
+    assert again.steps == card.steps and again.bobbins == card.bobbins
+    assert lace_braid(again) == lace_braid(card)
+    threaded = card.threaded()
+    assert card_program(again.n_gears, again.steps, threaded).braid() == (
+        card.program.braid()
+    )
+    # Gear B (place 0 and 1) turns clockwise: a positive swap of two strands
+    # there is not a card; with an empty place it is.
+    wrong = RingProgram(4, (0, 1, None, None), ((Swap(0, 1),),))
+    with pytest.raises(ValueError, match="turns clockwise"):
+        card_from_program(wrong)
+    fine = RingProgram(4, (0, None, None, None), ((Swap(0, 1),),))
+    assert card_from_program(fine).steps == (
+        ((False,) * 4, (False, True, False, False)),
+    )
+    with pytest.raises(ValueError, match="even number"):
+        card_from_program(RingProgram(5, (0, 1, None, None, None), ()))

@@ -64,8 +64,12 @@ card, ◌ in braidpy, which is two calls. Only a few go direct, from one to anot
 without the word: a stand to a disk (`AshleySolidSinnet.to_mobidai`), a cable
 of laid bundles to a disk with yarns wound together
 ({func}`braidpy.apps.web.making.for_page`'s `bundled`), and the ring program
-({mod}`braidpy.making.ring_program`) between a word, a disk and a lace
-card.
+({doc}`ring_program`), which a word, a lace card and a hexagonal programme go
+through without each other: a lace card to a ring program and back
+({func}`~braidpy.making.lace.card_program`,
+{func}`~braidpy.making.lace.card_from_program`), a ring program to a hexagonal
+programme ({func}`~braidpy.making.hexagonal.routed_from_program`). A disk is not
+among them yet.
 
 **Diagonal, inside a braiding method:**
 
@@ -117,10 +121,14 @@ To do, the aim being to fill the table and make the conversions alike:
 - **✕ in the Weave column.** Which shape a braid could be woven over.
 - **Strands → word** is numerical; a reading with a proof of its
   tolerance, or the word kept with the strands, would make it exact.
-- **Direct conversions where the word is the only road**: disk, lace and
-  hexagonal programme could meet at the ring program
-  ({mod}`braidpy.making.ring_program`), without a word in between, and keep what
-  they know (the card's repeats, a disk's slots) on the way.
+- **Direct conversions where the word is the only road**: the ring program
+  ({doc}`ring_program`) is the way between a lace card and a hexagonal
+  programme only where the program keeps each machine's own rule (a gear
+  turning one way, a row of strands for the hexagonal grid); otherwise the
+  strands must be routed, which the functions from a braid already do. A disk
+  has no way from a ring program yet, as its move goes to an empty slot over
+  the strands between: that routing is the next step, and a ring program that
+  keeps a card's repeats and a disk's slots on the way.
 - **Names and shapes differ.** The way to is `disk_moves`, `lace_card`,
   `routed_program`, `ashley_sinnet`, `find_cabling`, `from_braid`; the way
   back is `disk_braid`, `lace_braid`, nothing, `.braid()`, `cable`,
