@@ -9,13 +9,18 @@ and drawn and made, by hand or on a machine.
 from importlib.metadata import PackageNotFoundError as _NotInstalled
 from importlib.metadata import version as _version
 
+# The name it had, kept working: it was not the conjugacy class.
+from braidpy._renamed import renamed_globals as _renamed_globals
+
 from .braid import Braid as Braid
 from .properties import (
     alexander_polynomial as alexander_polynomial,
 )
 from .properties import (
-    conjugacy_class as conjugacy_class,
+    conjugates as conjugates,
 )
+
+__getattr__ = _renamed_globals(__name__, {"conjugacy_class": "conjugates"})
 
 try:
     __version__ = _version("braidpy")

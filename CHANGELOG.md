@@ -14,6 +14,18 @@ What changed in each release of braidpy.
   (threading, tie-up, treadling: `weaving.drawdown`); honeycomb wants a draft
   checked against a source and is left for later. A test follows the strands to check that the
   weft goes over just the threads each pick says.
+- **`ConjugacyClass`** (`braid.conjugacy_class()`,
+  `braidpy.conjugacy_class`): a braid read from any starting point, equal
+  when conjugate (proven, as for a pattern) and hashed by a key of its
+  strands, writhe, permutation's cycle type and summit infimum and
+  supremum. `w` and `w w` are two classes and one pattern. The inverse,
+  mirror image, powers and roots go through to classes, and `circuit()`
+  gives the sliding circuit set, a canonical piece of the class.
+
+- Braid Studio's card **draws the normal form** of a braid word of up to 400
+  crossings in it, as Caruso's figures do: the half twists Δ, each a heavier
+  line, and the permutation braids, each set apart from the next by a line
+
 - Braid Studio's braid diagram **sets apart the parts of the normal form**: when
   the word typed is the braid's left normal form (after **Normal form**, then
   **Braid**), a line runs between the permutation braids, and a heavier one
@@ -233,6 +245,13 @@ What changed in each release of braidpy.
   `garside_canonical_form.normal_form_word`.
 
 ### Changed
+
+- `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
+  few conjugates by the generators, are now `braidpy.conjugates` and
+  `properties.conjugates`: it was not the conjugacy class, which is
+  `braid.conjugacy_class()` now. The old names keep working, warning, for
+  this release and one more; `braidpy.conjugacy_class` is the module of that
+  class now, and still answers a call as the function did.
 
 - Braid Studio is ready to make a braid a second sooner on every visit:
   Python no longer works out what can be made, which the page already has
