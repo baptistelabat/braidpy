@@ -517,17 +517,17 @@ side so is #3057.</p>
 <p>A shape can be any outline that does not cross itself: a line across an L
 or a U is cut in pieces where the outline turns back, each a line of its
 own. On a grid, a shape is its cells, squares or triangles
-(<a class="reference internal" href="reference.html#braidpy.making.ashley.grid_shape" title="braidpy.making.ashley.grid_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_shape()</span></code></a>), outlined half a spacing beyond
-them (<a class="reference internal" href="reference.html#braidpy.making.ashley.grid_outline" title="braidpy.making.ashley.grid_outline"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_outline()</span></code></a>): rows of triangles so are
+(<a class="reference internal" href="reference.html#braidpy.making.ashley_grid.grid_shape" title="braidpy.making.ashley_grid.grid_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_shape()</span></code></a>), outlined half a spacing beyond
+them (<a class="reference internal" href="reference.html#braidpy.making.ashley_grid.grid_outline" title="braidpy.making.ashley_grid.grid_outline"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_outline()</span></code></a>): rows of triangles so are
 the book’s triangles, line for line. On the diagonal grid, squares cut on
 their diagonals, the outline may run on a slant while the lines run across
-and up (<a class="reference internal" href="reference.html#braidpy.making.ashley.grid_lines" title="braidpy.making.ashley.grid_lines"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_lines()</span></code></a>): a square standing on a
+and up (<a class="reference internal" href="reference.html#braidpy.making.ashley_grid.grid_lines" title="braidpy.making.ashley_grid.grid_lines"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_lines()</span></code></a>): a square standing on a
 corner so has the lines of the book’s #3073 and #3074, an oblong on a
 corner those of #3075.</p>
 <p>On the skewed grid, squares skewed into rhombs of two triangles base to
 base, the lines run along their sides, and a third way along their short
 diagonals, halfway between their crossings
-(<a class="reference internal" href="reference.html#braidpy.making.ashley.grid_halfway" title="braidpy.making.ashley.grid_halfway"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_halfway()</span></code></a>). Each of these meets the
+(<a class="reference internal" href="reference.html#braidpy.making.ashley_grid.grid_halfway" title="braidpy.making.ashley_grid.grid_halfway"><code class="xref py py-func docutils literal notranslate"><span class="pre">grid_halfway()</span></code></a>). Each of these meets the
 outline between two lines’ ends, its ends moved on half the way to the
 next: the bights join it to a line beside it, not to the line ending where
 it would have. The two at the acute corners, crossing nothing, are left
@@ -545,7 +545,7 @@ spaces side by side, and the sinnet goes round the hole as a tube does.
 its cells, tracks and spaces clicked on its drawing.</p>
 <p>And back, from a sinnet’s moves to its shape, without searching. Lines of
 one direction never cross, so the moves fall into groups, one a direction
-(<a class="reference internal" href="reference.html#braidpy.making.ashley.move_groups" title="braidpy.making.ashley.move_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">move_groups()</span></code></a>):</p>
+(<a class="reference internal" href="reference.html#braidpy.making.ashley_grid.move_groups" title="braidpy.making.ashley_grid.move_groups"><code class="xref py py-func docutils literal notranslate"><span class="pre">move_groups()</span></code></a>):</p>
 <ul class="simple">
 <li><p>across an oblong, joining every two moves whose lines do not cross
 leaves the directions;</p></li>
@@ -557,7 +557,7 @@ space <em>a</em> to space <em>b</em> runs at (<em>a</em> + <em>b</em>)π/<em>n</
 <p>The groups, as shares of the spaces, are the same for a shape drawn on the
 same principle at any size: every triangle has three directions a third of
 a half turn apart, each with a third of the moves. From them
-<a class="reference internal" href="reference.html#braidpy.making.ashley.shapes_from_moves" title="braidpy.making.ashley.shapes_from_moves"><code class="xref py py-func docutils literal notranslate"><span class="pre">shapes_from_moves()</span></code></a> finds the shape:</p>
+<a class="reference internal" href="reference.html#braidpy.making.ashley_grid.shapes_from_moves" title="braidpy.making.ashley_grid.shapes_from_moves"><code class="xref py py-func docutils literal notranslate"><span class="pre">shapes_from_moves()</span></code></a> finds the shape:</p>
 <ul class="simple">
 <li><p>on a grid: two groups at right angles say the square or the diagonal
 grid, three a third of a half turn apart the triangular one, and the
@@ -577,7 +577,7 @@ yet.</p>
 (<code class="xref py py-data docutils literal notranslate"><span class="pre">DRAWN</span></code>): its grid, shape and size,
 and whether the sinnet so made is the book’s braid or only draws its lines,
 its moves made in another order (#3070, #3073 to #3075).</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ashley</span><span class="w"> </span><span class="kn">import</span> <span class="n">move_groups</span><span class="p">,</span> <span class="n">shapes_from_moves</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ashley_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">move_groups</span><span class="p">,</span> <span class="n">shapes_from_moves</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.catalogs.solid_sinnets</span><span class="w"> </span><span class="kn">import</span> <span class="n">abok_3047</span><span class="p">,</span> <span class="n">abok_3073</span>
 
 <span class="n">move_groups</span><span class="p">(</span><span class="n">abok_3047</span><span class="o">.</span><span class="n">moves</span><span class="p">)</span><span class="o">.</span><span class="n">family</span>  <span class="c1"># three directions, a third of the moves each</span>
