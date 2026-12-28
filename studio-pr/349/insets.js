@@ -5,9 +5,9 @@
 // The insets over the 3D view: the braid's cross-section, and what made it
 // seen from above.
 
-import { tr } from "./i18n.js?v=6fdebc434c";
-import { $ } from "./page.js?v=6fdebc434c";
-import { braid } from "./scene.js?v=6fdebc434c";
+import { tr } from "./i18n.js?v=425d57679a";
+import { $ } from "./page.js?v=425d57679a";
+import { braid } from "./scene.js?v=425d57679a";
 import {
   MACHINE_UNIT,
   POSSIBLE_DASH,
@@ -16,7 +16,7 @@ import {
   TURN_OPACITY,
   TURN_WIDTH,
   machineTurns,
-} from "./trackmarks.js?v=6fdebc434c";
+} from "./trackmarks.js?v=425d57679a";
 
 // The carriers' tracks, each a closed curve in its colour, its points put
 // where they are drawn by ``at``, as a shape's track plan draws its tracks
