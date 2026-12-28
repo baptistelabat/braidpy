@@ -11,7 +11,8 @@ import pytest
 
 from braidpy import Braid
 from braidpy.catalogs.braids import word_examples
-from braidpy.making.lace import _gear_sign, lace_braid, lace_card
+from braidpy.making.lace import _gear_sign, lace_braid
+from braidpy.making.lace_search import lace_card
 
 
 def _words():
@@ -330,7 +331,7 @@ def test_a_tube_s_card_makes_it_round_its_core(name):
     from braidpy.annulus_braid import cored_word
     from braidpy.making.horn_gear import examples as ex
     from braidpy.making.horn_gear.word import ring_unit
-    from braidpy.making.lace import ring_card
+    from braidpy.making.lace_search import ring_card
 
     unit, _ = ring_unit(getattr(ex, name)())
     card = ring_card(unit.moves, unit.n_strands)
@@ -345,7 +346,7 @@ def test_the_lace_tube_s_card_is_found_again():
     is made on as many gears, a step a line."""
     from braidpy.catalogs.machines import LACE
     from braidpy.making.horn_gear.word import ring_unit
-    from braidpy.making.lace import ring_card
+    from braidpy.making.lace_search import ring_card
 
     unit, per_pass = ring_unit(LACE["lace_tubular_8"].make().machine())
     card = ring_card(unit.moves, unit.n_strands)
@@ -358,7 +359,7 @@ def test_random_ring_words_are_made_round_the_core():
     import random
 
     from braidpy.annulus_braid import cored_word, solid_word
-    from braidpy.making.lace import ring_card
+    from braidpy.making.lace_search import ring_card
 
     rng = random.Random(2)
     for _ in range(10):
@@ -400,3 +401,14 @@ def test_a_ring_program_is_a_card_without_a_word():
     )
     with pytest.raises(ValueError, match="even number"):
         card_from_program(RingProgram(5, (0, 1, None, None, None), ()))
+
+
+def test_the_search_for_a_card_still_answers_at_the_old_path_with_a_warning():
+    import braidpy.making.lace_search as search
+    from braidpy.making import lace
+
+    for name in ("lace_card", "ring_card"):
+        with pytest.warns(DeprecationWarning, match="braidpy.making.lace_search"):
+            moved = getattr(lace, name)
+        assert moved is getattr(search, name)
+    assert not hasattr(lace, "no_such_name")

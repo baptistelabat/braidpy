@@ -276,7 +276,7 @@ The studio has a form and a 3D view.
   examples are a ring with every gear turning, as a tubular braider, and
   cards punched for braids of the catalogue — the Dutch braid, the plait,
   the weave of 3, two four-strand sinnets, a flat braid of 6
-  ({func}`~braidpy.making.lace.lace_card`). Its word is read off the
+  ({func}`~braidpy.making.lace_search.lace_card`). Its word is read off the
   machine itself, a pass of the card a repeat
   ({func}`~braidpy.making.lace.ring_braid`), and the card is in the notes,
   as punched. The gears and the card of the machine chosen are shown, ready

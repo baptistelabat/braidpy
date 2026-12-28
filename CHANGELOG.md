@@ -307,6 +307,11 @@ What changed in each release of braidpy.
   `GRIDS`, `cell_images`...), is `braidpy.making.ashley_grid`. The old names
   answer, warning, for this release and the next. The same shapes and sinnets.
 
+- `braidpy.making.lace` (1296 lines) keeps the card, its text and its reading
+  back; the search for a card, `lace_card` and `ring_card`, is
+  `braidpy.making.lace_search`. The old names answer, warning, for this release
+  and the next. The same cards for every braid.
+
 - `braidpy.apps.web.machines` (1144 lines) is three: the lace machine's and
   the hexagonal machine's sources, with their entries, are `apps.web.lace_machines` and
   `apps.web.hexagonal_machines`. The sources are offered in the same order, and the page's
