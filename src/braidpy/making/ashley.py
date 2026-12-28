@@ -85,6 +85,7 @@ __all__ = [
     "shapes_from_moves",
     "sinnet_from_shape",
     "sinnet_spec",
+    "symmetric_counts",
     "triangle",
 ]
 
@@ -688,9 +689,50 @@ def _in_order(
     return moves
 
 
-# The orders the moves can be made in: the book's, alternating where it can,
-# or space by space, 1, 2, 3 and on.
-ORDERS = ("book", "spaces")
+# The orders the moves can be made in: the book's, alternating where it can;
+# space by space, 1, 2, 3 and on; or opposite strands together, as the book
+# makes a square or an oblong on a corner (:func:`_opposite`).
+ORDERS = ("book", "spaces", "opposite")
+
+
+def _opposite(moves: Sequence[tuple[int, int]], n: int) -> list[tuple[int, int]]:
+    """The moves of a shape with a centre, in the book's alternating order,
+    made with the strands opposite each other together.
+
+    The book's order goes along the shape and round: its second half is the
+    first's moves across the centre, each the move ``n / 2`` spaces on.
+    Cut in four, the first quarter is followed by the third, its opposites,
+    then the second by the fourth: every strand with its opposite, which is
+    what the book does with a square on a corner (#3070, #3073, #3074), and
+    what the sinnet's counts need to be as symmetric as the shape
+    (:func:`symmetric_counts`).
+
+    Raises:
+        ValueError: If the shape has no centre of this kind: moves are not
+            ``n``, a multiple of four, or are not opposite in this order.
+    """
+    half = n // 2
+    quarter = n // 4
+
+    def across(move: tuple[int, int]) -> tuple[int, int]:
+        return ((move[0] - 1 + half) % n + 1, (move[1] - 1 + half) % n + 1)
+
+    parts = [list(moves[k * quarter : (k + 1) * quarter]) for k in range(4)]
+    if (
+        n % 4
+        or len(moves) != n
+        or parts[2] != [across(m) for m in parts[0]]
+        or parts[3] != [across(m) for m in parts[1]]
+    ):
+        raise ValueError("The moves of this shape do not come in opposite pairs.")
+    return parts[0] + parts[2] + parts[1] + parts[3]
+
+
+def symmetric_counts(counts: Sequence[int]) -> list[int]:
+    """The fewest strands, no fewer than these in any space, that are the same
+    across the centre: each space with as many as it or its opposite needs."""
+    n = len(counts)
+    return [max(counts[i], counts[(i + n // 2) % n]) for i in range(n)]
 
 
 def _first_line(at, joins, directions, first_side_direction) -> int:
@@ -892,8 +934,11 @@ def sinnet_from_shape(
         extra: Strands to add to each space, space 1 first; none if None.
         turned: The tracks made the other way round, numbered from 1 as
             :func:`shape_tracks` lists them.
-        order: "book", the book's order; or "spaces", space by space, as
-            the book makes the moves where it cannot alternate them.
+        order: "book", the book's order; "spaces", space by space, as
+            the book makes the moves where it cannot alternate them; or
+            "opposite", opposite strands together, as the book makes a
+            square or an oblong on a corner, its counts as symmetric as the
+            shape.
         holes: The corners of each hole in the shape, clockwise: its
             bights are numbered with the outline's, by the way they lie
             from the middle (:func:`shape_diagram`).
@@ -925,8 +970,14 @@ def sinnet_from_shape(
         -1,
     )
     moves = _in_order(
-        n, joins, [line.direction for line in lines], first_side_direction, order
+        n,
+        joins,
+        [line.direction for line in lines],
+        first_side_direction,
+        "book" if order == "opposite" else order,
     )
+    if order == "opposite":
+        moves = _opposite(moves, n)
     tracks = shape_tracks(moves)
     for track in turned:
         if not 1 <= track <= len(tracks):
@@ -934,6 +985,8 @@ def sinnet_from_shape(
         for k in tracks[track - 1]:
             moves[k] = (moves[k][1], moves[k][0])
     counts = least_counts(moves, n)
+    if order == "opposite":
+        counts = symmetric_counts(counts)
     if extra is not None:
         counts = [c + e for c, e in zip(counts, extra)]
     return AshleySolidSinnet(counts, moves)

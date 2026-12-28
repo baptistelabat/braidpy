@@ -325,6 +325,7 @@ class Shape:
     orders: ClassVar[dict[str, str]] = {
         "book": "The book's, alternating",
         "spaces": "Space by space",
+        "opposite": "Opposite strands together, as for a square on a corner",
     }
     shown = (grid, shape, size, height, order, corners, room, cycles)
     # What makes the braid what it is: two descriptions alike in these are

@@ -329,7 +329,8 @@ The studio has a form and a 3D view.
   (`web/marudai.js`): the disk's own moves, one by one, each moved yarn
   laid over the others and drawn tight, as braid3dmin makes a braid. It is
   the closest to a real braid, sinnets taking the shapes of their
-  cross-sections. A braid word is made there too, its strands rolled onto
+  cross-sections. So is an Ashley sinnet from a shape, the shape's moves being
+  a sinnet's, whose track plan is shown beside it. A braid word is made there too, its strands rolled onto
   a ring of bobbins, the braid held; and a lace machine's, its card run
   round its ring of notches, each gear's turn its two notches swapping
   bobbins ({func}`~braidpy.making.lace.card_program`), worked out from the

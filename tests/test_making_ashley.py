@@ -514,3 +514,35 @@ def test_moves_whose_lines_do_not_cross_can_be_made_either_way_round(name):
         swapped = moves[:k] + [moves[k + 1], moves[k]] + moves[k + 2 :]
         other = AshleySolidSinnet(list(sinnet.initial_counts_per_space), swapped)
         assert (other.braid(1) == braid) == (not crossing), (k, moves[k], moves[k + 1])
+
+
+@pytest.mark.parametrize("name", ["abok_3070", "abok_3073", "abok_3074"])
+def test_a_square_on_a_corner_is_made_with_opposite_strands_together(name):
+    """The book's squares on a corner are made, from the shape, with opposite
+    strands together: its counts are the same across the centre, as the
+    shape is, and its braid is the book's."""
+    from braidpy.apps.web import disks
+    from braidpy.catalogs import solid_sinnets as books
+
+    drawn = {k: v for k, v in books.DRAWN[name].items() if k not in ("makes", "cycles")}
+    assert drawn["order"] == "opposite"
+    made, _, _ = disks._shape_sinnet({"source": "shape", **drawn})
+    counts = list(made.initial_counts_per_space)
+    n = len(counts)
+    assert counts == [counts[(i + n // 2) % n] for i in range(n)]
+    assert alike(made.braid(1), getattr(books, name).braid(1))
+
+
+def test_opposite_order_asks_for_a_shape_with_a_center():
+    """A triangle has no opposite moves to make together: it is refused."""
+    from braidpy.apps.web import disks
+
+    with pytest.raises(ValueError, match="opposite pairs"):
+        disks._shape_sinnet(
+            {
+                "source": "shape",
+                "grid": "triangle",
+                "shape": "triangle",
+                "order": "opposite",
+            }
+        )

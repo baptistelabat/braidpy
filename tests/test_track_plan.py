@@ -51,10 +51,11 @@ def test_a_moment_s_bobbins_are_where_the_drawing_has_them():
     np.testing.assert_allclose(rows[0], [(x, -y) for x, y in at])
 
 
-def test_a_shape_is_seen_from_above_as_its_track_plan_and_not_on_a_marudai():
+def test_a_shape_is_seen_from_above_as_its_track_plan_and_made_on_a_marudai():
     """Its timeline is its bobbins going round its tracks, a move a unit of
     time, as many moves as it makes, in step with the braid laid from its
-    moves; its tracks in their colours, its spaces numbered; no marudai."""
+    moves; its tracks in their colours, its spaces numbered; made on a
+    marudai from the same moves as the sinnet from its moves is."""
     spec = {**TRIANGLE, "cycles": 2}
     result = build(spec, tighten=False)
     shape = result["ashley_shape"]
@@ -69,7 +70,15 @@ def test_a_shape_is_seen_from_above_as_its_track_plan_and_not_on_a_marudai():
         str(k + 1) for k in range(len(shape["spaces"]))
     ]
     assert len(seen["strands"]) == sum(shape["counts"])
-    assert "disk" not in result and "carriers" not in result
+    assert "carriers" not in result
+    # The marudai's moves are the sinnet's: the same as from its moves, for
+    # the book's #3047, which the shape of four lines a side draws.
+    drawn = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    from_shape = build({**drawn, "cycles": 2}, tighten=False)
+    from_moves = build(
+        {"source": "sinnet", "name": "abok_3047", "cycles": 2}, tighten=False
+    )
+    assert from_shape["disk"] == from_moves["disk"]
 
 
 def test_each_track_goes_round_its_lines_and_turns_closed():

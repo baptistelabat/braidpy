@@ -797,8 +797,8 @@ def _sinnet_result(
 ) -> Result:
     """A sinnet made on its disk, so many cycles, called so.  From a shape,
     its ``drawing``: laid as on its disk, the braid being the sinnet's, but
-    seen from above as its track plan (:func:`_track_plan_timeline`) and not
-    made on a marudai, whose moves it has not."""
+    seen from above as its track plan (:func:`_track_plan_timeline`); made on
+    a marudai from the same moves as the sinnet from its moves is."""
     from braidpy.geometry.take_off import disk_trajectories
     from braidpy.making.ashley_solid_sinnet import strand_colors, strand_tracks
 
@@ -861,10 +861,11 @@ def _sinnet_result(
             )
         ),
     )
-    if drawing is None:
-        result["disk"] = _disk_program(
-            disk.start, disk.steps, disk.n_slots, False, list(paths.points)
-        )
+    # Made on a marudai from the same moves, whether the sinnet is seen as a
+    # disk or, from a shape, as its track plan.
+    result["disk"] = _disk_program(
+        disk.start, disk.steps, disk.n_slots, False, list(paths.points)
+    )
     result["info"]["made"] = cycles
     # The track each strand goes round: the curve of the moves that take it.
     on = strand_tracks(sinnet)

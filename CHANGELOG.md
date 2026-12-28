@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- Ashley sinnets from a shape can be made with **opposite strands together**,
+  as the book makes a square or an oblong on a corner: the moves in a
+  new order and the strands as many across the centre as the shape is
+  symmetric (`order="opposite"`, `making.ashley.symmetric_counts`). The
+  book's #3070, #3073 and #3074 are now made by their shapes: the same braid
+  as the book's, where a shape's own order made another, asymmetric, one that
+  looked like a diamond.
+
 - Braid Studio groups a kumihimo disk's strands, and a braid word's, a
   second way, by **loop**: the cycles of the permutation of the braid made,
   after the tracks. A drifting disk's tracks, which come out the same
@@ -209,6 +217,12 @@ What changed in each release of braidpy.
   `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed
+
+- An Ashley sinnet made from a shape is made on a marudai, as the same sinnet
+  from its moves is, the default now: it was only tightened sideways, a
+  thin bundle of yarns on a ring, where the sinnet from its moves took its
+  cross-section's shape (a triangle for #3047). Its moves are the same (a
+  test says so for #3059), and its track plan is still the view.
 
 - On Braid Studio, the bobbins of an Ashley sinnet, drawn from a shape or
   on the drawing of a solid sinnet, are in the colors of its strands: those
