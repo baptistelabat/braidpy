@@ -31,6 +31,7 @@ from braidpy.apps.web._result import (
     _timeline,
     _with_core,
     grouped,
+    tracks_colored,
 )
 from braidpy.apps.web._settings import (
     CORE,
@@ -251,6 +252,10 @@ def _from_machine(spec: Spec) -> Result:
     )
     if machine.has_fixed_tracks:
         _grouped_carriers(result, machine, keys, carriers_at)
+        # A machine with no colours of its own (a multiband one has its bands'):
+        # its carriers by track.
+        if not own:
+            tracks_colored(result)
     if Machine.settle.read(spec) == Carried.settle:
         if n_steps is None:
             from braidpy.making.horn_gear.simulation import state_period
