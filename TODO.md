@@ -21,8 +21,13 @@ What is known and left for later, each with enough said to pick it up.
     - #3078 (skew oblong): its 14 moves are the book's, the spaces numbered
       from another start, but in another order; with the book's order the
       least counts are the book's exactly (20 strands, the shape's own
-      order needs 21). Its order is "an order of the book's own", with no
-      rule found for it yet.
+      order needs 21). Its order is "an order of the book's own": each
+      move starts beside where the last ended, one on, one back, as the
+      book's rule has it, but twice it jumps half a turn round, and no
+      other starting space or direction of the alternating rule, nor
+      space by space, makes it (tried from every space, both ways). The
+      book's moves for it were corrected by hand, which may be where it
+      parts from a rule.
     - #3075 (diagonal oblong): its moves are the book's only with every
       track reversed and the spaces numbered the other way round, and the
       book's counts are the least ones (18 strands) plus a strand at two
