@@ -15,7 +15,7 @@
 //                {type: "sinnet", id}
 //                {type: "turn", id, name, loading, time}
 //                {type: "origin", name, place, time}
-//                {type: "rewrite", how, spec}
+//                {type: "rewrite", how, spec, after}
 //                  a braid word rewritten in place, as a button by it asks
 //                {type: "b3d", text}
 //                  a design saved by braid3d, to read as your own mobidai
@@ -39,7 +39,7 @@
 //                {type: "geometry", name, shape}
 //                {type: "b3d", spec}
 //                  the design read, as a description to make
-//                {type: "rewritten", spec}
+//                {type: "rewritten", spec, tube}
 //                  the word rewritten (web.rewritten), as a description to make
 //                {type: "turned", id, turned}
 //                  a machine's handle turned by hand (web.machine_turned)
@@ -338,10 +338,19 @@ async function rewrite(message) {
     const spec = JSON.parse(
       await pyodide.runPythonAsync(`
 job = json.loads(rewrite_job)
-json.dumps(web.rewritten(job["spec"], job["how"]))
+json.dumps(web.rewritten(job["spec"], job["how"], job.get("after")))
 `),
     );
-    self.postMessage({ type: "rewritten", spec });
+    // Written to show its tube, or its bundles: where they are in the word, to draw.
+    const shows = { tube: "tube_section", bundles: "bundle_section" }[message.how];
+    const tube = shows
+      ? JSON.parse(
+          await pyodide.runPythonAsync(
+            `job = json.loads(rewrite_job)\njson.dumps(web.${shows}(job["spec"]${message.how === "tube" ? ', job.get("after")' : ""}))`,
+          ),
+        )
+      : null;
+    self.postMessage({ type: "rewritten", spec, tube });
   } catch (error) {
     self.postMessage({ type: "error", message: pythonMessage(error) });
   }

@@ -51,7 +51,7 @@
   "use strict";
 
   const { relay, nearPairs, stale, touching, spread, stretchAndBend, fireSums, fireMix, steer, moveBeads } =
-    root.yarnMechanics || require("./rope.js?v=dc23b63bce").yarnMechanics;
+    root.yarnMechanics || require("./rope.js?v=7a0955d13a").yarnMechanics;
 
   /**
    * Friction at a contact: the tangential spring between the segments at
