@@ -74,7 +74,7 @@ def _cells(grid: str, text: str) -> list[tuple[int, ...]]:
     right of, above or left of its middle on the diagonal grid; ``i,j^``
     for the triangle pointing up from point (i, j) of the triangular grid,
     ``i,jv`` for the one pointing down beside it."""
-    from braidpy.making.ashley import CELL_PARTS
+    from braidpy.making.ashley_grid import CELL_PARTS
 
     cells: list[tuple[int, ...]] = []
     for i, j, which in _CELL.findall(text):
@@ -99,7 +99,7 @@ def _beside(
     """The cells within so many rings of these, not among them: those a
     shape can grow by.  The first ring is the cells sharing a side with the
     shape; each next ring those sharing a side with the one before."""
-    from braidpy.making.ashley import CELL_PARTS, _cell_points
+    from braidpy.making.ashley_grid import CELL_PARTS, _cell_points
 
     def sides(cell):
         points = _cell_points(grid, cell)
@@ -126,7 +126,7 @@ def _beside(
 def _clickable(grid: str, cells: list[tuple[int, ...]], cell: tuple[int, ...]) -> bool:
     """Whether the shape is still one, its cells meeting by their sides,
     with this cell taken off it or added."""
-    from braidpy.making.ashley import grid_outline
+    from braidpy.making.ashley_grid import grid_outline
 
     toggled = set(cells) ^ {cell}
     try:
@@ -212,19 +212,21 @@ def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
     import dataclasses
 
     from braidpy.making.ashley import (
+        corner_spaces,
+        shape_diagram,
+        shape_tracks,
+        sinnet_from_shape,
+        sinnet_spec,
+    )
+    from braidpy.making.ashley_grid import (
         GRID_SYMMETRIES,
         cell_images,
         cell_outline,
-        corner_spaces,
         grid_halfway,
         grid_lines,
         grid_outline,
         grid_shape,
         shape_center,
-        shape_diagram,
-        shape_tracks,
-        sinnet_from_shape,
-        sinnet_spec,
     )
     from braidpy.making.track_plan import track_color
 
@@ -413,7 +415,7 @@ def _shape_of(sinnet, name: str, cycles: int) -> Spec | None:
     sinnet is this one, move for move, in either order of the moves
     (``Shape.orders``).  None if no shape makes it."""
     from braidpy.catalogs.solid_sinnets import DRAWN
-    from braidpy.making.ashley import shapes_from_moves
+    from braidpy.making.ashley_grid import shapes_from_moves
 
     if name in DRAWN:
         drawn = {k: v for k, v in DRAWN[name].items() if k != "makes"}

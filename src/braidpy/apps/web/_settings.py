@@ -311,8 +311,8 @@ class Shape:
     # the page opens on it, chosen in the list of the book's braids.
     cycles = Count("cycles", 8, low=1, high=12)
     most_strands = Sinnet.most_strands
-    # The grids (making.ashley.GRIDS) and the shapes to start from on each
-    # (making.ashley.grid_shape), and the orders of the moves
+    # The grids (making.ashley_grid.GRIDS) and the shapes to start from on each
+    # (making.ashley_grid.grid_shape), and the orders of the moves
     # (making.ashley.ORDERS), with their titles.
     grids: ClassVar[dict[str, str]] = {
         "square": "Square: lines at 0° and 90°",

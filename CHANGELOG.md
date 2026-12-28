@@ -301,6 +301,12 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- `braidpy.making.ashley` (1774 lines) keeps the search for a sinnet and the
+  sinnet from a shape; what finds a shape from a sinnet's moves, and the grids
+  (`move_groups`, `shapes_from_moves`, `grid_shape`, `grid_outline`, `Cell`,
+  `GRIDS`, `cell_images`...), is `braidpy.making.ashley_grid`. The old names
+  answer, warning, for this release and the next. The same shapes and sinnets.
+
 - *Further reading* lists Krauskopf, Rauh and Hein (2025), on listing all the
   collision-free carrier arrangements of maypole braiding machines, beside the
   other maypole machine simulations.

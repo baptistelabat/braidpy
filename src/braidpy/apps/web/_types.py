@@ -330,7 +330,7 @@ class DrawnLine(TypedDict):
 # corners, whether it is in the shape or beside it, to add, and whether a
 # click may take it off or add it, the shape left in one piece, and the
 # cell it is taken onto by each of the grid's symmetries about the shape's
-# centre (making.ashley.cell_images), by name ("in" is a keyword: hence
+# centre (making.ashley_grid.cell_images), by name ("in" is a keyword: hence
 # the functional form).
 GridCell = TypedDict(
     "GridCell",
@@ -350,7 +350,7 @@ class ShapeDrawing(TypedDict):
     holes', its lines,
     each a move, its bights, space 1 first, and the strands each starts
     with, the symmetries its grid allows
-    (:data:`braidpy.making.ashley.GRID_SYMMETRIES`), to keep it by, and
+    (:data:`braidpy.making.ashley_grid.GRID_SYMMETRIES`), to keep it by, and
     the centre they are about; and the sinnet as your own on Ashley's
     stand, to make there (:func:`braidpy.making.ashley.sinnet_spec`)."""
 

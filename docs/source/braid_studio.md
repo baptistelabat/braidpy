@@ -143,7 +143,7 @@ The studio has a form and a 3D view.
   A sinnet made from a shape — one of the book's that a shape draws
   ({data}`~braidpy.catalogs.solid_sinnets.DRAWN`), or moves of your own
   that a shape on a grid makes, strands more or less in its spaces as they
-  have ({func}`~braidpy.making.ashley.shapes_from_moves`) — has, once made,
+  have ({func}`~braidpy.making.ashley_grid.shapes_from_moves`) — has, once made,
   **From its shape** above its drawing: the shape, opened as *Ashley's
   method, from a shape* draws it. **Way strands go round** there sets whether
   every strand goes anticlockwise round the disk (as the book's #3058 and
@@ -516,7 +516,7 @@ The studio has a form and a 3D view.
   turns by so many degrees and mirrors whose axis is at so many from
   across — and a cell is marked with its images, about the shape's centre:
   under each, and under all they make together, a third of a turn and a
-  mirror making all a triangle's (`making.ashley.cell_images`). The symmetries chosen are drawn on the shape: a mirror's
+  mirror making all a triangle's (`making.ashley_grid.cell_images`). The symmetries chosen are drawn on the shape: a mirror's
   axis dashed through its centre, a turn as an arc round it, outside. A
   symmetry taking no cell onto another about the shape's centre is greyed: the
   diagonal mirrors of an oblong on the square grid, which the diagonal
