@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=4590e70d6f";
-import { catalog } from "./fields.js?v=4590e70d6f";
-import { helpButton } from "./page.js?v=4590e70d6f";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=4590e70d6f";
-import { rewrite } from "./workers.js?v=4590e70d6f";
+import { PALETTE, strandColor } from "./colours.js?v=5d4e7b72ec";
+import { catalog } from "./fields.js?v=5d4e7b72ec";
+import { helpButton } from "./page.js?v=5d4e7b72ec";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=5d4e7b72ec";
+import { rewrite } from "./workers.js?v=5d4e7b72ec";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -47,6 +47,10 @@ const COLUMN_MAX = 44;
 // Space each side of the grid, past its labels, and between a row's σs
 // and the grid.
 const MARGIN = 12;
+
+// The dotted lines that set parts of a word apart, as the documentation's
+// figures draw them (scripts/gen_docs_figures.py): dash and gap, in pixels.
+const DIVIDER_DASH = [2, 3];
 const LABEL_SPACE = 8;
 const LABEL_FONT = "12px system-ui, sans-serif";
 
@@ -83,7 +87,18 @@ const repeatCount = () => Math.max(1, Number(document.querySelector("[name=repea
 const repeated = (text) => Array(repeatCount()).fill(tokens(text)).join(" ");
 export function showNormalForm(garside) {
   normal = garside?.word
-    ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
+    ? {
+        word: garside.word,
+        marks: Object.assign([...garside.marks], {
+          deltas: Math.abs(garside.half_twists),
+          // Each part named in the margin: the half twists, then the
+          // permutation braids A1, A2…
+          names: [
+            ...Array(Math.abs(garside.half_twists)).fill(garside.half_twists < 0 ? "Δ⁻¹" : "Δ"),
+            ...Array(garside.marks.length - Math.abs(garside.half_twists)).keys().map((k) => `A${k + 1}`),
+          ],
+        }),
+      }
     : null;
   if (redraw) redraw();
 }
@@ -559,13 +574,25 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
     ctx.save();
     ctx.strokeStyle = style.color;
     ctx.globalAlpha = 0.7;
+    ctx.setLineDash(DIVIDER_DASH);
     marks.forEach((at, index) => {
-      ctx.lineWidth = index < marks.deltas ? 2.5 : 1.25;
+      ctx.lineWidth = index < marks.deltas ? 2 : 1.25;
       ctx.beginPath();
       ctx.moveTo(gridLeft, Y(at + 1));
       ctx.lineTo(gridLeft + column * across, Y(at + 1));
       ctx.stroke();
     });
+    // And named beside the grid, as the parts below are.
+    if (marks.names) {
+      ctx.font = `italic ${LABEL_FONT}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.globalAlpha = 1;
+      marks.forEach((at, index) => {
+        const next = index + 1 < marks.length ? marks[index + 1] : rows.length;
+        ctx.fillText(marks.names[index], gridLeft + column * across + MARGIN, (Y(at + 1) + Y(next + 1)) / 2);
+      });
+    }
     ctx.restore();
   }
   // A curve round the strands of a tube, where the word has it round: an
@@ -583,21 +610,22 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
     }
     ctx.restore();
   }
-  // The parts a word is written in, each set apart by a line right across the
-  // drawing and named in the margin: a braid written c · y · c⁻¹.
+  // The parts a word is written in, each set apart by a line across the grid
+  // and named in the margin: a braid written c · y · c⁻¹.
   if (parts.length) {
     ctx.save();
     ctx.strokeStyle = style.color;
     ctx.fillStyle = style.color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash(DIVIDER_DASH);
     ctx.font = `italic ${LABEL_FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     parts.forEach(([from, to, name], k) => {
       if (k > 0) {
         ctx.beginPath();
-        ctx.moveTo(0, Y(from + 1));
-        ctx.lineTo(width, Y(from + 1));
+        ctx.moveTo(gridLeft, Y(from + 1));
+        ctx.lineTo(gridLeft + column * across, Y(from + 1));
         ctx.stroke();
       }
       ctx.fillText(name, gridLeft + column * across + MARGIN, (Y(from + 1) + Y(to + 1)) / 2);
