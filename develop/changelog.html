@@ -121,6 +121,25 @@
 <section id="new">
 <h3>New<a class="headerlink" href="#new" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p>Braid Studio’s braid diagram <strong>sets apart the parts of the normal form</strong>: when
+the word typed is the braid’s left normal form (after <strong>Normal form</strong>, then
+<strong>Braid</strong>), a line runs between the permutation braids, and a heavier one
+between the half twists, as in Caruso’s figures, up to 400 crossings
+(<code class="docutils literal notranslate"><span class="pre">garside_canonical_form.normal_form_marks</span></code>).</p></li>
+<li><p><strong>Caruso’s pseudo-Anosov braids</strong> (<code class="docutils literal notranslate"><span class="pre">catalogs.braids.caruso</span></code>, k = 2 and 3 in
+the catalog): five strands, <code class="docutils literal notranslate"><span class="pre">(σ₂σ₁)^(3k+1)</span> <span class="pre">σ₄^(2k+2)</span> <span class="pre">σ₃</span> <span class="pre">σ₄^(2k−1)</span></code>, whose
+super summit set grows exponentially. braidpy agrees with the paper:
+infimum 0, supremum <code class="docutils literal notranslate"><span class="pre">4k</span> <span class="pre">−</span> <span class="pre">1</span></code>, neither periodic nor reducible, and a super
+summit set well over its <code class="docutils literal notranslate"><span class="pre">2^(2k−2)</span></code> bound (424, 2428 and 10784 braids at
+k = 2, 3, 4). Issue 342.</p></li>
+<li><p><strong>Cyclic sliding</strong> (<code class="docutils literal notranslate"><span class="pre">conjugacy.cyclic_sliding</span></code>, <code class="docutils literal notranslate"><span class="pre">sliding_circuit_set</span></code>,
+<code class="docutils literal notranslate"><span class="pre">is_rigid</span></code>, <code class="docutils literal notranslate"><span class="pre">has_rigid_conjugate</span></code>), after Gebhardt and González-Meneses:
+a part of the super summit set that is often far smaller, 14, 22 and 30
+braids for Caruso’s k = 2, 3, 4. <code class="docutils literal notranslate"><span class="pre">Braid.is_reducible</span></code> asks it where the
+super summit set is past the limit and the braid is not periodic (the same
+answer as the super summit set’s on 277 random braids and cables checked),
+so Caruso’s k = 10 is told pseudo-Anosov. <code class="docutils literal notranslate"><span class="pre">Braid.infimum</span></code>, <code class="docutils literal notranslate"><span class="pre">supremum</span></code>, <code class="docutils literal notranslate"><span class="pre">canonical_length</span></code>,
+<code class="docutils literal notranslate"><span class="pre">summit_infimum</span></code> and <code class="docutils literal notranslate"><span class="pre">summit_supremum</span></code> give a braid’s Garside invariants.</p></li>
 <li><p>An Ashley sinnet from a shape can lead its strands round the disk the way
 the book’s #3058 and #3059 do, all anticlockwise (<strong>Way strands go
 round</strong>, <code class="docutils literal notranslate"><span class="pre">direction=&quot;anticlockwise&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">sinnet_from_shape(all_right=True)</span></code>),

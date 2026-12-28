@@ -114,6 +114,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.left_weighted"><code class="docutils literal notranslate"><span class="pre">left_weighted()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.permutation_word"><code class="docutils literal notranslate"><span class="pre">permutation_word()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word"><code class="docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_marks"><code class="docutils literal notranslate"><span class="pre">normal_form_marks()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.handles_reduction.HandleReducedButUnexpectedResult"><code class="docutils literal notranslate"><span class="pre">HandleReducedButUnexpectedResult</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.handles_reduction.HandleReductionMode"><code class="docutils literal notranslate"><span class="pre">HandleReductionMode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.handles_reduction.HandleReductionResults"><code class="docutils literal notranslate"><span class="pre">HandleReductionResults</span></code></a></li>
@@ -146,10 +147,15 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge"><code class="docutils literal notranslate"><span class="pre">SuperSummitSetTooLarge</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.are_conjugate"><code class="docutils literal notranslate"><span class="pre">are_conjugate()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.braid_root"><code class="docutils literal notranslate"><span class="pre">braid_root()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.cyclic_sliding"><code class="docutils literal notranslate"><span class="pre">cyclic_sliding()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.has_rigid_conjugate"><code class="docutils literal notranslate"><span class="pre">has_rigid_conjugate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.is_rigid"><code class="docutils literal notranslate"><span class="pre">is_rigid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.largest_root"><code class="docutils literal notranslate"><span class="pre">largest_root()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_braid"><code class="docutils literal notranslate"><span class="pre">same_braid()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.same_pattern"><code class="docutils literal notranslate"><span class="pre">same_pattern()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_set"><code class="docutils literal notranslate"><span class="pre">sliding_circuit_set()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_conjugators"><code class="docutils literal notranslate"><span class="pre">summit_conjugators()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.summit_values"><code class="docutils literal notranslate"><span class="pre">summit_values()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.super_summit_set"><code class="docutils literal notranslate"><span class="pre">super_summit_set()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.topology_catalog.Method"><code class="docutils literal notranslate"><span class="pre">Method</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.apps.topology_catalog.Topology"><code class="docutils literal notranslate"><span class="pre">Topology</span></code></a></li>
@@ -186,6 +192,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.rectangular14"><code class="docutils literal notranslate"><span class="pre">rectangular14()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.RECTANGULAR_20"><code class="docutils literal notranslate"><span class="pre">RECTANGULAR_20</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.rectangular20"><code class="docutils literal notranslate"><span class="pre">rectangular20()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.caruso"><code class="docutils literal notranslate"><span class="pre">caruso()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.word_examples"><code class="docutils literal notranslate"><span class="pre">word_examples()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.catalog_braids"><code class="docutils literal notranslate"><span class="pre">catalog_braids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.catalogs.braids.similar"><code class="docutils literal notranslate"><span class="pre">similar()</span></code></a></li>
@@ -1443,6 +1450,44 @@ See <a class="reference internal" href="#braidpy.garside_canonical_form.artin_le
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.infimum">
+<span class="sig-name descname"><span class="pre">infimum</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.infimum" title="Link to this definition"></a></dt>
+<dd><p>The infimum <code class="docutils literal notranslate"><span class="pre">inf</span></code>: how many half twists ∆ the braid’s left normal
+form <code class="docutils literal notranslate"><span class="pre">∆^p</span> <span class="pre">A_1</span> <span class="pre">⋯</span> <span class="pre">A_r</span></code> begins with, <code class="docutils literal notranslate"><span class="pre">p</span></code>.  Negative when the braid
+needs inverse crossings.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.supremum">
+<span class="sig-name descname"><span class="pre">supremum</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.supremum" title="Link to this definition"></a></dt>
+<dd><p>The supremum <code class="docutils literal notranslate"><span class="pre">sup</span> <span class="pre">=</span> <span class="pre">inf</span> <span class="pre">+</span> <span class="pre">r</span></code>: the infimum, and as many more
+as the left normal form has factors.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.canonical_length">
+<span class="sig-name descname"><span class="pre">canonical_length</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.canonical_length" title="Link to this definition"></a></dt>
+<dd><p>The canonical length <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">=</span> <span class="pre">sup</span> <span class="pre">-</span> <span class="pre">inf</span></code>: the factors of the left
+normal form, how far the braid is from a power of ∆.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.summit_infimum">
+<span class="sig-name descname"><span class="pre">summit_infimum</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.summit_infimum" title="Link to this definition"></a></dt>
+<dd><p>The greatest infimum of any conjugate: <code class="docutils literal notranslate"><span class="pre">inf</span></code> in the super summit
+set (<a class="reference internal" href="#braidpy.conjugacy.super_summit_set" title="braidpy.conjugacy.super_summit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.super_summit_set()</span></code></a>), a conjugacy
+invariant, which <a class="reference internal" href="#braidpy.braid.Braid.infimum" title="braidpy.braid.Braid.infimum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">infimum()</span></code></a> is not.  Found by cycling, not by
+searching the set.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.summit_supremum">
+<span class="sig-name descname"><span class="pre">summit_supremum</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.summit_supremum" title="Link to this definition"></a></dt>
+<dd><p>The least supremum of any conjugate: <code class="docutils literal notranslate"><span class="pre">sup</span></code> in the super summit
+set, a conjugacy invariant (<a class="reference internal" href="#braidpy.braid.Braid.summit_infimum" title="braidpy.braid.Braid.summit_infimum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summit_infimum()</span></code></a>).</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="braidpy.braid.Braid.get_band_canonical_factors">
 <span class="sig-name descname"><span class="pre">get_band_canonical_factors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors" title="braidpy.garside_canonical_form.GarsideCanonicalFactors"><span class="pre">GarsideCanonicalFactors</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.get_band_canonical_factors" title="Link to this definition"></a></dt>
 <dd><p>Get decomposition in Birman, Ko and Lee’s left normal form, in
@@ -1721,7 +1766,10 @@ back; a periodic braid (<a class="reference internal" href="#braidpy.braid.Braid
 twist turning every curve round and back; a braid neither periodic nor
 reducible is pseudo-Anosov.</p>
 <p>Reducibility goes with a braid’s conjugates, so it is asked of the
-super summit set (<a class="reference internal" href="#braidpy.conjugacy.super_summit_set" title="braidpy.conjugacy.super_summit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.super_summit_set()</span></code></a>): a
+super summit set (<a class="reference internal" href="#braidpy.conjugacy.super_summit_set" title="braidpy.conjugacy.super_summit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.super_summit_set()</span></code></a>), and,
+where that is too large and the braid is not periodic, of the
+sliding circuit set (<a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_set" title="braidpy.conjugacy.sliding_circuit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.sliding_circuit_set()</span></code></a>),
+a part of it: a
 reducible braid has a conjugate there that keeps a round curve
 (Benardete, Gutiérrez and Nitecki 1993; Calvez, <em>Fast Nielsen–Thurston
 classification of braids</em>, theorem 10).  Of that set’s braids
@@ -2806,6 +2854,26 @@ negative), then each permutation braid’s positive word.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.garside_canonical_form.normal_form_marks">
+<span class="sig-prename descclassname"><span class="pre">braidpy.garside_canonical_form.</span></span><span class="sig-name descname"><span class="pre">normal_form_marks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.garside_canonical_form.normal_form_marks" title="Link to this definition"></a></dt>
+<dd><p>Where each part of a left normal form begins in its braid word
+(<a class="reference internal" href="#braidpy.garside_canonical_form.normal_form_word" title="braidpy.garside_canonical_form.normal_form_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">normal_form_word()</span></code></a>): the index of the first crossing of every
+half twist Δ, then of every permutation braid, to draw them one from
+another, as Caruso’s figures do.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>form</strong> – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">factors)</span></code>, the half twists and the permutation braids.</p></li>
+<li><p><strong>n_strands</strong> – The braid’s strands.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">|k|</span></code> indices of the half twists, then the factors’, ascending.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p id="module-braidpy.handles_reduction">Dehornoy’s handle reduction: a braid word simplified, its handles
 removed, towards a form that tells braids apart.</p>
 <dl class="py exception">
@@ -3689,6 +3757,55 @@ normal forms, to try; None for no limit.</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.cyclic_sliding">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">cyclic_sliding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></span><a class="headerlink" href="#braidpy.conjugacy.cyclic_sliding" title="Link to this definition"></a></dt>
+<dd><p>The braid conjugated by its preferred prefix: one cyclic sliding
+(Gebhardt and González-Meneses).  Done over and over it comes to a braid
+of the sliding circuit set (<a class="reference internal" href="#braidpy.conjugacy.sliding_circuit_set" title="braidpy.conjugacy.sliding_circuit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">sliding_circuit_set()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>braid</strong> – The braid.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The conjugate, as a braid word of its left normal form.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.has_rigid_conjugate">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">has_rigid_conjugate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#braidpy.conjugacy.has_rigid_conjugate" title="Link to this definition"></a></dt>
+<dd><p>Whether some conjugate is rigid: then every braid of the sliding
+circuit set is (Gebhardt and González-Meneses, <em>The cyclic sliding
+operation in Garside groups</em>, corollary 11), so the one sliding finds
+says.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>braid</strong> – The braid.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if there is a rigid conjugate.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.is_rigid">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">is_rigid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#braidpy.conjugacy.is_rigid" title="Link to this definition"></a></dt>
+<dd><p>Whether the braid is rigid: its last factor and its first, seen from
+the front, are left-weighted, so cyclic sliding leaves it as it is.
+A rigid braid is its own sliding circuit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>braid</strong> – The braid.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if rigid; any braid with no factors, a power of Δ, is.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.conjugacy.largest_root">
 <span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">largest_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.largest_root" title="Link to this definition"></a></dt>
 <dd><p>The braid’s root repeated the most times: <code class="docutils literal notranslate"><span class="pre">(c,</span> <span class="pre">k)</span></code> with <code class="docutils literal notranslate"><span class="pre">c^k</span></code> the
@@ -3771,6 +3888,32 @@ different already: no search is made.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.sliding_circuit_set">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">sliding_circuit_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><span class="pre">set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.sliding_circuit_set" title="Link to this definition"></a></dt>
+<dd><p>Every conjugate of a braid that cyclic sliding brings back to itself,
+its <em>sliding circuit set</em> (Gebhardt and González-Meneses).</p>
+<p>It lies in the super summit set, and is found from one of its braids by
+conjugating with every simple element that begins the first factor or
+the complement of the last, and with <code class="docutils literal notranslate"><span class="pre">Δ</span></code>, keeping those that are in it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>braid</strong> – The braid.</p></li>
+<li><p><strong>limit</strong> – The most braids to find, and, ten times as many, the steps
+to take in finding them; None for no limit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The set, each braid in left normal form.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it has more than <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids, or takes
+    more steps than that to find.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="braidpy.conjugacy.summit_conjugators">
 <span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">summit_conjugators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.summit_conjugators" title="Link to this definition"></a></dt>
 <dd><p>Every conjugate of a braid in its super summit set, each with a braid
@@ -3788,6 +3931,22 @@ different already: no search is made.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><strong>SuperSummitSetTooLarge</strong></a> – if it has more than <code class="docutils literal notranslate"><span class="pre">limit</span></code> braids.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.conjugacy.summit_values">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">summit_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">braid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.conjugacy.summit_values" title="Link to this definition"></a></dt>
+<dd><p>The infimum and the supremum a braid’s conjugates share in the super
+summit set: the greatest infimum and the least supremum any conjugate has.
+Conjugacy invariants, found by cycling and decycling, with no search.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>braid</strong> – The braid.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(inf,</span> <span class="pre">sup)</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4662,6 +4821,37 @@ n: the number of iterations to get back to initial order of strands</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid">Braid</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="braidpy.catalogs.braids.caruso">
+<span class="sig-prename descclassname"><span class="pre">braidpy.catalogs.braids.</span></span><span class="sig-name descname"><span class="pre">caruso</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">draw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid"><span class="pre">Braid</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#braidpy.catalogs.braids.caruso" title="Link to this definition"></a></dt>
+<dd><p>Caruso’s braid of five strands, <code class="docutils literal notranslate"><span class="pre">(σ₂σ₁)^(3k+1)</span> <span class="pre">σ₄^(2k+2)</span> <span class="pre">σ₃</span> <span class="pre">σ₄^(2k-1)</span></code>.</p>
+<p>A pseudo-Anosov braid (neither periodic nor reducible) whose super summit
+set, the conjugates of least canonical length, grows exponentially with
+<code class="docutils literal notranslate"><span class="pre">k</span></code>: at least <code class="docutils literal notranslate"><span class="pre">2^(2k-2)</span></code> braids, from a word of <code class="docutils literal notranslate"><span class="pre">4k</span> <span class="pre">+</span> <span class="pre">2</span></code> crossings
+more or less.  Its infimum is 0 and its supremum <code class="docutils literal notranslate"><span class="pre">4k</span> <span class="pre">-</span> <span class="pre">1</span></code>.
+Sandrine Caruso, <em>Une famille de tresses pseudo-anosoviennes dont
+l’ensemble super-sommital croît exponentiellement</em> (2013), after
+Prasolov’s and González-Meneses’ families.  Her paper takes <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">≥</span> <span class="pre">2</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>k</strong> – The size of the family, 2 or more.</p></li>
+<li><p><strong>draw</strong> – Draw the braid as it is made (the default); False only builds it.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the braid, and
+n: how many times it is repeated for every strand to come home.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.braid.Braid" title="braidpy.braid.Braid">Braid</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">k</span></code> is less than 2.</p>
 </dd>
 </dl>
 </dd></dl>

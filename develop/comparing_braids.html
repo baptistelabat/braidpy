@@ -196,6 +196,26 @@ most one for each crossing σᵢ (Franco and González-Meneses): edo yatsu’s
 set, 472 braids on 8 strands, is found in about 3 seconds. The set can still
 grow exponentially with the strands, so the search stops at a limit and
 says so (<a class="reference internal" href="reference.html#braidpy.conjugacy.SuperSummitSetTooLarge" title="braidpy.conjugacy.SuperSummitSetTooLarge"><code class="xref py py-class docutils literal notranslate"><span class="pre">SuperSummitSetTooLarge</span></code></a>).</p>
+<p>Where the question is what a braid <em>is</em> rather than which it is, a smaller
+set will do: Gebhardt and González-Meneses’ <em>cyclic sliding</em>
+(<a class="reference internal" href="reference.html#braidpy.conjugacy.cyclic_sliding" title="braidpy.conjugacy.cyclic_sliding"><code class="xref py py-func docutils literal notranslate"><span class="pre">cyclic_sliding()</span></code></a>) conjugates by the most that a
+braid’s first factor and the complement of its last have in common, and
+repeated it comes round to a braid of the <em>sliding circuit set</em>
+(<a class="reference internal" href="reference.html#braidpy.conjugacy.sliding_circuit_set" title="braidpy.conjugacy.sliding_circuit_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">sliding_circuit_set()</span></code></a>), a part of the super summit
+set, often far smaller. Caruso’s braids on five strands
+(<a class="reference internal" href="reference.html#braidpy.catalogs.braids.caruso" title="braidpy.catalogs.braids.caruso"><code class="xref py py-func docutils literal notranslate"><span class="pre">caruso()</span></code></a>; S. Caruso, <em>Une famille de tresses
+pseudo-anosoviennes dont l’ensemble super-sommital croît exponentiellement</em>,
+2013) are the example: at k = 2, 3, 4 the super summit set has 424, 2428 and
+10784 braids, and the sliding circuit set 14, 22 and 30, the <code class="docutils literal notranslate"><span class="pre">8k</span> <span class="pre">−</span> <span class="pre">2</span></code> braids
+of one rigid braid’s orbit (<a class="reference internal" href="reference.html#braidpy.conjugacy.is_rigid" title="braidpy.conjugacy.is_rigid"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_rigid()</span></code></a>). So
+<a class="reference internal" href="reference.html#braidpy.braid.Braid.is_reducible" title="braidpy.braid.Braid.is_reducible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Braid.is_reducible</span></code></a>, where the super
+summit set is too large to look through, asks the sliding circuit set
+(González-Meneses and Wiest) of a braid that is not periodic, and tells that
+k = 10 is pseudo-Anosov in a few seconds. The sliding circuit set costs more
+for each braid it finds, a few milliseconds for five strands and far more for
+seven, so it is a fallback, with its own limit on the work. <a class="reference internal" href="reference.html#braidpy.braid.Braid.infimum" title="braidpy.braid.Braid.infimum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Braid.infimum</span></code></a>, <code class="docutils literal notranslate"><span class="pre">supremum</span></code> and <code class="docutils literal notranslate"><span class="pre">canonical_length</span></code> give a
+braid’s normal form’s length; <code class="docutils literal notranslate"><span class="pre">summit_infimum</span></code> and <code class="docutils literal notranslate"><span class="pre">summit_supremum</span></code> those
+every conjugate shares at best.</p>
 <p>A yes or no does not suggest braids <em>like</em> yours: for that, a distance is
 wanted, and the fingerprint gives one.</p>
 </section>
@@ -395,6 +415,14 @@ Math.</em> 45, 479 (1994): conjugacy, decided exactly.</p></li>
 <li><p>N. Franco and J. González-Meneses, “Conjugacy problem for braid groups and
 Garside groups”, <em>J. Algebra</em> 266, 112 (2003): the super summit set found
 through minimal simple elements.</p></li>
+<li><p>V. Gebhardt and J. González-Meneses, “The cyclic sliding operation in
+Garside groups”, <em>Math. Z.</em> 265, 85 (2010): the sliding circuit set.</p></li>
+<li><p>J. González-Meneses and B. Wiest, “Reducible braids and Garside theory”,
+<em>Algebr. Geom. Topol.</em> 11, 2971 (2011): reducibility, asked of it.</p></li>
+<li><p>S. Caruso, “Une famille de tresses pseudo-anosoviennes dont l’ensemble
+super-sommital croît exponentiellement” (2013),
+<a class="reference external" href="https://sandrine.caruso.ovh/pagepro/pA_SSS.pdf">https://sandrine.caruso.ovh/pagepro/pA_SSS.pdf</a>: braids whose super
+summit set grows exponentially while their sliding circuit set does not.</p></li>
 <li><p>J. González-Meneses, “The nth root of a braid is unique up to conjugacy”,
 <em>Algebr. Geom. Topol.</em> 3, 1103 (2003): why braids repeated as often can be
 compared by what is repeated.</p></li>
