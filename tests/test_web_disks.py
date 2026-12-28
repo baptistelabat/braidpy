@@ -459,7 +459,7 @@ def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
     off the grid's cells about the oblong's centre; each image a cell of
     the drawing, by name."""
     from braidpy.apps.web import shape_drawing
-    from braidpy.making.ashley import GRID_SYMMETRIES
+    from braidpy.making.ashley_grid import GRID_SYMMETRIES
 
     triangle = shape_drawing(
         {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}

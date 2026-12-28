@@ -412,18 +412,18 @@ side so is #3057.
 A shape can be any outline that does not cross itself: a line across an L
 or a U is cut in pieces where the outline turns back, each a line of its
 own. On a grid, a shape is its cells, squares or triangles
-({func}`~braidpy.making.ashley.grid_shape`), outlined half a spacing beyond
-them ({func}`~braidpy.making.ashley.grid_outline`): rows of triangles so are
+({func}`~braidpy.making.ashley_grid.grid_shape`), outlined half a spacing beyond
+them ({func}`~braidpy.making.ashley_grid.grid_outline`): rows of triangles so are
 the book's triangles, line for line. On the diagonal grid, squares cut on
 their diagonals, the outline may run on a slant while the lines run across
-and up ({func}`~braidpy.making.ashley.grid_lines`): a square standing on a
+and up ({func}`~braidpy.making.ashley_grid.grid_lines`): a square standing on a
 corner so has the lines of the book's #3073 and #3074, an oblong on a
 corner those of #3075.
 
 On the skewed grid, squares skewed into rhombs of two triangles base to
 base, the lines run along their sides, and a third way along their short
 diagonals, halfway between their crossings
-({func}`~braidpy.making.ashley.grid_halfway`). Each of these meets the
+({func}`~braidpy.making.ashley_grid.grid_halfway`). Each of these meets the
 outline between two lines' ends, its ends moved on half the way to the
 next: the bights join it to a line beside it, not to the line ending where
 it would have. The two at the acute corners, crossing nothing, are left
@@ -443,7 +443,7 @@ its cells, tracks and spaces clicked on its drawing.
 
 And back, from a sinnet's moves to its shape, without searching. Lines of
 one direction never cross, so the moves fall into groups, one a direction
-({func}`~braidpy.making.ashley.move_groups`):
+({func}`~braidpy.making.ashley_grid.move_groups`):
 
 - across an oblong, joining every two moves whose lines do not cross
   leaves the directions;
@@ -455,7 +455,7 @@ one direction never cross, so the moves fall into groups, one a direction
 The groups, as shares of the spaces, are the same for a shape drawn on the
 same principle at any size: every triangle has three directions a third of
 a half turn apart, each with a third of the moves. From them
-{func}`~braidpy.making.ashley.shapes_from_moves` finds the shape:
+{func}`~braidpy.making.ashley_grid.shapes_from_moves` finds the shape:
 
 - on a grid: two groups at right angles say the square or the diagonal
   grid, three a third of a half turn apart the triangular one, and the
@@ -478,7 +478,7 @@ and whether the sinnet so made is the book's braid or only draws its lines,
 its moves made in another order (#3070, #3073 to #3075).
 
 ```python
-from braidpy.making.ashley import move_groups, shapes_from_moves
+from braidpy.making.ashley_grid import move_groups, shapes_from_moves
 from braidpy.catalogs.solid_sinnets import abok_3047, abok_3073
 
 move_groups(abok_3047.moves).family  # three directions, a third of the moves each

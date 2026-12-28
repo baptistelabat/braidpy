@@ -283,6 +283,11 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.making.ashley_grid
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.apps.b3d
    :members:
    :show-inheritance:

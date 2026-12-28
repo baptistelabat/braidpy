@@ -84,7 +84,7 @@ among them yet.
   simultaneous moves in parentheses.
 - **Stand**: the shape a sinnet takes to its moves and back
   ({func}`~braidpy.making.ashley.sinnet_from_shape`, exact, and
-  {func}`~braidpy.making.ashley.shapes_from_moves`, strands more or less in
+  {func}`~braidpy.making.ashley_grid.shapes_from_moves`, strands more or less in
   their spaces): so exact one way, approximate the other.
 - **Machine**: the word as three words, flat, round the machine's ring and
   round a core ({mod}`braidpy.making.horn_gear.word`), and the machine's
