@@ -107,8 +107,7 @@ class RoundCurve:
         first: The place of the first strand in the curve, from 0.
         last: The place of the last strand in it.
         n_strands: The strands of the braid.
-        conjugate: The braid, read from where the curve is round, written as
-            its left normal form.
+        conjugate: The braid, read from where the curve is round.
         conjugator: A braid ``c`` with ``conjugate = c⁻¹ · braid · c``.
     """
 
@@ -122,6 +121,21 @@ class RoundCurve:
     def strands(self) -> list[int]:
         """The places inside the curve, from 0."""
         return list(range(self.first, self.last + 1))
+
+    def tube_form(self) -> tuple[list[int], tuple[int, int]]:
+        """The braid written ``c · y · c⁻¹``, ``y`` the conjugate and ``c`` the
+        conjugator: the same braid as given, only written otherwise, with a
+        stretch in the middle, ``y``, where the curve is round, the strands of
+        the tube side by side at places ``first`` to ``last``.
+
+        Returns:
+            The word, and the crossings (counted from 0) it has before ``y``
+            begins and before ``y`` ends.
+        """
+        c = [int(g) for g in self.conjugator.generators]
+        y = [int(g) for g in self.conjugate.generators]
+        back = [int(g) for g in self.conjugator.inverse().generators]
+        return c + y + back, (len(c), len(c) + len(y))
 
     def tube(self) -> list[int]:
         """The strands of the braid as given that run together as the tube,
@@ -158,13 +172,27 @@ def kept_round_curve(braid: Braid, limit: int | None = 10000) -> RoundCurve | No
         braidpy.conjugacy.SuperSummitSetTooLarge: If it cannot tell within
             ``limit`` braids.
     """
+    from braidpy.braid import Braid
     from braidpy.conjugacy import (
         SuperSummitSetTooLarge,
         sliding_circuit_conjugators,
         summit_conjugators,
     )
+    from braidpy.garside_canonical_form import artin_left_normal_form, normal_form_word
 
     n = braid.n_strands
+    # First the braid as it is and as read from each of its crossings, whose
+    # conjugator is the word before them, the shortest there can be: a braid
+    # often keeps a round curve as written, or after a few crossings.
+    word = [int(g) for g in braid.generators]
+    for start in range(len(word) or 1):
+        read = word[start:] + word[:start]
+        twists, factors = artin_left_normal_form(read, n)
+        found = _round_curve_of(twists, factors, n)
+        if found is not None:
+            return RoundCurve(
+                *found, n, Braid(tuple(read), n), Braid(tuple(word[:start]), n)
+            )
     try:
         conjugates = summit_conjugators(braid, limit)
     except SuperSummitSetTooLarge:
@@ -172,14 +200,22 @@ def kept_round_curve(braid: Braid, limit: int | None = 10000) -> RoundCurve | No
             raise
         conjugates = sliding_circuit_conjugators(braid, limit)
     for (twists, factors), conjugator in conjugates.items():
-        for first, last in round_curves(n):
-            inside = set(range(first, last + 1))
-            if _stays_round(round_curve_path(inside, twists, factors, n), inside):
-                from braidpy.braid import Braid
-                from braidpy.garside_canonical_form import normal_form_word
+        found = _round_curve_of(twists, factors, n)
+        if found is not None:
+            # The conjugate as its left normal form writes it: c⁻¹ b c as a
+            # product is far longer, the same braid.
+            conjugate = Braid(tuple(normal_form_word((twists, factors), n)), n)
+            return RoundCurve(*found, n, conjugate, conjugator)
+    return None
 
-                # The conjugate as its left normal form writes it: c⁻¹ b c as
-                # a product is far longer, the same braid.
-                conjugate = Braid(tuple(normal_form_word((twists, factors), n)), n)
-                return RoundCurve(first, last, n, conjugate, conjugator)
+
+def _round_curve_of(
+    twists: int, factors: Sequence[Sequence[int]], n_strands: int
+) -> tuple[int, int] | None:
+    """The first round curve, shortest first, that ``Δ^twists · A_1 ⋯ A_r``
+    keeps, as its first and last place, or None."""
+    for first, last in round_curves(n_strands):
+        inside = set(range(first, last + 1))
+        if _stays_round(round_curve_path(inside, twists, factors, n_strands), inside):
+            return first, last
     return None

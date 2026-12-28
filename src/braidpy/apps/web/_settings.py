@@ -37,6 +37,11 @@ MOST_BRAIDS_CLASSIFIED = 200
 # each, with the half twists and permutation braids set apart.
 MOST_NORMAL_FORM_DRAWN = 400
 
+# The most crossings a braid word written to show its tube may have, the
+# braid read from where a round curve is round with its conjugator and the
+# conjugator back (round_curves.RoundCurve.tube_form).
+MOST_TUBE_CROSSINGS = 300
+
 # The most strands, and the most crossings, of a braid whose kind is asked:
 # reducibility asks the sliding circuit set, exponential at worst.
 MOST_STRANDS_CLASSIFIED = 8
@@ -77,6 +82,7 @@ class Word:
         "turn": layouts,
         "handles": layouts,
         "normal": ("row", "band"),
+        "tube": ("row",),
         "pure": layouts,
         "unit": layouts,
     }

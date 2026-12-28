@@ -131,6 +131,23 @@ class RoundCurveInfo(TypedDict):
     strands: list[int]
 
 
+class TubeSection(TypedDict):
+    """A braid word written to show its tube (:func:`braidpy.apps.web.words
+    .tube_section`): the same braid as ``c · y · c⁻¹``, the curve round in the
+    stretch ``y`` of it."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before the stretch where the curve is round
+    # begins, and before it ends.
+    rows: list[int]
+    # The places of its first and last strand there, from 0.
+    first: int
+    last: int
+    # The strands of the braid that run as the tube, by where each starts.
+    strands: list[int]
+
+
 class Cabled(TypedDict):
     """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
     braid's word and strands, how many strands each of its bundles has, and

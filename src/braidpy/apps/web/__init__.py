@@ -63,7 +63,7 @@ from braidpy.apps.web._types import (
 )
 from braidpy.apps.web.disks import from_b3d, shape_drawing, shape_of
 from braidpy.apps.web.machines import machine_geometry, machine_origin, machine_turned
-from braidpy.apps.web.words import rewritten
+from braidpy.apps.web.words import rewritten, tube_section
 
 __all__ = [
     "Facts",
@@ -88,6 +88,7 @@ __all__ = [
     "rewritten",
     "shape_drawing",
     "shape_of",
+    "tube_section",
 ]
 
 # What can be made, in the order the page offers it: each source's

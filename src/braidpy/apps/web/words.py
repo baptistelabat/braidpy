@@ -23,6 +23,7 @@ from braidpy.apps.web._types import (
     Result,
     Source,
     Spec,
+    TubeSection,
 )
 from braidpy.apps.web.disks import _disk_in_step
 from braidpy.utils import PALETTE
@@ -492,6 +493,8 @@ def rewritten(spec: Spec, how: str) -> Spec:
             text = band_text(braid.band_word())
         else:
             new = normal_form_word(artin_left_normal_form(word, n_strands), n_strands)
+    elif how == "tube":
+        new = [int(g) for g in tube_section(spec)["word"].split()]
     elif how == "pure":
         # The word itself made pure, written out as many times as that
         # takes; the braid made repeats it as often as before.
@@ -527,6 +530,54 @@ def rewritten(spec: Spec, how: str) -> Spec:
         "word": text if text is not None else _written(new, layout),
         "n_strands": n_strands,
         "repeat": repeat,
+    }
+
+
+def tube_section(spec: Spec) -> TubeSection:
+    """A braid word written to show its tube: the braid, which keeps a round
+    curve once read from another start, as ``c · y · c⁻¹``: the same braid,
+    with a stretch ``y`` where the curve is round
+    (:meth:`~braidpy.round_curves.RoundCurve.tube_form`).
+
+    Args:
+        spec: The braid word's description, as :func:`braidpy.apps.web.build`
+            takes it.
+
+    Returns:
+        The word, and where the curve is round in it.
+
+    Raises:
+        ValueError: If the braid keeps no round curve, or it cannot be found
+            in reasonable time, or the word would be too long.
+    """
+    from braidpy.apps.web._settings import MOST_BRAIDS_CLASSIFIED, MOST_TUBE_CROSSINGS
+    from braidpy.braid import Braid
+    from braidpy.conjugacy import SuperSummitSetTooLarge
+    from braidpy.round_curves import kept_round_curve
+
+    word, n_strands = _as_row(spec)
+    braid = Braid(word, n_strands)
+    try:
+        curve = kept_round_curve(braid, limit=MOST_BRAIDS_CLASSIFIED)
+    except SuperSummitSetTooLarge as error:
+        raise ValueError(
+            "There is too much to look through to find its tube."
+        ) from error
+    if curve is None:
+        raise ValueError("It keeps no round curve: no strands run together as a tube.")
+    tube_word, (start, end) = curve.tube_form()
+    if len(tube_word) > MOST_TUBE_CROSSINGS:
+        raise ValueError(
+            f"Written to show its tube it would have {len(tube_word)} crossings,"
+            f" over {MOST_TUBE_CROSSINGS}."
+        )
+    return {
+        "word": " ".join(str(g) for g in tube_word),
+        "n": n_strands,
+        "rows": [start, end],
+        "first": curve.first,
+        "last": curve.last,
+        "strands": curve.tube(),
     }
 
 

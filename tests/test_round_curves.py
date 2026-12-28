@@ -7,6 +7,7 @@
 import random
 
 from braidpy.braid import Braid
+from braidpy.conjugacy import SuperSummitSetTooLarge, super_summit_set
 from braidpy.garside_canonical_form import artin_left_normal_form
 from braidpy.round_curves import kept_round_curve, round_curve_path, round_curves
 
@@ -73,3 +74,59 @@ def test_the_tube_has_as_many_strands_as_the_curve_goes_round():
         curve = kept_round_curve(Braid(word, n))
         if curve is not None:
             assert len(curve.tube()) == curve.last - curve.first + 1
+
+
+def _kept_in_summit_set(braid):
+    """Whether any conjugate of the super summit set keeps a round curve: the
+    search this module made before it looked at the braid as written."""
+    n = braid.n_strands
+    for twists, factors in super_summit_set(braid, limit=5000):
+        for first, last in round_curves(n):
+            inside = set(range(first, last + 1))
+            path = round_curve_path(inside, twists, factors, n)
+            if path[-1] == inside and all(
+                max(p) - min(p) == len(p) - 1 for p in path[1:]
+            ):
+                return True
+    return False
+
+
+def test_looking_at_the_braid_as_written_first_finds_no_curve_that_is_not_there():
+    """The braid and its rotations keep a round curve only where the super
+    summit set has one: no false curves, on braids of several kinds."""
+    rng = random.Random(5)
+    seen = 0
+    for _ in range(80):
+        n = rng.choice([3, 4, 5])
+        word = [
+            rng.choice([-1, 1]) * rng.randint(1, n - 1)
+            for _ in range(rng.randint(3, 9))
+        ]
+        braid = Braid(word, n)
+        try:
+            expected = _kept_in_summit_set(braid)
+        except SuperSummitSetTooLarge:
+            continue
+        seen += 1
+        assert (kept_round_curve(braid) is not None) == expected, word
+    assert seen > 40
+
+
+def test_a_braid_that_keeps_its_curve_as_written_has_no_conjugator():
+    curve = kept_round_curve(Braid([2, 2, 4, 4, -2, 3, 4, 3, 4], 5))
+    assert curve is not None and not curve.conjugator.generators
+    word, (start, end) = curve.tube_form()
+    assert (start, end) == (0, 9) and word == [2, 2, 4, 4, -2, 3, 4, 3, 4]
+
+
+def test_a_braid_written_to_show_its_tube_is_the_braid_with_a_round_stretch():
+    """σ₂ σ₁² σ₂⁻¹: the tube is strands 1 and 3, not side by side as written,
+    and the word it is shown in is the same braid with a stretch where they
+    are."""
+    braid = Braid([2, 1, 1, -2], 3)
+    curve = kept_round_curve(braid)
+    assert curve is not None and curve.tube() == [0, 2]
+    shown, (start, end) = curve.tube_form()
+    assert Braid(shown, 3) == braid
+    assert shown[start:end] == [int(g) for g in curve.conjugate.generators]
+    assert start > 0 or end < len(shown)
