@@ -271,6 +271,7 @@ def _from_mobidai(spec: Spec) -> Result:
             n_shift_after_cycle=Mobidai.shift.read(spec),
             source="",
             together=together_in(typed),
+            by_track=True,
         )
     elif name in mobidais:
         entry = mobidais[name].make()
@@ -329,6 +330,10 @@ def _from_mobidai(spec: Spec) -> Result:
         [orbit[k][0] if k in orbit else None for k in keys],
         [orbit[k][1] if k in orbit else 0 for k in keys],
     )
+    # Colors nobody chose, a catalogued braid's default or a disk of your own:
+    # each track in shades of one color.
+    if entry.by_track:
+        tracks_colored(result)
     # And the loops of the braid made, which a drifting disk spreads over
     # more of its strands than a track holds: the tracks, seen as the cycles
     # go on, exchange their places and become one.

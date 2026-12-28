@@ -172,10 +172,10 @@ def _colors(spec):
 
 
 def test_structured_braids_start_in_shades_of_a_color_a_track():
-    """A machine and a sinnet, where there are several tracks and one of them
-    has several strands, start with each track in shades of one color of the
-    palette; with every strand alone on its track, or all on one, the colors
-    they had stay; and a catalogued disk keeps its author's."""
+    """A machine, a sinnet and a disk, where there are several tracks and one
+    of them has several strands, start with each track in shades of one color
+    of the palette; with every strand alone on its track, or all on one, the
+    colors they had stay; and a disk keeps its author's."""
     from braidpy.utils import PALETTE
 
     # Two tracks of four: a color each, each in shades.
@@ -191,8 +191,15 @@ def test_structured_braids_start_in_shades_of_a_color_a_track():
         "#00ff00",
         "#0000ff",
     ]
-    # A catalogued disk has its own colors.
+    # A catalogued disk whose colors nobody chose is in shades a track; one
+    # whose author did keeps them.
+    for name in ("EDO_YATSU", "MOJIKOU_YATSUSE_GUMI"):
+        disk = _colors({"source": "mobidai", "name": name, "cycles": 1})
+        assert len(set(disk)) == len(disk) and sum(c in PALETTE for c in disk) == 2
     assert set(_colors({"source": "mobidai", "name": "KONGO_8", "cycles": 1})) == {
         "red",
         "green",
     }
+    assert "white" in _colors(
+        {"source": "mobidai", "name": "MOJIKOU_RIKYU_GUMI_ARARE", "cycles": 1}
+    )

@@ -76,6 +76,9 @@ class CatalogedMobidai:
         together: The indexes in ``moves`` of the moves made at the same time
             as the one before them, as a braider's hands make two at once.
         source: Where in the book it comes from.
+        by_track: Whether the colors are only a default, nobody having chosen
+            them: Braid Studio then starts the strands in shades of one color
+            a track, as it does a machine's.  False where an author did.
     """
 
     name: str
@@ -85,6 +88,7 @@ class CatalogedMobidai:
     n_shift_after_cycle: int = 0
     source: str = DELAGE_CALVET
     together: tuple[int, ...] = ()
+    by_track: bool = False
 
     @property
     def n_strands(self) -> int:
@@ -229,6 +233,7 @@ EDO_YATSU = CatalogedMobidai(
         (10, 9),
     ),
     source=BUENGER,
+    by_track=True,
 )
 
 NAIKI = CatalogedMobidai(
@@ -285,6 +290,7 @@ NAIKI = CatalogedMobidai(
         (6, 5),
     ),
     source=BUENGER,
+    by_track=True,
 )
 
 HIRA_NAIKI = CatalogedMobidai(
@@ -637,7 +643,9 @@ def mojikou() -> dict[str, Entry[CatalogedMobidai]]:
         made.add((initial, moves))
         number = row["pattern_id"].strip()
         source = f"mojikou.sakura.ne.jp, {number or row['name']}"
-        braid = CatalogedMobidai(row["name"], n_slots, initial, moves, source=source)
+        braid = CatalogedMobidai(
+            row["name"], n_slots, initial, moves, source=source, by_track=not colors
+        )
         name = "MOJIKOU_" + re.sub(r"\W+", "_", row["name"]).strip("_").upper()
         found[name] = _entry(braid, name, Link(source, "page", MOJIKOU))
     return found
