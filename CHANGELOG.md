@@ -289,6 +289,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- The page's "Track" and "Loop" groups of a word and a disk are made by one
+  function, `apps.web._result.grouped_by_cycles`, rather than three copies of
+  the same comprehension: the same groups for every build.
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is

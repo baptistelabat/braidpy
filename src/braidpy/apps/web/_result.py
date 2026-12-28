@@ -9,7 +9,7 @@ what tightening them needs."""
 from __future__ import annotations
 
 import math
-from collections.abc import Collection, Hashable, Sequence
+from collections.abc import Callable, Collection, Hashable, Sequence
 from contextvars import ContextVar
 from typing import Any, Optional, cast
 
@@ -191,6 +191,46 @@ def grouped(
         {"name": kind, "groups": [f"{kind} {g + 1}" for g in range(most + 1)]}
     )
     return result
+
+
+def grouped_by_cycles(
+    result: Result,
+    kind: str,
+    braid: Any,
+    keys: Sequence[Hashable],
+    strand_of: Callable[[Any], int | None] = int,
+) -> Result:
+    """The braid's strands put into groups by the cycles of a braid's
+    permutation: one group a cycle, each strand's place in it the order it
+    follows round (:func:`~braidpy.pure_braid.cycles`).
+
+    Args:
+        result: The braid, as data for a page.
+        kind: What a group is, as a page names it: "Track", "Loop".
+        braid: The braid whose permutation is cycled; its strands are numbered
+            from 0.
+        keys: The result's strands, in order.
+        strand_of: Each key's number in ``braid``, or None for one that is in
+            none (a core).  The key as a whole number if not given.
+
+    Returns:
+        The same braid, grouped (:func:`grouped`).
+    """
+    from braidpy.pure_braid import cycles
+
+    found = {
+        strand: (loop, place)
+        for loop, slots in enumerate(cycles(braid))
+        for place, strand in enumerate(slots)
+    }
+    numbers = [strand_of(k) for k in keys]
+    at = [None if n is None else found.get(n) for n in numbers]
+    return grouped(
+        result,
+        kind,
+        [None if hit is None else hit[0] for hit in at],
+        [0 if hit is None else hit[1] for hit in at],
+    )
 
 
 def _result(
