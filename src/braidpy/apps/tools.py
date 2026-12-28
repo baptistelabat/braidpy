@@ -222,7 +222,7 @@ def ways_to_make(word: str, n_strands: Optional[int] = None) -> dict[str, Any]:
     """
     from braidpy.making.ashley import ashley_moves, ashley_sinnet, sinnet_spec
     from braidpy.making.disk import disk_moves
-    from braidpy.making.lace import lace_card
+    from braidpy.making.lace_search import lace_card
 
     braid = _braid(word, n_strands).shortened()
     made: dict[str, Any] = {}

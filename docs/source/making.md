@@ -34,7 +34,8 @@ The plait on the lace machine: its card, punched, turns the gears.
 ```
 
 ```python
-from braidpy.making.lace import lace_braid, lace_card
+from braidpy.making.lace import lace_braid
+from braidpy.making.lace_search import lace_card
 
 plait = Braid((1, -2) * 6, 3)
 card = lace_card(plait)
@@ -128,7 +129,7 @@ its two. Every catalogue braid comes back exactly.
 A card made from a braid word keeps its strands off the ring's seam, so it
 makes a flat braid curled up: the same braid with nothing in its middle,
 not a tube round a core (see {doc}`braid_representations`, *A ring word,
-round a core*). {func}`~braidpy.making.lace.ring_card` makes a ring word
+round a core*). {func}`~braidpy.making.lace_search.ring_card` makes a ring word
 instead, its strands going round across the seam as a tube's do: each
 crossing of two neighbours round the ring made as above, but round it, and
 every strand then walked to where the word takes it, so many notches round

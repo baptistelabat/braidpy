@@ -289,6 +289,11 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- `braidpy.making.lace` (1296 lines) keeps the card, its text and its reading
+  back; the search for a card, `lace_card` and `ring_card`, is
+  `braidpy.making.lace_search`. The old names answer, warning, for this release
+  and the next. The same cards for every braid.
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is

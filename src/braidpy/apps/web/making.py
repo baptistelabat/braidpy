@@ -125,7 +125,8 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
     """
     from braidpy.apps.web._settings import DISK_SLOTS
     from braidpy.making.disk import disk_moves
-    from braidpy.making.lace import card_conjugate, lace_card
+    from braidpy.making.lace import card_conjugate
+    from braidpy.making.lace_search import lace_card
 
     found = _unit(info)
     if found is None:
@@ -220,10 +221,10 @@ def _hexagonal(unit, repeats: int) -> dict[str, Any] | None:
 def _tube_card(info: Mapping[str, Any]):
     """For a braid made round a core, as a tube — on a ring of gears, or a
     ring word — its lace card made as a tube
-    (:func:`~braidpy.making.lace.ring_card`), and how many times the braid
+    (:func:`~braidpy.making.lace_search.ring_card`), and how many times the braid
     shown makes its card's unit; None for any other braid, or one no card
     makes so."""
-    from braidpy.making.lace import ring_card
+    from braidpy.making.lace_search import ring_card
 
     if not info.get("ring_unit"):
         return None
