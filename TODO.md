@@ -16,9 +16,22 @@ What is known and left for later, each with enough said to pick it up.
   - The direction strands go round, chosen for the shape (`direction`), is not
     carried to *On Ashley's stand* (own sinnets have no such setting yet):
     it makes the moves the usual way.
-  - The order of the moves of an oblong on a corner (#3075), whose lines the
-    shape does not draw as the book does: #3070, #3073 and #3074 are made
-    with opposite strands together (`order="opposite"`).
+  - #3075 and #3078, whose braids a shape does not make (checked by
+    comparing the moves, relabelling the spaces round and mirrored):
+    - #3078 (skew oblong): its 14 moves are the book's, the spaces numbered
+      from another start, but in another order; with the book's order the
+      least counts are the book's exactly (20 strands, the shape's own
+      order needs 21). Its order is "an order of the book's own", with no
+      rule found for it yet.
+    - #3075 (diagonal oblong): its moves are the book's only with every
+      track reversed and the spaces numbered the other way round, and the
+      book's counts are the least ones (18 strands) plus a strand at two
+      corner spaces. No `order`, `turned` and `corners` together make the
+      book's braid, itself or its inverse.
+  - #3071 and #3072 are the book's sinnets exactly, their spaces numbered
+    from the opposite start (half a turn), so their disk steps are the
+    book's turned by half a turn; #3073 and #3074 are the same braid with
+    the moves in another order.
   - Pentagons and pentalphas (#3079 to #3082): on no grid; a grid of
     lines at fifths of a half turn would hold them.
   - A hollow shape's braid is made round the hole, inner and outer spaces
