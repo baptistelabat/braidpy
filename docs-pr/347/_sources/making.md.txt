@@ -4,7 +4,7 @@ braidpy makes a braid many ways: as a braid word, on a kumihimo disk, on
 Ashley's stand, on a braiding machine, on a Jacquard lace machine. Each
 already gives the braid it makes, as a braid word. {mod}`braidpy.making`
 goes the other way: from a braid — a braid word, say — to how to make it.
-{doc}`conversions` tables which way goes from which to which, and how exactly.
+{doc}`conversions` tables which braiding method goes from which to which, and how exactly.
 
 Two braids are the same braid, here, when nothing braidpy measures
 of their topology tells them apart: their patterns are alike

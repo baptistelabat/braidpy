@@ -1,20 +1,22 @@
-# Converting between ways of making a braid
+# Converting between braiding methods
 
-A braid can be made as a braid word, on a kumihimo disk, on Ashley's stand, on
-a braiding machine, on a lace machine, on a hexagonal machine, as a cable of
-other braids, or laid in space as strands. This page lists what braidpy does
-to go from one to another, how directly, and how exactly: the table is what
+A braid is given by a **braiding method**: a braid word, moves on a kumihimo
+disk, moves on Ashley's stand, the carriers of a braiding machine, a lace
+machine's punchcard, a hexagonal machine's programme, a cable of other braids,
+or strands laid in space. This page lists what braidpy does to go from one
+braiding method to another, how directly, and how exactly: the table is what
 there is today, and the list under it what is missing or uneven.
 
-A word on words. The documentation says *a way of making* a braid
-({doc}`making`), *a representation* ({doc}`braid_representations`) and, for the
-catalog, *a method*; Braid Studio says a *source* (the *Made by* menu) and
-*Make it as…*. This page says **way of making** for what a braid is made as,
-and **conversion** for going from one to another.
+A word on words. *Braiding method* is what a braid is made or described by,
+and *conversion* going from one to another. The documentation also says *a way
+of making* a braid ({doc}`making`), and *a method* for the catalog; Braid Studio
+says a *source* (the *Made by* menu) and *Make it as…*; they are the same
+thing. *Representation* is left to its mathematical sense, a group acting on a
+space (the Burau matrices of {doc}`braid_representations`).
 
-## The ways of making
+## The braiding methods
 
-| Short | Way of making | Braid Studio's *Made by* | Where |
+| Short | Braiding method | Braid Studio's *Made by* | Where |
 |---|---|---|---|
 | **Word** | a braid word, in a row, round a ring or in band letters | Braid word | {mod}`braidpy.braid` |
 | **Disk** | moves on a kumihimo disk (a mobidai) | Kumihimo, Mobidai | {mod}`braidpy.making.disk` |
@@ -29,9 +31,9 @@ and **conversion** for going from one to another.
 ## The table
 
 Read it from a row, *from*, to a column, *to*. The diagonal, in bold, is
-what is done inside one way of making.
+what is done inside one braiding method.
 
-- **●** a button or a source in Braid Studio, from that way of making to that
+- **●** a button or a source in Braid Studio, from that braiding method to that
   one; **◐** Braid Studio offers it for any braid it has made (its *Make it
   as…* card), by way of the braid word; **○** a function of braidpy, not on
   the page; **◌** two or more calls through the braid word, nothing ready
@@ -55,8 +57,8 @@ what is done inside one way of making.
 
 ### What each cell is
 
-**The word is the hub.** Every way of making gives its braid word, and every
-way is made from one, so a conversion between two others is the word between
+**The word is the hub.** Every braiding method gives its braid word, and every
+one is made from one, so a conversion between two others is the word between
 them: ◐ in Braid Studio, which makes the braid and offers the others on its
 card, ◌ in braidpy, which is two calls. Only a few go direct, from one to another
 without the word: a stand to a disk (`AshleySolidSinnet.to_mobidai`), a cable
@@ -65,7 +67,7 @@ of laid bundles to a disk with yarns wound together
 ({mod}`braidpy.making.ring_program`) between a word, a disk and a lace
 card.
 
-**Diagonal, inside a way of making:**
+**Diagonal, inside a braiding method:**
 
 - **Word**: the same braid in another word, in Braid Studio's buttons: its
   Garside normal form or Birman, Ko and Lee's, its handles taken away
@@ -132,5 +134,5 @@ To do, the aim being to fill the table and make the conversions alike:
   ({func}`~braidpy.braid_pattern.alike`); none says which. Saying it, in one
   field, would let the table be generated and tested.
 - **Internal conversions differ too.** A word has its rewrites as buttons
-  ({func}`braidpy.apps.web.words.rewritten`); the other ways of making have
+  ({func}`braidpy.apps.web.words.rewritten`); the other braiding methods have
   theirs as functions of different names and in different places.
