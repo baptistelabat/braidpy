@@ -652,6 +652,8 @@ export const catalogs = {
 "Regular flat braid of 6": "Tresse plate régulière à 6",
 "Flat sinnet of 7 (ABOK 2968)": "Tresse plate à 7 (ABOK 2968)",
 "Rectangular braid of 14": "Tresse rectangulaire à 14",
+"Caruso's pseudo-Anosov braid, k = 2": "Tresse pseudo-Anosov de Caruso, k = 2",
+"Caruso's pseudo-Anosov braid, k = 3": "Tresse pseudo-Anosov de Caruso, k = 3",
 "Rectangular braid of 20": "Tresse rectangulaire à 20",
 "Four-strand flat": "Plate à quatre brins",
 "Two-ply": "Deux brins tordus",
