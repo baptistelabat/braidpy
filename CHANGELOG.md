@@ -6,6 +6,18 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Structured braids start colored by track** in Braid Studio: a horn gear
+  machine (one with colors of its own, as a multiband's bands, keeps them), an
+  Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
+  own, Edo yatsu, Naiki, and mojikou.sakura.ne.jp's, which the file gives no
+  colors for). Where they have several tracks, one of them of several strands,
+  each track is in shades of one color along it, as the *Shades of each
+  group's color* scheme does, instead of a color taken by strand number; with
+  every strand alone on its track, or all going round one, the colors they had
+  stay, and so do the colors an author chose (Kongo, Hira naiki, Kaku yatsu,
+  Hayatomo genji, Rikyu arare...). Braid words keep the palette. Colors chosen
+  by hand still win. `CatalogedMobidai.by_track` says which.
+
 - **The front page's catalog opens a braid from anywhere on its line**, as its
   title does (a link inside it, a selection of its text, Ctrl or Cmd click
   keep their own meaning). The picture, clicked, is enlarged over the page
