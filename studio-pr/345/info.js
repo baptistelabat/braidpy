@@ -7,14 +7,14 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { drawDiagram, showNormalForm } from "./diagram.js?v=f1cb9cf18e";
-import { catalog } from "./fields.js?v=f1cb9cf18e";
-import { englishText, tr } from "./i18n.js?v=f1cb9cf18e";
-import { $, round } from "./page.js?v=f1cb9cf18e";
-import { lastResult } from "./scene.js?v=f1cb9cf18e";
-import { widestAcross } from "./section.js?v=f1cb9cf18e";
-import { writeSpec } from "./spec.js?v=f1cb9cf18e";
-import { pending, submit, worker } from "./workers.js?v=f1cb9cf18e";
+import { showNormalForm, showTube } from "./diagram.js?v=d0ea278213";
+import { catalog } from "./fields.js?v=d0ea278213";
+import { englishText, tr } from "./i18n.js?v=d0ea278213";
+import { $, round } from "./page.js?v=d0ea278213";
+import { lastResult } from "./scene.js?v=d0ea278213";
+import { widestAcross } from "./section.js?v=d0ea278213";
+import { writeSpec } from "./spec.js?v=d0ea278213";
+import { pending, submit, worker } from "./workers.js?v=d0ea278213";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -50,6 +50,8 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form.
   showNormalForm(facts ? null : result.info?.garside);
+  // and the strands that run together as a tube, if there is one.
+  showTube(facts ? null : result.info?.round_curve?.strands, result.info?.word);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
@@ -126,7 +128,11 @@ export function describe(result, seconds, facts = false) {
     ["Full twists", info.garside && info.garside.full_twists],
     // A reducible braid's strands that run together as a tube: a round curve
     // it keeps, in the braid read from where it is round (braidpy.round_curves).
-    ["Round curve", info.round_curve && true, { figure: () => roundCurveFigure(info.round_curve) }],
+    [
+      "Round curve",
+      info.round_curve &&
+        `strands ${info.round_curve.strands.join(" ")} run together as a tube: a round curve about them is kept`,
+    ],
     ["Read from", info.round_curve?.conjugate, { layout: "row" }],
     // Each strand of another braid made a bundle (braidpy.cabling): the
     // braid of the bundles, to make on its own, and what runs inside each.
@@ -161,12 +167,7 @@ export function describe(result, seconds, facts = false) {
     const term = document.createElement("dt");
     term.textContent = name;
     const detail = document.createElement("dd");
-    if (code?.figure) {
-      const { figure, draw } = code.figure();
-      detail.append(figure);
-      // Measured once it is on the page.
-      requestAnimationFrame(draw);
-    } else if (code) {
+    if (code) {
       const text = String(value);
       const element = document.createElement("code");
       element.textContent = text;
@@ -427,32 +428,6 @@ function cabledText({ n, sizes, laid, inside }) {
   return alike
     ? `${n} strands, each made of ${sizes[0]} ${how}`
     : `${n} strands, made of ${sizes.join(" ")} ${how}`;
-}
-
-// A reducible braid read from where it keeps a round curve, in its normal
-// form, the strands in the curve drawn in colour, the rest faded, and the curve
-// itself round them where it is round: after the half twists and after each
-// permutation braid (braidpy.round_curves.RoundCurve.rings).
-function roundCurveFigure(curve) {
-  const figure = document.createElement("div");
-  figure.className = "diagram round-curve";
-  const scroller = document.createElement("div");
-  scroller.className = "diagram-scroll";
-  const canvas = document.createElement("canvas");
-  scroller.append(canvas);
-  const caption = document.createElement("small");
-  figure.append(scroller, caption);
-  const { first, last, n } = curve;
-  const draw = () => {
-    if (curve.rings) {
-      const marks = [...curve.marks];
-      marks.deltas = curve.half_twists;
-      const inside = new Set(Array.from({ length: last - first + 1 }, (_, k) => first - 1 + k));
-      drawDiagram(canvas, caption, curve.conjugate, n, "row", null, marks, { inside, rings: curve.rings });
-    }
-    caption.textContent = `strands ${first} to ${last} of ${n} run together as a tube: a round curve about them is kept, round again after each part of the normal form`;
-  };
-  return { figure, draw };
 }
 
 function wordActions(word, layout, strands) {
