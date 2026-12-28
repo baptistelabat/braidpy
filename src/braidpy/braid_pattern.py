@@ -10,12 +10,13 @@ other's second crossing; so are ``w`` and ``w w``.  A pattern and a closed
 braid (:mod:`braidpy.closed_braid`) are both coarser than a braid, but
 neither than the other: ``w`` and ``w w`` close into two links.
 
-Braids are the same in four ways, each its own type with its own ``==``
+Braids are the same in five ways, each its own type with its own ``==``
 and hash — a word (:class:`~braidpy.braid_word.BraidWord`), a braid
-(:class:`~braidpy.braid.Braid`), a pattern
+(:class:`~braidpy.braid.Braid`), a conjugacy class
+(:class:`~braidpy.conjugacy_class.ConjugacyClass`), a pattern
 (:class:`~braidpy.braid_pattern.BraidPattern`) and a closed braid
 (:class:`~braidpy.closed_braid.ClosedBraid`): see ``docs/source/comparing_braids.md``,
-*Four kinds of "the same"*.
+*Five kinds of "the same"*.
 """
 
 from __future__ import annotations

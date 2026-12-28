@@ -10,12 +10,13 @@ is on (Markov's theorem): ``σ₁`` on two strands and a single strand close
 into one loop, two patterns (:mod:`braidpy.braid_pattern`) but one closed
 braid.  Grommets and Turk's heads are closed braids.
 
-Braids are the same in four ways, each its own type with its own ``==``
+Braids are the same in five ways, each its own type with its own ``==``
 and hash — a word (:class:`~braidpy.braid_word.BraidWord`), a braid
-(:class:`~braidpy.braid.Braid`), a pattern
+(:class:`~braidpy.braid.Braid`), a conjugacy class
+(:class:`~braidpy.conjugacy_class.ConjugacyClass`), a pattern
 (:class:`~braidpy.braid_pattern.BraidPattern`) and a closed braid
 (:class:`~braidpy.closed_braid.ClosedBraid`): see ``docs/source/comparing_braids.md``,
-*Four kinds of "the same"*.
+*Five kinds of "the same"*.
 """
 
 from __future__ import annotations

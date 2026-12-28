@@ -501,10 +501,11 @@ def burau_polynomial_mod(braid: Braid, t: int, repeats: int = 1) -> tuple[int, .
     return tuple(coefficients)
 
 
-def conjugacy_class(
-    braid: Braid, conjugators: Optional[list[Braid]] = None
-) -> list[Braid]:
-    """Generate conjugates of a braid by a list of other braids.
+def conjugates(braid: Braid, conjugators: Optional[list[Braid]] = None) -> list[Braid]:
+    """Some conjugates of a braid, by a list of other braids: not its
+    conjugacy class, which is all of them
+    (:class:`~braidpy.conjugacy_class.ConjugacyClass`).  Once called
+    ``conjugacy_class``, a name kept working for now.
 
     Args:
         braid: The Braid object to conjugate.
@@ -514,7 +515,7 @@ def conjugacy_class(
     Returns:
         List[Braid]: List of unique conjugates a * braid * a⁻¹.
     """
-    conjugates = set()
+    found = set()
     if conjugators is None:
         conjugators = [
             Braid([i], braid.n_strands) for i in range(1, braid.n_strands)
@@ -522,7 +523,12 @@ def conjugacy_class(
 
     for a in conjugators:
         inv_a = a.inverse()  # You need to implement or have this method
-        conj = a * braid * inv_a  # Assume Braid class supports multiplication
-        conjugates.add(conj)
+        found.add(a * braid * inv_a)  # Assume Braid class supports multiplication
 
-    return list(conjugates)
+    return list(found)
+
+
+# The name it had, kept working: it was not the conjugacy class.
+from braidpy._renamed import renamed_globals
+
+__getattr__ = renamed_globals(__name__, {"conjugacy_class": "conjugates"})
