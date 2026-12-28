@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- **`ConjugacyClass`** (`braid.conjugacy_class()`,
+  `braidpy.conjugacy_classes`): a braid read from any starting point, equal
+  when conjugate (proven, as for a pattern) and hashed by a key of its
+  strands, writhe, permutation's cycle type and summit infimum and
+  supremum. `w` and `w w` are two classes and one pattern. The inverse,
+  mirror image, powers and roots go through to classes, and `circuit()`
+  gives the sliding circuit set, a canonical piece of the class.
+
 - Braid Studio's card **draws the normal form** of a braid word of up to 400
   crossings in it, as Caruso's figures do: the half twists Δ, each a heavier
   line, and the permutation braids, each set apart from the next by a line

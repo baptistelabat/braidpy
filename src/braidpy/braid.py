@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from braidpy.braid_pattern import BraidPattern
     from braidpy.braid_word import BraidWord
     from braidpy.closed_braid import ClosedBraid
+    from braidpy.conjugacy_classes import ConjugacyClass
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -440,6 +441,13 @@ class Braid:
         from braidpy.braid_pattern import BraidPattern
 
         return BraidPattern(self)
+
+    def conjugacy_class(self) -> "ConjugacyClass":
+        """The braid read from any starting point, with all its conjugates
+        (:class:`~braidpy.conjugacy_classes.ConjugacyClass`)."""
+        from braidpy.conjugacy_classes import ConjugacyClass
+
+        return ConjugacyClass(self)
 
     def closed(self) -> "ClosedBraid":
         """The braid closed, each strand's end tied to its start: a knot or

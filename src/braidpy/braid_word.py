@@ -8,12 +8,13 @@ One braid has many words: ``σ₁σ₂σ₁`` and ``σ₂σ₁σ₂`` are two wo
 braid.  A word is the same word only crossing for crossing; for the same
 braid, compare braids (:meth:`BraidWord.braid`).
 
-Braids are the same in four ways, each its own type with its own ``==``
+Braids are the same in five ways, each its own type with its own ``==``
 and hash — a word (:class:`~braidpy.braid_word.BraidWord`), a braid
-(:class:`~braidpy.braid.Braid`), a pattern
+(:class:`~braidpy.braid.Braid`), a conjugacy class
+(:class:`~braidpy.conjugacy_classes.ConjugacyClass`), a pattern
 (:class:`~braidpy.braid_pattern.BraidPattern`) and a closed braid
 (:class:`~braidpy.closed_braid.ClosedBraid`): see ``docs/source/comparing_braids.md``,
-*Four kinds of "the same"*.
+*Five kinds of "the same"*.
 """
 
 from __future__ import annotations
