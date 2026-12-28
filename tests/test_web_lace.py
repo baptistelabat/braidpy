@@ -290,6 +290,6 @@ def test_a_card_by_gear_names_is_the_card_in_digits():
 
 def test_bobbins_are_named_by_gears_past_z():
     """On a ring of 30 gears, notch Z-AA and gear AB's first slot."""
-    from braidpy.apps.web.machines import _lace_threading
+    from braidpy.apps.web.lace_machines import _lace_threading
 
     assert _lace_threading("Z-AA AB:0 AD-A", 30) == [25, 27, 29]
