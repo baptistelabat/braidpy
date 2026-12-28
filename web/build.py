@@ -31,11 +31,7 @@ import re
 import shutil
 import subprocess
 import sys
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.10: tomllib's forerunner
-    import tomli as tomllib
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Optional

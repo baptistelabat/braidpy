@@ -165,3 +165,41 @@ def test_a_drifting_disks_loops_come_together_as_cycles_are_made():
     assert loops(1) == [1, 1, 1, 1, 4]
     assert loops(2) == [8]
     assert loops(8) == [4, 4]
+
+
+def _colors(spec):
+    return [strand["colour"] for strand in build(spec, tighten=False)["strands"]]
+
+
+def test_structured_braids_start_in_shades_of_a_color_a_track():
+    """A machine, a sinnet and a disk, where there are several tracks and one
+    of them has several strands, start with each track in shades of one color
+    of the palette; with every strand alone on its track, or all on one, the
+    colors they had stay; and a disk keeps its author's."""
+    from braidpy.utils import PALETTE
+
+    # Two tracks of four: a color each, each in shades.
+    machine = _colors({"source": "machine", "name": "tubular_8", "cycles": 1})
+    assert [c in PALETTE for c in machine].count(True) == 2
+    assert machine[0] != machine[1] and machine[4] != machine[5]
+    sinnet = _colors({"source": "sinnet", "name": "abok_3042", "cycles": 1})
+    assert len(set(sinnet)) == len(sinnet) and sum(c in PALETTE for c in sinnet) == 2
+    # One track: the colors each strand had.
+    assert _colors({"source": "machine", "name": "flat_9", "cycles": 1}) == PALETTE[:9]
+    assert _colors({"source": "sinnet", "name": "abok_2965", "cycles": 1}) == [
+        "#ff0000",
+        "#00ff00",
+        "#0000ff",
+    ]
+    # A catalogued disk whose colors nobody chose is in shades a track; one
+    # whose author did keeps them.
+    for name in ("EDO_YATSU", "MOJIKOU_YATSUSE_GUMI"):
+        disk = _colors({"source": "mobidai", "name": name, "cycles": 1})
+        assert len(set(disk)) == len(disk) and sum(c in PALETTE for c in disk) == 2
+    assert set(_colors({"source": "mobidai", "name": "KONGO_8", "cycles": 1})) == {
+        "red",
+        "green",
+    }
+    assert "white" in _colors(
+        {"source": "mobidai", "name": "MOJIKOU_RIKYU_GUMI_ARARE", "cycles": 1}
+    )

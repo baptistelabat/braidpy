@@ -12,7 +12,6 @@ import braidpy
 
 def test_the_version_is_the_one_released():
     pyproject = Path(__file__).parent.parent / "pyproject.toml"
-    # Read by hand: tomllib is not in Python 3.10.
     released = re.search(
         r'^version = "([^"]+)"', pyproject.read_text(), re.MULTILINE
     ).group(1)
