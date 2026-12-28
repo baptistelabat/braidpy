@@ -393,6 +393,9 @@ JSON is the same for every build.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">braidpy.apps.web.disks</span></code> (1041 lines) keeps the kumihimo and mobidai
 sources; Ashley’s sinnets and shapes are <code class="docutils literal notranslate"><span class="pre">apps.web.shapes</span></code> (<code class="docutils literal notranslate"><span class="pre">shape_drawing</span></code>
 and <code class="docutils literal notranslate"><span class="pre">shape_of</span></code> too). <code class="docutils literal notranslate"><span class="pre">braidpy.web.disks</span></code> still answers for both, warning.</p></li>
+<li><p>Braid Studio has one palette in its scripts: <code class="docutils literal notranslate"><span class="pre">colours.js</span></code> takes <code class="docutils literal notranslate"><span class="pre">PALETTE</span></code>
+from <code class="docutils literal notranslate"><span class="pre">schemes.js</span></code> rather than writing it a second time. Nothing changes on
+the page.</p></li>
 <li><p><strong>braidpy needs Python 3.11 or later</strong>, and is tested on 3.11 to 3.15. Python
 3.10 had been failing the daily run since the web app took <code class="docutils literal notranslate"><span class="pre">typing.NotRequired</span></code>
 and the tests <code class="docutils literal notranslate"><span class="pre">tomllib</span></code>; both are in 3.11, and 3.10 is nearly at its end of
