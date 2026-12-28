@@ -289,6 +289,10 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- `horn_gear.visualization.animate` (296 lines) is a scene of what its frames
+  share and three functions that build a frame's traces; the same figure, byte
+  for byte, for the machines compared.
+
 - `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
   few conjugates by the generators, are now `braidpy.conjugates` and
   `properties.conjugates`: it was not the conjugacy class, which is
