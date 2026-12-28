@@ -41,6 +41,8 @@ MOST_NORMAL_FORM_DRAWN = 400
 # braid read from where a round curve is round with its conjugator and the
 # conjugator back (round_curves.RoundCurve.tube_form).
 MOST_TUBE_CROSSINGS = 300
+# The same for a braid written to show its bundles (cabling.Cabling): it, read
+# from where they lie together, and back (words.bundle_section).
 
 # The most strands, and the most crossings, of a braid whose kind is asked:
 # reducibility asks the sliding circuit set, exponential at worst.
@@ -83,6 +85,7 @@ class Word:
         "handles": layouts,
         "normal": ("row", "band"),
         "tube": ("row",),
+        "bundles": ("row",),
         "pure": layouts,
         "unit": layouts,
     }

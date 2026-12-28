@@ -63,7 +63,7 @@ from braidpy.apps.web._types import (
 )
 from braidpy.apps.web.disks import from_b3d, shape_drawing, shape_of
 from braidpy.apps.web.machines import machine_geometry, machine_origin, machine_turned
-from braidpy.apps.web.words import rewritten, tube_section
+from braidpy.apps.web.words import bundle_section, rewritten, tube_section
 
 __all__ = [
     "Facts",
@@ -74,6 +74,7 @@ __all__ = [
     "Spec",
     "braids",
     "build",
+    "bundle_section",
     "catalog",
     "facts",
     "from_b3d",

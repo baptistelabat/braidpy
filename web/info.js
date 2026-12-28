@@ -140,7 +140,7 @@ export function describe(result, seconds, facts = false) {
     ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
     // Its bundles together only read from another point of the braid: the
     // crossings to start after (braidpy.cabling.Cabling.start).
-    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    ["Bundles together once read from", info.cabled?.start || undefined, { layout: "row" }],
     [
       "Inner braids",
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,

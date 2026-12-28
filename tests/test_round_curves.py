@@ -182,3 +182,25 @@ def test_the_card_says_no_outer_braid_where_the_bundles_only_cross_and_uncross()
 
     cabled = _braid_info([2, 1, 1, -2, 3, 3], 4)["cabled"]
     assert cabled["sizes"] == [1, 3] and cabled["outer"] == ""
+
+
+def test_a_braid_written_to_show_its_bundles_is_the_same_braid_with_a_cable_stretch():
+    """σ₂σ₁²σ₂⁻¹σ₃²: one strand and a bundle of three once read from after σ₁⁻¹,
+    written start · cable · start⁻¹ with the cable shorter than the word."""
+    from braidpy.apps.web import bundle_section
+
+    spec = {
+        "source": "word",
+        "layout": "row",
+        "word": "2 1 1 -2 3 3",
+        "n_strands": 4,
+        "repeat": 1,
+    }
+    shown = bundle_section(spec)
+    word = [int(g) for g in shown["word"].split()]
+    assert Braid(word, 4) == Braid([2, 1, 1, -2, 3, 3], 4)
+    start, end = shown["rows"]
+    assert shown["sizes"] == [1, 3]
+    assert word[:start] == [-1] and word[end:] == [1]
+    with pytest.raises(ValueError, match="No strands lie together"):
+        bundle_section({**spec, "word": "1 -2", "n_strands": 3})

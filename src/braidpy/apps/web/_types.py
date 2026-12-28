@@ -151,6 +151,19 @@ class TubeSection(TypedDict):
     of: int
 
 
+class BundleSection(TypedDict):
+    """A braid word written to show its bundles (:func:`braidpy.apps.web.words
+    .bundle_section`): the same braid as ``start · cable · start⁻¹``, its
+    bundles side by side in the stretch ``cable``."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before ``cable`` begins, and before it ends.
+    rows: list[int]
+    # How many strands each bundle has, by the strand it starts as.
+    sizes: list[int]
+
+
 class Cabled(TypedDict):
     """A braid as β ∘ (β₁, …, βₙ) (:mod:`braidpy.cabling`): its outer
     braid's word and strands, how many strands each of its bundles has, and

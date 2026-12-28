@@ -16,6 +16,7 @@ from braidpy.apps.web._result import _result, _tighten, _timeline, grouped
 from braidpy.apps.web._settings import DISK_ITERATIONS, Word
 from braidpy.apps.web._spec import parse_word
 from braidpy.apps.web._types import (
+    BundleSection,
     DiskProgram,
     Example,
     Facts,
@@ -498,6 +499,8 @@ def rewritten(spec: Spec, how: str, after: Sequence[int] | None = None) -> Spec:
             new = normal_form_word(artin_left_normal_form(word, n_strands), n_strands)
     elif how == "tube":
         new = [int(g) for g in tube_section(spec, after)["word"].split()]
+    elif how == "bundles":
+        new = [int(g) for g in bundle_section(spec)["word"].split()]
     elif how == "pure":
         # The word itself made pure, written out as many times as that
         # takes; the braid made repeats it as often as before.
@@ -594,6 +597,57 @@ def tube_section(spec: Spec, after: Sequence[int] | None = None) -> TubeSection:
         "strands": curve.tube(),
         "number": at + 1,
         "of": len(tubes),
+    }
+
+
+def bundle_section(spec: Spec) -> BundleSection:
+    """A braid word written to show its bundles: a braid that is a cable, once
+    read from another start (:func:`~braidpy.cabling.find_cabling`), as
+    ``start · cable · start⁻¹``: the same braid, its bundles side by side in
+    the stretch ``cable``.
+
+    Args:
+        spec: The braid word's description, as :func:`braidpy.apps.web.build`
+            takes it.
+
+    Returns:
+        The word, where ``cable`` is in it, and the bundles' sizes.
+
+    Raises:
+        ValueError: If no bundles are found, or it cannot be told in reasonable
+            time, or the word would be too long.
+    """
+    from braidpy.apps.web._settings import MOST_BRAIDS_CLASSIFIED, MOST_TUBE_CROSSINGS
+    from braidpy.braid import Braid
+    from braidpy.cabling import cable, find_cabling
+    from braidpy.conjugacy import SuperSummitSetTooLarge
+
+    word, n_strands = _as_row(spec)
+    try:
+        found = find_cabling(
+            Braid(word, n_strands), conjugates=True, limit=MOST_BRAIDS_CLASSIFIED
+        )
+    except SuperSummitSetTooLarge as error:
+        raise ValueError(
+            "There is too much to look through to find its bundles."
+        ) from error
+    if found is None or all(size == 1 for size in found.sizes):
+        raise ValueError("No strands lie together as bundles in it.")
+    start = [int(g) for g in (found.start.generators if found.start else ())]
+    back = [-g for g in reversed(start)]
+    # The outer braid as short as it is found: a crossing and its inverse is none.
+    made = [int(g) for g in cable(found.outer.shortened(), found.inner).generators]
+    shown = start + made + back
+    if len(shown) > MOST_TUBE_CROSSINGS:
+        raise ValueError(
+            f"Written to show its bundles it would have {len(shown)} crossings,"
+            f" over {MOST_TUBE_CROSSINGS}."
+        )
+    return {
+        "word": " ".join(str(g) for g in shown),
+        "n": n_strands,
+        "rows": [len(start), len(start) + len(made)],
+        "sizes": list(found.sizes),
     }
 
 
