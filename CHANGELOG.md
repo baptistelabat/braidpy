@@ -305,6 +305,10 @@ What changed in each release of braidpy.
   function, `apps.web._result.grouped_by_cycles`, rather than three copies of
   the same comprehension: the same groups for every build.
 
+- `horn_gear.visualization.animate` (296 lines) is a scene of what its frames
+  share and three functions that build a frame's traces; the same figure, byte
+  for byte, for the machines compared.
+
 - Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
   from `schemes.js` rather than writing it a second time. Nothing changes on
   the page.
@@ -344,6 +348,10 @@ What changed in each release of braidpy.
   `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed
+
+- The documentation builds with no warning of its own: a field list in
+  `carriers_job`'s docstring, and the README's link to the licence (now the
+  licence's own page, which PyPI shows too).
 
 - An Ashley sinnet made from a shape is made on a marudai, as the same sinnet
   from its moves is, the default now: it was only tightened sideways, a
