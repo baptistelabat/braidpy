@@ -187,6 +187,7 @@ def test_the_catalog_s_braids_are_words_to_try(monkeypatch):
     import braidpy.catalogs.braids as catalog
     from braidpy.braidword import parse_word
     from braidpy.catalogs.braids import CATALOG, word_examples
+    from braidpy.catalogs.weaves import WEAVES
     from braidpy.pure_braid import is_pure
 
     def no_drawing(*args, **kwargs):
@@ -194,7 +195,7 @@ def test_the_catalog_s_braids_are_words_to_try(monkeypatch):
 
     monkeypatch.setattr(Braid, "draw", no_drawing)
     examples = word_examples()
-    assert len(examples) == len(CATALOG) + len(catalog.WORD_EXAMPLES)
+    assert len(examples) == len(CATALOG) + len(catalog.WORD_EXAMPLES) + len(WEAVES)
     for example, name in zip(examples, CATALOG):
         braid = CATALOG[name].make()
         unit = parse_word(example["word"])

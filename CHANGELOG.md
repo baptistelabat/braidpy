@@ -17,6 +17,14 @@ What changed in each release of braidpy.
   permutation braid, as in Caruso's proof.
   `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
   circuit set with what conjugates to it.
+- **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand
+  going out and back over and under the warp threads, a crossing each way it
+  goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,
+  satin of 5, basket 2×2 and herringbone twill are in the catalog and among
+  Braid Studio's examples (with French titles), each as a weaver's draft
+  (threading, tie-up, treadling: `weaving.drawdown`); honeycomb wants a draft
+  checked against a source and is left for later. A test follows the strands to check that the
+  weft goes over just the threads each pick says.
 - **`ConjugacyClass`** (`braid.conjugacy_class()`,
   `braidpy.conjugacy_class`): a braid read from any starting point, equal
   when conjugate (proven, as for a pattern) and hashed by a key of its
