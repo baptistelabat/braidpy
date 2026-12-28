@@ -211,13 +211,15 @@ export function attachDiagram(holder) {
     const typed = tokens(wordField.value);
     if (section && typed === section.word) {
       const [start, end] = section.rows;
-      const marks = [...new Set([start, end])];
-      marks.deltas = 0;
+      const total = section.word.split(" ").length;
+      // c, then y where the curve is round, then c⁻¹: the parts with crossings.
+      const parts = [[0, start, "c"], [start, end, "y"], [end, total, "c⁻¹"]].filter(([a, b]) => b > a);
       return {
-        marks,
+        marks: [],
+        parts,
         strands: section.strands,
         rings: [start, end].map((row) => [row, section.first, section.last]),
-        said: `Tube ${section.number} of ${section.of}: strands ${[...section.strands].map((k) => k + 1).join(" ")}`,
+        said: `Tube ${section.number} of ${section.of}: strands ${[...section.strands].map((k) => k + 1).join(" ")}. The braid is c · y · c⁻¹: the curve is round in y`,
       };
     }
     if (normal && typed === normal.word) return { marks: normal.marks, strands: tubeNow() };
@@ -238,6 +240,7 @@ export function attachDiagram(holder) {
       shownNow?.marks ?? [],
       shownNow?.strands ?? null,
       shownNow?.rings ?? [],
+      shownNow?.parts ?? [],
     );
     if (shownNow?.said) caption.textContent = shownNow.said;
   };
@@ -337,7 +340,7 @@ export function attachDiagram(holder) {
 // two neighbouring strands (and, round a ring, one across the seam): what
 // it takes to click one, or null when the word cannot be read.  In band
 // letters, a row per letter, [first, second].
-export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null, rings = []) {
+export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = [], tube = null, rings = [], parts = []) {
   const ring = layout === "ring";
   const band = layout === "band";
   let rows;
@@ -569,6 +572,27 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
       ctx.ellipse((left + right) / 2, Y(at + 1), (right - left) / 2 + column * 0.45, row * 0.4, 0, 0, 2 * Math.PI);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+  // The parts a word is written in, each set apart by a line right across the
+  // drawing and named in the margin: a braid written c · y · c⁻¹.
+  if (parts.length) {
+    ctx.save();
+    ctx.strokeStyle = style.color;
+    ctx.fillStyle = style.color;
+    ctx.lineWidth = 2;
+    ctx.font = `italic ${LABEL_FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    parts.forEach(([from, to, name], k) => {
+      if (k > 0) {
+        ctx.beginPath();
+        ctx.moveTo(0, Y(from + 1));
+        ctx.lineTo(width, Y(from + 1));
+        ctx.stroke();
+      }
+      ctx.fillText(name, gridLeft + column * across + MARGIN, (Y(from + 1) + Y(to + 1)) / 2);
+    });
     ctx.restore();
   }
   // The cell at a point of the drawing: its step, -1 for the empty row
