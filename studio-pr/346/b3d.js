@@ -34,7 +34,7 @@
   // The angle of a slot, as marudai.js turns it (loaded before this in the
   // page, required beside it in Node).
   const slotAngle =
-    typeof module !== "undefined" && module.exports ? require("./marudai.js?v=f2c50a4880").slotAngle : root.slotAngleOnMarudai;
+    typeof module !== "undefined" && module.exports ? require("./marudai.js?v=f565e8e5c4").slotAngle : root.slotAngleOnMarudai;
 
   const wrap = (a) => a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
   const colorNumber = (color) => (/^#[0-9a-f]{6}$/i.test(color ?? "") ? parseInt(color.slice(1), 16) : 0xcccccc);

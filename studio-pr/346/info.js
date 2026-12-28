@@ -7,13 +7,14 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { catalog } from "./fields.js?v=f2c50a4880";
-import { englishText, tr } from "./i18n.js?v=f2c50a4880";
-import { $, round } from "./page.js?v=f2c50a4880";
-import { lastResult } from "./scene.js?v=f2c50a4880";
-import { widestAcross } from "./section.js?v=f2c50a4880";
-import { writeSpec } from "./spec.js?v=f2c50a4880";
-import { pending, submit, worker } from "./workers.js?v=f2c50a4880";
+import { showNormalForm } from "./diagram.js?v=f565e8e5c4";
+import { catalog } from "./fields.js?v=f565e8e5c4";
+import { englishText, tr } from "./i18n.js?v=f565e8e5c4";
+import { $, round } from "./page.js?v=f565e8e5c4";
+import { lastResult } from "./scene.js?v=f565e8e5c4";
+import { widestAcross } from "./section.js?v=f565e8e5c4";
+import { writeSpec } from "./spec.js?v=f565e8e5c4";
+import { pending, submit, worker } from "./workers.js?v=f565e8e5c4";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -46,6 +47,9 @@ const PENDING = "--";
 export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
+  // The braid diagram sets the parts of the normal form apart, if the word
+  // typed is the braid's normal form.
+  showNormalForm(facts ? null : result.info?.garside);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);

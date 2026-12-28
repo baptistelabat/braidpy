@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=f2c50a4880";
-import { catalog } from "./fields.js?v=f2c50a4880";
-import { helpButton } from "./page.js?v=f2c50a4880";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=f2c50a4880";
-import { rewrite } from "./workers.js?v=f2c50a4880";
+import { PALETTE, strandColor } from "./colours.js?v=f565e8e5c4";
+import { catalog } from "./fields.js?v=f565e8e5c4";
+import { helpButton } from "./page.js?v=f565e8e5c4";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=f565e8e5c4";
+import { rewrite } from "./workers.js?v=f565e8e5c4";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -65,6 +65,19 @@ const REWRITES = [
   ["pure", "Repeat until pure", "Written out as many times as it takes for every strand to come home, the repeats kept"],
   ["unit", "Smallest repeating unit", "Cut to the unit it repeats, repeated as many times more: the same braid"],
 ];
+
+// The normal form of the braid last described (braidpy.apps.web), its word and
+// where its half twists and permutation braids begin: lines are drawn between
+// them while the word typed is that word.
+let normal = null;
+let redraw = null;
+const tokens = (text) => text.trim().split(/\s+/).join(" ");
+export function showNormalForm(garside) {
+  normal = garside?.word
+    ? { word: garside.word, marks: Object.assign([...garside.marks], { deltas: Math.abs(garside.half_twists) }) }
+    : null;
+  if (redraw) redraw();
+}
 
 export function attachDiagram(holder) {
   const wordField = holder.querySelector("[name=word]");
@@ -158,8 +171,12 @@ export function attachDiagram(holder) {
       Number(strandsField.value),
       layoutField.value,
       hover,
+      normal && layoutField.value === "row" && tokens(wordField.value) === normal.word
+        ? normal.marks
+        : [],
     );
   };
+  redraw = () => draw();
   const cellAt = (event) => grid && grid.cellAt(event.offsetX, event.offsetY);
   // In band letters, the cell a drag started from: the letter crosses the
   // strands at either end of the cells dragged across.
@@ -255,7 +272,7 @@ export function attachDiagram(holder) {
 // two neighbouring strands (and, round a ring, one across the seam): what
 // it takes to click one, or null when the word cannot be read.  In band
 // letters, a row per letter, [first, second].
-function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null) {
+export function drawDiagram(canvas, caption, text, strands, layout = "row", hover = null, marks = []) {
   const ring = layout === "ring";
   const band = layout === "band";
   let rows;
@@ -457,6 +474,21 @@ function drawDiagram(canvas, caption, text, strands, layout = "row", hover = nul
       [order[i], order[j]] = [order[j], order[i]];
     }
   });
+  // Where the parts of a normal form begin, set apart by a line across the
+  // grid, the half twists' (the first, "marks.deltas") heavier.
+  if (marks.length) {
+    ctx.save();
+    ctx.strokeStyle = style.color;
+    ctx.globalAlpha = 0.7;
+    marks.forEach((at, index) => {
+      ctx.lineWidth = index < marks.deltas ? 2.5 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(gridLeft, Y(at + 1));
+      ctx.lineTo(gridLeft + column * across, Y(at + 1));
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
   // The cell at a point of the drawing: its step, -1 for the empty row
   // above the first, and its gap, σ's index.
   const cellAt = (x, y) => {
