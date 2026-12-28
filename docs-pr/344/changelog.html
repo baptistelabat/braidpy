@@ -322,6 +322,11 @@ written out until pure, or cut to its smallest repeating unit
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">braidpy.conjugacy_class</span></code> and <code class="docutils literal notranslate"><span class="pre">properties.conjugacy_class</span></code>, which listed a
+few conjugates by the generators, are now <code class="docutils literal notranslate"><span class="pre">braidpy.conjugates</span></code> and
+<code class="docutils literal notranslate"><span class="pre">properties.conjugates</span></code>: it was not the conjugacy class, which is
+<code class="docutils literal notranslate"><span class="pre">braid.conjugacy_class()</span></code> now. The old names keep working, warning, for
+this release and one more.</p></li>
 <li><p>Braid Studio is ready to make a braid a second sooner on every visit:
 Python no longer works out what can be made, which the page already has
 from the site (<code class="docutils literal notranslate"><span class="pre">catalog.json</span></code>, made with it) — 1.2 s of the 3.8 s

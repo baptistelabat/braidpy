@@ -111,7 +111,8 @@ catalogue's rectangular braid of 14 goes from 448 crossings to 364.
 - **Conjugates.** `c b c⁻¹` is `b` seen after `c`
   (`c * b * c.inverse()`). Conjugate braids close into the
   same knot or link, which is why braids are compared up to conjugacy
-  ({func}`braidpy.properties.conjugacy_class`).
+  ({func}`braidpy.properties.conjugates` lists some,
+  {class}`~braidpy.conjugacy_classes.ConjugacyClass` stands for all).
 
 ![A braid and a conjugate of it](algebra_conjugate.svg)
 
