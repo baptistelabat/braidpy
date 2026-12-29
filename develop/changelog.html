@@ -386,6 +386,14 @@ written out until pure, or cut to its smallest repeating unit
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>The Dehornoy floor, said as it is.</strong> <code class="docutils literal notranslate"><span class="pre">GarsideCanonicalFactors.dehornoy_floor</span></code>
+was only a bound, and the same one for both normal forms, though the field it
+halves counts Δ in Artin’s form and δ, a <code class="docutils literal notranslate"><span class="pre">1/n</span></code> turn, in Birman, Ko and Lee’s:
+a full twist, floor 1, came out <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">//</span> <span class="pre">2</span></code> in the second (3 on six strands).
+It is now <code class="docutils literal notranslate"><span class="pre">dehornoy_floor_lower_bound</span></code>, which takes the form into account
+(<code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;artin&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;band&quot;</span></code>: <code class="docutils literal notranslate"><span class="pre">n_half_twist</span> <span class="pre">//</span> <span class="pre">2</span></code> or <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">n_strands</span></code>); the
+old name answers, warning, for this release and the next. The floor itself
+is <code class="docutils literal notranslate"><span class="pre">Braid.dehornoy_floor()</span></code>, found by Dehornoy’s order from that bound.</p></li>
 <li><p>The page’s “Track” and “Loop” groups of a word and a disk are made by one
 function, <code class="docutils literal notranslate"><span class="pre">apps.web._result.grouped_by_cycles</span></code>, rather than three copies of
 the same comprehension: the same groups for every build.</p></li>

@@ -1351,6 +1351,34 @@ Defaults to +1.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="braidpy.braid.Braid.dehornoy_floor">
+<span class="sig-name descname"><span class="pre">dehornoy_floor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.dehornoy_floor" title="Link to this definition"></a></dt>
+<dd><p>The braid’s Dehornoy floor: the whole number <code class="docutils literal notranslate"><span class="pre">m</span></code> with
+<code class="docutils literal notranslate"><span class="pre">Δ^{2m}</span> <span class="pre">≤</span> <span class="pre">β</span> <span class="pre">&lt;</span> <span class="pre">Δ^{2m+2}</span></code> in Dehornoy’s order, <code class="docutils literal notranslate"><span class="pre">Δ²</span></code> being the full
+twist.  Where the braid is on that scale: <code class="docutils literal notranslate"><span class="pre">Δ^{2m}</span></code> has floor <code class="docutils literal notranslate"><span class="pre">m</span></code>,
+a braid and its full twist’s floor differ by 1.</p>
+<p>It is found from the left normal form’s bound
+(<a class="reference internal" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor_lower_bound" title="braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor_lower_bound"><code class="xref py py-attr docutils literal notranslate"><span class="pre">dehornoy_floor_lower_bound</span></code></a>,
+a floor it never exceeds), going up from it, the braid compared
+with each <code class="docutils literal notranslate"><span class="pre">Δ^{2m}</span></code> by the sign of Dehornoy’s handle reduction of
+<code class="docutils literal notranslate"><span class="pre">β·Δ^{-2m}</span></code>
+(<a class="reference internal" href="#braidpy.handles_reduction.dehornoy_reduce_core" title="braidpy.handles_reduction.dehornoy_reduce_core"><code class="xref py py-func docutils literal notranslate"><span class="pre">dehornoy_reduce_core()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the floor, negative for a braid below the trivial one’s
+turns.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#braidpy.handles_reduction.HandleReducedButUnexpectedResult" title="braidpy.handles_reduction.HandleReducedButUnexpectedResult"><strong>HandleReducedButUnexpectedResult</strong></a> – if a handle reduction does not
+    end in <code class="docutils literal notranslate"><span class="pre">HANDLE_REDUCTION_S</span></code> seconds.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="braidpy.braid.Braid.full_twists">
 <span class="sig-name descname"><span class="pre">full_twists</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#braidpy.braid.Braid.full_twists" title="Link to this definition"></a></dt>
 <dd><p>How many whole turns of every strand together the braid contains.</p>
@@ -2732,7 +2760,7 @@ its strands carried a place round within it, <code class="docutils literal notra
 permutation braids, the same however the braid was written.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="braidpy.garside_canonical_form.GarsideCanonicalFactors">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.garside_canonical_form.</span></span><span class="sig-name descname"><span class="pre">GarsideCanonicalFactors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_half_twist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.utils.StrictlyPositiveInt" title="braidpy.utils.StrictlyPositiveInt"><span class="pre">StrictlyPositiveInt</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">Ai</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.garside_canonical_form.</span></span><span class="sig-name descname"><span class="pre">GarsideCanonicalFactors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_half_twist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_strands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#braidpy.utils.StrictlyPositiveInt" title="braidpy.utils.StrictlyPositiveInt"><span class="pre">StrictlyPositiveInt</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">Ai</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'artin'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'band'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'artin'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Represents the Garside asymmetric canonical form of a braid. Also called greedy normal form.</p>
 <p>Also known as Garside canonical form:
@@ -2742,10 +2770,15 @@ permutation braids, the same however the braid was written.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_half_twist</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The exponent of the Garside element Δ (number of half-twists).
 From <a class="reference internal" href="#braidpy.braid.Braid.get_band_canonical_factors" title="braidpy.braid.Braid.get_band_canonical_factors"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_band_canonical_factors()</span></code></a> it
-is instead the band generators’ δ, a <code class="docutils literal notranslate"><span class="pre">1/n_strands</span></code> turn.</p></li>
+is instead the band generators’ δ, a <code class="docutils literal notranslate"><span class="pre">1/n_strands</span></code> turn
+(<code class="docutils literal notranslate"><span class="pre">kind</span></code> says which).</p></li>
 <li><p><strong>n_strands</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The number of strands in the braid.</p></li>
 <li><p><strong>Ai</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – The sequence of simple elements (as indices or identifiers). Also known as Garside generators.
 From <a class="reference internal" href="#braidpy.garside_canonical_form.artin_left_normal_form" title="braidpy.garside_canonical_form.artin_left_normal_form"><code class="xref py py-func docutils literal notranslate"><span class="pre">artin_left_normal_form()</span></code></a>, each is a permutation: <code class="docutils literal notranslate"><span class="pre">A[j]</span></code> is where strand j ends.</p></li>
+<li><p><strong>kind</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – <code class="docutils literal notranslate"><span class="pre">&quot;artin&quot;</span></code> where <code class="docutils literal notranslate"><span class="pre">n_half_twist</span></code> counts the half twists
+Δ of Artin’s form, <code class="docutils literal notranslate"><span class="pre">&quot;band&quot;</span></code> where it counts the δ of Birman,
+Ko and Lee’s: a full twist Δ² is 2 of the first and
+<code class="docutils literal notranslate"><span class="pre">n_strands</span></code> of the second.</p></li>
 </ul>
 </dd>
 </dl>
@@ -2764,26 +2797,49 @@ From <a class="reference internal" href="#braidpy.garside_canonical_form.artin_l
 <span class="sig-name descname"><span class="pre">Ai</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors.Ai" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.garside_canonical_form.GarsideCanonicalFactors.kind">
+<span class="sig-name descname"><span class="pre">kind</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'artin'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'band'</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'artin'</span></span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors.kind" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
 <dl class="py property">
-<dt class="sig sig-object py" id="braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dehornoy_floor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor" title="Link to this definition"></a></dt>
-<dd><p>Computes the Dehornoy floor of the braid.</p>
-<p>It is the unique integer m such that:</p>
-<blockquote>
-<div><p>Δ^{2m} &lt; β &lt; Δ^{2m+2}</p>
-</div></blockquote>
-<p>An estimate is floor(n_half_twist / 2) or floor(n_half_twist / 2) + 1
-depending on the position of the braid in Dehornoy order.</p>
-<dl class="simple">
-<dt>For now, we return the conservative lower bound:</dt><dd><p>floor(n_half_twist / 2)</p>
-</dd>
-</dl>
+<dt class="sig sig-object py" id="braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor_lower_bound">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dehornoy_floor_lower_bound</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor_lower_bound" title="Link to this definition"></a></dt>
+<dd><p>the least <code class="docutils literal notranslate"><span class="pre">m</span></code> there
+could be with <code class="docutils literal notranslate"><span class="pre">Δ^{2m}</span> <span class="pre">≤</span> <span class="pre">β</span></code> (<a class="reference internal" href="#braidpy.braid.Braid.dehornoy_floor" title="braidpy.braid.Braid.dehornoy_floor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">dehornoy_floor()</span></code></a>
+has the floor itself).</p>
+<p>The braid is <code class="docutils literal notranslate"><span class="pre">Δ^k</span></code> or <code class="docutils literal notranslate"><span class="pre">δ^p</span></code> times a positive braid, which is
+greater than 1 in Dehornoy’s order, and the order is invariant on the
+left, so the braid is at least that power; and a full twist Δ², which
+is central, is <code class="docutils literal notranslate"><span class="pre">Δ^2</span></code> in Artin’s form and <code class="docutils literal notranslate"><span class="pre">δ^n</span></code> in Birman, Ko and
+Lee’s, so:</p>
+<ul class="simple">
+<li><p>Artin: <code class="docutils literal notranslate"><span class="pre">⌊n_half_twist</span> <span class="pre">/</span> <span class="pre">2⌋</span></code>;</p></li>
+<li><p>band: <code class="docutils literal notranslate"><span class="pre">⌊n_half_twist</span> <span class="pre">/</span> <span class="pre">n_strands⌋</span></code>.</p></li>
+</ul>
+<p>The bound is the floor when there is no factor, and short of it by
+however much the factors reach towards the next full twist.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the Dehornoy floor</p>
+<dd class="field-odd"><p>the bound</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A lower bound of the braid’s Dehornoy floor</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor">
+<span class="sig-name descname"><span class="pre">dehornoy_floor</span></span><a class="headerlink" href="#braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor" title="Link to this definition"></a></dt>
+<dd><p>An attribute under its old name, read and written as the new one.</p>
+<p>Held by the class under the old name: <code class="docutils literal notranslate"><span class="pre">color</span> <span class="pre">=</span> <span class="pre">renamed_attribute(&quot;colour&quot;)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new</strong> – The attribute’s new name.</p>
 </dd>
 </dl>
 </dd></dl>
