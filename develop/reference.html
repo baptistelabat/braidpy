@@ -146,6 +146,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.similarity.home"><code class="docutils literal notranslate"><span class="pre">home()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.similarity.nearest"><code class="docutils literal notranslate"><span class="pre">nearest()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.similarity.same_fingerprint"><code class="docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.ROOT_MOST_STRANDS"><code class="docutils literal notranslate"><span class="pre">ROOT_MOST_STRANDS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.SuperSummitSetTooLarge"><code class="docutils literal notranslate"><span class="pre">SuperSummitSetTooLarge</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.are_conjugate"><code class="docutils literal notranslate"><span class="pre">are_conjugate()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#braidpy.conjugacy.braid_root"><code class="docutils literal notranslate"><span class="pre">braid_root()</span></code></a></li>
@@ -3583,8 +3584,12 @@ says whether they are the <em>same</em> (<a class="reference internal" href="#br
 Alexander polynomial too, as its value at 1.</p></li>
 </ul>
 <p>None of these changes when a braid is read from another starting point
-(conjugation), and the loops, linking numbers and Alexander and Burau
-polynomials do not change either when the strands are numbered otherwise.  Equal
+(conjugation) <em>if its word repeats the same unit</em>: the unit is the word’s own,
+not the braid’s root, so a conjugate whose word no longer repeats
+(<code class="docutils literal notranslate"><span class="pre">σ₂⁻¹(σ₁σ₂)²σ₂</span></code> for <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)²</span></code>) has another fingerprint.
+<a class="reference internal" href="#braidpy.conjugacy.same_pattern" title="braidpy.conjugacy.same_pattern"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.same_pattern()</span></code></a> compares roots instead.  The loops,
+linking numbers and Alexander and Burau polynomials do not change either when
+the strands are numbered otherwise.  Equal
 fingerprints do not prove two braids the same — no handful of invariants
 can — but different ones prove them different.
 <a class="reference internal" href="#braidpy.conjugacy.same_pattern" title="braidpy.conjugacy.same_pattern"><code class="xref py py-func docutils literal notranslate"><span class="pre">braidpy.conjugacy.same_pattern()</span></code></a> proves either way, more slowly;
@@ -3781,6 +3786,14 @@ one, and none said to be only once all have been.</p>
 <p>A permutation braid is kept as in
 <a class="reference internal" href="#module-braidpy.garside_canonical_form" title="braidpy.garside_canonical_form"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.garside_canonical_form</span></code></a>: a tuple <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">p[j]</span></code> the place
 strand <code class="docutils literal notranslate"><span class="pre">j</span></code> ends at; a product is read left to right.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="braidpy.conjugacy.ROOT_MOST_STRANDS">
+<span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">ROOT_MOST_STRANDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">7</span></span><a class="headerlink" href="#braidpy.conjugacy.ROOT_MOST_STRANDS" title="Link to this definition"></a></dt>
+<dd><p>The most strands a braid’s root is searched for on, to compare patterns
+(<a class="reference internal" href="#braidpy.conjugacy.same_pattern" title="braidpy.conjugacy.same_pattern"><code class="xref py py-func docutils literal notranslate"><span class="pre">same_pattern()</span></code></a>): the search goes through the <code class="docutils literal notranslate"><span class="pre">n!</span></code> permutation
+braids, which is quick to 7 strands and not beyond.</p>
+</dd></dl>
+
 <dl class="py exception">
 <dt class="sig sig-object py" id="braidpy.conjugacy.SuperSummitSetTooLarge">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">braidpy.conjugacy.</span></span><span class="sig-name descname"><span class="pre">SuperSummitSetTooLarge</span></span><a class="headerlink" href="#braidpy.conjugacy.SuperSummitSetTooLarge" title="Link to this definition"></a></dt>
@@ -3922,9 +3935,17 @@ Not whether they are the same braid, which <code class="xref py py-meth docutils
 pattern and two braids (<a class="reference internal" href="#module-braidpy.braid_pattern" title="braidpy.braid_pattern"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.braid_pattern</span></code></a>).</p>
 <p>Home braids repeated as often are conjugate exactly when their units
 are, a braid’s roots being unique up to conjugacy (González-Meneses):
-so then the units are compared, far shorter.  And braids whose
-fingerprints differ (<a class="reference internal" href="#braidpy.similarity.same_fingerprint" title="braidpy.similarity.same_fingerprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a>) are
-different already: no search is made.</p>
+so then the units are compared, far shorter; and found conjugate, the
+patterns are the same.  But the unit is the word’s own repeat, not the
+braid’s root: <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)²</span></code> repeats <code class="docutils literal notranslate"><span class="pre">σ₁σ₂</span></code> as written, while
+<code class="docutils literal notranslate"><span class="pre">σ₂⁻¹(σ₁σ₂)²σ₂</span></code>, the same pattern read from another start, repeats
+nothing as written.  So where the words’ units are not conjugate and one
+could be a power (<code class="xref py py-func docutils literal notranslate"><span class="pre">_could_be_a_power()</span></code>), the braids’ own roots repeated
+the most times (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>) are compared instead, up to
+<a class="reference internal" href="#braidpy.conjugacy.ROOT_MOST_STRANDS" title="braidpy.conjugacy.ROOT_MOST_STRANDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ROOT_MOST_STRANDS</span></code></a> strands, the search for them going through the
+<code class="docutils literal notranslate"><span class="pre">n!</span></code> permutation braids, and for braids whose crossings do not cancel.  Braids whose roots’ fingerprints differ
+(<a class="reference internal" href="#braidpy.similarity.same_fingerprint" title="braidpy.similarity.same_fingerprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a>) are different already: no
+conjugacy search is made.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -3951,9 +3972,17 @@ Not whether they are the same braid, which <code class="xref py py-meth docutils
 pattern and two braids (<a class="reference internal" href="#module-braidpy.braid_pattern" title="braidpy.braid_pattern"><code class="xref py py-mod docutils literal notranslate"><span class="pre">braidpy.braid_pattern</span></code></a>).</p>
 <p>Home braids repeated as often are conjugate exactly when their units
 are, a braid’s roots being unique up to conjugacy (González-Meneses):
-so then the units are compared, far shorter.  And braids whose
-fingerprints differ (<a class="reference internal" href="#braidpy.similarity.same_fingerprint" title="braidpy.similarity.same_fingerprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a>) are
-different already: no search is made.</p>
+so then the units are compared, far shorter; and found conjugate, the
+patterns are the same.  But the unit is the word’s own repeat, not the
+braid’s root: <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)²</span></code> repeats <code class="docutils literal notranslate"><span class="pre">σ₁σ₂</span></code> as written, while
+<code class="docutils literal notranslate"><span class="pre">σ₂⁻¹(σ₁σ₂)²σ₂</span></code>, the same pattern read from another start, repeats
+nothing as written.  So where the words’ units are not conjugate and one
+could be a power (<code class="xref py py-func docutils literal notranslate"><span class="pre">_could_be_a_power()</span></code>), the braids’ own roots repeated
+the most times (<a class="reference internal" href="#braidpy.conjugacy.largest_root" title="braidpy.conjugacy.largest_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">largest_root()</span></code></a>) are compared instead, up to
+<a class="reference internal" href="#braidpy.conjugacy.ROOT_MOST_STRANDS" title="braidpy.conjugacy.ROOT_MOST_STRANDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ROOT_MOST_STRANDS</span></code></a> strands, the search for them going through the
+<code class="docutils literal notranslate"><span class="pre">n!</span></code> permutation braids, and for braids whose crossings do not cancel.  Braids whose roots’ fingerprints differ
+(<a class="reference internal" href="#braidpy.similarity.same_fingerprint" title="braidpy.similarity.same_fingerprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">same_fingerprint()</span></code></a>) are different already: no
+conjugacy search is made.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
