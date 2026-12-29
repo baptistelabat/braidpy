@@ -435,14 +435,16 @@ export function renderFields(source, values = {}) {
   const shownWhen = [];
   for (const field of FIELDS[source]) {
     if (field.kind === "heading") {
-      // A title with what follows it, over the fields' whole width.
-      const section = document.createElement("div");
-      section.className = "section";
-      const title = document.createElement("h3");
+      // A title over some of a source's fields, with their help as any
+      // field's: a "?" beside it (attachHelp), over the form's whole width.
+      const section = document.createElement("label");
+      section.className = "field titled";
+      const title = document.createElement("span");
       title.textContent = field.label;
-      const text = document.createElement("p");
-      text.textContent = field.hint;
-      section.append(title, text);
+      const hint = document.createElement("small");
+      hint.className = "hint";
+      hint.textContent = field.hint;
+      section.append(title, hint);
       row = null;
       holder.append(section);
       continue;

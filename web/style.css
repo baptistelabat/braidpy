@@ -207,26 +207,11 @@ form {
   display: none;
 }
 
-/* A title over some of a source's fields, with what they are for. */
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* A title over some of a source's fields; its help is as any field's. */
+.field.titled {
   margin-top: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-}
-
-.section h3 {
-  margin: 0;
-  font-size: 14px;
-}
-
-.section p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
 }
 
 .field > span,
