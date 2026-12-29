@@ -24,8 +24,8 @@ import {
   spots,
   touching,
   turned,
-} from "./gearmodel.js?v=8425b1735d";
-import { machineShapes, ownGearsName } from "./machine.js?v=8425b1735d";
+} from "./gearmodel.js?v=538b5330fc";
+import { machineShapes, ownGearsName } from "./machine.js?v=538b5330fc";
 
 const SVG = "http://www.w3.org/2000/svg";
 // Room round the machine, in gears of four slots' radii.

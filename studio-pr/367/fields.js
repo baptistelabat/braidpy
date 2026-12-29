@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=8425b1735d";
-import { attachEditor, attachShape } from "./editor.js?v=8425b1735d";
-import { attachMachine } from "./machine.js?v=8425b1735d";
-import { attachGears } from "./gears.js?v=8425b1735d";
-import { $, helpButton } from "./page.js?v=8425b1735d";
-import { submit } from "./workers.js?v=8425b1735d";
+import { attachDiagram } from "./diagram.js?v=538b5330fc";
+import { attachEditor, attachShape } from "./editor.js?v=538b5330fc";
+import { attachMachine } from "./machine.js?v=538b5330fc";
+import { attachGears } from "./gears.js?v=538b5330fc";
+import { $, helpButton } from "./page.js?v=538b5330fc";
+import { submit } from "./workers.js?v=538b5330fc";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -292,14 +292,11 @@ const FIELDS = {
     },
     CORE,
     {
-      name: "card_width",
-      label: "Cardboard width (mm)",
-      kind: "number",
-      min: 6,
-      max: 200,
-      step: 0.5,
-      hint: "The card is cut as cardboards, a strip for each line of each step, to save from Save… as an SVG in millimetres, for Inkscape and a laser cutter: a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer to engrave. A strip's width; the other settings are a gear's hole, the gap between the holes of neighbouring gears (a strip has the holes of every other gear only), the distance between the two pin holes and the strip's length (0: those of a machine of this many gears, 387 mm and 440 mm for 32), and the room between strips on the sheet (0: side by side).",
+      kind: "heading",
+      label: "Cardboards to cut",
+      hint: "The card is cut as cardboards, a strip for each line of each step. Save them from Save…, Cardboards to cut (SVG): a sheet in millimetres for Inkscape and a laser cutter, with a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer, to engrave. Lengths are in millimetres; 0 for the distance between the pin holes or the length is that of a machine of this many gears (387 and 440 for 32).",
     },
+    { name: "card_width", label: "Cardboard width (mm)", kind: "number", min: 6, max: 200, step: 0.5 },
     { name: "card_hole", label: "Hole (mm)", kind: "number", min: 1, max: 100, step: 0.5 },
     { name: "card_gap", label: "Gap between holes (mm)", kind: "number", min: 0, max: 100, step: 0.5 },
     { name: "card_pins", label: "Between pin holes (mm)", kind: "number", min: 0, max: 2000 },
@@ -437,6 +434,19 @@ export function renderFields(source, values = {}) {
   let row = null;
   const shownWhen = [];
   for (const field of FIELDS[source]) {
+    if (field.kind === "heading") {
+      // A title with what follows it, over the fields' whole width.
+      const section = document.createElement("div");
+      section.className = "section";
+      const title = document.createElement("h3");
+      title.textContent = field.label;
+      const text = document.createElement("p");
+      text.textContent = field.hint;
+      section.append(title, text);
+      row = null;
+      holder.append(section);
+      continue;
+    }
     const label = document.createElement("label");
     label.className = "field";
     const title = document.createElement("span");
