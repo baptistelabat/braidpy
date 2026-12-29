@@ -157,7 +157,7 @@ def test_a_package_s_own_words_reach_the_page_and_braidpy_s_stay(tmp_path):
     text = build.locale("en", [str(tmp_path)])
     catalogs = json.loads(text.split("export const catalogs = ", 1)[1].rstrip(";\n"))
     assert catalogs["fr"]["My own machine"] == "Ma machine"
-    assert catalogs["fr"]["Strands"] == "Brins"
+    assert catalogs["fr"]["Strands"] == "Fils"
 
 
 # A site's own package, as small as can be: one machine added to braidpy's.
