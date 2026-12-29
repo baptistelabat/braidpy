@@ -47,6 +47,7 @@ __all__ = [
     "LoopPlan",
     "loop_braid",
     "loop_plan",
+    "loop_sections_sinnet",
     "loop_sinnet",
     "parse_flags",
 ]
@@ -274,15 +275,16 @@ def loop_sinnet(
     return AshleySolidSinnet(counts, moves, all_right=all_right)
 
 
-def loop_braid(
+def loop_sections_sinnet(
     sections: Sequence[tuple[str, int]],
     ring: bool = False,
     extra: Optional[Sequence[int]] = None,
-) -> Braid:
-    """A braid that goes from one plan to another, each for some cycles: a
-    solid braid that parts into two flat ones for a stretch (a slit, or the
+    turned: Sequence[int] = (),
+) -> AshleySolidSinnet:
+    """One sinnet that goes from one plan to another, each for some cycles:
+    a solid braid that parts into two flat ones for a stretch (a slit, or the
     eyelet the page speaks of) and closes again, or a hollow braid that
-    fills.
+    fills.  Its moves are each section's cycles, one after the other.
 
     A cycle gives every space a strand and receives one, so after it the
     spaces hold as many strands as before: any plan of the same columns goes
@@ -295,9 +297,7 @@ def loop_braid(
             same number of columns.
         ring: Whether the columns close up round.
         extra: Strands to add to each space, space 1 first; none if None.
-
-    Returns:
-        The braid, the sections' braids one after the other.
+        turned: The tracks made the other way round, from 1.
 
     Raises:
         ValueError: If there is no section, or the columns differ.
@@ -312,13 +312,21 @@ def loop_braid(
         raise ValueError("Every section has as many columns of transfers.")
     n = plans[0][0].n_spaces
     counts = [
-        max(least_counts(plan.moves(), n)[k] for plan, _ in plans) for k in range(n)
+        max(least_counts(plan.moves(turned), n)[k] for plan, _ in plans)
+        for k in range(n)
     ]
     if extra is not None:
         counts = [c + e for c, e in zip(counts, extra)]
-    braid = None
-    for plan, cycles in plans:
-        made = AshleySolidSinnet(counts, plan.moves()).braid(cycles)
-        braid = made if braid is None else braid * made
-    assert braid is not None
-    return braid
+    moves = [
+        m for plan, cycles in plans for _ in range(cycles) for m in plan.moves(turned)
+    ]
+    return AshleySolidSinnet(counts, moves)
+
+
+def loop_braid(
+    sections: Sequence[tuple[str, int]],
+    ring: bool = False,
+    extra: Optional[Sequence[int]] = None,
+) -> Braid:
+    """The braid of :func:`loop_sections_sinnet`, made once through."""
+    return loop_sections_sinnet(sections, ring, extra).braid(1)

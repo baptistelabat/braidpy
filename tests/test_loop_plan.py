@@ -136,3 +136,8 @@ def test_transfers_are_read_from_text():
             parse_flags(bad)
     with pytest.raises(ValueError):
         loop_plan("XX", ring=True)
+
+
+def test_one_section_made_so_many_cycles_is_the_sinnet_made_so_many_times():
+    plan = loop_plan("XOOX")
+    assert loop_braid([("XOOX", 3)]).generators == loop_sinnet(plan).braid(3).generators

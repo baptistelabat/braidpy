@@ -285,6 +285,80 @@ class Sinnet:
     shown = (name, cycles)
 
 
+class Loop:
+    """A loop braid's track plan (:mod:`braidpy.making.loop_plan`), from the
+    transfers of its columns — turned ``X`` or straight ``O`` — made as a
+    sinnet on Ashley's stand: a braid named, or your own plan, flat or round
+    a core.  Several lines are several sections, each its transfers and how
+    many cycles, one after the other: a braid that parts and closes up."""
+
+    name = Text("name", "solid_rectangle")
+    plan = Text("plan", "XXXX")
+    layout = Text("layout", "flat")
+    cycles = Count("cycles", 3, low=1, high=12)
+    turned = Text("turned", "")
+    shown = (name, plan, layout, cycles, turned)
+    most_strands = Sinnet.most_strands
+    layouts: ClassVar[dict[str, str]] = {
+        "flat": "Flat: two layers, with ends",
+        "ring": "Round: the columns close up, as round a core",
+    }
+    # The plans Noémi Speiser draws (https://loopbraider.com/track-plans/):
+    # each named, its transfers in columns, and its layout and cycles if
+    # not the usual.  The title is what the book calls it.
+    plans: ClassVar[list[dict[str, str]]] = [
+        {"name": "solid_rectangle", "title": "Solid rectangle", "plan": "XXXX"},
+        {"name": "half_hollow", "title": "Half-hollow rectangle", "plan": "XXOX"},
+        {
+            "name": "semi_flat",
+            "title": "Semi-flat, humped (deep single side-slit)",
+            "plan": "XXOO",
+        },
+        {"name": "single_side_slit", "title": "Single side-slit", "plan": "XXXO"},
+        {"name": "side_slit", "title": "Side-slit", "plan": "OXXO"},
+        {"name": "flat_double", "title": "Flat double braid", "plan": "XOOO"},
+        {"name": "hollow_double", "title": "Hollow double braid", "plan": "XOOX"},
+        {"name": "divided", "title": "Divided braid: two flat braids", "plan": "OOOO"},
+        {
+            "name": "double_tubular",
+            "title": "Double-tubular braid: a tube in a tube",
+            "plan": "OOOO",
+            "layout": "ring",
+        },
+        {
+            "name": "solid_and_a_half",
+            "title": "Solid, square and a half",
+            "plan": "XXX",
+        },
+        {
+            "name": "hollow_and_a_half",
+            "title": "Hollow, square and a half",
+            "plan": "XOX",
+        },
+        {
+            "name": "side_slit_and_a_half",
+            "title": "Side-slit, square and a half",
+            "plan": "OXO",
+        },
+        {"name": "flat_and_a_half", "title": "Flat, square and a half", "plan": "XOO"},
+        {
+            "name": "single_slit_and_a_half",
+            "title": "Single side-slit, square and a half",
+            "plan": "XXO",
+        },
+        {
+            "name": "slit_in_a_solid",
+            "title": "A solid braid that parts in two for a stretch, and closes",
+            "plan": "XXXX 2\nOOOO 2\nXXXX 2",
+        },
+        {
+            "name": "solid_to_hollow",
+            "title": "A solid braid that turns hollow",
+            "plan": "XXXX 3\nXOOX 3",
+        },
+    ]
+
+
 class Shape:
     """A sinnet from the shape it is to take, as Ashley draws it
     (:mod:`braidpy.making.ashley`): its grid, a shape to start from on it

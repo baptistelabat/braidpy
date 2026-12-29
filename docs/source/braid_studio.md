@@ -41,7 +41,7 @@ does not take lace machines yet.
 The studio has a form and a 3D view.
 
 - **Made by** picks the source: a braid word; a braid from the mobidai
-  catalogue; an Ashley solid sinnet; a braiding machine; a Jacquard lace
+  catalogue; an Ashley solid sinnet, or a loop braid's track plan; a braiding machine; a Jacquard lace
   machine; or a braid woven over cubes. Kumihimo's
   `S`/`R` moves are out of the menu for now, but a link to one still makes
   it.
@@ -532,6 +532,24 @@ The studio has a form and a 3D view.
   ```{screenshot} shape_editor
   A triangle on the triangular grid: its cells, tracks and spaces.
   ```
+
+- **Loop braid, from its track plan** (:mod:`braidpy.making.loop_plan`) makes
+  a two-layer loop braid from Noémi Speiser's track plans
+  ([the plans](https://loopbraider.com/track-plans/)): each column of the plan
+  has a loop transfer, **turned** (`X`, the two lines crossing) or
+  **straight** (`O`). Type them left to right, or choose the plan a braid
+  name stands for: the solid rectangle `XXXX`, the hollow double `XOOX`, the
+  flat double `XOOO`, the divided braid `OOOO` — two flat braids that never
+  cross — and the "square and a half" braids of three columns. An odd number
+  of turned transfers makes one track, an even number two; with **Round** the
+  columns close up, as round a core, and `OOOO` is the double-tubular braid,
+  of four tracks. The plan is a sinnet on Ashley's stand, so the strands are
+  in the book's spaces and made as the other sinnets are: the diamond oblong
+  of Ashley's method has the spaces and tracks of the solid rectangle.
+  **Several lines** are several stretches of one braid, each its transfers
+  and the cycles it is made, as `XXXX 2`: a solid braid that parts into two
+  for a stretch and closes again (`XXXX 2`, `OOOO 2`, `XXXX 2`), or that
+  turns hollow.
 
 - The yarn diameter and the tightening steps, left empty, take the braid's
   own defaults, shown greyed with "default" once it is made; going into the

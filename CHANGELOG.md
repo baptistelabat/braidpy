@@ -6,6 +6,16 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Loop braids' track plans** (`braidpy.making.loop_plan`): a row of turned
+  (`X`) and straight (`O`) transfers, as Noémi Speiser draws them
+  (<https://loopbraider.com/track-plans/>), is a sinnet on Ashley's stand:
+  `loop_plan` gives its tracks (one for an odd number of `X`, two for an even
+  number), `loop_sinnet` its moves, and `loop_sections_sinnet` / `loop_braid`
+  a braid that goes from one plan to another for a few cycles each, as a solid
+  braid that parts in two for a stretch and closes again. The diamond oblong
+  of Ashley's method has the spaces and tracks of the solid rectangle
+  (`XXXX`). In Braid Studio, **Loop braid, from its track plan** makes them,
+  with the book's plans to start from.
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an
   Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your

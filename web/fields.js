@@ -176,6 +176,33 @@ const FIELDS = {
     },
     { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],
+  loop: [
+    { name: "name", label: "Track plan", kind: "entries" },
+    {
+      name: "plan",
+      label: "Transfers",
+      kind: "textarea",
+      custom: true,
+      hint: "One letter per column, left to right: X for a turned transfer, O for a straight one, as in Noémi Speiser's track plans. An odd number of X makes one track, an even number two. Several lines are several stretches of the braid, one after the other, each with the number of cycles it is made, as XXXX 2: a braid that parts into two and closes up again.",
+    },
+    {
+      name: "layout",
+      label: "Layout",
+      kind: "choice",
+      custom: true,
+      choices: [
+        ["flat", "Flat: two layers, with ends"],
+        ["ring", "Round: the columns close up, as round a core"],
+      ],
+    },
+    {
+      name: "turned",
+      label: "Tracks reversed",
+      kind: "text",
+      hint: "The tracks, by number, whose strands move the other way along them.",
+    },
+    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
+  ],
   shape: [
     // A braid chosen sets its grid and shape, locked till another is
     // chosen: the braids are listed grid by grid (attachExamples), and a
@@ -370,7 +397,7 @@ export function setCatalog(value) {
 // Sources left out of the "Made by" menu for now.
 export const UNLISTED = new Set(["kumihimo"]);
 // Sources whose catalogued braids always show what they are made of.
-const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace", "hexagonal"]);
+const ALWAYS_SHOWN = new Set(["mobidai", "sinnet", "lace", "hexagonal", "loop"]);
 
 // A catalogued braid's own settings where not its source's (its cycles).
 export function entryDefaults(source, name) {
