@@ -5,12 +5,12 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=538b5330fc";
-import { attachEditor, attachShape } from "./editor.js?v=538b5330fc";
-import { attachMachine } from "./machine.js?v=538b5330fc";
-import { attachGears } from "./gears.js?v=538b5330fc";
-import { $, helpButton } from "./page.js?v=538b5330fc";
-import { submit } from "./workers.js?v=538b5330fc";
+import { attachDiagram } from "./diagram.js?v=659e10c7bf";
+import { attachEditor, attachShape } from "./editor.js?v=659e10c7bf";
+import { attachMachine } from "./machine.js?v=659e10c7bf";
+import { attachGears } from "./gears.js?v=659e10c7bf";
+import { $, helpButton } from "./page.js?v=659e10c7bf";
+import { submit } from "./workers.js?v=659e10c7bf";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -435,14 +435,16 @@ export function renderFields(source, values = {}) {
   const shownWhen = [];
   for (const field of FIELDS[source]) {
     if (field.kind === "heading") {
-      // A title with what follows it, over the fields' whole width.
-      const section = document.createElement("div");
-      section.className = "section";
-      const title = document.createElement("h3");
+      // A title over some of a source's fields, with their help as any
+      // field's: a "?" beside it (attachHelp), over the form's whole width.
+      const section = document.createElement("label");
+      section.className = "field titled";
+      const title = document.createElement("span");
       title.textContent = field.label;
-      const text = document.createElement("p");
-      text.textContent = field.hint;
-      section.append(title, text);
+      const hint = document.createElement("small");
+      hint.className = "hint";
+      hint.textContent = field.hint;
+      section.append(title, hint);
       row = null;
       holder.append(section);
       continue;
