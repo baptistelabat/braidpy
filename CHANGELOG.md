@@ -382,6 +382,17 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
+  whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
+  but the second word repeats nothing, so its "repeating unit" was the whole
+  word, with another writhe, and the fingerprints told them apart before any
+  search. The pattern is now the braid's own root repeated the most times
+  (`largest_root`), found only where the word's unit could be a power, up to
+  `conjugacy.ROOT_MOST_STRANDS` (7) strands, and not for a unit whose crossings
+  cancel (any number of repeats would be possible); beyond these the word's unit
+  stands for it as before. `similarity.fingerprint` is still of the word's unit, which
+  its module now says.
+
 - The documentation builds with no warning of its own: a field list in
   `carriers_job`'s docstring, and the README's link to the licence (now the
   licence's own page, which PyPI shows too).

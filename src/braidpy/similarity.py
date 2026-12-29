@@ -44,8 +44,12 @@ strand into a loop of its own.  It holds:
   Alexander polynomial too, as its value at 1.
 
 None of these changes when a braid is read from another starting point
-(conjugation), and the loops, linking numbers and Alexander and Burau
-polynomials do not change either when the strands are numbered otherwise.  Equal
+(conjugation) *if its word repeats the same unit*: the unit is the word's own,
+not the braid's root, so a conjugate whose word no longer repeats
+(``σ₂⁻¹(σ₁σ₂)²σ₂`` for ``(σ₁σ₂)²``) has another fingerprint.
+:func:`braidpy.conjugacy.same_pattern` compares roots instead.  The loops,
+linking numbers and Alexander and Burau polynomials do not change either when
+the strands are numbered otherwise.  Equal
 fingerprints do not prove two braids the same — no handful of invariants
 can — but different ones prove them different.
 :func:`braidpy.conjugacy.same_pattern` proves either way, more slowly;
