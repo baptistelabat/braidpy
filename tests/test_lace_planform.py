@@ -31,13 +31,13 @@ def _card(n_gears: int, text: str = "A C / B / -"):
 
 def _layers(svg: str) -> dict[str, ET.Element]:
     root = ET.fromstring(svg)
-    return {g.get(f"{INKSCAPE}label"): g for g in root.iter(f"{SVG}g")}
+    return {str(g.get(f"{INKSCAPE}label")): g for g in root.iter(f"{SVG}g")}
 
 
 def _holes(svg: str) -> list[tuple[float, float, float]]:
     layer = _layers(svg)["Cut: holes"]
     return [
-        (float(c.get("cx")), float(c.get("cy")), float(c.get("r")) * 2)
+        (float(str(c.get("cx"))), float(str(c.get("cy"))), float(str(c.get("r"))) * 2)
         for c in layer.iter(f"{SVG}circle")
     ]
 
