@@ -290,6 +290,23 @@ The studio has a form and a 3D view.
   copy or download. A card that cannot drive the machine says why, in the
   panel.
 
+  **Cardboards to cut** (in **Save…**, with a lace machine) saves the card as
+  the cardboards it is punched on, as one SVG in millimetres to open in
+  Inkscape at true size and cut with a laser
+  ({func}`~braidpy.making.lace_planform.planform_svg`): a strip for each of a
+  step's two lines, **1A**, **1B**, **2A**… (A the anticlockwise line, B the
+  clockwise one), side by side, each with a hole where the card turns a gear —
+  a strip has the holes of every other gear only — two pin holes, and three
+  groups of three small holes to link the strips, one on the middle of each
+  hole's strip and one half on each edge, so that strips side by side make
+  whole holes. The cuts are red, in two layers (holes and outlines); the
+  numbers, drawn as lines, are blue on their own layer, to engrave. The
+  settings are in the form: a strip's width (22 mm), a gear's hole (8 mm), the
+  gap between the holes of neighbouring gears (0), the distance between the pin
+  holes and the strip's length (387 mm and 440 mm for the 32 gears these were
+  measured on, wider by a gear's width for each gear more, narrower for each
+  less), and the room between strips (0).
+
   ```{screenshot} lace_card
   The plait's card, by gear names, and the ring of gears it drives.
   ```

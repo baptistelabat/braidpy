@@ -840,3 +840,15 @@
 "Odd spaces anticlockwise, even spaces clockwise" = "Espaces impairs dans le sens trigonométrique, pairs dans le sens horaire"
 "All anticlockwise, as the book has it for 'all strands move to the right'" = "Tous dans le sens trigonométrique, comme le livre pour « tous les fils vont vers la droite »"
 "Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way." = "Dans quel sens un fil est mené autour du disque, par-dessus tous les autres : le sens habituel du livre, espaces impairs dans le sens trigonométrique et pairs dans le sens horaire, ou tous dans le sens trigonométrique comme pour le n° 3058 et le n° 3059. La tresse est la même, mais les fils tournent dans l'autre sens et croisent d'autres fils en route."
+
+# ------------------------------------------------- the lace machine's cardboards
+
+"Cardboard width (mm)" = "Largeur du carton (mm)"
+"Hole (mm)" = "Trou (mm)"
+"Gap between holes (mm)" = "Écart entre les trous (mm)"
+"Between pin holes (mm)" = "Entre les trous des broches (mm)"
+"Cardboard length (mm)" = "Longueur du carton (mm)"
+"Between strips (mm)" = "Entre les bandes (mm)"
+"Cardboards to cut (SVG)" = "Cartons à découper (SVG)"
+"The card is cut as cardboards, a strip for each line of each step, to save from Save… as an SVG in millimetres, for Inkscape and a laser cutter: a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer to engrave. A strip's width; the other settings are a gear's hole, the gap between the holes of neighbouring gears (a strip has the holes of every other gear only), the distance between the two pin holes and the strip's length (0: those of a machine of this many gears, 387 mm and 440 mm for 32), and the room between strips on the sheet (0: side by side)." = "Le carton est découpé en bandes de carton, une par ligne de chaque pas, à enregistrer par Enregistrer… en SVG, en millimètres, pour Inkscape et une découpeuse laser : un trou là où tourne une poupée arbrée, deux trous pour les broches, des groupes de trous pour relier les bandes, et les numéros sur leur propre calque, à graver. La largeur d'une bande ; les autres réglages sont le trou d'une poupée arbrée, l'écart entre les trous de poupées voisines (une bande n'a que les trous d'une poupée sur deux), la distance entre les deux trous de broches et la longueur de la bande (0 : celles d'une machine de ce nombre de poupées, 387 mm et 440 mm pour 32), et la place entre les bandes sur la feuille (0 : côte à côte)."
+"Cardboards not made: {}" = "Cartons non faits : {}"

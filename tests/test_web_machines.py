@@ -305,3 +305,28 @@ def test_a_machine_for_bobbins_twice_as_wide_is_twice_as_large():
     usual, wide = sizes(None), sizes(40.0)
     assert usual[0] == 20 and wide[0] == 40
     assert wide[1:] == pytest.approx([2 * x for x in usual[1:]], abs=1)
+
+
+def test_a_lace_machine_offers_the_cardboards_of_its_card_to_cut():
+    result = build(
+        {"source": "lace", "name": "lace_flat6"}, tighten=False, kind_now=False
+    )
+    assert result["planform"].startswith("<?xml")
+    assert 'inkscape:label="Engrave: numbers"' in result["planform"]
+    wide = build(
+        {"source": "lace", "name": "lace_flat6", "card_width": 30},
+        tighten=False,
+        kind_now=False,
+    )["planform"]
+    assert wide != result["planform"]
+
+
+def test_cardboards_that_do_not_fit_are_told_and_the_braid_still_made():
+    result = build(
+        {"source": "lace", "name": "lace_flat6", "card_hole": 99},
+        tighten=False,
+        kind_now=False,
+    )
+    assert "planform" not in result
+    assert any("Cardboards not made" in note for note in result["notes"])
+    assert result["strands"]

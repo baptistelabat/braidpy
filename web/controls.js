@@ -129,6 +129,8 @@ $("import-b3d-file").addEventListener("change", async (event) => {
 for (const asked of ["focus", "pointerdown"]) {
   $("save").addEventListener(asked, () => {
     $("save-b3d").hidden = !lastResult?.disk;
+    // A lace machine's card, as the cardboards to cut.
+    $("save-planform").hidden = !lastResult?.planform;
   });
 }
 
@@ -150,6 +152,12 @@ $("save").addEventListener("change", (event) => {
         status.textContent = `Not saved for braid3dmin: ${error.message}`;
       },
     );
+    return;
+  }
+  if (what === "planform") {
+    if (!lastResult.planform) return;
+    const blob = new Blob([lastResult.planform], { type: "image/svg+xml" });
+    download(fileName("svg"), URL.createObjectURL(blob));
     return;
   }
   if (what === "png") {

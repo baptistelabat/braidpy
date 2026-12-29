@@ -6,6 +6,15 @@ What changed in each release of braidpy.
 
 ### New
 
+- **A Jacquard lace machine's card, as cardboards to cut**
+  (`braidpy.making.lace_planform`): `planform_svg` writes a sheet in
+  millimetres, a strip for each line of each step (`1A`, `1B`, `2A`…), with a
+  hole for each gear the card turns, two pin holes, groups of three holes to
+  link the strips, and the numbers on their own layer to engrave, to open in
+  Inkscape and cut with a laser. The strip's width (22 mm), the gear's hole
+  (8 mm), the gap, the pins' distance (387 mm) and the length (440 mm, those
+  of 32 gears, longer for more) are settings; in Braid Studio they are fields
+  of the lace machine and **Cardboards to cut (SVG)** is in **Save…**.
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an
   Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your

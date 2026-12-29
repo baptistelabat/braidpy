@@ -193,6 +193,36 @@ def _lace_on_disk(spec: Spec) -> Result:
 
 
 def _from_lace(spec: Spec) -> Result:
+    """A Jacquard lace machine's braid (:func:`_lace_result`), with the
+    cardboards its card is cut as (:func:`_planformed`)."""
+    return _planformed(_lace_result(spec), spec)
+
+
+def _planformed(result: Result, spec: Spec) -> Result:
+    """The result with the card's cardboards as one sheet to cut, an SVG
+    (:func:`braidpy.making.lace_planform.planform_svg`), as set in millimetres
+    in the form; a setting that does not fit the machine is told in the
+    notes, the braid still made."""
+    from braidpy.making.lace_planform import CardPlanform, planform_svg
+
+    _, _, steps, _ = _lace_card(spec)
+    # A length of 0 is that of a machine of this many gears.
+    planform = CardPlanform(
+        width_mm=Lace.card_width.read(spec),
+        hole_diameter_mm=Lace.card_hole.read(spec),
+        hole_gap_mm=Lace.card_gap.read(spec),
+        pin_distance_mm=Lace.card_pins.read(spec) or None,
+        length_mm=Lace.card_length.read(spec) or None,
+        spacing_mm=Lace.card_spacing.read(spec),
+    )
+    try:
+        result["planform"] = planform_svg(steps, planform)
+    except ValueError as error:
+        result["notes"] = [*result.get("notes", []), f"Cardboards not made: {error}"]
+    return result
+
+
+def _lace_result(spec: Spec) -> Result:
     """A Jacquard lace machine's braid: its card run so many passes, read
     off the machine itself (:func:`~braidpy.making.lace.ring_braid`) — or,
     to be made on a marudai, off its card (:func:`_lace_on_disk`)."""
