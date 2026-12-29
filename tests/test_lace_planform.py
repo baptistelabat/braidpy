@@ -127,7 +127,7 @@ def test_a_number_is_drawn_without_a_font():
         number_paths("Z", 0, 0, 8, 4)
 
 
-def test_a_catalogued_card_is_cut_with_holes_for_gears_of_its_line_only():
+def test_a_card_of_the_catalog_is_cut_with_holes_for_gears_of_its_line_only():
     card = LACE["lace_plait"].make()
     svg = planform_svg(card.steps)
     holes = [h for h in _holes(svg) if h[2] == 8]
