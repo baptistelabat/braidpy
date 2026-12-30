@@ -179,6 +179,48 @@ def _kumihimo_cycles(pattern: str, n_strands: int):
     return start, steps, n_slots
 
 
+def _to_repeat(start, config) -> str:
+    """What to do after a cycle of a disk's moves to make them again: where
+    the strands do not come back to the slots they started in, the next
+    cycle's moves are each so many slots round from this one's (read off the
+    cycle, as :func:`braidpy.geometry.take_off.mobidai_steps` does), the
+    same as turning the disk the other way by as many; nothing to do if the
+    disk turns by itself (``n_shift_after_cycle``) or they come back."""
+    from braidpy.geometry.take_off.sources import cycle_drift
+
+    drift = cycle_drift(
+        list(start.values()), config.moves, config.n_slots, config.n_shift_after_cycle
+    )
+    if not drift:
+        return ""
+    by = abs(drift)
+    plural = "s" if by != 1 else ""
+    way = "higher" if drift > 0 else "lower"
+    return (
+        f"To repeat: make the same moves again, offset by {by} slot{plural}: "
+        f"every slot number {by} slot{plural} {way} than before (the strands end "
+        f"the cycle {by} slot{plural} round from where they started). It is the "
+        f"same as turning the disk {by} slot{plural} the other way and keeping "
+        "the numbers."
+    )
+
+
+def _moves_page(
+    title: str, start, steps, n_slots: int, clockwise: bool, colors, after: str = ""
+) -> str:
+    """A disk's moves, one cycle, one by one, as a page (:func:`braidpy.making.moves_page.moves_html`)."""
+    from braidpy.making.moves_page import disk_legends, moves_html
+
+    way = "clockwise" if clockwise else "anticlockwise"
+    return moves_html(
+        f"{title}: the moves",
+        disk_legends(start, steps, n_slots, clockwise, colors, after),
+        f"One cycle, on a disk of {n_slots} slots numbered {way} from the top; "
+        "a strand moves the short way round, over those it passes.",
+        clockwise,
+    )
+
+
 def _from_kumihimo(spec: Spec) -> Result:
     """A kumihimo pattern of S and R moves, repeated so many times on so
     many strands, made on its disk, round a core if asked."""
@@ -221,6 +263,15 @@ def _from_kumihimo(spec: Spec) -> Result:
         result, core, keys, _disk_program(start, steps, n_slots, False, yarns)
     )
     result["info"]["made"] = repeat
+    once = kumihimo_steps(pattern, n_strands)[2]
+    result["moves_page"] = _moves_page(
+        f"Kumihimo {pattern}, {n_strands} strands",
+        start,
+        once,
+        n_slots,
+        False,
+        dict(zip(start, _hues(n_strands))),
+    )
     return result
 
 
@@ -304,6 +355,16 @@ def _from_mobidai(spec: Spec) -> Result:
         _disk_program(start, steps, config.n_slots, clockwise, yarns),
     )
     result["info"]["made"] = cycles
+    once = mobidai_steps(config, 1)[1]
+    result["moves_page"] = _moves_page(
+        result["title"],
+        start,
+        once,
+        config.n_slots,
+        clockwise,
+        color_of,
+        _to_repeat(start, config),
+    )
     # The track each strand goes round the disk, the slots it goes through.
     orbit = strand_orbits(config)
     grouped(
