@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=f7de742cbe";
-import { drawSection, section, top } from "./insets.js?v=f7de742cbe";
-import { $ } from "./page.js?v=f7de742cbe";
+import { copyText } from "./info.js?v=829cd64939";
+import { drawSection, section, top } from "./insets.js?v=829cd64939";
+import { $ } from "./page.js?v=829cd64939";
 import {
   awake,
   braid,
@@ -28,8 +28,8 @@ import {
   scene,
   showTubes,
   showWireframe,
-} from "./scene.js?v=f7de742cbe";
-import { b3dOf, worker } from "./workers.js?v=f7de742cbe";
+} from "./scene.js?v=829cd64939";
+import { b3dOf, worker } from "./workers.js?v=829cd64939";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -125,12 +125,47 @@ $("import-b3d-file").addEventListener("change", async (event) => {
   event.target.value = "";
 });
 
-// Only a braid with a disk program can be made on braid3dmin's marudai.
+// Only a braid with a disk program can be made on braid3dmin's marudai, and
+// only a disk's or a sinnet's moves can be saved as a page of them.
 for (const asked of ["focus", "pointerdown"]) {
   $("save").addEventListener(asked, () => {
     $("save-b3d").hidden = !lastResult?.disk;
+    // A lace machine's card, as the cardboards to cut.
+    $("save-planform").hidden = !lastResult?.planform;
+    $("save-planform-print").hidden = !lastResult?.planform_print;
+    $("save-planform-diagonal").hidden = !lastResult?.planform_diagonal;
+    $("save-moves").hidden = !lastResult?.moves_page;
   });
 }
+
+// The cardboards of a lace machine's card, saved from Save… or from their tab:
+// as an SVG to cut, or as A4 pages to print, flat or on the diagonal.
+function savePlanform(what) {
+  if (what === "planform") {
+    if (!lastResult?.planform) return;
+    const blob = new Blob([lastResult.planform], { type: "image/svg+xml" });
+    download(fileName("svg"), URL.createObjectURL(blob));
+    return;
+  }
+  const html = what === "planform-print" ? lastResult?.planform_print : lastResult?.planform_diagonal;
+  if (!html) return;
+  download(fileName("html"), URL.createObjectURL(new Blob([html], { type: "text/html" })));
+}
+for (const [id, what] of [
+  ["cards-save-svg", "planform"],
+  ["cards-save-print", "planform-print"],
+  ["cards-save-diagonal", "planform-diagonal"],
+]) {
+  $(id).addEventListener("click", () => savePlanform(what));
+}
+
+// The moves page, opened to read or print: from the button by Braid, and
+// saved from Save… too.
+$("moves").addEventListener("click", () => {
+  if (!lastResult?.moves_page) return;
+  const page = new Blob([lastResult.moves_page], { type: "text/html" });
+  window.open(URL.createObjectURL(page), "_blank");
+});
 
 $("save").addEventListener("change", (event) => {
   const what = event.target.value;
@@ -140,16 +175,26 @@ $("save").addEventListener("change", (event) => {
     if (!lastResult.disk) return;
     const name = fileName("b3d");
     const status = $("status");
-    status.textContent = "Making it on the marudai, for braid3dmin…";
+    status.textContent = "Making it on the marudai, for Braid 3D…";
     b3dOf(lastResult).then(
       (text) => {
         download(name, URL.createObjectURL(new Blob([text], { type: "text/plain" })));
-        status.textContent = `Saved for braid3dmin: ${name}`;
+        status.textContent = `Saved for Braid 3D: ${name}`;
       },
       (error) => {
-        status.textContent = `Not saved for braid3dmin: ${error.message}`;
+        status.textContent = `Not saved for Braid 3D: ${error.message}`;
       },
     );
+    return;
+  }
+  if (what.startsWith("planform")) {
+    savePlanform(what);
+    return;
+  }
+  if (what === "moves") {
+    if (!lastResult.moves_page) return;
+    const blob = new Blob([lastResult.moves_page], { type: "text/html" });
+    download(fileName("html"), URL.createObjectURL(blob));
     return;
   }
   if (what === "png") {

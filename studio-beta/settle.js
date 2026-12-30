@@ -18,7 +18,7 @@
 // And asked {type: "b3d", id, result, twist, d}, the braid made on the
 // marudai as braid3dmin saves it (b3d.js): {type: "b3d", id, text}.
 
-importScripts("tighten.js?v=f7de742cbe", "rope.js?v=f7de742cbe", "form.js?v=f7de742cbe", "carried.js?v=f7de742cbe", "marudai.js?v=f7de742cbe", "b3d.js?v=f7de742cbe");
+importScripts("tighten.js?v=829cd64939", "rope.js?v=829cd64939", "form.js?v=829cd64939", "carried.js?v=829cd64939", "marudai.js?v=829cd64939", "b3d.js?v=829cd64939");
 
 function status(text) {
   self.postMessage({ type: "status", text });
@@ -440,7 +440,7 @@ function asB3d({ id, result, twist, d }) {
     let making =
       onDisk && onDisk.same === same && onDisk.made === JSON.stringify(program.steps) ? onDisk.making : null;
     if (!making) {
-      status("Making it on the marudai, for braid3dmin…");
+      status("Making it on the marudai, for Braid 3D…");
       making = beginOnMarudai(program);
       program.steps.forEach((moves, k) => making.step(moves, k));
     }
