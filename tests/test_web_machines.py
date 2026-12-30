@@ -313,6 +313,8 @@ def test_a_lace_machine_offers_the_cardboards_of_its_card_to_cut():
     )
     assert result["planform"].startswith("<?xml")
     assert 'inkscape:label="Engrave: numbers"' in result["planform"]
+    assert "<section" in result["planform_print"]
+    assert "rotate(" in result["planform_diagonal"]
     wide = build(
         {"source": "lace", "name": "lace_flat6", "card_width": 30},
         tighten=False,

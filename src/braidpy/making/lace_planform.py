@@ -36,17 +36,22 @@ than cut.  The numbers are drawn as lines, whatever fonts the machine has.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Optional
 
 __all__ = [
+    "A4_LANDSCAPE_MM",
     "MACHINE_SEGMENTS",
     "MACHINE_WIDTH_MM",
     "CardPlanform",
     "StripLayout",
+    "diagonal_fit",
     "machine_segments",
     "number_paths",
+    "planform_html",
+    "planform_pages",
     "planform_svg",
     "strip_layouts",
 ]
@@ -117,6 +122,30 @@ NUMBER_ROOM_MM = 1.0
 #: less if they would not fit before the first lacing group.
 NUMBER_DIGIT_WIDTH_MM = 5.0
 NUMBER_SPACING = 0.5
+
+#: A sheet of A4 paper, landscape: its width and height, in millimetres.
+A4_LANDSCAPE_MM = (297.0, 210.0)
+#: What a printer leaves unprinted at a sheet's edge is at most this much (a
+#: Brother printer's is about 4 to 6 mm): the strips are drawn within it, with
+#: room to say which page it is and to check the scale.
+PRINT_MARGIN_MM = 12.0
+#: On the diagonal a strip is printed alone on its page, the page's printable
+#: area is as large as the printer allows, so a smaller margin.
+DIAGONAL_MARGIN_MM = 6.0
+#: The steps in degrees to look for the angle a strip fits at best.
+ANGLE_STEP_DEG = 0.05
+
+#: Where two pages meet along a strip they have this much in common, to match
+#: them by.
+PAGE_OVERLAP_MM = 10.0
+#: The scale bar on each page, as long as a ruler's: to check it was printed at
+#: its true size.
+SCALE_BAR_MM = 100.0
+#: Lines to print are this thick, millimetres: thicker than a hairline, which
+#: a printer may not draw.
+PRINT_LINE_MM = 0.25
+PRINT_COLOR = "#000000"
+PRINT_NOTE_COLOR = "#666666"
 
 #: The colors of the layers: cut in red, engrave in blue, as laser cutters
 #: expect them.
@@ -400,31 +429,24 @@ def _layer(name: str, label: str, color: str, body: Sequence[str]) -> str:
     )
 
 
-def planform_svg(
+@dataclass(frozen=True)
+class _Sheet:
+    """The drawing of the cardboards, in millimetres: the shapes of each layer,
+    the sheet's size and the distance from one row of strips to the next."""
+
+    holes: list[str]
+    outlines: list[str]
+    numbers: list[str]
+    width: float
+    height: float
+    step: float
+
+
+def _sheet(
     steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
-    planform: Optional[CardPlanform] = None,
-) -> str:
-    """The cardboards of a punchcard, as one sheet to cut.
-
-    Args:
-        steps: The card, per step its two lines: per gear, whether it turns
-            anticlockwise, then clockwise
-            (:attr:`braidpy.making.lace.LaceCard.steps`).
-        planform: How they are cut.
-
-    Returns:
-        An SVG, in millimetres, with three layers: ``Cut: holes``,
-        ``Cut: outlines`` and ``Engrave: numbers``.  A row for each step,
-        numbered from 1, one under another from the top, its strip across it,
-        the gears along its length from the left: two strips for a machine
-        of many gears, side by side, ``3-1`` on the left and ``3-2`` on the
-        right; its anticlockwise line of holes along its
-        upper side, its clockwise line along its lower.
-
-    Raises:
-        ValueError: If a setting does not fit the machine
-            (:meth:`CardPlanform.resolved`).
-    """
+    planform: Optional[CardPlanform],
+) -> _Sheet:
+    """The cardboards of a punchcard drawn: see :func:`planform_svg`."""
     n_gears = len(steps[0][0])
     p = (planform or CardPlanform()).resolved(n_gears)
     assert p.length_mm is not None and p.pin_distance_mm is not None
@@ -517,18 +539,337 @@ def planform_svg(
             f'<path d="M {k * across:.3f} 0 V {height:.3f}"/>'
             for k in range(1, len(layouts))
         )
+    return _Sheet(holes, outlines, numbers, sheet, height, step)
+
+
+def planform_svg(
+    steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
+    planform: Optional[CardPlanform] = None,
+) -> str:
+    """The cardboards of a punchcard, as one sheet to cut.
+
+    Args:
+        steps: The card, per step its two lines: per gear, whether it turns
+            anticlockwise, then clockwise
+            (:attr:`braidpy.making.lace.LaceCard.steps`).
+        planform: How they are cut.
+
+    Returns:
+        An SVG, in millimetres, with three layers: ``Cut: holes``,
+        ``Cut: outlines`` and ``Engrave: numbers``.  A row for each step,
+        numbered from 1, one under another from the top, its strip across it,
+        the gears along its length from the left: two strips for a machine
+        of many gears, side by side, ``3-1`` on the left and ``3-2`` on the
+        right; its anticlockwise line of holes along its
+        upper side, its clockwise line along its lower.
+
+    Raises:
+        ValueError: If a setting does not fit the machine
+            (:meth:`CardPlanform.resolved`).
+    """
+    sheet = _sheet(steps, planform)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<svg xmlns="http://www.w3.org/2000/svg" '
         'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
-        f'width="{sheet:.3f}mm" height="{height:.3f}mm" '
-        f'viewBox="0 0 {sheet:.3f} {height:.3f}">\n'
+        f'width="{sheet.width:.3f}mm" height="{sheet.height:.3f}mm" '
+        f'viewBox="0 0 {sheet.width:.3f} {sheet.height:.3f}">\n'
         + "\n".join(
             [
-                _layer("holes", "Cut: holes", CUT_COLOR, holes),
-                _layer("outlines", "Cut: outlines", CUT_COLOR, outlines),
-                _layer("numbers", "Engrave: numbers", ENGRAVE_COLOR, numbers),
+                _layer("holes", "Cut: holes", CUT_COLOR, sheet.holes),
+                _layer("outlines", "Cut: outlines", CUT_COLOR, sheet.outlines),
+                _layer("numbers", "Engrave: numbers", ENGRAVE_COLOR, sheet.numbers),
             ]
         )
         + "\n</svg>\n"
+    )
+
+
+def _tiles(whole: float, tile: float, overlap: float) -> list[float]:
+    """Where tiles of ``tile`` begin to cover ``whole``, each overlapping the
+    last by ``overlap``."""
+    starts = [0.0]
+    while starts[-1] + tile < whole - 1e-9:
+        starts.append(starts[-1] + tile - overlap)
+    return starts
+
+
+def planform_pages(
+    steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
+    planform: Optional[CardPlanform] = None,
+    page_mm: tuple[float, float] = A4_LANDSCAPE_MM,
+    margin_mm: Optional[float] = None,
+    overlap_mm: float = PAGE_OVERLAP_MM,
+    diagonal: bool = False,
+) -> list[str]:
+    """The cardboards of a punchcard on sheets of paper to print, at true size.
+
+    A strip is longer than a sheet is wide, so the sheet of cardboards is cut
+    in pages: as many rows of strips to a page as fit, never through a strip,
+    and along them as many pages as it takes, each overlapping the last by
+    ``overlap_mm``, where a dashed line shows where to join.  Each page says
+    which it is, and has a scale bar to measure the print by.
+
+    With ``diagonal``, each strip is alone on its page, set at the angle a
+    sheet's diagonal makes (:func:`diagonal_fit`), so that it is not cut in
+    pages: the plain ends of the strip beyond its outer groups of lacing
+    holes may be left off, never the holes, the groups or the pin holes.
+
+    Args:
+        steps: The card (:func:`planform_svg`).
+        planform: How the cardboards are cut.
+        page_mm: The paper's width and height.
+        margin_mm: Left blank all round, for the printer's own margin: 12 mm,
+            or 6 on the diagonal, where the room is needed.
+        overlap_mm: What two pages have in common.
+        diagonal: Whether each strip is on a page of its own, on the diagonal.
+
+    Returns:
+        An SVG for each page, in millimetres, page after page along the
+        first row of strips, then the next rows.
+
+    Raises:
+        ValueError: If the paper is too small for a strip's row or the margin
+            and overlap leave no room.
+    """
+    sheet = _sheet(steps, planform)
+    page_w, page_h = page_mm
+    if margin_mm is None:
+        margin_mm = DIAGONAL_MARGIN_MM if diagonal else PRINT_MARGIN_MM
+    room_w, room_h = page_w - 2 * margin_mm, page_h - 2 * margin_mm
+    if diagonal:
+        return _diagonal_pages(steps, planform, sheet, page_mm, margin_mm)
+    if room_w <= overlap_mm or room_h < sheet.step:
+        raise ValueError("The paper is too small for a strip with these margins.")
+    rows_per_page = int(room_h // sheet.step)
+    columns = _tiles(sheet.width, room_w, overlap_mm)
+    n_rows = int(-(-sheet.height // sheet.step))
+    row_groups = [
+        (first, min(first + rows_per_page, n_rows))
+        for first in range(0, n_rows, rows_per_page)
+    ]
+    layers = "\n".join(
+        [
+            _print_layer("holes", sheet.holes),
+            _print_layer("outlines", sheet.outlines),
+            _print_layer("numbers", sheet.numbers, PRINT_NOTE_COLOR),
+        ]
+    )
+    total = len(row_groups) * len(columns)
+    pages = []
+    for g, (first, last) in enumerate(row_groups):
+        y0 = first * sheet.step
+        shown_h = min((last - first) * sheet.step, sheet.height - y0)
+        for c, x0 in enumerate(columns):
+            shown_w = min(room_w, sheet.width - x0)
+            number = g * len(columns) + c + 1
+            clip = f"clip{number}"
+            marks = _print_marks(
+                margin_mm, shown_w, shown_h, c, len(columns), overlap_mm, page_w, page_h
+            )
+            label = (
+                f"Page {number} of {total}: strips {first + 1} to {last}, "
+                f"part {c + 1} of {len(columns)}"
+            )
+            pages.append(
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{page_w:g}mm" '
+                f'height="{page_h:g}mm" viewBox="0 0 {page_w:g} {page_h:g}" '
+                'font-family="sans-serif">\n'
+                f'<clipPath id="{clip}"><rect x="{margin_mm:g}" y="{margin_mm:g}" '
+                f'width="{shown_w:.3f}" height="{shown_h:.3f}"/></clipPath>\n'
+                f'<g clip-path="url(#{clip})"><g transform="translate('
+                f'{margin_mm - x0:.3f} {margin_mm - y0:.3f})">\n{layers}\n</g></g>\n'
+                f"{marks}\n"
+                f'<text x="{margin_mm:g}" y="{margin_mm / 2 + 1:g}" font-size="3.5" '
+                f'fill="{PRINT_NOTE_COLOR}">{label}</text>\n'
+                f"{_scale_bar(margin_mm, page_h)}\n"
+                "</svg>"
+            )
+    return pages
+
+
+def diagonal_fit(room_w: float, room_h: float, strip_w: float) -> tuple[float, float]:
+    """How long a strip can be on a rectangle of paper, set at an angle: the
+    angle in degrees and the most length, of a strip ``strip_w`` across.
+    A strip of length ``l`` at angle ``t`` takes ``l cos t + w sin t`` across
+    and ``l sin t + w cos t`` down."""
+    best_length, best_angle = 0.0, 0.0
+    angle = ANGLE_STEP_DEG
+    while angle < 90:
+        c, s_ = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        length = min((room_w - strip_w * s_) / c, (room_h - strip_w * c) / s_)
+        if length > best_length:
+            best_length, best_angle = length, angle
+        angle += ANGLE_STEP_DEG
+    return best_angle, best_length
+
+
+def _diagonal_pages(steps, planform, sheet, page_mm, margin):
+    """A page for each strip, on the diagonal (see :func:`planform_pages`)."""
+    p = (planform or CardPlanform()).resolved(len(steps[0][0]))
+    assert p.width_mm is not None and p.length_mm is not None
+    (layout,) = (
+        strip_layouts(len(steps[0][0]), p) if len(p.segments or ()) == 1 else (None,)
+    )
+    if layout is None:
+        raise ValueError(
+            "Only a machine with one strip to a step is printed on the diagonal."
+        )
+    page_w, page_h = page_mm
+    room_w, room_h = page_w - 2 * margin, page_h - 2 * margin
+    width, length = p.width_mm, p.length_mm
+    angle, fits = diagonal_fit(room_w, room_h, width)
+    if fits <= 0:
+        raise ValueError("The paper is too small for a strip on the diagonal.")
+    kept = min(length, fits)
+    crop = (length - kept) / 2
+    # Never into a group of lacing holes (or what is beyond it, the pins).
+    most = layout.groups[0] - p.lacing_diameter_mm / 2
+    if crop > most:
+        raise ValueError(
+            f"On the diagonal a strip is cut {crop:.1f} mm short at each end with "
+            f"these margins, past its lacing holes ({most:.1f} mm): use smaller margins."
+        )
+    c, s_ = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    across, down = kept * c + width * s_, kept * s_ + width * c
+    tx = margin + (room_w - across) / 2 + width * s_
+    ty = margin + (room_h - down) / 2
+    layers = "\n".join(
+        [
+            _print_layer("holes", sheet.holes),
+            _print_layer("outlines", sheet.outlines),
+        ]
+    )
+    pages = []
+    for row in range(len(steps)):
+        top = row * sheet.step
+        label = f"Page {row + 1} of {len(steps)}: strip {row + 1}"
+        # The strip's number, drawn beside it, since the end it is at is left off.
+        pages.append(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{page_w:g}mm" '
+            f'height="{page_h:g}mm" viewBox="0 0 {page_w:g} {page_h:g}" '
+            'font-family="sans-serif">\n'
+            f'<clipPath id="strip{row}"><rect x="{crop:.3f}" y="{top:.3f}" '
+            f'width="{kept:.3f}" height="{width:.3f}"/></clipPath>\n'
+            f'<g clip-path="url(#strip{row})" transform="translate({tx:.3f} '
+            f'{ty:.3f}) rotate({angle:.3f}) translate({-crop:.3f} {-top:.3f})">\n'
+            f"{layers}\n</g>\n"
+            f'<text x="{page_w - margin:g}" y="{margin + 8:g}" font-size="16" '
+            f'text-anchor="end" fill="{PRINT_COLOR}">{row + 1}</text>\n'
+            f'<text x="{page_w - margin:g}" y="{margin + 14:g}" font-size="3.5" '
+            f'text-anchor="end" fill="{PRINT_NOTE_COLOR}">{label}</text>\n'
+            f"{_scale_bar(margin, page_h, low=True)}\n</svg>"
+        )
+    return pages
+
+
+def _print_layer(name: str, body: Sequence[str], color: str = PRINT_COLOR) -> str:
+    return (
+        f'<g id="{name}" fill="none" stroke="{color}" '
+        f'stroke-width="{PRINT_LINE_MM}">\n  ' + "\n  ".join(body) + "\n</g>"
+    )
+
+
+def _print_marks(
+    margin: float,
+    shown_w: float,
+    shown_h: float,
+    column: int,
+    columns: int,
+    overlap: float,
+    page_w: float,
+    page_h: float,
+) -> str:
+    """Corner marks round what the page shows, and where it joins the next
+    and the last page along the strips: a dashed line in the middle of what
+    they have in common."""
+    left, top = margin, margin
+    right, bottom = margin + shown_w, margin + shown_h
+    corners = []
+    for x, dx in ((left, -1), (right, 1)):
+        for y, dy in ((top, -1), (bottom, 1)):
+            corners.append(
+                f'<path d="M {x + dx * 4:g} {y:g} H {x + dx * 1:g} M {x:g} '
+                f'{y + dy * 4:g} V {y + dy * 1:g}" stroke="{PRINT_NOTE_COLOR}" '
+                f'stroke-width="{PRINT_LINE_MM}" fill="none"/>'
+            )
+    joins = []
+    if column > 0:
+        x = left + overlap / 2
+        joins.append((x, "join with the page before", "start"))
+    if column < columns - 1:
+        x = right - overlap / 2
+        joins.append((x, "join with the page after", "end"))
+    for x, text, anchor in joins:
+        joins_svg = (
+            f'<path d="M {x:g} {top:g} V {bottom:g}" stroke="{PRINT_NOTE_COLOR}" '
+            f'stroke-width="{PRINT_LINE_MM}" stroke-dasharray="2 2" fill="none"/>'
+            f'<text x="{x + (1 if anchor == "start" else -1):g}" y="{bottom + 4:g}" '
+            f'font-size="3" text-anchor="{anchor}" fill="{PRINT_NOTE_COLOR}">{text}</text>'
+        )
+        corners.append(joins_svg)
+    return "\n".join(corners)
+
+
+def _scale_bar(margin: float, page_h: float, low: bool = False) -> str:
+    """A bar as long as a ruler's, to measure the print by: in the margin,
+    or, ``low``, just inside the page's foot."""
+    y = page_h - margin - 4 if low else page_h - margin / 2 + 1
+    return (
+        f'<path d="M {margin:g} {y - 1.5:g} V {y + 1.5:g} M {margin:g} {y:g} H '
+        f"{margin + SCALE_BAR_MM:g} M {margin + SCALE_BAR_MM:g} {y - 1.5:g} V "
+        f'{y + 1.5:g}" stroke="{PRINT_COLOR}" stroke-width="{PRINT_LINE_MM}" '
+        f'fill="none"/><text x="{margin + SCALE_BAR_MM + 2:g}" y="{y + 1:g}" '
+        f'font-size="3.5" fill="{PRINT_COLOR}">{SCALE_BAR_MM:g} mm: measure it, '
+        f"printed at 100%</text>"
+    )
+
+
+def planform_html(
+    steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
+    planform: Optional[CardPlanform] = None,
+    page_mm: tuple[float, float] = A4_LANDSCAPE_MM,
+    margin_mm: Optional[float] = None,
+    overlap_mm: float = PAGE_OVERLAP_MM,
+    diagonal: bool = False,
+) -> str:
+    """The cardboards on pages to print (:func:`planform_pages`), as one web
+    page to open in a browser and print from, each sheet of paper a page of
+    it, with how to print it at true size.
+
+    Returns:
+        The HTML.
+    """
+    pages = planform_pages(steps, planform, page_mm, margin_mm, overlap_mm, diagonal)
+    w, h = page_mm
+    sheets = "\n".join(f'<section class="page">\n{p}\n</section>' for p in pages)
+    return (
+        '<!doctype html>\n<html><head><meta charset="utf-8">'
+        "<title>Cardboards to print</title>\n<style>\n"
+        f"@page {{ size: {w:g}mm {h:g}mm; margin: 0 }}\n"
+        "body { margin: 0; background: #ddd; font-family: sans-serif }\n"
+        ".help { max-width: 40em; margin: 1em auto; padding: 1em; background: #fff }\n"
+        f".page {{ width: {w:g}mm; height: {h:g}mm; margin: 1em auto; "
+        "background: #fff; break-after: page }\n"
+        ".page svg { display: block }\n"
+        "@media print { body { background: #fff } .help { display: none } "
+        ".page { margin: 0 } }\n"
+        "</style></head><body>\n"
+        '<div class="help"><h1>Cardboards to print</h1>'
+        f"<p>{len(pages)} page{'s' if len(pages) != 1 else ''} of paper, "
+        f"{w:g} by {h:g} mm (A4, landscape). Print them at <b>100%</b>: "
+        "choose Actual size, not Fit to page, with no margins and no headers "
+        "or footers. Then measure the bar at the foot of a page: it must be "
+        f"{SCALE_BAR_MM:g} mm long. Where a strip goes on to the next page, "
+        "lay the two pages over each other along the dashed line and join "
+        "them."
+        + (
+            " Each strip is on a page of its own, on the diagonal, its "
+            "plain ends left off."
+            if diagonal
+            else ""
+        )
+        + "</p></div>\n"
+        + sheets
+        + "\n</body></html>\n"
     )

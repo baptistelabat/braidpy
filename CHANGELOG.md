@@ -17,6 +17,8 @@ What changed in each release of braidpy.
   length (340 mm, those of 32 gears, longer for more) are settings; in Braid
   Studio they are fields of the lace machine, **Cardboards to cut (SVG)** is in
   **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet.
+  `planform_html` (and **Save…**) also give it as A4 pages to print at true
+  size, to join, or a strip to a page on the diagonal (`planform_pages`).
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an
   Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your

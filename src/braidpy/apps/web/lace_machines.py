@@ -203,7 +203,11 @@ def _planformed(result: Result, spec: Spec) -> Result:
     (:func:`braidpy.making.lace_planform.planform_svg`), as set in millimetres
     in the form; a setting that does not fit the machine is told in the
     notes, the braid still made."""
-    from braidpy.making.lace_planform import CardPlanform, planform_svg
+    from braidpy.making.lace_planform import (
+        CardPlanform,
+        planform_html,
+        planform_svg,
+    )
 
     _, _, steps, _ = _lace_card(spec)
     # A length of 0 is that of a machine of this many gears.
@@ -217,6 +221,12 @@ def _planformed(result: Result, spec: Spec) -> Result:
     )
     try:
         result["planform"] = planform_svg(steps, planform)
+        result["planform_print"] = planform_html(steps, planform)
+        try:
+            result["planform_diagonal"] = planform_html(steps, planform, diagonal=True)
+        except ValueError:
+            # Not on the diagonal: more than a strip to a step, or too wide.
+            pass
     except ValueError as error:
         result["notes"] = [*result.get("notes", []), f"Cardboards not made: {error}"]
     return result

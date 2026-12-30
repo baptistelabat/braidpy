@@ -14,10 +14,14 @@ import pytest
 from braidpy.catalogs.machines import LACE
 from braidpy.making.lace import read_card
 from braidpy.making.lace_planform import (
+    A4_LANDSCAPE_MM,
     MACHINE_SEGMENTS,
     CardPlanform,
+    diagonal_fit,
     machine_segments,
     number_paths,
+    planform_html,
+    planform_pages,
     planform_svg,
     strip_layouts,
 )
@@ -301,3 +305,62 @@ def test_a_strip_is_20_mm_wide_on_the_32_gear_machine_and_22_on_the_others():
     assert CardPlanform().resolved(32).width_mm == 20
     assert CardPlanform().resolved(48).width_mm == 22
     assert CardPlanform(width_mm=25).resolved(32).width_mm == 25
+
+
+def test_pages_to_print_cut_the_strips_in_pages_of_a_sheet_at_true_size():
+    steps = _card(32, "A C / B / - / A / B / C / A B")
+    pages = planform_pages(steps)
+    # A4 landscape, 12 mm blank: 9 strips of 20 mm fit down a page, 273 mm
+    # along it: a 340 mm strip is two pages along.
+    assert len(pages) == 2
+    for page in pages:
+        root = ET.fromstring(page)
+        assert root.get("width") == "297mm" and root.get("height") == "210mm"
+        assert root.get("viewBox") == "0 0 297 210"
+    assert "Page 1 of 2" in pages[0] and "part 2 of 2" in pages[1]
+    # Each says where to join the other, and has a scale bar of 100 mm.
+    assert "join with the page after" in pages[0]
+    assert "join with the page before" in pages[1]
+    assert all("100 mm: measure it" in page for page in pages)
+
+
+def test_more_strips_than_a_page_holds_go_on_more_pages():
+    steps = _card(32, " / ".join(["A"] * 12))
+    assert len(planform_pages(steps)) == 4
+
+
+def test_a_strip_is_printed_at_a_page_to_itself_on_the_diagonal():
+    steps = _card(32, "A C / B / - / A")
+    pages = planform_pages(steps, diagonal=True)
+    assert len(pages) == 4
+    for k, page in enumerate(pages):
+        assert f"Page {k + 1} of 4: strip {k + 1}" in page
+        # The strip is turned about a third of a right angle, and its plain
+        # ends cut, never as far as its outer lacing groups.
+        assert "rotate(33." in page or "rotate(34." in page
+
+
+def test_the_diagonal_keeps_the_pin_holes_and_lacing_holes_on_the_page():
+    plan = CardPlanform().resolved(32)
+    angle, longest = diagonal_fit(297 - 12, 210 - 12, plan.width_mm)
+    assert 33 < angle < 34 and 328 < longest < 329
+    crop = (340 - longest) / 2
+    # Only the plain ends are left off: less than the outer group's edge
+    # (12.5 mm from the end), so less than the pin hole's (19.5 mm).
+    assert crop < 12.5
+    # With wide margins it would cut into the groups: refused.
+    with pytest.raises(ValueError):
+        planform_pages(_card(32), margin_mm=14, diagonal=True)
+    # And a machine of two strips a step is not printed so.
+    with pytest.raises(ValueError):
+        planform_pages(read_card("A", 64), diagonal=True)
+
+
+def test_the_pages_are_a_web_page_to_print_with_how_to():
+    html = planform_html(_card(32))
+    assert html.startswith("<!doctype html>")
+    assert "@page { size: 297mm 210mm; margin: 0 }" in html
+    assert html.count('<section class="page">') == 2
+    assert "Actual size" in html and "100 mm long" in html
+    assert A4_LANDSCAPE_MM == (297.0, 210.0)
+    assert "on the diagonal" in planform_html(_card(32), diagonal=True)
