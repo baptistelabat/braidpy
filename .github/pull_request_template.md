@@ -11,7 +11,6 @@
 - [ ] Searched braidpy first; what exists was reused, not written again
 - [ ] The page's new or changed words, in Python or in JavaScript, have
       their French in `web/locales/fr.toml`
-- [ ] `CHANGELOG.md` has an entry
 - [ ] Docs and docstrings updated, links not restatements
 - [ ] `make lint && make typecheck && make test && make duplicates && make layers` pass
 - [ ] Nothing was committed that was not meant to be (`git add` named paths)
