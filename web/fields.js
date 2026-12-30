@@ -435,6 +435,7 @@ export function renderFields(source, values = {}) {
         const option = new Option(entry.title, entry.name);
         input.append(option);
       }
+      ownFirst(input);
     } else if (field.kind === "choice") {
       input = document.createElement("select");
       // A choice offered by another's value, as a grid's shapes by the grid.
@@ -588,6 +589,17 @@ export function renderFields(source, values = {}) {
   if (about.examples) attachExamples(source, about.examples, holder);
 }
 
+// "Your own…", the choice to write your own, at the top of a list of braids and
+// set apart, in bold, from the catalog's: the choice made before stays chosen.
+function ownFirst(select) {
+  const own = [...select.options].find((option) => option.value === "custom");
+  if (!own) return;
+  const chosen = select.value;
+  own.classList.add("own");
+  select.prepend(own, document.createElement("hr"));
+  select.value = chosen;
+}
+
 // A source's examples, chosen from a list at the top of its fields, as a
 // catalog's braids are: choosing one makes it.  Changing what it is made
 // of makes it your own.
@@ -616,6 +628,7 @@ function attachExamples(source, examples, holder) {
     });
   }
   list.replaceChildren(...(by ? groups.values() : options), new Option("Your own…", "custom"));
+  ownFirst(list);
   label.append(title, list);
   // First: the braid chosen sets the fields below it.
   holder.prepend(label);

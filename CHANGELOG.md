@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- **"Your own…" is first in the lists of braids** of Braid Studio (a catalog's,
+  a word's examples, a machine's), in bold and set apart by a line, rather than
+  last after a long list; the braid chosen stays chosen.
+
 - **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
   Studio are real links**: right-click gives "Open link in new tab". "Make it
   as…" also offers the braid word itself, to make again or copy.

@@ -1488,3 +1488,8 @@ ul.links {
     width: 76px;
   }
 }
+
+/* "Your own…" at the top of a list of braids, in bold. */
+select option.own {
+  font-weight: 700;
+}
