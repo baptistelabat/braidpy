@@ -207,6 +207,13 @@ form {
   display: none;
 }
 
+/* A title over some of a source's fields; its help is as any field's. */
+.field.titled {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
 .field > span,
 .diagram-title {
   font-weight: 600;
@@ -570,6 +577,21 @@ button:disabled {
 
 .board.folded .tab-panel {
   display: none;
+}
+
+/* The cardboards, the whole sheet across the card. */
+.cards-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0.5em 0;
+}
+
+.cards img {
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--line);
 }
 
 .about h2 {
@@ -1489,6 +1511,9 @@ ul.links {
   }
 }
 
+/* "Your own…" at the top of a list of braids, in bold. */
+select option.own {
+  font-weight: 700;
 /* The dialog to suggest a braid for the catalog. */
 .suggest {
   max-width: 34em;
@@ -1559,4 +1584,21 @@ ul.links {
 .suggest form.sent .status {
   font-size: 1.1em;
   color: #1b6e2d;
+}
+
+/* The dialog of the visitor's own settings reuses the suggestion dialog. */
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-fields .hint {
+  opacity: 0.75;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }

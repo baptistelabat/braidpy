@@ -21,6 +21,7 @@
 //   info.js      the card: what is known of the braid
 //   links.js     a link that makes another braid, to open here or in a new tab
 //   controls.js  the view's controls, sharing and saving
+//   mysettings.js the visitor's own defaults, kept in the browser (settings.js)
 //   suggest.js   suggest the braid for the catalog (suggestion.js: what is sent)
 //   page.js      what they all share
 //   i18n.js      the page in the site's language
@@ -28,18 +29,19 @@
 //
 // Each sets itself up as it loads, in this order.
 
-import "./elsewhere.js?v=e003f7428d";
-import "./i18n.js?v=e003f7428d";
-import "./fields.js?v=e003f7428d";
-import "./diagram.js?v=e003f7428d";
-import "./machine.js?v=e003f7428d";
-import "./editor.js?v=e003f7428d";
-import "./spec.js?v=e003f7428d";
-import "./workers.js?v=e003f7428d";
-import "./defaults.js?v=e003f7428d";
-import "./scene.js?v=e003f7428d";
-import "./insets.js?v=e003f7428d";
-import "./info.js?v=e003f7428d";
-import "./colours.js?v=e003f7428d";
-import "./controls.js?v=e003f7428d";
-import "./suggest.js?v=e003f7428d";
+import "./elsewhere.js?v=26ef99aac5";
+import "./i18n.js?v=26ef99aac5";
+import "./fields.js?v=26ef99aac5";
+import "./diagram.js?v=26ef99aac5";
+import "./machine.js?v=26ef99aac5";
+import "./editor.js?v=26ef99aac5";
+import "./spec.js?v=26ef99aac5";
+import "./workers.js?v=26ef99aac5";
+import "./defaults.js?v=26ef99aac5";
+import "./scene.js?v=26ef99aac5";
+import "./insets.js?v=26ef99aac5";
+import "./info.js?v=26ef99aac5";
+import "./colours.js?v=26ef99aac5";
+import "./controls.js?v=26ef99aac5";
+import "./mysettings.js?v=26ef99aac5";
+import "./suggest.js?v=26ef99aac5";

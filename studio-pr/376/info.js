@@ -7,20 +7,21 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm } from "./diagram.js?v=e003f7428d";
-import { catalog } from "./fields.js?v=e003f7428d";
-import { englishText, tr } from "./i18n.js?v=e003f7428d";
-import { makeLink } from "./links.js?v=e003f7428d";
-import { $, round } from "./page.js?v=e003f7428d";
-import { lastResult } from "./scene.js?v=e003f7428d";
-import { widestAcross } from "./section.js?v=e003f7428d";
-import { writeSpec } from "./spec.js?v=e003f7428d";
-import { pending, submit, worker } from "./workers.js?v=e003f7428d";
+import { showNormalForm } from "./diagram.js?v=26ef99aac5";
+import { catalog } from "./fields.js?v=26ef99aac5";
+import { englishText, tr } from "./i18n.js?v=26ef99aac5";
+import { makeLink } from "./links.js?v=26ef99aac5";
+import { $, round } from "./page.js?v=26ef99aac5";
+import { lastResult } from "./scene.js?v=26ef99aac5";
+import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=26ef99aac5";
+import { widestAcross } from "./section.js?v=26ef99aac5";
+import { writeSpec } from "./spec.js?v=26ef99aac5";
+import { pending, submit, worker } from "./workers.js?v=26ef99aac5";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
 // gives the view the room.
-const TABS = ["tab-about", "tab-strands", "tab-more"];
+const TABS = ["tab-about", "tab-strands", "tab-more", "tab-cards"];
 function choose(chosen) {
   const board = $("board");
   const again = $(chosen).getAttribute("aria-selected") === "true";
@@ -34,6 +35,25 @@ function choose(chosen) {
 }
 for (const tab of TABS) $(tab).addEventListener("click", () => choose(tab));
 $("board-fold").addEventListener("click", () => $("board").classList.toggle("folded"));
+
+// A lace machine's card as the cardboards to cut (planform, an SVG) in a tab
+// of its own, as the picture it will be cut as; no tab for another braid.
+let cardsUrl = null;
+function showCards(planform, diagonal) {
+  if (cardsUrl) URL.revokeObjectURL(cardsUrl);
+  cardsUrl = planform ? URL.createObjectURL(new Blob([planform], { type: "image/svg+xml" })) : null;
+  $("cards-image").src = cardsUrl ?? "";
+  $("tab-cards").hidden = !planform;
+  // Not every machine's strips fit a page on the diagonal.
+  $("cards-save-diagonal").hidden = !diagonal;
+  // Showing, and no longer there: back to the braid.
+  if (!planform && $("tab-cards").getAttribute("aria-selected") === "true") {
+    $("tab-about").setAttribute("aria-selected", "true");
+    $("tab-cards").setAttribute("aria-selected", "false");
+    $("about").hidden = false;
+    $("cards-panel").hidden = true;
+  }
+}
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -53,6 +73,8 @@ export function describe(result, seconds, facts = false) {
   // known of the word (facts), not only once the braid is made.
   showNormalForm(result.info?.garside);
   $("board").hidden = false;
+  // A disk's or a sinnet's moves have a page of their own (button by Braid).
+  $("moves").hidden = facts || !result.moves_page;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;
@@ -180,6 +202,7 @@ export function describe(result, seconds, facts = false) {
     if (stale) detail.replaceChildren(PENDING);
     list.append(term, detail);
   }
+  if (!facts) showCards(result.planform, result.planform_diagonal);
   const notes = $("notes");
   notes.replaceChildren(
     ...(result.notes ?? []).map((note) => {
@@ -261,7 +284,7 @@ export function showMaking(making) {
   // whatever else it can be made as.
   const info = described?.result?.info;
   const word = info?.word;
-  if (!making?.lace && !word) return;
+  if (!making?.lace && !making?.lace_error && !word) return;
   making = making ?? {};
   const title = document.createElement("h3");
   title.textContent = "Make it as…";
@@ -362,7 +385,26 @@ export function showMaking(making) {
     }),
   );
 
+  // The gears the card is made for: the fewest that make it, or a machine's:
+  // a setting of the visitor's, kept (settings.js).
+  const gearsChoice = () => {
+    const choose = document.createElement("select");
+    choose.className = "small";
+    choose.title = "The gears of the lace machine: the fewest that make the card, or the machine you have (kept for next time)";
+    choose.append(new Option("Fewest gears", ""));
+    for (const gears of GEAR_CHOICES) choose.append(new Option(`${gears} gears`, String(gears)));
+    choose.value = String(laceGears() ?? "");
+    choose.addEventListener("change", () => setSetting("lace_gears", choose.value));
+    return choose;
+  };
   const lace = making.lace;
+  if (making.lace_error) {
+    item(
+      document.createTextNode("Lace machine "),
+      muted(`${making.lace_error} `),
+      gearsChoice(),
+    );
+  }
   if (lace) {
     const card =
       `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
@@ -376,6 +418,7 @@ export function showMaking(making) {
           ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
           : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
       ),
+      gearsChoice(),
       small("Copy card", (button) => copyText(card, button)),
       small("Download", () => {
         const file = new Blob([card], { type: "text/plain" });

@@ -7,17 +7,18 @@
 // are kept, a dozen of them, to go back to at once; one being made goes on
 // from where it was when more of it is asked for.
 
-import { onChosen, rebase } from "./colours.js?v=e003f7428d";
-import { showTubeSection } from "./diagram.js?v=e003f7428d";
-import { describe, markStale, showKin, showKind, showMaking } from "./info.js?v=e003f7428d";
+import { onChosen, rebase } from "./colours.js?v=26ef99aac5";
+import { showTubeSection } from "./diagram.js?v=26ef99aac5";
+import { describe, markStale, showKin, showKind, showMaking } from "./info.js?v=26ef99aac5";
 import * as THREE from "three";
-import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=e003f7428d";
-import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=e003f7428d";
-import { unpack } from "./frames.js?v=e003f7428d";
-import { machineShapes, machineWanted } from "./machine.js?v=e003f7428d";
-import { $ } from "./page.js?v=e003f7428d";
-import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=e003f7428d";
-import { readSpec, specFromHash, writeSpec } from "./spec.js?v=e003f7428d";
+import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js?v=26ef99aac5";
+import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js?v=26ef99aac5";
+import { unpack } from "./frames.js?v=26ef99aac5";
+import { machineShapes, machineWanted } from "./machine.js?v=26ef99aac5";
+import { $ } from "./page.js?v=26ef99aac5";
+import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js?v=26ef99aac5";
+import { laceGears } from "./settings.js?v=26ef99aac5";
+import { readSpec, specFromHash, writeSpec } from "./spec.js?v=26ef99aac5";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
@@ -45,7 +46,7 @@ let b3dCount = 0;
 let said = null;
 function startSettler() {
   if (settler) settler.terminate();
-  settler = new Worker("settle.js?v=e003f7428d");
+  settler = new Worker("settle.js?v=26ef99aac5");
   settling = null;
   b3dAsked?.reject(new Error("another braid was asked for"));
   b3dAsked = null;
@@ -88,6 +89,15 @@ const keys = new Map(); // id -> what it was made from
 const kinOf = new Map();
 // And the braid made other ways.
 const makingOf = new Map();
+// The gears the visitor wants a lace card made for (settings.js): told to
+// braidpy before any braid is asked, and again when it changes, the other ways
+// of the braids kept made again.
+worker.postMessage({ type: "gears", value: laceGears() });
+document.addEventListener("setting", ({ detail }) => {
+  if (detail.name !== "lace_gears") return;
+  makingOf.clear();
+  worker.postMessage({ type: "gears", value: laceGears() });
+});
 
 function fromBraidpy({ data }) {
   // Laid by braidpy: shown, and handed on to be settled — stopping what

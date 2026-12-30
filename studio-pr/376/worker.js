@@ -178,7 +178,7 @@ async function build(id, spec) {
     return;
   }
   laid(id, spec, result);
-  await kin(id, result.info);
+  await kin(id, result.info, spec);
   await making(id, result.info, standOf(spec, result.ashley_shape?.stand));
   await kind(id, result.info);
 }
@@ -238,20 +238,32 @@ function standOf(spec, shapeStand) {
 // The braid made other ways (braidpy.making): cheap, worked out for every
 // braid; a sinnet on Ashley's stand is searched for only when asked, unless
 // the braid was made as one (standOf).
+// The gears the page wants the lace card made for (a setting of the visitor's):
+// None, the fewest that make it.
+let laceGears = null;
 let lastInfo = null;
+let lastStand = null;
 async function making(id, info, stand = null) {
   if (id !== latest) return;
   lastInfo = info;
+  lastStand = stand;
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(`
 from braidpy.apps.web import making as _making
-json.dumps(_making.for_page(json.loads(info_json)))
+json.dumps(_making.for_page(json.loads(info_json), ${Number.isInteger(laceGears) ? laceGears : "None"}))
 `);
     self.postMessage({ type: "making", id, making: { ...JSON.parse(text), stand } });
   } catch {
     // Nothing shown.
   }
+}
+
+// The gears asked for the lace card changed: the braid's other ways made again
+// for them, if there is a braid.
+async function gears(value) {
+  laceGears = Number.isInteger(value) && value > 0 ? value : null;
+  if (lastInfo) await making(latest, lastInfo, lastStand);
 }
 
 async function sinnet(id) {
@@ -273,8 +285,11 @@ json.dumps(_making.sinnet_for_page(json.loads(info_json)))
 
 // The braid's kin, once it is on its way: what it costs is the braid's
 // fingerprint, milliseconds.  Not finding them is no error worth showing.
-async function kin(id, info) {
+async function kin(id, info, spec) {
   if (!topologies || id !== latest) return;
+  // Said again here: a braid made with the site is not built, so no other
+  // step has put its description there.
+  pyodide.globals.set("spec_json", JSON.stringify(spec));
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(
@@ -422,7 +437,7 @@ self.onmessage = (event) => {
     const info = premade ? premade.info : message.info;
     queue = queue.then(async () => {
       if (id !== latest) return;
-      await kin(id, info);
+      await kin(id, info, spec);
       await making(id, info, standOf(spec, premade ? premade.ashley_shape?.stand : stand));
     });
     return;
@@ -438,6 +453,7 @@ self.onmessage = (event) => {
       }
       else if (message.type === "turn") await turn(message);
       else if (message.type === "sinnet") await sinnet(message.id);
+      else if (message.type === "gears") await gears(message.value);
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
       else if (message.type === "rewrite") await rewrite(message);

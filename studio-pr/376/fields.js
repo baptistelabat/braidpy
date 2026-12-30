@@ -5,12 +5,13 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=e003f7428d";
-import { attachEditor, attachShape } from "./editor.js?v=e003f7428d";
-import { attachMachine } from "./machine.js?v=e003f7428d";
-import { attachGears } from "./gears.js?v=e003f7428d";
-import { $, helpButton } from "./page.js?v=e003f7428d";
-import { submit } from "./workers.js?v=e003f7428d";
+import { attachDiagram } from "./diagram.js?v=26ef99aac5";
+import { attachEditor, attachShape } from "./editor.js?v=26ef99aac5";
+import { attachMachine } from "./machine.js?v=26ef99aac5";
+import { attachGears } from "./gears.js?v=26ef99aac5";
+import { $, helpButton } from "./page.js?v=26ef99aac5";
+import { savedDefaults } from "./settings.js?v=26ef99aac5";
+import { submit } from "./workers.js?v=26ef99aac5";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -291,6 +292,24 @@ const FIELDS = {
       hint: "Each as gear:slot, or by its notch, A-B, as the card names them. A bobbin sits in a notch, where two gears overlap: click one on the machine to put a bobbin in it or take it off. The card turns the gears; bobbins that meet stop the braiding there.",
     },
     CORE,
+    {
+      // Every cardboard setting, folded away as the yarn's are.
+      kind: "group",
+      label: "Cardboards to cut",
+      hint: "The card is cut as cardboards, a strip for each line of each step. Save them from Save…, Cardboards to cut (SVG): a sheet in millimetres for Inkscape and a laser cutter, with a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer, to engrave. Lengths are in millimetres; 0 for the width is 21 mm, for the distance between the pin holes or the length that of a machine of this many gears (293 and 340 mm for 32). The holes are cut first, then the outlines, strip by strip: the layers are in that order.",
+    },
+    { name: "card_width", label: "Cardboard width (mm)", kind: "number", min: 0, max: 200, step: 0.5 },
+    { name: "card_length", label: "Cardboard length (mm)", kind: "number", min: 0, max: 2000 },
+    { name: "card_hole", label: "Gear hole (mm)", kind: "number", min: 1, max: 100, step: 0.5 },
+    { name: "card_gap", label: "Gap between holes (mm)", kind: "number", min: 0, max: 100, step: 0.5 },
+    { name: "card_lines", label: "Between the two lines (mm)", kind: "number", min: 0, max: 100, step: 0.5, hint: "0: one hole's pitch, the holes on one grid." },
+    { name: "card_pin_hole", label: "Pin hole (mm)", kind: "number", min: 1, max: 100, step: 0.5 },
+    { name: "card_pins", label: "Between pin holes (mm)", kind: "number", min: 0, max: 2000 },
+    { name: "card_lacing", label: "Lacing hole (mm)", kind: "number", min: 1, max: 50, step: 0.5 },
+    { name: "card_empty", label: "Empty places at a group", kind: "number", min: 1, max: 8, hint: "Places of the grid left empty where a group of lacing holes is, between two segments." },
+    { name: "card_segments", label: "Gears in each segment", kind: "text", hint: "As 16 16, or 16 18 14 for three segments; two strips apart by /, as 16 16 / 16 16. Empty: the machine's." },
+    { name: "card_number_side", label: "Number at", kind: "choice", choices: [["", "the outer end"], ["left", "the left end"], ["right", "the right end"]] },
+    { name: "card_spacing", label: "Between strips (mm)", kind: "number", min: 0, max: 100, step: 0.5 },
     { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24, times: true },
   ],
   hexagonal: [
@@ -411,7 +430,10 @@ const named = (name) => [...$("form").elements].find((element) => element.name =
 export function renderFields(source, values = {}) {
   const about = catalog[source];
   // As asked, else the braid's own, else the source's.
-  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
+  // The page's own, then the visitor's saved ones (settings.js), then the
+  // braid chosen's, then what the link says.
+  const saved = savedDefaults(FIELDS[source].map((field) => field.name).filter(Boolean));
+  const defaults = { ...about.defaults, ...saved, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
   // How many times it is made sits by the button, for every source that
@@ -421,8 +443,41 @@ export function renderFields(source, values = {}) {
   // Numbers side by side, a row of those that come one after another, where
   // they come; and the fields shown only for another's values.
   let row = null;
+  // Where the fields go: the form, or a folded group's.
+  let target = holder;
   const shownWhen = [];
   for (const field of FIELDS[source]) {
+    if (field.kind === "group") {
+      // Some of a source's fields folded away, as the yarn's are, under a
+      // title and the help of them all.
+      const group = document.createElement("details");
+      group.className = "advanced";
+      const summary = document.createElement("summary");
+      summary.textContent = field.label;
+      const hint = document.createElement("small");
+      hint.className = "hint";
+      hint.textContent = field.hint;
+      group.append(summary, hint);
+      row = null;
+      holder.append(group);
+      target = group;
+      continue;
+    }
+    if (field.kind === "heading") {
+      // A title over some of a source's fields, with their help as any
+      // field's: a "?" beside it (attachHelp), over the form's whole width.
+      const section = document.createElement("label");
+      section.className = "field titled";
+      const title = document.createElement("span");
+      title.textContent = field.label;
+      const hint = document.createElement("small");
+      hint.className = "hint";
+      hint.textContent = field.hint;
+      section.append(title, hint);
+      row = null;
+      target.append(section);
+      continue;
+    }
     const label = document.createElement("label");
     label.className = "field";
     const title = document.createElement("span");
@@ -435,6 +490,7 @@ export function renderFields(source, values = {}) {
         const option = new Option(entry.title, entry.name);
         input.append(option);
       }
+      ownFirst(input);
     } else if (field.kind === "choice") {
       input = document.createElement("select");
       // A choice offered by another's value, as a grid's shapes by the grid.
@@ -489,12 +545,12 @@ export function renderFields(source, values = {}) {
       if (!row) {
         row = document.createElement("div");
         row.className = "row";
-        holder.append(row);
+        target.append(row);
       }
       row.append(label);
     } else {
       row = null;
-      holder.append(label);
+      target.append(label);
     }
   }
   $("times").hidden = !timesField.children.length;
@@ -588,6 +644,17 @@ export function renderFields(source, values = {}) {
   if (about.examples) attachExamples(source, about.examples, holder);
 }
 
+// "Your own…", the choice to write your own, at the top of a list of braids and
+// set apart, in bold, from the catalog's: the choice made before stays chosen.
+function ownFirst(select) {
+  const own = [...select.options].find((option) => option.value === "custom");
+  if (!own) return;
+  const chosen = select.value;
+  own.classList.add("own");
+  select.prepend(own, document.createElement("hr"));
+  select.value = chosen;
+}
+
 // A source's examples, chosen from a list at the top of its fields, as a
 // catalog's braids are: choosing one makes it.  Changing what it is made
 // of makes it your own.
@@ -616,6 +683,7 @@ function attachExamples(source, examples, holder) {
     });
   }
   list.replaceChildren(...(by ? groups.values() : options), new Option("Your own…", "custom"));
+  ownFirst(list);
   label.append(title, list);
   // First: the braid chosen sets the fields below it.
   holder.prepend(label);
