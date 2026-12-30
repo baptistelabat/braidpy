@@ -125,12 +125,22 @@ $("import-b3d-file").addEventListener("change", async (event) => {
   event.target.value = "";
 });
 
-// Only a braid with a disk program can be made on braid3dmin's marudai.
+// Only a braid with a disk program can be made on braid3dmin's marudai, and
+// only a disk's or a sinnet's moves can be saved as a page of them.
 for (const asked of ["focus", "pointerdown"]) {
   $("save").addEventListener(asked, () => {
     $("save-b3d").hidden = !lastResult?.disk;
+    $("save-moves").hidden = !lastResult?.moves_page;
   });
 }
+
+// The moves page, opened to read or print: from the button by Braid, and
+// saved from Save… too.
+$("moves").addEventListener("click", () => {
+  if (!lastResult?.moves_page) return;
+  const page = new Blob([lastResult.moves_page], { type: "text/html" });
+  window.open(URL.createObjectURL(page), "_blank");
+});
 
 $("save").addEventListener("change", (event) => {
   const what = event.target.value;
@@ -150,6 +160,12 @@ $("save").addEventListener("change", (event) => {
         status.textContent = `Not saved for Braid 3D: ${error.message}`;
       },
     );
+    return;
+  }
+  if (what === "moves") {
+    if (!lastResult.moves_page) return;
+    const blob = new Blob([lastResult.moves_page], { type: "text/html" });
+    download(fileName("html"), URL.createObjectURL(blob));
     return;
   }
   if (what === "png") {
