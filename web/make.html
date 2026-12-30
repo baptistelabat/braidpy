@@ -284,6 +284,15 @@
           <button id="share" type="button" title="Copy a link to this braid">
             Copy link
           </button>
+          <!-- if sponsor -->
+          <button
+            id="suggest"
+            type="button"
+            title="Send this braid to be added to the catalog, with no account needed"
+          >
+            Suggest for the catalog
+          </button>
+          <!-- end if -->
           <select id="save" aria-label="Save the braid">
             <option value="" selected disabled>Save…</option>
             <option value="png">Picture (PNG)</option>
@@ -306,6 +315,53 @@
           <p>The braid appears here.</p>
         </div>
       </div>
+
+    <!-- The braidpy site's own: a site that is not braidpy's has no catalog of ours to suggest to. -->
+    <!-- if sponsor -->
+    <dialog id="suggest-dialog" class="suggest" aria-labelledby="suggest-title">
+      <form id="suggest-form" method="dialog">
+        <h2 id="suggest-title">Suggest for the catalog</h2>
+        <p>
+          Send the braid shown, to be added to the catalog. It is read by hand and nothing is
+          published by itself. No account is needed.
+        </p>
+        <p class="muted">Its link: <code id="suggest-link"></code></p>
+        <label>Its name <input name="name" maxlength="80" autocomplete="off" /></label>
+        <label
+          >Where it comes from, and who to credit
+          <textarea name="credit" rows="3" maxlength="1500"></textarea>
+        </label>
+        <label
+          >A link to a picture or a photo of the braid, if you have one
+          <input name="picture" type="url" maxlength="500" autocomplete="off" placeholder="https://" />
+        </label>
+        <p class="muted">
+          Already in the catalog? A change of colours that stands out is welcome too: the link above
+          keeps the colours you chose.
+        </p>
+        <label
+          >How to reach you, if you wish (an address, or a name on a site)
+          <input name="contact" maxlength="200" autocomplete="off" />
+        </label>
+        <!-- A box nobody sees, which a robot filling every field ticks. -->
+        <label class="away" aria-hidden="true"
+          >Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"
+        /></label>
+        <label class="check"
+          ><input type="checkbox" name="agree" required /> It may be published in the catalog,
+          with its credit.</label
+        >
+        <p id="suggest-status" class="status" role="status" aria-live="polite"></p>
+        <div class="actions-row">
+          <button id="suggest-send" type="submit">Send</button>
+          <a id="suggest-issue" class="link" href="#" target="_blank" rel="noopener"
+            >Or open it as an issue on GitHub</a
+          >
+          <button id="suggest-cancel" type="button">Close</button>
+        </div>
+      </form>
+    </dialog>
+    <!-- end if -->
     </main>
   </body>
 </html>
