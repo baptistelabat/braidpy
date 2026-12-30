@@ -7,7 +7,7 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm, showTube } from "./diagram.js";
+import { showNormalForm } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
 import { makeLink } from "./links.js";
@@ -51,8 +51,6 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form.
   showNormalForm(facts ? null : result.info?.garside);
-  // and the strands that run together as a tube, if there is one.
-  showTube(facts ? null : result.info?.round_curve?.strands, result.info?.word);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
