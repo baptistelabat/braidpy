@@ -66,7 +66,8 @@ def test_the_32_gear_machine_has_the_strips_it_was_measured_on():
     # between them, the middle group between: a gap two holes wide from edge
     # to edge, 24 mm from centre to centre.
     xs = [x for _, x in layout.gears]
-    assert (xs[0], xs[15], xs[16], xs[-1]) == (38.0, 158.0, 182.0, 302.0)
+    # Numbered from the right: gear 0 (A) is at the right end, gear 31 at the left.
+    assert (xs[0], xs[15], xs[16], xs[-1]) == (302.0, 182.0, 158.0, 38.0)
 
 
 @pytest.mark.parametrize("n_gears, segments", sorted(MACHINE_SEGMENTS.items()))
@@ -81,8 +82,12 @@ def test_each_machine_of_the_table_has_its_holes_in_the_segments_it_names(
     for layout, strip in zip(layouts, segments):
         # A group each end and between, the holes between each two as named.
         assert len(layout.groups) == len(strip) + 1
-        for (first, last), holes in zip(zip(layout.groups, layout.groups[1:]), strip):
-            between = [x for _, x in layout.gears if first < x < last]
+        # The gears are numbered from the right: the table's first segment is
+        # the rightmost.
+        for (first, last), holes in zip(
+            zip(layout.groups, layout.groups[1:]), reversed(strip)
+        ):
+            between = sorted(x for _, x in layout.gears if first < x < last)
             assert len(between) == holes
             assert [round(b - a, 6) for a, b in pairwise(between)] == [8] * (holes - 1)
         # The outer groups a fixed way in from the ends.
@@ -105,7 +110,8 @@ def test_a_machine_of_three_segments_has_two_groups_between_its_segments():
     assert plan.length_mm == 52 * 8 + 68
     assert plan.pin_distance_mm == plan.length_mm - 47
     (layout,) = strip_layouts(48, plan)
-    assert layout.groups == (15.0, 170.0, 330.0, 469.0)
+    # 16/18/14 from the right: 14, 18 and 16 holes from the left.
+    assert layout.groups == (15.0, 154.0, 314.0, 469.0)
 
 
 def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
@@ -154,7 +160,12 @@ def test_a_sheet_is_a_strip_a_step_one_under_another_from_the_top():
     assert root.get("width") == "340.000mm"
     assert root.get("height") == f"{3 * 20:.3f}mm"
     assert root.get("viewBox") == "0 0 340.000 60.000"
-    assert set(_layers(svg)) == {"Cut: holes", "Cut: outlines", "Engrave: numbers"}
+    assert set(_layers(svg)) == {
+        "Cut: holes",
+        "Cut: outlines",
+        "Engrave: numbers",
+        "Reference: hole numbers (not cut, not engraved)",
+    }
 
 
 def test_both_lines_of_a_step_are_on_its_strip_one_along_each_side():
@@ -364,3 +375,29 @@ def test_the_pages_are_a_web_page_to_print_with_how_to():
     assert "Actual size" in html and "100 mm long" in html
     assert A4_LANDSCAPE_MM == (297.0, 210.0)
     assert "on the diagonal" in planform_html(_card(32), diagonal=True)
+
+
+def test_gears_are_numbered_from_the_right_the_first_on_the_upper_line():
+    # Gears A (1) and B (2) turn: A anticlockwise, on the upper line, B
+    # clockwise on the lower, A the rightmost of all the gears.
+    svg = planform_svg(read_card("A B", 32))
+    a, b = sorted(_gear_holes(svg), key=lambda h: -h[0])
+    assert (a[0], a[1]) == (302.0, 6.0)
+    assert (b[0], b[1]) == (294.0, 14.0)
+    # And the last gear, AF (32), is the leftmost, on the lower line.
+    svg = planform_svg(read_card("AF", 32))
+    (last,) = _gear_holes(svg)
+    assert (last[0], last[1]) == (38.0, 14.0)
+
+
+def test_each_hole_is_numbered_on_a_layer_that_is_neither_cut_nor_engraved():
+    svg = planform_svg(read_card("A B AF", 32))
+    layer = _layers(svg)["Reference: hole numbers (not cut, not engraved)"]
+    texts = [str(t.text) for t in layer.iter(f"{SVG}text")]
+    # A hole's number over its name: 1 A, 2 B, 32 AF.
+    assert texts == ["1", "A", "2", "B", "32", "AF"]
+    # Not on the pin holes or the lacing holes: one pair a gear's hole.
+    assert len(texts) == 2 * len(_gear_holes(svg))
+    # Nothing to cut or engrave in it: only text, no stroke.
+    assert not list(layer.iter(f"{SVG}circle")) and not list(layer.iter(f"{SVG}path"))
+    assert layer.get("stroke") == "none"

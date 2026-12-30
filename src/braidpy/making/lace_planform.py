@@ -151,6 +151,10 @@ PRINT_NOTE_COLOR = "#666666"
 #: expect them.
 CUT_COLOR = "#ff0000"
 ENGRAVE_COLOR = "#0000ff"
+#: The layer of the holes' numbers, a reference for whoever cuts: not cut, not
+#: engraved.
+LABEL_COLOR = "#00a000"
+LABEL_SIZE_MM = 3.0
 #: A hairline, in millimetres.
 LINE_WIDTH_MM = 0.1
 
@@ -338,8 +342,11 @@ class StripLayout:
 
 def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
     """The strips a step is cut as: where the groups and the gears' holes are
-    on each, the strip's groups and holes together in its middle.  The
-    planform is worked out (:meth:`CardPlanform.resolved`).
+    on each, the strip's groups and holes together in its middle.  Gears are
+    numbered from the right end of a strip to the left, so the gear 0 (``A``)
+    is the rightmost: its line is the upper one, the anticlockwise gears
+    ``A``, ``C``… above and the clockwise ``B``, ``D``… below.  The planform is
+    worked out (:meth:`CardPlanform.resolved`).
     """
     assert planform.segments is not None and planform.length_mm is not None
     pitch, length = planform.pitch_mm, planform.length_mm
@@ -361,6 +368,10 @@ def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
                 groups.append(x + (EMPTY_POSITIONS_PER_GROUP - 1) * pitch / 2)
                 x += EMPTY_POSITIONS_PER_GROUP * pitch
         groups.append(length - LACING_END_MARGIN_MM)
+        # The gears are numbered from the right end of the strip to the left:
+        # the first segment of the table is at the right.
+        groups = sorted(length - g for g in groups)
+        gears = [(gear, length - x) for gear, x in gears]
         layouts.append(StripLayout(tuple(groups), tuple(gears)))
     return layouts
 
@@ -409,6 +420,19 @@ def _circle(cx: float, cy: float, diameter: float) -> str:
     return f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{diameter / 2:.3f}"/>'
 
 
+def _label(cx: float, cy: float, gear: int) -> str:
+    """A hole's number, in it, above its name: ``12`` over ``L``."""
+    from braidpy.making.lace import gear_name
+
+    size = LABEL_SIZE_MM
+    return (
+        f'<text x="{cx:.3f}" y="{cy - 0.3:.3f}" font-size="{size:g}" '
+        f'text-anchor="middle" font-family="sans-serif">{gear + 1}</text>'
+        f'<text x="{cx:.3f}" y="{cy + size:.3f}" font-size="{size * 0.9:g}" '
+        f'text-anchor="middle" font-family="sans-serif">{gear_name(gear)}</text>'
+    )
+
+
 def _half_circle(cx: float, y: float, diameter: float, inwards: int) -> str:
     """A half hole on a strip's edge, at height ``y``, open to the side
     ``inwards`` (+1 down the sheet, -1 up)."""
@@ -417,6 +441,14 @@ def _half_circle(cx: float, y: float, diameter: float, inwards: int) -> str:
     return (
         f'<path d="M {cx - r:.3f} {y:.3f} '
         f'A {r:.3f} {r:.3f} 0 0 {sweep} {cx + r:.3f} {y:.3f} Z"/>'
+    )
+
+
+def _label_layer(body: Sequence[str]) -> str:
+    return (
+        '<g id="labels" inkscape:groupmode="layer" '
+        'inkscape:label="Reference: hole numbers (not cut, not engraved)" '
+        f'fill="{LABEL_COLOR}" stroke="none">\n  ' + "\n  ".join(body) + "\n</g>"
     )
 
 
@@ -437,6 +469,7 @@ class _Sheet:
     holes: list[str]
     outlines: list[str]
     numbers: list[str]
+    labels: list[str]
     width: float
     height: float
     step: float
@@ -477,6 +510,7 @@ def _sheet(
     holes: list[str] = []
     outlines: list[str] = []
     numbers: list[str] = []
+    labels: list[str] = []
     for name, anticlockwise, clockwise, layout, row, column in cards:
         top = row * step
         left = column * across
@@ -485,8 +519,10 @@ def _sheet(
         for gear, x in layout.gears:
             if anticlockwise[gear]:
                 holes.append(_circle(left + x, above, p.hole_diameter_mm))
+                labels.append(_label(left + x, above, gear))
             if clockwise[gear]:
                 holes.append(_circle(left + x, below, p.hole_diameter_mm))
+                labels.append(_label(left + x, below, gear))
         for sign in (-1, 1):
             pin = left + length / 2 + sign * p.pin_distance_mm / 2
             holes.append(_circle(pin, cy, p.pin_diameter_mm))
@@ -539,7 +575,7 @@ def _sheet(
             f'<path d="M {k * across:.3f} 0 V {height:.3f}"/>'
             for k in range(1, len(layouts))
         )
-    return _Sheet(holes, outlines, numbers, sheet, height, step)
+    return _Sheet(holes, outlines, numbers, labels, sheet, height, step)
 
 
 def planform_svg(
@@ -555,8 +591,10 @@ def planform_svg(
         planform: How they are cut.
 
     Returns:
-        An SVG, in millimetres, with three layers: ``Cut: holes``,
-        ``Cut: outlines`` and ``Engrave: numbers``.  A row for each step,
+        An SVG, in millimetres, with four layers: ``Cut: holes``,
+        ``Cut: outlines``, ``Engrave: numbers`` and, to read the sheet by and
+        neither cut nor engrave, ``Reference: hole numbers``: each hole's gear
+        number over its name.  A row for each step,
         numbered from 1, one under another from the top, its strip across it,
         the gears along its length from the left: two strips for a machine
         of many gears, side by side, ``3-1`` on the left and ``3-2`` on the
@@ -579,6 +617,7 @@ def planform_svg(
                 _layer("holes", "Cut: holes", CUT_COLOR, sheet.holes),
                 _layer("outlines", "Cut: outlines", CUT_COLOR, sheet.outlines),
                 _layer("numbers", "Engrave: numbers", ENGRAVE_COLOR, sheet.numbers),
+                _label_layer(sheet.labels),
             ]
         )
         + "\n</svg>\n"
@@ -653,6 +692,7 @@ def planform_pages(
             _print_layer("holes", sheet.holes),
             _print_layer("outlines", sheet.outlines),
             _print_layer("numbers", sheet.numbers, PRINT_NOTE_COLOR),
+            _print_labels(sheet.labels),
         ]
     )
     total = len(row_groups) * len(columns)
@@ -738,6 +778,7 @@ def _diagonal_pages(steps, planform, sheet, page_mm, margin):
         [
             _print_layer("holes", sheet.holes),
             _print_layer("outlines", sheet.outlines),
+            _print_labels(sheet.labels),
         ]
     )
     pages = []
@@ -761,6 +802,15 @@ def _diagonal_pages(steps, planform, sheet, page_mm, margin):
             f"{_scale_bar(margin, page_h, low=True)}\n</svg>"
         )
     return pages
+
+
+def _print_labels(body: Sequence[str]) -> str:
+    """The holes' numbers on a page to print, in grey."""
+    return (
+        f'<g id="labels" fill="{PRINT_NOTE_COLOR}" stroke="none">\n  '
+        + "\n  ".join(body)
+        + "\n</g>"
+    )
 
 
 def _print_layer(name: str, body: Sequence[str], color: str = PRINT_COLOR) -> str:
