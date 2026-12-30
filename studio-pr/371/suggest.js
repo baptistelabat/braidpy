@@ -7,8 +7,8 @@
 // (suggestion.js), nothing is published by itself, and nobody's address is in
 // the page.
 
-import { $ } from "./page.js?v=cece945496";
-import { FORM_URL, issueAddress, suggestionBody } from "./suggestion.js?v=cece945496";
+import { $ } from "./page.js?v=0266b1cfb1";
+import { FORM_URL, issueAddress, suggestionBody } from "./suggestion.js?v=0266b1cfb1";
 
 // Only braidpy's own site has the button (make.html): another's has none.
 if (document.getElementById("suggest")) wire();
@@ -36,6 +36,7 @@ function wire() {
 
   $("suggest").addEventListener("click", () => {
     say("");
+    form.classList.remove("sent");
     $("suggest-send").disabled = false;
     $("suggest-link").textContent = location.href;
     $("suggest-issue").href = issueAddress(fields());
@@ -63,7 +64,10 @@ function wire() {
       const answer = await response.json();
       if (!response.ok || !answer.success) throw new Error(answer.message || response.statusText);
       form.reset();
+      // The fields go, so that it is plain it was sent: a thank you, and Close.
+      form.classList.add("sent");
       say("Sent: thank you. It is read by hand, and added if it fits.");
+      $("suggest-cancel").focus();
     } catch (error) {
       $("suggest-send").disabled = false;
       say(`Not sent (${error.message}). You can open it as an issue on GitHub instead.`, true);

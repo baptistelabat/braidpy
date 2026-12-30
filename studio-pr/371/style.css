@@ -1546,3 +1546,17 @@ ul.links {
   flex-wrap: wrap;
   align-items: center;
 }
+
+/* Once sent, only the thank you and Close are left of the dialog. */
+.suggest form.sent > :not(h2):not(.status):not(.actions-row) {
+  display: none;
+}
+
+.suggest form.sent .actions-row > :not(#suggest-cancel) {
+  display: none;
+}
+
+.suggest form.sent .status {
+  font-size: 1.1em;
+  color: #1b6e2d;
+}
