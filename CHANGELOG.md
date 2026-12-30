@@ -21,6 +21,8 @@ What changed in each release of braidpy.
   that repeats is cut as its smallest unit only (`card_unit`).
   `planform_html` (and **Save…**) also give it as A4 pages to print at true
   size, to join, or a strip to a page on the diagonal (`planform_pages`).
+  The engraved numbers are strokes of a single-stroke font (Hershey's, the new
+  dependency `hershey-fonts`, which Braid Studio's build bundles).
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an
   Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your

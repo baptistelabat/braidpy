@@ -47,6 +47,11 @@ mistake before:
   `pyproject.toml`'s `[tool.importlinter]`, and `make layers` checks them.
   A new module goes in its area's list; an import going up is mended, never
   let through.
+- **Dependencies are allowed.** Before writing something low level (fonts,
+  geometry, file formats), look for a maintained library and use it: add it to
+  `pyproject.toml`'s `dependencies`. What Braid Studio runs in the page needs
+  it too: Pyodide brings numpy, and a pure-Python one goes in
+  `PAGE_DEPENDENCIES` in `web/build.py`, which bundles its wheel.
 - **One implementation.** Do not copy code between modules, nor between
   Python and JavaScript. `make duplicates` checks both and runs in CI.
 - **JavaScript only where the browser needs speed.** When a Python algorithm

@@ -49,7 +49,7 @@
 <rect x="0" y="0" width="1182.0" height="175.0" fill="#fff"/>
 <rect x="0" y="241.0" width="1182.0" height="361.0" fill="#fff"/>
 <rect x="30.0" y="175.0" width="1122.0" height="66.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<path transform="translate(30.0 175.0) scale(3.3)" d="M 333.750 7.800 L 336.000 6.000 L 336.000 14.000" stroke="#2563eb" stroke-width="0.45" fill="none"/>
+<path transform="translate(30.0 175.0) scale(3.3)" d="M 334.607 7.524 L 335.321 7.143 L 336.393 6.000 L 336.393 14.000" stroke="#2563eb" stroke-width="0.45" fill="none"/>
 <line x1="30.0" y1="59.0" x2="1152.0" y2="59.0" stroke="#c0392b" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
 <line x1="30.0" y1="59.0" x2="30.0" y2="175.0" stroke="#c0392b" stroke-width="0.6" stroke-dasharray="3 3"/>
 <line x1="1152.0" y1="59.0" x2="1152.0" y2="175.0" stroke="#c0392b" stroke-width="0.6" stroke-dasharray="3 3"/>
@@ -115,7 +115,7 @@
 <rect x="0" y="0" width="1035.0" height="175.0" fill="#fff"/>
 <rect x="0" y="435.0" width="1035.0" height="555.0" fill="#fff"/>
 <rect x="30.0" y="175.0" width="4420.0" height="260.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<path transform="translate(30.0 175.0) scale(13.0)" d="M 333.750 7.800 L 336.000 6.000 L 336.000 14.000" stroke="#2563eb" stroke-width="0.45" fill="none"/>
+<path transform="translate(30.0 175.0) scale(13.0)" d="M 334.607 7.524 L 335.321 7.143 L 336.393 6.000 L 336.393 14.000" stroke="#2563eb" stroke-width="0.45" fill="none"/>
 <line x1="30.0" y1="83.0" x2="225.0" y2="83.0" stroke="#d97706" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
 <line x1="30.0" y1="83.0" x2="30.0" y2="175.0" stroke="#d97706" stroke-width="0.6" stroke-dasharray="3 3"/>
 <line x1="225.0" y1="83.0" x2="225.0" y2="175.0" stroke="#d97706" stroke-width="0.6" stroke-dasharray="3 3"/>
@@ -164,7 +164,7 @@
 <rect x="0" y="0" width="1100.0" height="175.0" fill="#fff"/>
 <rect x="0" y="435.0" width="1100.0" height="555.0" fill="#fff"/>
 <rect x="-1660.0" y="175.0" width="4420.0" height="260.0" fill="none" stroke="#000" stroke-width="1.2"/>
-<path transform="translate(-1660.0 175.0) scale(13.0)" d="M 333.750 7.800 L 336.000 6.000 L 336.000 14.000" stroke="#2563eb" stroke-width="0.45" fill="none"/>
+<path transform="translate(-1660.0 175.0) scale(13.0)" d="M 334.607 7.524 L 335.321 7.143 L 336.393 6.000 L 336.393 14.000" stroke="#2563eb" stroke-width="0.45" fill="none"/>
 <line x1="394.0" y1="107.0" x2="550.0" y2="107.0" stroke="#d97706" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
 <line x1="394.0" y1="107.0" x2="394.0" y2="175.0" stroke="#d97706" stroke-width="0.6" stroke-dasharray="3 3"/>
 <line x1="550.0" y1="107.0" x2="550.0" y2="175.0" stroke="#d97706" stroke-width="0.6" stroke-dasharray="3 3"/>

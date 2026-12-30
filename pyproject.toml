@@ -43,6 +43,8 @@ dependencies = [
     "numpy>=1.21.0",
     "sympy>=1.14.0",
     "networkx>=3.4.2",
+    # Single-stroke fonts, for the numbers engraved on a lace machine's cardboards.
+    "hershey-fonts>=2.1",
 ]
 
 [project.urls]
@@ -142,5 +144,5 @@ known-local-folder = ["build", "smoke_test"]
 [tool.mypy]
 # Libraries without type information.
 [[tool.mypy.overrides]]
-module = ["math_braid.*", "mpl_toolkits.*", "networkx.*", "plotly.*", "sympy.*"]
+module = ["math_braid.*", "mpl_toolkits.*", "HersheyFonts.*", "networkx.*", "plotly.*", "sympy.*"]
 ignore_missing_imports = true

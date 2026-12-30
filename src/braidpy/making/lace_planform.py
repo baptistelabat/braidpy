@@ -37,6 +37,7 @@ than cut.  The numbers are drawn as lines, whatever fonts the machine has.
 
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -162,76 +163,11 @@ LABEL_SIZE_MM = 3.5
 #: A hairline, in millimetres.
 LINE_WIDTH_MM = 0.1
 
-#: A digit as a line to engrave, in a character one unit wide and two high:
-#: the points the pen goes through, from the top left; a dash is a short
-#: line across the middle.
-_GLYPHS = {
-    "0": ((0, 0), (1, 0), (1, 2), (0, 2), (0, 0)),
-    "1": ((0.15, 0.45), (0.6, 0), (0.6, 2)),
-    "2": ((0, 0.4), (0.25, 0.05), (0.75, 0.05), (1, 0.45), (0, 2), (1, 2)),
-    "3": (
-        (0, 0.1),
-        (1, 0.1),
-        (0.5, 0.9),
-        (1, 1.3),
-        (1, 1.7),
-        (0.7, 2),
-        (0.3, 2),
-        (0, 1.7),
-    ),
-    "4": ((0.75, 2), (0.75, 0), (0, 1.3), (1, 1.3)),
-    "5": (
-        (1, 0),
-        (0.1, 0),
-        (0, 0.9),
-        (0.7, 0.8),
-        (1, 1.1),
-        (1, 1.7),
-        (0.7, 2),
-        (0, 1.9),
-    ),
-    "6": (
-        (0.9, 0.1),
-        (0.4, 0),
-        (0, 0.5),
-        (0, 1.7),
-        (0.3, 2),
-        (0.8, 2),
-        (1, 1.6),
-        (0.8, 1.2),
-        (0.3, 1.2),
-        (0, 1.5),
-    ),
-    "7": ((0, 0), (1, 0), (0.35, 2)),
-    "8": (
-        (0.5, 1),
-        (0.1, 0.7),
-        (0.1, 0.2),
-        (0.5, 0),
-        (0.9, 0.2),
-        (0.9, 0.7),
-        (0.5, 1),
-        (0.05, 1.3),
-        (0.05, 1.8),
-        (0.5, 2),
-        (0.95, 1.8),
-        (0.95, 1.3),
-        (0.5, 1),
-    ),
-    "9": (
-        (0.1, 1.9),
-        (0.6, 2),
-        (1, 1.5),
-        (1, 0.3),
-        (0.7, 0),
-        (0.2, 0),
-        (0, 0.4),
-        (0.2, 0.8),
-        (0.7, 0.8),
-        (1, 0.5),
-    ),
-    "-": ((0.1, 1), (0.9, 1)),
-}
+#: The numbers are engraved in a single-stroke font (Hershey's), each digit a
+#: line the laser follows, not an outline to fill.
+NUMBER_FONT = "futural"
+#: What a number may be made of.
+NUMBER_CHARACTERS = "0123456789-"
 
 #: The lengths of a planform that must be above zero, named as they are said.
 _LENGTHS = {
@@ -428,11 +364,29 @@ def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
     return layouts[::-1]
 
 
+@functools.cache
+def _digit_box() -> tuple[float, float, float, float]:
+    """The font's digit ``0``, as the others are sized by: its left, right, top
+    and bottom, in the font's own units."""
+    points = [p for line in _font().lines_for_text("0") for p in line]
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def _font():
+    """The single-stroke font numbers are engraved in."""
+    from HersheyFonts import HersheyFonts
+
+    font = HersheyFonts()
+    font.load_default_font(NUMBER_FONT)
+    return font
+
+
 def number_paths(
     text: str, x: float, y: float, height: float, width: float
 ) -> list[str]:
-    """A number, as lines to engrave: each digit drawn with a pen, so that no
-    font is needed.
+    """A number, as lines to engrave: each digit a stroke of a single-stroke
+    font, so that the laser draws it as a line.
 
     Args:
         text: The digits, with dashes.
@@ -444,17 +398,36 @@ def number_paths(
     Returns:
         A path's data for each character, in the units given.
     """
+    left, right, top, bottom = _digit_box()
+    font = _font()
     paths = []
-    scale_x, scale_y = width, height / 2
     for k, char in enumerate(text):
-        if char not in _GLYPHS:
+        if char not in NUMBER_CHARACTERS:
             raise ValueError(f"No character {char!r}: digits and dashes.")
-        left = x + k * width * (1 + NUMBER_SPACING)
-        points = " L ".join(
-            f"{left + px * scale_x:.3f} {y + py * scale_y:.3f}"
-            for px, py in _GLYPHS[char]
-        )
-        paths.append(f"M {points}")
+        # Each character is as wide as a digit, or narrower to fit its cell.
+        segments = list(font.lines_for_text(char))
+        low = min(p[0] for line in segments for p in line)
+        high = max(p[0] for line in segments for p in line)
+        scale_x = width / max(right - left, high - low)
+        scale_y = height / (bottom - top)
+        cell = x + k * width * (1 + NUMBER_SPACING)
+        # Centred in its cell.
+        origin = cell + width / 2 - (low + high) / 2 * scale_x
+        data: list[str] = []
+        end = None
+        for start, stop in segments:
+            # A stroke goes on from where the last ended.
+            if start != end:
+                data.append(
+                    f"M {origin + start[0] * scale_x:.3f} "
+                    f"{y + (start[1] - top) * scale_y:.3f}"
+                )
+            data.append(
+                f"L {origin + stop[0] * scale_x:.3f} "
+                f"{y + (stop[1] - top) * scale_y:.3f}"
+            )
+            end = stop
+        paths.append(" ".join(data))
     return paths
 
 
