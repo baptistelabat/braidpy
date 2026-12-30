@@ -178,7 +178,7 @@ async function build(id, spec) {
     return;
   }
   laid(id, spec, result);
-  await kin(id, result.info);
+  await kin(id, result.info, spec);
   await making(id, result.info, standOf(spec, result.ashley_shape?.stand));
   await kind(id, result.info);
 }
@@ -273,8 +273,11 @@ json.dumps(_making.sinnet_for_page(json.loads(info_json)))
 
 // The braid's kin, once it is on its way: what it costs is the braid's
 // fingerprint, milliseconds.  Not finding them is no error worth showing.
-async function kin(id, info) {
+async function kin(id, info, spec) {
   if (!topologies || id !== latest) return;
+  // Said again here: a braid made with the site is not built, so no other
+  // step has put its description there.
+  pyodide.globals.set("spec_json", JSON.stringify(spec));
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(
@@ -422,7 +425,7 @@ self.onmessage = (event) => {
     const info = premade ? premade.info : message.info;
     queue = queue.then(async () => {
       if (id !== latest) return;
-      await kin(id, info);
+      await kin(id, info, spec);
       await making(id, info, standOf(spec, premade ? premade.ashley_shape?.stand : stand));
     });
     return;
