@@ -36,6 +36,7 @@ function wire() {
 
   $("suggest").addEventListener("click", () => {
     say("");
+    form.classList.remove("sent");
     $("suggest-send").disabled = false;
     $("suggest-link").textContent = location.href;
     $("suggest-issue").href = issueAddress(fields());
@@ -63,7 +64,10 @@ function wire() {
       const answer = await response.json();
       if (!response.ok || !answer.success) throw new Error(answer.message || response.statusText);
       form.reset();
+      // The fields go, so that it is plain it was sent: a thank you, and Close.
+      form.classList.add("sent");
       say("Sent: thank you. It is read by hand, and added if it fits.");
+      $("suggest-cancel").focus();
     } catch (error) {
       $("suggest-send").disabled = false;
       say(`Not sent (${error.message}). You can open it as an issue on GitHub instead.`, true);
