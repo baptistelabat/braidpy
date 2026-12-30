@@ -543,8 +543,8 @@ class Lace:
     # The cardboards the card is cut as (making.lace_planform), in
     # millimetres: a strip's width, a gear's hole, the gap between holes, the
     # distance between the pin holes and the strip's length (0: those of a
-    # machine of so many gears), and the room between strips.
-    card_width = Number("card_width", 22.0, low=6.0, high=200.0)
+    # machine of so many gears, as the width), and the room between strips.
+    card_width = Number("card_width", 0.0, low=0.0, high=200.0)
     card_hole = Number("card_hole", 8.0, low=1.0, high=100.0)
     card_gap = Number("card_gap", 0.0, low=0.0, high=100.0)
     card_pins = Number("card_pins", 0.0, low=0.0, high=2000.0)

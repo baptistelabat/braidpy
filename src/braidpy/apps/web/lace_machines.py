@@ -208,7 +208,7 @@ def _planformed(result: Result, spec: Spec) -> Result:
     _, _, steps, _ = _lace_card(spec)
     # A length of 0 is that of a machine of this many gears.
     planform = CardPlanform(
-        width_mm=Lace.card_width.read(spec),
+        width_mm=Lace.card_width.read(spec) or None,
         hole_diameter_mm=Lace.card_hole.read(spec),
         hole_gap_mm=Lace.card_gap.read(spec),
         pin_distance_mm=Lace.card_pins.read(spec) or None,

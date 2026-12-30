@@ -303,7 +303,7 @@ The studio has a form and a 3D view.
   and one half on each edge, so that strips one above the other make whole
   holes. The gears' holes are in segments between the groups, as many to each as the machine has them (`32F 16/16`, `48F 16/18/14`, and `64F 16/16 + 16/16` for two strips to a step, side by side on its row, the first on the left and the second on the right: {data}`~braidpy.making.lace_planform.MACHINE_SEGMENTS`), a machine not in the table having them shared out evenly. The cuts are red, in two
   layers (holes and outlines); the numbers, drawn as lines, are blue on their
-  own layer, to engrave. The settings are in the form: a strip's width (22 mm),
+  own layer, to engrave. The settings are in the form: a strip's width (20 mm for 32 gears, 22 mm for the others until they are measured),
   a gear's hole (8 mm), the gap between the holes of neighbouring gears (0),
   the distance between the pin holes and the strip's length (293 mm and 340 mm
   for the 32 gears these were measured on, wider by a gear's width for each

@@ -39,6 +39,7 @@ from typing import Optional
 
 __all__ = [
     "MACHINE_SEGMENTS",
+    "MACHINE_WIDTH_MM",
     "CardPlanform",
     "StripLayout",
     "machine_segments",
@@ -66,6 +67,11 @@ MACHINE_SEGMENTS: dict[int, tuple[tuple[int, ...], ...]] = {
     80: ((20, 20), (20, 20)),
     88: ((22, 22), (22, 22)),
 }
+#: A strip's width, in millimetres, as measured on the machines'; any other has
+#: the default.
+MACHINE_WIDTH_MM: dict[int, float] = {32: 20.0}
+DEFAULT_WIDTH_MM = 22.0
+
 #: The most gears a machine not in the table has on one strip.
 MOST_GEARS_ONE_STRIP = 56
 
@@ -172,7 +178,8 @@ class CardPlanform:
     (:meth:`resolved`).
 
     Attributes:
-        width_mm: A strip's width.
+        width_mm: A strip's width, None for the machine's
+            (:data:`MACHINE_WIDTH_MM`).
         hole_diameter_mm: A gear's hole.
         hole_gap_mm: Between the holes of neighbouring gears, though a line
             has the holes of every other gear only.
@@ -193,7 +200,7 @@ class CardPlanform:
         spacing_mm: Between strips on the sheet; none, one against the next.
     """
 
-    width_mm: float = 22.0
+    width_mm: Optional[float] = None
     hole_diameter_mm: float = 8.0
     hole_gap_mm: float = 0.0
     segments: Optional[tuple[tuple[int, ...], ...]] = None
@@ -238,8 +245,13 @@ class CardPlanform:
         # The two lines of holes are a pitch apart across the strip, as the
         # gears' holes are along it: all on one grid.
         apart = self.pitch_mm if self.lines_apart_mm is None else self.lines_apart_mm
+        width = self.width_mm
+        width = (
+            MACHINE_WIDTH_MM.get(n_gears, DEFAULT_WIDTH_MM) if width is None else width
+        )
         made = replace(
             self,
+            width_mm=width,
             segments=tuple(tuple(strip) for strip in segments),
             length_mm=length,
             pin_distance_mm=pins,
@@ -255,9 +267,9 @@ class CardPlanform:
             raise ValueError("A number is at the left or the right.")
         if min(self.hole_gap_mm, self.spacing_mm, apart) < 0:
             raise ValueError("A gap or a spacing is zero or more.")
-        if made.hole_diameter_mm > made.width_mm:
+        if made.hole_diameter_mm > width:
             raise ValueError("A gear's hole is wider than the strip.")
-        if apart > made.width_mm - made.hole_diameter_mm:
+        if apart > width - made.hole_diameter_mm:
             raise ValueError("The two lines of holes do not fit across the strip.")
         if length < natural:
             raise ValueError(
@@ -400,6 +412,7 @@ def planform_svg(
     p = (planform or CardPlanform()).resolved(n_gears)
     assert p.length_mm is not None and p.pin_distance_mm is not None
     assert p.lines_apart_mm is not None
+    assert p.width_mm is not None
     width, length = p.width_mm, p.length_mm
     layouts = strip_layouts(n_gears, p)
     many = len(layouts) > 1
