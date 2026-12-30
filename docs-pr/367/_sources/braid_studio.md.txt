@@ -294,7 +294,9 @@ The studio has a form and a 3D view.
   the cardboards it is punched on, as one SVG in millimetres to open in
   Inkscape at true size and cut with a laser
   ({func}`~braidpy.making.lace_planform.planform_svg`), and the **Cardboards**
-  tab, after **Other ways**, shows the same sheet. A strip for each step,
+  tab, after **Other ways**, shows the same sheet. A card that repeats is cut
+  as its smallest repeating unit only: the machine goes round and round its
+  cardboards. A strip for each step,
   **1**, **2**, **3**…, one under another from the top, the gears along it from
   the left; both of the step's lines are on it, the anticlockwise gears' holes
   (A, C, E… or 1, 3, 5…) along its upper side and the clockwise gears' (B, D,
