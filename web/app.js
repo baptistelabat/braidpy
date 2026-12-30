@@ -19,6 +19,7 @@
 //   frames.js    a marudai's moments, kept short for Grow and put back
 //   insets.js    the cross-section and the view from above
 //   info.js      the card: what is known of the braid
+//   links.js     a link that makes another braid, to open here or in a new tab
 //   controls.js  the view's controls, sharing and saving
 //   page.js      what they all share
 //   i18n.js      the page in the site's language

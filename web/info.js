@@ -10,6 +10,7 @@
 import { showNormalForm, showTube } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
+import { makeLink } from "./links.js";
 import { $, round } from "./page.js";
 import { lastResult } from "./scene.js";
 import { widestAcross } from "./section.js";
@@ -234,15 +235,7 @@ export function showKin(kin) {
     const list = document.createElement("ul");
     for (const method of methods) {
       const item = document.createElement("li");
-      const make = document.createElement("button");
-      make.type = "button";
-      make.className = "link";
-      make.textContent = method.title;
-      make.title = `Make it: ${method.title}`;
-      make.addEventListener("click", () => {
-        writeSpec(method.spec);
-        submit();
-      });
+      const make = makeLink(method.title, method.spec, `Make it: ${method.title}`);
       const from = document.createElement("span");
       from.className = "muted";
       const source = catalog[method.source]?.title ?? method.source;
@@ -265,7 +258,12 @@ export function showKin(kin) {
 export function showMaking(making) {
   const box = $("making");
   box.replaceChildren();
-  if (!making || !making.lace) return;
+  // The braid's own word, to make as a braid word: always there to choose,
+  // whatever else it can be made as.
+  const info = described?.result?.info;
+  const word = info?.word;
+  if (!making?.lace && !word) return;
+  making = making ?? {};
   const title = document.createElement("h3");
   title.textContent = "Make it as…";
   title.title = "The same braid, made another way: each checked by reading the braid back off what makes it";
@@ -282,17 +280,7 @@ export function showMaking(making) {
     span.textContent = text;
     return span;
   };
-  const link = (text, spec) => {
-    const make = document.createElement("button");
-    make.type = "button";
-    make.className = "link";
-    make.textContent = text;
-    make.addEventListener("click", () => {
-      writeSpec(spec);
-      submit();
-    });
-    return make;
-  };
+  const link = (text, spec) => makeLink(text, spec);
   const small = (text, act) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -301,6 +289,14 @@ export function showMaking(making) {
     button.addEventListener("click", () => act(button));
     return button;
   };
+
+  if (word) {
+    item(
+      link("Braid word", { source: "word", layout: "row", word, n_strands: info.n_strands, repeat: 1 }),
+      muted(` ${info.n_strands} strands `),
+      small("Copy word", (button) => copyText(word, button)),
+    );
+  }
 
   if (making.disk) {
     const moves = making.disk.moves.split(", ").length;
