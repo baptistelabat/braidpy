@@ -200,3 +200,20 @@ def test_a_site_s_package_adds_its_machines_where_the_build_reads_them(tmp_path)
     names = json.loads(build._braidpy(script, [str(tmp_path)]).stdout)
     # Braidpy's machines, then the package's, then your own.
     assert names[-2:] == ["own_ring", "custom"]
+
+
+def test_a_keep_cut_short_is_not_used_but_made_again(tmp_path):
+    """A failed build saves its cache too: a keep of braids made with no
+    index of them is not used, rather than failing every build after it."""
+    build = _build()
+    cache, site = tmp_path / "cache", tmp_path / "site"
+    (cache / "k" / "data").mkdir(parents=True)
+    (cache / "k" / "made").mkdir()
+    site.mkdir()
+    assert not build._made_kept(site, "k", True, cache)
+    (cache / "k" / "made" / "index.json.gz").write_bytes(b"x")
+    # With its index it is kept (the data it holds, none here, copied).
+    import gzip
+
+    (cache / "k" / "made" / "index.json.gz").write_bytes(gzip.compress(b"[]"))
+    assert build._made_kept(site, "k", True, cache)

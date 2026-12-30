@@ -375,13 +375,19 @@ def _lace_entry() -> Source:
     entries: list[Any] = []
     for name, entry in LACE.items():
         ring = entry.make()
-        entries.append(
-            {
-                "name": name,
-                "title": entry.title,
-                "pattern": {"n_gears": ring.n_gears, "card": card_names(ring.steps)},
-            }
-        )
+        about: dict[str, Any] = {
+            "name": name,
+            "title": entry.title,
+            "pattern": {"n_gears": ring.n_gears, "card": card_names(ring.steps)},
+        }
+        # What the entry is shown with: its passes, round a core if a tube.
+        shown = {
+            **({"cycles": entry.cycles} if entry.cycles else {}),
+            **({"core": ring.core} if ring.core else {}),
+        }
+        if shown:
+            about["defaults"] = shown
+        entries.append(about)
     return {
         "title": "Jacquard lace machine",
         "defaults": defaults(*Lace.shown),

@@ -293,3 +293,29 @@ def test_bobbins_are_named_by_gears_past_z():
     from braidpy.apps.web.lace_machines import _lace_threading
 
     assert _lace_threading("Z-AA AB:0 AD-A", 30) == [25, 27, 29]
+
+
+def test_a_tubular_braid_on_32_gears_round_a_core_and_as_its_flat_word():
+    """The same tubular braid of 12 two ways: the tube's shortest stretch,
+    round a core, and its flat braid word; the second takes more steps."""
+    listed = {e["name"]: e for e in catalog()["lace"]["entries"]}
+    round_, flat = listed["lace_tubular_12_round"], listed["lace_tubular_12_flat"]
+    assert round_["pattern"]["n_gears"] == flat["pattern"]["n_gears"] == 32
+    assert round_["defaults"] == {"cycles": 12, "core": "yarn"}
+    assert flat["defaults"] == {"cycles": 6}
+    steps = {n: len(LACE[n].make().steps) for n in listed if "tubular_12" in n}
+    assert steps["lace_tubular_12_round"] < steps["lace_tubular_12_flat"]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("name", "flat"), [("lace_tubular_12_round", False), ("lace_tubular_12_flat", True)]
+)
+def test_the_stored_tubular_cards_are_what_is_made(name, flat):
+    """The catalogue keeps these cards as text, so that listing it loads no
+    machine; they must be what the searches make."""
+    from braidpy.catalogs.machines import _tubular_card_made
+
+    stored = LACE[name].make()
+    made = _tubular_card_made("tubular_12", 32, flat=flat)()
+    assert stored == made
