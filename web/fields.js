@@ -10,6 +10,7 @@ import { attachEditor, attachShape } from "./editor.js";
 import { attachMachine } from "./machine.js";
 import { attachGears } from "./gears.js";
 import { $, helpButton } from "./page.js";
+import { savedDefaults } from "./settings.js";
 import { submit } from "./workers.js";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
@@ -411,7 +412,10 @@ const named = (name) => [...$("form").elements].find((element) => element.name =
 export function renderFields(source, values = {}) {
   const about = catalog[source];
   // As asked, else the braid's own, else the source's.
-  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
+  // The page's own, then the visitor's saved ones (settings.js), then the
+  // braid chosen's, then what the link says.
+  const saved = savedDefaults(FIELDS[source].map((field) => field.name).filter(Boolean));
+  const defaults = { ...about.defaults, ...saved, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
   // How many times it is made sits by the button, for every source that

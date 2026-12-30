@@ -234,3 +234,17 @@ def test_the_page_functions_moved_from_making_still_answer_there():
             assert getattr(braidpy.making, name) is getattr(
                 braidpy.apps.web.making, name
             )
+
+
+def test_the_lace_card_made_for_the_gears_asked():
+    info = _info({"source": "machine", "name": "tubular_12", "cycles": 1})
+    fewest = for_page(info)["lace"]
+    asked = for_page(info, gears=32)["lace"]
+    assert asked["gears"] == 32 and asked["gears"] > fewest["gears"]
+
+
+def test_gears_that_cannot_be_asked_say_why_instead_of_a_card():
+    info = _info(PLAIT)
+    for gears in (13, 100, 2):
+        shown = for_page(info, gears=gears)
+        assert "lace" not in shown and shown["lace_error"]

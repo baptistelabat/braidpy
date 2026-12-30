@@ -623,6 +623,14 @@ The studio has a form and a 3D view.
   make. A braid made as a sinnet, from a shape or on the stand, is not
   searched for: it is that sinnet, its spaces and moves.
 
+  The lace machine's card is made for the fewest gears that make the braid;
+  a list beside it chooses the machine you have instead (8 to 72 gears,
+  even), and says why when the braid cannot be made on so few. The choice
+  is kept with **My settings** in the top bar: the defaults you want, kept
+  in this browser only (its local storage: nothing is sent anywhere and no
+  cookie is set). A link's own values come first, then what you kept, then
+  the page's own.
+
   What is known of a braid comes with it once laid, before its yarns are
   tightened or settled. Change the form, and each value shows `--` until the
   braid is made again; for a word, what is known of it comes back as it is

@@ -862,3 +862,15 @@
 "Odd spaces anticlockwise, even spaces clockwise" = "Espaces impairs dans le sens trigonométrique, pairs dans le sens horaire"
 "All anticlockwise, as the book has it for 'all strands move to the right'" = "Tous dans le sens trigonométrique, comme le livre pour « tous les fils vont vers la droite »"
 "Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way." = "Dans quel sens un fil est mené autour du disque, par-dessus tous les autres : le sens habituel du livre, espaces impairs dans le sens trigonométrique et pairs dans le sens horaire, ou tous dans le sens trigonométrique comme pour le n° 3058 et le n° 3059. La tresse est la même, mais les fils tournent dans l'autre sens et croisent d'autres fils en route."
+
+# My settings (web/settings.js, web/mysettings.js)
+"My settings" = "Mes réglages"
+"The defaults you want, kept in this browser only" = "Les valeurs par défaut que vous voulez, gardées dans ce navigateur seulement"
+"The defaults you want, kept in this browser only: nothing is sent anywhere and no cookie is set. A link's own values come first; empty, the page's own are used." = "Les valeurs par défaut que vous voulez, gardées dans ce navigateur seulement : rien n'est envoyé nulle part et aucun cookie n'est déposé. Les valeurs d'un lien passent d'abord ; vide, celles de la page sont utilisées."
+"Lace machine gears, for Make it as…" = "Poupées arbrées de la machine à dentelle, pour La faire comme…"
+"The gears of the lace machine a braid's card is made for: the fewest that make it, or the machine you have." = "Les poupées arbrées de la machine à dentelle pour laquelle on fait le carton : le moins possible, ou celles de votre machine."
+"Fewest gears" = "Le moins de poupées arbrées"
+"{#} gears" = "{} poupées arbrées"
+"the page's own" = "celle de la page"
+"Forget them all" = "Tout oublier"
+"The gears of the lace machine: the fewest that make the card, or the machine you have (kept for next time)" = "Les poupées arbrées de la machine à dentelle : le moins possible pour faire le carton, ou celles de votre machine (gardé pour la prochaine fois)"
