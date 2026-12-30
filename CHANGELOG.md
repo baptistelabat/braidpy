@@ -399,6 +399,7 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- **The braid diagram no longer greys strands by itself**: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that **Show one tube** writes, where the tube is the point; the card still says which strands run together.
 - `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
   whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
   but the second word repeats nothing, so its "repeating unit" was the whole
