@@ -71,6 +71,8 @@ export function describe(result, seconds, facts = false) {
   // typed is the braid's normal form.
   showNormalForm(facts ? null : result.info?.garside);
   $("board").hidden = false;
+  // A disk's or a sinnet's moves have a page of their own (button by Braid).
+  $("moves").hidden = facts || !result.moves_page;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;

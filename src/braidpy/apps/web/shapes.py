@@ -539,6 +539,7 @@ def _sinnet_result(
         disk.start, disk.steps, disk.n_slots, False, list(paths.points)
     )
     result["info"]["made"] = cycles
+    result["moves_page"] = _sinnet_moves_page(result["title"], sinnet)
     # The track each strand goes round: the curve of the moves that take it.
     on = strand_tracks(sinnet)
     grouped(
@@ -549,6 +550,21 @@ def _sinnet_result(
     )
     tracks_colored(result)
     return result
+
+
+def _sinnet_moves_page(title: str, sinnet) -> str:
+    """A sinnet's moves, one by one, as a page (:func:`braidpy.making.moves_page.moves_html`)."""
+    from braidpy.making.moves_page import moves_html, sinnet_legends
+
+    counts = list(sinnet.initial_counts_per_space)
+    return moves_html(
+        f"{title}: the moves",
+        sinnet_legends(counts, sinnet.moves, sinnet.all_right),
+        f"One cycle, from {len(counts)} spaces numbered anticlockwise from the top "
+        "(space 1), the number in each being its strands.",
+        clockwise=False,
+        spaces=True,
+    )
 
 
 def _with_sectors(seen, disk):
