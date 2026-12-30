@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/braidpy?style=flat-square)](https://pypi.org/project/braidpy/)
 [![Python](https://img.shields.io/pypi/pyversions/braidpy?style=flat-square)](https://pypi.org/project/braidpy/)
 [![Documentation](https://img.shields.io/website?label=docs&style=flat-square&url=https%3A%2F%2Fbaptistelabat.github.io%2Fbraidpy)](https://baptistelabat.github.io/braidpy)
-[![License](https://img.shields.io/badge/license-MPL%202.0-brightgreen?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/license-MPL%202.0-brightgreen?style=flat-square)](https://www.mozilla.org/MPL/2.0/)
 
 An open-source Python library for the design, simulation and manufacturing
 of braids: from braid theory to the braids people make, by hand on a kumihimo
@@ -48,13 +48,19 @@ Braids people make:
 - [x] Horn gear (maypole) braiding machines: flat, tubular, soutache and
       Jacquard lace, with tracks, collisions, threading and animation
 - [x] Kumihimo and mobidai disks, animated from above, strands as spokes to
-      the middle of the disk
+      the middle of the disk; moves made at the same time written in
+      parentheses; a catalogue of disk braids, the book's, braiders' and
+      mojikou's
 - [x] Ashley's solid sinnets (ABOK #2965–#3082, 43 of them), worked on his
       stand, animated with the braid growing below
 - [x] A sinnet from the shape it is to take, drawn as Ashley draws it, on a
       grid of squares, of squares on a corner or of triangles: triangles,
       hexagons, oblongs, an L, a U, a hollow square, squares on a corner;
       and back from a sinnet's moves to its shape
+- [x] Hexagonal braiding machines: six-slot gears on a hexagonal grid, driven
+      by a programme, with or without two-slot rotors as switches
+- [x] Track plans: a shape's tracks seen from above as Ashley draws them,
+      the bobbins going round, cells marked or painted to change the shape
 - [x] A braid made move by move on a marudai, each yarn carried over the
       others and drawn tight
 - [x] Ways of making a braid: from a braid word to how to make it on a kumihimo disk, on a
@@ -83,8 +89,7 @@ Not yet:
 - [ ] From a real, material braid to its 3D shape
 - [ ] Finger loop braids (Kute-Uchi), a technique used and improved by nuns
       for centuries
-- [ ] Track plans
-- [ ] 3D rotary (hexagonal) braiding machines
+- [ ] Beaded braids
 
 ## Basic example
 
@@ -259,7 +264,7 @@ GitHub:
 pip install "braidpy[viz] @ git+https://github.com/baptistelabat/braidpy@develop"
 ```
 
-braidpy needs Python 3.10 or later; it is tested daily on 3.10 to 3.15.
+braidpy needs Python 3.11 or later; it is tested daily on 3.11 to 3.15.
 
 ## 🛠️ Installation from source
 To work on braidpy itself, clone it (you are then on the `develop` branch)

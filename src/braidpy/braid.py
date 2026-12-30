@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from braidpy.braid_pattern import BraidPattern
     from braidpy.braid_word import BraidWord
     from braidpy.closed_braid import ClosedBraid
+    from braidpy.conjugacy_class import ConjugacyClass
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -441,6 +442,13 @@ class Braid:
 
         return BraidPattern(self)
 
+    def conjugacy_class(self) -> "ConjugacyClass":
+        """The braid read from any starting point, with all its conjugates
+        (:class:`~braidpy.conjugacy_class.ConjugacyClass`)."""
+        from braidpy.conjugacy_class import ConjugacyClass
+
+        return ConjugacyClass(self)
+
     def closed(self) -> "ClosedBraid":
         """The braid closed, each strand's end tied to its start: a knot or
         a link, compared as one (:mod:`braidpy.closed_braid`)."""
@@ -598,6 +606,54 @@ class Braid:
         """
         return self.half_twist(sign=sign).half_twist(sign=sign)
 
+    def dehornoy_floor(self) -> int:
+        """The braid's Dehornoy floor: the whole number ``m`` with
+        ``Δ^{2m} ≤ β < Δ^{2m+2}`` in Dehornoy's order, ``Δ²`` being the full
+        twist.  Where the braid is on that scale: ``Δ^{2m}`` has floor ``m``,
+        a braid and its full twist's floor differ by 1.
+
+        It is found from the left normal form's bound
+        (:attr:`~braidpy.garside_canonical_form.GarsideCanonicalFactors.dehornoy_floor_lower_bound`,
+        a floor it never exceeds), going up from it, the braid compared
+        with each ``Δ^{2m}`` by the sign of Dehornoy's handle reduction of
+        ``β·Δ^{-2m}``
+        (:func:`~braidpy.handles_reduction.dehornoy_reduce_core`).
+
+        Returns:
+            int: the floor, negative for a braid below the trivial one's
+            turns.
+
+        Raises:
+            HandleReducedButUnexpectedResult: if a handle reduction does not
+                end in ``HANDLE_REDUCTION_S`` seconds.
+        """
+        from braidpy.handles_reduction import HandleReductionMode, dehornoy_reduce_core
+
+        def at_least(m: int) -> bool:
+            """Whether ``Δ^{2m} ≤ β``."""
+            shifted = self
+            for _ in range(2 * abs(m)):
+                shifted = shifted.half_twist(-1 if m > 0 else +1)
+            crossings = shifted.no_zero().generators
+            reduced = dehornoy_reduce_core(
+                crossings, HandleReductionMode.COMPARE, time_out_s=HANDLE_REDUCTION_S
+            )
+            return reduced.sign >= 0
+
+        low = self.get_canonical_factors().dehornoy_floor_lower_bound
+        step = 1
+        # Doubling steps up from the bound, which is at most the floor...
+        while at_least(low + step):
+            low += step
+            step *= 2
+        # ...then halving them: ``low`` is at most the floor, ``low + step``
+        # more than it.
+        while step > 1:
+            step //= 2
+            if at_least(low + step):
+                low += step
+        return low
+
     def full_twists(self) -> int:
         """How many whole turns of every strand together the braid contains.
 
@@ -717,6 +773,39 @@ class Braid:
         k, factors = artin_left_normal_form(self.generators, n)
         return GarsideCanonicalFactors(n_half_twist=k, n_strands=n, Ai=factors)
 
+    def infimum(self) -> int:
+        """The infimum ``inf``: how many half twists ∆ the braid's left normal
+        form ``∆^p A_1 ⋯ A_r`` begins with, ``p``.  Negative when the braid
+        needs inverse crossings."""
+        return self.get_canonical_factors().n_half_twist
+
+    def supremum(self) -> int:
+        """The supremum ``sup = inf + r``: the infimum, and as many more
+        as the left normal form has factors."""
+        factors = self.get_canonical_factors()
+        return factors.n_half_twist + factors.garside_length
+
+    def canonical_length(self) -> int:
+        """The canonical length ``r = sup - inf``: the factors of the left
+        normal form, how far the braid is from a power of ∆."""
+        return self.get_canonical_factors().garside_length
+
+    def summit_infimum(self) -> int:
+        """The greatest infimum of any conjugate: ``inf`` in the super summit
+        set (:func:`braidpy.conjugacy.super_summit_set`), a conjugacy
+        invariant, which :meth:`infimum` is not.  Found by cycling, not by
+        searching the set."""
+        from braidpy.conjugacy import summit_values
+
+        return summit_values(self)[0]
+
+    def summit_supremum(self) -> int:
+        """The least supremum of any conjugate: ``sup`` in the super summit
+        set, a conjugacy invariant (:meth:`summit_infimum`)."""
+        from braidpy.conjugacy import summit_values
+
+        return summit_values(self)[1]
+
     def get_band_canonical_factors(self) -> GarsideCanonicalFactors:
         """Get decomposition in Birman, Ko and Lee's left normal form, in
         band generators, δ^p · A_1 ⋯ A_r
@@ -734,7 +823,9 @@ class Braid:
 
         n = StrictlyPositiveInt(self.n_strands)
         p, factors = band_left_normal_form(self.generators, n)
-        return GarsideCanonicalFactors(n_half_twist=p, n_strands=n, Ai=factors)
+        return GarsideCanonicalFactors(
+            n_half_twist=p, n_strands=n, Ai=factors, kind="band"
+        )
 
     def band_word(self) -> list[tuple[int, int]]:
         """The braid in band generators, as its band normal form spells it
@@ -1070,7 +1161,10 @@ class Braid:
         reducible is pseudo-Anosov.
 
         Reducibility goes with a braid's conjugates, so it is asked of the
-        super summit set (:func:`braidpy.conjugacy.super_summit_set`): a
+        super summit set (:func:`braidpy.conjugacy.super_summit_set`), and,
+        where that is too large and the braid is not periodic, of the
+        sliding circuit set (:func:`braidpy.conjugacy.sliding_circuit_set`),
+        a part of it: a
         reducible braid has a conjugate there that keeps a round curve
         (Benardete, Gutiérrez and Nitecki 1993; Calvez, *Fast Nielsen–Thurston
         classification of braids*, theorem 10).  Of that set's braids
@@ -1093,18 +1187,9 @@ class Braid:
             braidpy.conjugacy.SuperSummitSetTooLarge: If it cannot tell within
                 ``limit`` braids.
         """
-        from braidpy.conjugacy import super_summit_set
+        from braidpy.round_curves import kept_round_curve
 
-        n = self.n_strands
-        for twists, factors in super_summit_set(self, limit):
-            for first in range(n - 1):
-                for last in range(first + 1, n):
-                    if first == 0 and last == n - 1:
-                        continue
-                    inside = set(range(first, last + 1))
-                    if _round_back(inside, twists, factors, n):
-                        return True
-        return False
+        return kept_round_curve(self, limit) is not None
 
     def slot_history(self) -> list[list[int]]:
         """Which slot every strand occupies, before and after each generator.
@@ -1198,18 +1283,3 @@ def weave_strand(n_slide: int, start_index: int = 1, sign: int = +1) -> Braid:
             sign * (start_index + i) * (-1) ** i, n_strands=n_slide + start_index
         )
     return b.no_zero()
-
-
-def _round_back(
-    inside: set[int], twists: int, factors: Sequence[Sequence[int]], n: int
-) -> bool:
-    """Whether ``∆^twists · A_1 ⋯ A_r`` keeps the round curve round the
-    strands ``inside`` (positions from 0): followed through ``∆`` and each
-    factor ``A_k`` (``A_k[j]``, where position j ends), the strands stay
-    side by side, and end where they began."""
-    now = {n - 1 - s for s in inside} if twists % 2 else set(inside)
-    for a in factors:
-        now = {a[s] for s in now}
-        if max(now) - min(now) != len(now) - 1:
-            return False
-    return now == inside

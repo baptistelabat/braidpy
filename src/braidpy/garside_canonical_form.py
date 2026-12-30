@@ -10,7 +10,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
+from braidpy._renamed import renamed_attribute
 from braidpy.utils import PositiveInt, StrictlyPositiveInt
 
 
@@ -25,35 +27,50 @@ class GarsideCanonicalFactors:
     Attributes:
         n_half_twist (int): The exponent of the Garside element Δ (number of half-twists).
             From :meth:`~braidpy.braid.Braid.get_band_canonical_factors` it
-            is instead the band generators' δ, a ``1/n_strands`` turn.
+            is instead the band generators' δ, a ``1/n_strands`` turn
+            (``kind`` says which).
         n_strands (int): The number of strands in the braid.
         Ai (Tuple[int]): The sequence of simple elements (as indices or identifiers). Also known as Garside generators.
             From :func:`artin_left_normal_form`, each is a permutation: ``A[j]`` is where strand j ends.
+        kind (str): ``"artin"`` where ``n_half_twist`` counts the half twists
+            Δ of Artin's form, ``"band"`` where it counts the δ of Birman,
+            Ko and Lee's: a full twist Δ² is 2 of the first and
+            ``n_strands`` of the second.
     """
 
     n_half_twist: int
     n_strands: StrictlyPositiveInt
     Ai: tuple[tuple[int, ...], ...]
+    kind: Literal["artin", "band"] = "artin"
 
     @property
-    def dehornoy_floor(self) -> int:
+    def dehornoy_floor_lower_bound(self) -> int:
         """
-        Computes the Dehornoy floor of the braid.
+        A lower bound of the braid's Dehornoy floor: the least ``m`` there
+        could be with ``Δ^{2m} ≤ β`` (:meth:`~braidpy.braid.Braid.dehornoy_floor`
+        has the floor itself).
 
-        It is the unique integer m such that:
+        The braid is ``Δ^k`` or ``δ^p`` times a positive braid, which is
+        greater than 1 in Dehornoy's order, and the order is invariant on the
+        left, so the braid is at least that power; and a full twist Δ², which
+        is central, is ``Δ^2`` in Artin's form and ``δ^n`` in Birman, Ko and
+        Lee's, so:
 
-            Δ^{2m} < β < Δ^{2m+2}
+        - Artin: ``⌊n_half_twist / 2⌋``;
+        - band: ``⌊n_half_twist / n_strands⌋``.
 
-        An estimate is floor(n_half_twist / 2) or floor(n_half_twist / 2) + 1
-        depending on the position of the braid in Dehornoy order.
-
-        For now, we return the conservative lower bound:
-            floor(n_half_twist / 2)
+        The bound is the floor when there is no factor, and short of it by
+        however much the factors reach towards the next full twist.
 
         Returns:
-            int: the Dehornoy floor
+            int: the bound
         """
+        if self.kind == "band":
+            return self.n_half_twist // self.n_strands
         return self.n_half_twist // 2
+
+    # What it was called, when it was no more than this bound.
+    dehornoy_floor = renamed_attribute("dehornoy_floor_lower_bound")
 
     @property
     def garside_length(self) -> PositiveInt:
@@ -281,3 +298,28 @@ def normal_form_word(
     for factor in factors:
         word += permutation_word(factor)
     return word
+
+
+def normal_form_marks(
+    form: tuple[int, tuple[Permutation, ...]], n_strands: int
+) -> list[int]:
+    """Where each part of a left normal form begins in its braid word
+    (:func:`normal_form_word`): the index of the first crossing of every
+    half twist Δ, then of every permutation braid, to draw them one from
+    another, as Caruso's figures do.
+
+    Args:
+        form: ``(k, factors)``, the half twists and the permutation braids.
+        n_strands: The braid's strands.
+
+    Returns:
+        ``|k|`` indices of the half twists, then the factors', ascending.
+    """
+    k, factors = form
+    half_twist = len(permutation_word(_delta(n_strands)))
+    marks = [turn * half_twist for turn in range(abs(k))]
+    at = abs(k) * half_twist
+    for factor in factors:
+        marks.append(at)
+        at += len(permutation_word(factor))
+    return marks

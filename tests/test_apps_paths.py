@@ -7,14 +7,14 @@ paths still answer, warning, for this release and the next, and the MCP
 server's command points at the new one."""
 
 import importlib
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 
 MOVED = {
     "braidpy.web": "build",
-    "braidpy.web.disks": "shape_drawing",
+    "braidpy.web.disks": "from_b3d",
     "braidpy.tools": "describe_braid",
     "braidpy.mcp_server": "main",
     "braidpy.b3d": "Design",
@@ -31,6 +31,16 @@ def test_an_app_module_s_old_path_still_answers_with_a_warning(old, name):
     with pytest.warns(DeprecationWarning, match=new):
         moved = getattr(old_module, name)
     assert moved is getattr(importlib.import_module(new), name)
+
+
+def test_the_shapes_that_left_the_disks_module_still_answer_at_its_old_path():
+    from braidpy.apps.web import shapes
+
+    old = importlib.import_module("braidpy.web.disks")
+    with pytest.warns(DeprecationWarning, match="braidpy.apps.web.shapes"):
+        moved = old.shape_drawing
+    assert moved is shapes.shape_drawing
+    assert not hasattr(old, "no_such_name")
 
 
 def test_the_mcp_command_runs_the_moved_server():

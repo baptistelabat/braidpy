@@ -1346,7 +1346,7 @@ def ashley_grids(png_dir: Path | None) -> None:
     square grid, its lines cut where the outline turns; a hollow square, the
     spaces round its hole numbered between the outer ones; a square on a
     corner on the diagonal grid, the lines of the book's #3073."""
-    from braidpy.making.ashley import _drawn, grid_lines, grid_outline, grid_shape
+    from braidpy.making.ashley_grid import _drawn, grid_lines, grid_outline, grid_shape
     from braidpy.solid_sinnets_catalog import abok_3073
 
     shapes = {

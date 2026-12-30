@@ -96,7 +96,10 @@ The studio has a form and a 3D view.
   once closed; **No handles**, its handles taken away, Dehornoy's
   reduction; **Normal form**, its left normal form written out, Garside's
   for a braid word in a row, Birman, Ko and Lee's for a band word, none for
-  a ring word; **Repeat until pure**, the word written out as many times as
+  a ring word; **Show one tube**, for a braid in a row that keeps round curves, written
+  `c · y · c⁻¹` (the same braid), one curve round in the stretch `y`, set apart
+  in the diagram by two lines and a ring each, the next tube each time it is
+  pressed ({func}`~braidpy.round_curves.round_tubes`); **Repeat until pure**, the word written out as many times as
   bring every strand home, the repeats kept; **Smallest repeating unit**,
   the braid cut to the unit it repeats, made as many times more: found
   however the word is written — in normal form, with handles — as the
@@ -140,9 +143,12 @@ The studio has a form and a 3D view.
   A sinnet made from a shape — one of the book's that a shape draws
   ({data}`~braidpy.catalogs.solid_sinnets.DRAWN`), or moves of your own
   that a shape on a grid makes, strands more or less in its spaces as they
-  have ({func}`~braidpy.making.ashley.shapes_from_moves`) — has, once made,
+  have ({func}`~braidpy.making.ashley_grid.shapes_from_moves`) — has, once made,
   **From its shape** above its drawing: the shape, opened as *Ashley's
-  method, from a shape* draws it.
+  method, from a shape* draws it. **Way strands go round** there sets whether
+  every strand goes anticlockwise round the disk (as the book's #3058 and
+  #3059 have it) or odd spaces anticlockwise and even ones clockwise: the
+  braid is the same, the marudai's steps are not.
 
   ```{screenshot} disk_moves
   Kongo gumi's moves, typed and on the disk, the cursor at the last.
@@ -270,7 +276,7 @@ The studio has a form and a 3D view.
   examples are a ring with every gear turning, as a tubular braider, and
   cards punched for braids of the catalogue — the Dutch braid, the plait,
   the weave of 3, two four-strand sinnets, a flat braid of 6
-  ({func}`~braidpy.making.lace.lace_card`). Its word is read off the
+  ({func}`~braidpy.making.lace_search.lace_card`). Its word is read off the
   machine itself, a pass of the card a repeat
   ({func}`~braidpy.making.lace.ring_braid`), and the card is in the notes,
   as punched. The gears and the card of the machine chosen are shown, ready
@@ -329,7 +335,8 @@ The studio has a form and a 3D view.
   (`web/marudai.js`): the disk's own moves, one by one, each moved yarn
   laid over the others and drawn tight, as braid3dmin makes a braid. It is
   the closest to a real braid, sinnets taking the shapes of their
-  cross-sections. A braid word is made there too, its strands rolled onto
+  cross-sections. So is an Ashley sinnet from a shape, the shape's moves being
+  a sinnet's, whose track plan is shown beside it. A braid word is made there too, its strands rolled onto
   a ring of bobbins, the braid held; and a lace machine's, its card run
   round its ring of notches, each gear's turn its two notches swapping
   bobbins ({func}`~braidpy.making.lace.card_program`), worked out from the
@@ -509,7 +516,7 @@ The studio has a form and a 3D view.
   turns by so many degrees and mirrors whose axis is at so many from
   across — and a cell is marked with its images, about the shape's centre:
   under each, and under all they make together, a third of a turn and a
-  mirror making all a triangle's (`making.ashley.cell_images`). The symmetries chosen are drawn on the shape: a mirror's
+  mirror making all a triangle's (`making.ashley_grid.cell_images`). The symmetries chosen are drawn on the shape: a mirror's
   axis dashed through its centre, a turn as an arc round it, outside. A
   symmetry taking no cell onto another about the shape's centre is greyed: the
   diagonal mirrors of an oblong on the square grid, which the diagonal
@@ -544,6 +551,25 @@ The studio has a form and a 3D view.
   colours several at once. Groups are only colours, so the link says them as
   it says the colours.
 
+  The **Colors** menu above them colours all the strands by a scheme, at
+  once and without making the braid again: *Random* (each strand a different
+  color of the rainbow, *Another draw* for another) and *Rainbow* (in order)
+  for any braid; and, by group, *A color for each group*, *Shades of each
+  group's color* (as a cable and a multiband machine are drawn) and a
+  pattern of shades along each group, *Alternating light and dark* or, for a
+  group of six strands, *Shades repeating every 3 strands*: a pattern is
+  offered for each period that goes a whole number of times into the strands
+  of every group, so it comes round at the end of a closed track as it
+  began, and none where that is only 1. *As made* puts back the braid's own.
+  A group is a **track**: the closed path strands go round. A machine's yarns
+  are grouped by the curve the track plan draws their carrier on (a multiband
+  machine's three bands are its three tracks), and by **cycle**, the finer
+  slot cycles several carriers of a track may share, a menu *Groups* chooses
+  between; an Ashley sinnet's by the track of the moves that take them; a
+  kumihimo disk's by the slots they go through; a braid word's by the cycles of the permutation of its repeating unit (the strands that go round one another when the unit is made, as the tracks of a machine's word are found); a cable's by bundle. A disk's strands and a word's are grouped a second way too, by **loop**, the cycles of the permutation of the braid made: a drifting disk's tracks (kongo gumi's two groups of four) exchange their places as cycles are made, and are one loop after two. The schemes are only colours chosen,
+  which the link keeps as it keeps any (`web/schemes.js`, tested against
+  `braidpy.utils.bundle_colors`).
+
   ```{screenshot} strands_colors
   A colour for each strand.
   ```
@@ -573,7 +599,9 @@ The studio has a form and a 3D view.
   — every strand back where it started — how many were made, and so
   whether it is; its crossings and word (its ring word too, for a disk
   braid), the permutation it makes, whether it is **split** (braids side by side, on strands that never cross each other, the card naming each part's strands), its Garside
-  normal form and full twists, how close the yarns come.
+  normal form and full twists, how close the yarns come. A word that is
+  its braid's normal form has its half twists and permutation braids set apart by
+  lines in the braid diagram, as in Caruso's figures.
   Long words show three lines; **Make from it** makes the braid again from
   its own word or ring word, as a braid word — the same braid, made on the
   marudai much as the disk made it — and **Copy** copies it. **Other
@@ -660,6 +688,13 @@ The studio has a form and a 3D view.
   braid3d does not say, goes up the slots, as any mobidai move of half a
   turn does. A braid saved here reads back as it was made, but for the
   disk's turns, which the file leaves out.
+- **Suggest for the catalog**, in the same toolbar, lets anybody send the braid
+  shown to be added to the catalog, with no account: a dialog asks for its name,
+  where it comes from and who to credit, and how to reach them if they wish,
+  and for their agreement that it may be published with its credit. It goes to
+  the maintainer by mail (through Web3Forms, so that no address is in the page),
+  is read by hand, and nothing is published by itself. For somebody with a
+  GitHub account, the dialog links the same suggestion as a prefilled issue.
 - The address bar always describes the braid shown, so **Copy link** shares
   it. **Save…** keeps a picture, the yarns as an STL file for 3D printing or
   an OBJ model, or their points as JSON. A braid made on a disk can also be

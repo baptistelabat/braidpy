@@ -500,8 +500,11 @@ class TestBraid:
         assert not Braid([1, 2], 3).is_reducible()
         assert not Braid([1, -2, 1, -2], 3).is_reducible()
         assert not Braid([1, 2, -3], 4).is_reducible()
+        # Where there is a curve to find in the braid as written, no search
+        # is needed; where it must be looked for, too many braids stop it.
+        assert Braid([1], 3).is_reducible(limit=1)
         with pytest.raises(SuperSummitSetTooLarge):
-            Braid([1], 3).is_reducible(limit=1)
+            Braid([1, 2, -3], 4).is_reducible(limit=1)
 
     def test_is_palindromic(self):
         assert Braid([1, 2, 1]).is_palindromic()
@@ -729,3 +732,32 @@ def test_strand_groups_never_cross_each_other(word, n_strands, groups):
     braid = Braid(word, n_strands)
     assert braid.strand_groups() == groups
     assert braid.is_split() == (len(groups) > 1)
+
+
+@pytest.mark.parametrize("n", [3, 4, 5, 6])
+def test_the_dehornoy_floor_of_powers_of_the_full_twist(n):
+    """``Δ^{2m}`` has floor ``m``, by both forms' bounds and exactly."""
+    for m in (-2, -1, 0, 1, 2):
+        twist = Braid(0, n)
+        for _ in range(abs(m)):
+            twist = twist.full_twist(+1 if m > 0 else -1)
+        assert twist.dehornoy_floor() == m
+        assert twist.get_canonical_factors().dehornoy_floor_lower_bound == m
+        assert twist.get_band_canonical_factors().dehornoy_floor_lower_bound == m
+
+
+@pytest.mark.parametrize(
+    "word, n",
+    [([1], 3), ([1, 2, 1], 3), ([1, -2, 3, 1], 4), ([2, 2, -1, 3, 3], 4)],
+)
+def test_the_dehornoy_floor_moves_by_one_with_a_full_twist(word, n):
+    """Δ² is central and the order is invariant on the left, so a full twist
+    more is a floor more; and the inverse, reflecting the order, has the
+    floor below the opposite; never under the bound of either form."""
+    braid = Braid(word, n)
+    floor = braid.dehornoy_floor()
+    assert braid.full_twist(+1).dehornoy_floor() == floor + 1
+    assert braid.full_twist(-1).dehornoy_floor() == floor - 1
+    assert braid.inverse().dehornoy_floor() == -floor - 1
+    assert braid.get_canonical_factors().dehornoy_floor_lower_bound <= floor
+    assert braid.get_band_canonical_factors().dehornoy_floor_lower_bound <= floor

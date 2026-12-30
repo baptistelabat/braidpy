@@ -4,6 +4,7 @@ braidpy makes a braid many ways: as a braid word, on a kumihimo disk, on
 Ashley's stand, on a braiding machine, on a Jacquard lace machine. Each
 already gives the braid it makes, as a braid word. {mod}`braidpy.making`
 goes the other way: from a braid — a braid word, say — to how to make it.
+{doc}`conversions` tables which braiding method goes from which to which, and how exactly.
 
 Two braids are the same braid, here, when nothing braidpy measures
 of their topology tells them apart: their patterns are alike
@@ -15,56 +16,11 @@ braids, and comparing.
 
 ## Neighbours swapping places round a ring
 
-A braid word, a kumihimo disk and a lace machine all make a braid by
-moving strands round a ring of places, two neighbours at a time. A
-{class}`~braidpy.making.ring_program.RingProgram` says so once, for all of them:
-
-- the places round the ring, and which strand starts where — a place may be
-  empty;
-- rows of **swaps**: two neighbouring places exchanging what they hold, the
-  swaps of a row sharing no place, so made at once. Two strands swapping
-  make a crossing; a strand and an empty place make none, the strand only
-  moving on by a place.
-
-The ring is seen from above, from the side the braider works from on a
-kumihimo disk, and the braid is made downwards, away from the eye, as it
-hangs below a disk. Places are numbered clockwise from 0, the ring's seam
-between the last and place 0, and the swap of place `p` exchanges places
-`p` and `p + 1`. Its sign is the crossing's, as a braid word writes it:
-
-- **+1**: the strand at `p + 1` goes first, anticlockwise, lifted over the
-  one at `p` — over seen from above, so passing inside it, nearer the
-  braid's axis — and the strand at `p` moves clockwise into the place it
-  left. With the strands at places 1 to n counted from the seam, the
-  positive swap of place `i - 1` is σᵢ.
-- **−1**: the strand at `p` goes first, clockwise, over the one at `p + 1`:
-  σᵢ⁻¹.
-
-A swap with an empty place crosses nothing, and its sign changes nothing.
-
-```python
-from braidpy import Braid
-from braidpy.making.ring_program import from_braid
-
-plait = Braid((1, -2) * 3, 3)
-program = from_braid(plait, n_places=6)  # three strands, three empty places
-program.braid() == plait  # True: read back off its disk moves
-program.disk()  # the same, as a disk's moves
-```
-
-A braid word becomes a ring program crossing by crossing
-({func}`~braidpy.making.ring_program.from_braid`), the crossings packed into rows
-where they commute. It is read back as a disk braid is
-({func}`~braidpy.geometry.take_off.disk_annular_word`): a swap is the lifted strand
-moved over its neighbour, then the neighbour into the place it left.
-
-The ring has a seam, between its last place and its first. Strands carried
-across it twist the braid below them, as carriers going round a tubular
-braiding machine do: every strand once round the ring is a full twist. That
-is still a braid, and often a shorter way to make one; but a braid word has
-its strands in a row from the seam, so the ways made from a word keep them off
-it for now, and make that very word. Shorter programs, going over the seam,
-are for later.
+A braid word, a kumihimo disk and a lace machine all make a braid by moving
+strands round a ring of places, two neighbours at a time: a
+{class}`~braidpy.making.ring_program.RingProgram` says so once, for all of
+them. {doc}`ring_program` has its places, swaps, signs and seam, and what goes
+through it.
 
 ## The Jacquard lace machine
 
@@ -78,7 +34,8 @@ The plait on the lace machine: its card, punched, turns the gears.
 ```
 
 ```python
-from braidpy.making.lace import lace_braid, lace_card
+from braidpy.making.lace import lace_braid
+from braidpy.making.lace_search import lace_card
 
 plait = Braid((1, -2) * 6, 3)
 card = lace_card(plait)
@@ -172,7 +129,7 @@ its two. Every catalogue braid comes back exactly.
 A card made from a braid word keeps its strands off the ring's seam, so it
 makes a flat braid curled up: the same braid with nothing in its middle,
 not a tube round a core (see {doc}`braid_representations`, *A ring word,
-round a core*). {func}`~braidpy.making.lace.ring_card` makes a ring word
+round a core*). {func}`~braidpy.making.lace_search.ring_card` makes a ring word
 instead, its strands going round across the seam as a tube's do: each
 crossing of two neighbours round the ring made as above, but round it, and
 every strand then walked to where the word takes it, so many notches round
@@ -290,6 +247,16 @@ place it left, and the lifted strand settles into the neighbour's old place,
 neither crossing anything. A 32-slot disk takes up to 15 strands; Braid
 Studio offers the smallest of 32 and 64 slots that holds the braid, the
 same disk with each slot's mark halved.
+
+Two moves a braider's hands make at once are made together:
+``(1>15, 17>31), (25>7, 9>23)`` is two steps of two moves, as
+{func}`~braidpy.apps.web.parse_move_groups` reads them, and
+{attr}`Move.together <braidpy.making.mobidai.Move.together>` (or
+{class}`~braidpy.catalogs.mobidai.CatalogedMobidai`'s ``together``, for a
+catalogued braid) says which moves go with the one before. They are made in
+the order written, each finding its slot free then, so the braid is the one
+the same moves made one after the other make; only the steps, and the
+disk's animation, differ. Kaku yatsu is written so.
 
 ```{screenshot} kongo_disk
 Kongo gumi on a disk of eight slots: its moves, and the braid.
@@ -446,18 +413,18 @@ side so is #3057.
 A shape can be any outline that does not cross itself: a line across an L
 or a U is cut in pieces where the outline turns back, each a line of its
 own. On a grid, a shape is its cells, squares or triangles
-({func}`~braidpy.making.ashley.grid_shape`), outlined half a spacing beyond
-them ({func}`~braidpy.making.ashley.grid_outline`): rows of triangles so are
+({func}`~braidpy.making.ashley_grid.grid_shape`), outlined half a spacing beyond
+them ({func}`~braidpy.making.ashley_grid.grid_outline`): rows of triangles so are
 the book's triangles, line for line. On the diagonal grid, squares cut on
 their diagonals, the outline may run on a slant while the lines run across
-and up ({func}`~braidpy.making.ashley.grid_lines`): a square standing on a
+and up ({func}`~braidpy.making.ashley_grid.grid_lines`): a square standing on a
 corner so has the lines of the book's #3073 and #3074, an oblong on a
 corner those of #3075.
 
 On the skewed grid, squares skewed into rhombs of two triangles base to
 base, the lines run along their sides, and a third way along their short
 diagonals, halfway between their crossings
-({func}`~braidpy.making.ashley.grid_halfway`). Each of these meets the
+({func}`~braidpy.making.ashley_grid.grid_halfway`). Each of these meets the
 outline between two lines' ends, its ends moved on half the way to the
 next: the bights join it to a line beside it, not to the line ending where
 it would have. The two at the acute corners, crossing nothing, are left
@@ -477,7 +444,7 @@ its cells, tracks and spaces clicked on its drawing.
 
 And back, from a sinnet's moves to its shape, without searching. Lines of
 one direction never cross, so the moves fall into groups, one a direction
-({func}`~braidpy.making.ashley.move_groups`):
+({func}`~braidpy.making.ashley_grid.move_groups`):
 
 - across an oblong, joining every two moves whose lines do not cross
   leaves the directions;
@@ -489,7 +456,7 @@ one direction never cross, so the moves fall into groups, one a direction
 The groups, as shares of the spaces, are the same for a shape drawn on the
 same principle at any size: every triangle has three directions a third of
 a half turn apart, each with a third of the moves. From them
-{func}`~braidpy.making.ashley.shapes_from_moves` finds the shape:
+{func}`~braidpy.making.ashley_grid.shapes_from_moves` finds the shape:
 
 - on a grid: two groups at right angles say the square or the diagonal
   grid, three a third of a half turn apart the triangular one, and the
@@ -512,7 +479,7 @@ and whether the sinnet so made is the book's braid or only draws its lines,
 its moves made in another order (#3070, #3073 to #3075).
 
 ```python
-from braidpy.making.ashley import move_groups, shapes_from_moves
+from braidpy.making.ashley_grid import move_groups, shapes_from_moves
 from braidpy.catalogs.solid_sinnets import abok_3047, abok_3073
 
 move_groups(abok_3047.moves).family  # three directions, a third of the moves each

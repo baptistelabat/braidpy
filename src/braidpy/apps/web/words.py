@@ -12,10 +12,16 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from braidpy.apps.web._info import _braid_info, _unit
-from braidpy.apps.web._result import _result, _tighten, _timeline
+from braidpy.apps.web._result import (
+    _result,
+    _tighten,
+    _timeline,
+    grouped_by_cycles,
+)
 from braidpy.apps.web._settings import DISK_ITERATIONS, Word
 from braidpy.apps.web._spec import parse_word
 from braidpy.apps.web._types import (
+    BundleSection,
     DiskProgram,
     Example,
     Facts,
@@ -23,6 +29,7 @@ from braidpy.apps.web._types import (
     Result,
     Source,
     Spec,
+    TubeSection,
 )
 from braidpy.apps.web.disks import _disk_in_step
 from braidpy.utils import PALETTE
@@ -267,6 +274,10 @@ def _word_info(
     return info
 
 
+# The longest word whose repeating unit is looked for, to group its strands.
+_MOST_UNIT_LETTERS = 5000
+
+
 def _word_facts(spec: Spec) -> Facts:
     """A word's title and what is known of it, its yarns not laid."""
     word, n_strands, moves = _read_word(spec)
@@ -281,6 +292,7 @@ def _from_word(spec: Spec) -> Result:
     from braidpy.annulus_braid import ring_moves
     from braidpy.braid import Braid
     from braidpy.geometry.take_off import braid_word_trajectories, lay_yarns
+    from braidpy.pure_braid import repeating_unit
 
     word, n_strands, moves = _read_word(spec)
     ring = moves is not None
@@ -327,6 +339,16 @@ def _from_word(spec: Spec) -> Result:
         program = _ring_program(rolled, n_strands, mirrored)
     result["disk"] = _in_order(program, keys)
     result["info"]["made"] = repeat
+    if not ring:
+        # A word's tracks, as a machine's are found in its word: the strands
+        # that go round one another when its repeating unit is made, the
+        # cycles of the unit's permutation.  A word that repeats nothing is
+        # its own unit; a pure unit leaves every strand alone on its track.
+        unit = repeating_unit(word) if len(word) <= _MOST_UNIT_LETTERS else word
+        grouped_by_cycles(result, "Track", Braid(unit, n_strands), keys)
+        # And the loops of the closure of the whole word, which a pure word
+        # leaves one strand to.
+        grouped_by_cycles(result, "Loop", Braid(word, n_strands), keys)
     return result
 
 
@@ -368,7 +390,7 @@ def _written(word: Sequence[int], layout: str) -> str:
     return " ".join(str(g) for g in word)
 
 
-def rewritten(spec: Spec, how: str) -> Spec:
+def rewritten(spec: Spec, how: str, after: Sequence[int] | None = None) -> Spec:
     """A braid word, in a row, round a ring or in band letters, rewritten in
     place, as the page's buttons by the word ask: the description with its
     word, and its repeats, changed.  Each is worked on the braid, and the
@@ -401,6 +423,9 @@ def rewritten(spec: Spec, how: str) -> Spec:
             or the braid's root repeated most
             (:func:`~braidpy.conjugacy.largest_root`), however the word is
             written, if that is repeated more.
+
+        after: For ``"tube"``, the strands of the tube shown last, if the word
+            is its rewriting: the next is shown (:func:`tube_section`).
 
     Returns:
         The description, its ``word``, ``n_strands`` and ``repeat`` those of
@@ -457,6 +482,10 @@ def rewritten(spec: Spec, how: str) -> Spec:
             text = band_text(braid.band_word())
         else:
             new = normal_form_word(artin_left_normal_form(word, n_strands), n_strands)
+    elif how == "tube":
+        new = [int(g) for g in tube_section(spec, after)["word"].split()]
+    elif how == "bundles":
+        new = [int(g) for g in bundle_section(spec)["word"].split()]
     elif how == "pure":
         # The word itself made pure, written out as many times as that
         # takes; the braid made repeats it as often as before.
@@ -492,6 +521,118 @@ def rewritten(spec: Spec, how: str) -> Spec:
         "word": text if text is not None else _written(new, layout),
         "n_strands": n_strands,
         "repeat": repeat,
+    }
+
+
+def tube_section(spec: Spec, after: Sequence[int] | None = None) -> TubeSection:
+    """A braid word written to show one of its tubes: the braid, which keeps a
+    round curve once read from another start, as ``c · y · c⁻¹``: the same
+    braid, with a stretch ``y`` where the curve is round
+    (:meth:`~braidpy.round_curves.RoundCurve.tube_form`).  A braid may have
+    several tubes (:func:`~braidpy.round_curves.round_tubes`): each is shown
+    in turn, the next after the one shown last, until there are no more.
+
+    Args:
+        spec: The braid word's description, as :func:`braidpy.apps.web.build`
+            takes it.
+        after: The strands, by where each starts from 0, of the tube shown
+            last, if the word is its rewriting; None to start from the
+            first.
+
+    Returns:
+        The word, where the curve is round in it, and which tube of how many.
+
+    Raises:
+        ValueError: If the braid keeps no round curve, or it cannot be found
+            in reasonable time, or the word would be too long, or every
+            tube has been shown.
+    """
+    from braidpy.apps.web._settings import MOST_BRAIDS_CLASSIFIED, MOST_TUBE_CROSSINGS
+    from braidpy.braid import Braid
+    from braidpy.conjugacy import SuperSummitSetTooLarge
+    from braidpy.round_curves import round_tubes
+
+    word, n_strands = _as_row(spec)
+    braid = Braid(word, n_strands)
+    try:
+        tubes = round_tubes(braid, limit=MOST_BRAIDS_CLASSIFIED)
+    except SuperSummitSetTooLarge as error:
+        raise ValueError(
+            "There is too much to look through to find its tubes."
+        ) from error
+    if not tubes:
+        raise ValueError("It keeps no round curve: no strands run together as a tube.")
+    shown = [curve.tube() for curve in tubes]
+    at = shown.index(sorted(after)) + 1 if after and sorted(after) in shown else 0
+    if at >= len(tubes):
+        raise ValueError(f"Every tube is shown: {len(tubes)} of {len(tubes)}.")
+    curve = tubes[at]
+    tube_word, (start, end) = curve.tube_form()
+    if len(tube_word) > MOST_TUBE_CROSSINGS:
+        raise ValueError(
+            f"Written to show a tube it would have {len(tube_word)} crossings,"
+            f" over {MOST_TUBE_CROSSINGS}."
+        )
+    return {
+        "word": " ".join(str(g) for g in tube_word),
+        "n": n_strands,
+        "rows": [start, end],
+        "first": curve.first,
+        "last": curve.last,
+        "strands": curve.tube(),
+        "number": at + 1,
+        "of": len(tubes),
+    }
+
+
+def bundle_section(spec: Spec) -> BundleSection:
+    """A braid word written to show its bundles: a braid that is a cable, once
+    read from another start (:func:`~braidpy.cabling.find_cabling`), as
+    ``start · cable · start⁻¹``: the same braid, its bundles side by side in
+    the stretch ``cable``.
+
+    Args:
+        spec: The braid word's description, as :func:`braidpy.apps.web.build`
+            takes it.
+
+    Returns:
+        The word, where ``cable`` is in it, and the bundles' sizes.
+
+    Raises:
+        ValueError: If no bundles are found, or it cannot be told in reasonable
+            time, or the word would be too long.
+    """
+    from braidpy.apps.web._settings import MOST_BRAIDS_CLASSIFIED, MOST_TUBE_CROSSINGS
+    from braidpy.braid import Braid
+    from braidpy.cabling import cable, find_cabling
+    from braidpy.conjugacy import SuperSummitSetTooLarge
+
+    word, n_strands = _as_row(spec)
+    try:
+        found = find_cabling(
+            Braid(word, n_strands), conjugates=True, limit=MOST_BRAIDS_CLASSIFIED
+        )
+    except SuperSummitSetTooLarge as error:
+        raise ValueError(
+            "There is too much to look through to find its bundles."
+        ) from error
+    if found is None or all(size == 1 for size in found.sizes):
+        raise ValueError("No strands lie together as bundles in it.")
+    start = [int(g) for g in (found.start.generators if found.start else ())]
+    back = [-g for g in reversed(start)]
+    # The outer braid as short as it is found: a crossing and its inverse is none.
+    made = [int(g) for g in cable(found.outer.shortened(), found.inner).generators]
+    shown = start + made + back
+    if len(shown) > MOST_TUBE_CROSSINGS:
+        raise ValueError(
+            f"Written to show its bundles it would have {len(shown)} crossings,"
+            f" over {MOST_TUBE_CROSSINGS}."
+        )
+    return {
+        "word": " ".join(str(g) for g in shown),
+        "n": n_strands,
+        "rows": [len(start), len(start) + len(made)],
+        "sizes": list(found.sizes),
     }
 
 

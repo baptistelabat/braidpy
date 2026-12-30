@@ -122,6 +122,16 @@ Whether braids are alike, and the braids braidpy knows.
    :members:
    :undoc-members:
    :show-inheritance:
+
+.. automodule:: braidpy.catalogs.weaves
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.weaving
+   :members:
+   :undoc-members:
+   :show-inheritance:
 ```
 
 ## Making braids
@@ -263,12 +273,22 @@ Kumihimo, Ashley's sinnets, braiding and lace machines, and how to make a given 
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.making.lace_search
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.making.hexagonal
    :members:
    :undoc-members:
    :show-inheritance:
 
 .. automodule:: braidpy.making.ashley
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.making.ashley_grid
    :members:
    :undoc-members:
    :show-inheritance:
@@ -396,7 +416,22 @@ What the web page asks of braidpy.
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: braidpy.apps.web.shapes
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: braidpy.apps.web.machines
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.apps.web.lace_machines
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: braidpy.apps.web.hexagonal_machines
    :members:
    :undoc-members:
    :show-inheritance:

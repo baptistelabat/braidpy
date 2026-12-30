@@ -8,6 +8,7 @@
 // from where it was when more of it is asked for.
 
 import { onChosen, rebase } from "./colours.js";
+import { showTubeSection } from "./diagram.js";
 import { describe, markStale, showKin, showKind, showMaking } from "./info.js";
 import * as THREE from "three";
 import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js";
@@ -142,7 +143,9 @@ function heard(data) {
     showMaking(data.making);
   } else if (data.type === "b3d" || data.type === "rewritten") {
     // A braid3d design read, or a braid word rewritten: the form filled
-    // with it, and made.
+    // with it, and made.  Written to show its tube, the diagram draws where
+    // the curve is round in it.
+    showTubeSection(data.tube ?? null);
     writeSpec(data.spec);
     submit();
   } else if (data.type === "facts") {
@@ -340,8 +343,8 @@ if (location.pathname.includes("/studio-beta/")) {
 // was being made.
 // A braid word rewritten in place, as a button by it asks: braidpy
 // rewrites it (braidpy.apps.web.rewritten), and it is made.
-export function rewrite(how) {
-  worker.postMessage({ type: "rewrite", how, spec: readSpec() });
+export function rewrite(how, after = null) {
+  worker.postMessage({ type: "rewrite", how, spec: readSpec(), after });
 }
 
 export function submit() {

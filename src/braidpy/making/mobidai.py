@@ -228,6 +228,72 @@ class BraidTracker:
         return " ".join(generators)
 
 
+def strand_orbits(
+    config: MobidaiConfig, n_cycles: int = 16
+) -> dict[int, tuple[int, int]]:
+    """The track each strand goes round: strands that go through the same slots
+    in the cycles of the braid share a track, the closed path they follow
+    round the disk, and their place along it: the strands in the order they
+    first come to the track's lowest slot, simulated, as they follow each other
+    round (those starting there first, by slot).
+
+    Args:
+        config: The disk, its strands and moves.
+        n_cycles: How many cycles are worked to find the slots each strand
+            goes through.
+
+    Returns:
+        Strand number, its place in ``config.strands`` -> (the track's
+        number, from 0, in the order its first strand starts; its place along
+        it, from 0).
+    """
+    from copy import deepcopy
+
+    work = Mobidai(deepcopy(config))
+    visited = {i: {s.position} for i, s in enumerate(work.config.strands)}
+    # The slots each strand is in after each cycle, from the start.
+    history = [{i: s.position for i, s in enumerate(work.config.strands)}]
+    for _ in range(n_cycles):
+        work.all_steps()
+        history.append({i: s.position for i, s in enumerate(work.config.strands)})
+        for i, strand in enumerate(work.config.strands):
+            visited[i].add(strand.position)
+    # Strands sharing a slot at any time are on one track.
+    parent = {i: i for i in visited}
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    owner: dict[int, int] = {}
+    for i, slots in visited.items():
+        for slot in slots:
+            if slot in owner:
+                parent[root(i)] = root(owner[slot])
+            else:
+                owner[slot] = i
+    tracks: dict[int, list[int]] = {}
+    for i in visited:
+        tracks.setdefault(root(i), []).append(i)
+    start = history[0]
+    found: dict[int, tuple[int, int]] = {}
+    for number, members in enumerate(sorted(tracks.values(), key=min)):
+        # The track's lowest slot, and when each strand first comes to it.
+        reference = min(slot for i in members for slot in visited[i])
+        when = {
+            i: next(
+                (t for t, slots in enumerate(history) if slots[i] == reference),
+                n_cycles + 1,
+            )
+            for i in members
+        }
+        for place, i in enumerate(sorted(members, key=lambda i: (when[i], start[i]))):
+            found[i] = (number, place)
+    return found
+
+
 # ---------------------------------------------------------------------------
 # Mobidai Class Updates
 # ---------------------------------------------------------------------------

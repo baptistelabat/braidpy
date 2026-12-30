@@ -12,7 +12,7 @@ what it needs, checking it (:mod:`braidpy.apps.web._settings`).
 
 from __future__ import annotations
 
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 # A number as the page may give it: typed in, it comes as text.
 Value = str | float | None
@@ -88,14 +88,24 @@ class Strand(_Strand, total=False):
     # A flat yarn's: per point, the way its thickness lies, its width across
     # it (a basket's splints lie flat on what they cover).
     normals: list[Point]
+    # The group it is in, by kind of group (a track, a cycle, a bundle),
+    # counted from 0 and named in the result's ``groupings``: for colouring
+    # strands together.
+    group: dict[str, int]
+    # Its place in that group, by kind, in the order the strands follow each
+    # other along the track, the loop: for strands that alternate.
+    place: dict[str, int]
 
 
 class Garside(TypedDict):
-    """The Garside normal form, as counts."""
+    """The Garside normal form, as counts; and, if short enough to draw, as
+    a word, with where each half twist and each permutation braid begins."""
 
     half_twists: int
     factors: int
     full_twists: int
+    word: NotRequired[str]
+    marks: NotRequired[list[int]]
 
 
 class Collision(TypedDict):
@@ -104,6 +114,54 @@ class Collision(TypedDict):
 
     step: int
     at: list[list[str | int]]
+
+
+class RoundCurveInfo(TypedDict):
+    """A round curve a reducible braid keeps (:mod:`braidpy.round_curves`):
+    the strands inside it, as places counted from 1, in the braid read from
+    where it is round, as a word, and what conjugates the braid to that."""
+
+    first: int
+    last: int
+    n: int
+    conjugate: str
+    conjugator: str
+    # The strands of the braid as given that run together as the tube, by
+    # the place each starts at, from 1 (RoundCurve.tube).
+    strands: list[int]
+
+
+class TubeSection(TypedDict):
+    """A braid word written to show its tube (:func:`braidpy.apps.web.words
+    .tube_section`): the same braid as ``c · y · c⁻¹``, the curve round in the
+    stretch ``y`` of it."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before the stretch where the curve is round
+    # begins, and before it ends.
+    rows: list[int]
+    # The places of its first and last strand there, from 0.
+    first: int
+    last: int
+    # The strands of the braid that run as the tube, by where each starts.
+    strands: list[int]
+    # Which tube this is, of how many the braid has.
+    number: int
+    of: int
+
+
+class BundleSection(TypedDict):
+    """A braid word written to show its bundles (:func:`braidpy.apps.web.words
+    .bundle_section`): the same braid as ``start · cable · start⁻¹``, its
+    bundles side by side in the stretch ``cable``."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before ``cable`` begins, and before it ends.
+    rows: list[int]
+    # How many strands each bundle has, by the strand it starts as.
+    sizes: list[int]
 
 
 class Cabled(TypedDict):
@@ -162,6 +220,8 @@ class Info(TypedDict, total=False):
     nielsen_thurston: str | None
     # Each strand of another braid made a bundle (braidpy.cabling).
     cabled: Cabled
+    # A round curve it keeps, if reducible (braidpy.round_curves).
+    round_curve: RoundCurveInfo
     # Its kind left for later (braidpy.apps.web.classify), by a page drawing the
     # braid first: the strands to classify it on.
     kind_later: int
@@ -270,7 +330,7 @@ class DrawnLine(TypedDict):
 # corners, whether it is in the shape or beside it, to add, and whether a
 # click may take it off or add it, the shape left in one piece, and the
 # cell it is taken onto by each of the grid's symmetries about the shape's
-# centre (making.ashley.cell_images), by name ("in" is a keyword: hence
+# centre (making.ashley_grid.cell_images), by name ("in" is a keyword: hence
 # the functional form).
 GridCell = TypedDict(
     "GridCell",
@@ -290,7 +350,7 @@ class ShapeDrawing(TypedDict):
     holes', its lines,
     each a move, its bights, space 1 first, and the strands each starts
     with, the symmetries its grid allows
-    (:data:`braidpy.making.ashley.GRID_SYMMETRIES`), to keep it by, and
+    (:data:`braidpy.making.ashley_grid.GRID_SYMMETRIES`), to keep it by, and
     the centre they are about; and the sinnet as your own on Ashley's
     stand, to make there (:func:`braidpy.making.ashley.sinnet_spec`)."""
 
@@ -335,13 +395,16 @@ class Result(_Result, total=False):
     # A sinnet made from a shape, drawn as Ashley draws it.
     ashley_shape: ShapeDrawing
     # A sinnet made on Ashley's stand: the shape it is made from, asked for
-    # as Braid Studio asks for it (disks._shape_of), if it has one.
+    # as Braid Studio asks for it (shapes._shape_of), if it has one.
     shape_of: Spec
     # To make it by its carriers: braidpy.making.carried.carriers_job.
     carriers: dict[str, Any]
     # A flat yarn's width, its thickness being yarn_diameter: drawn
     # elliptical, lying as each strand's normals say.
     yarn_width: float
+    # The ways the strands are put into groups, each a kind and the names of
+    # its groups by number: "Track" and "Track 1", "Track 2".
+    groupings: list[dict[str, Any]]
 
 
 # --------------------------------------------------------------- catalogue
@@ -398,6 +461,7 @@ class Source(_Source, total=False):
     grids: dict[str, str]
     shapes: dict[str, dict[str, str]]
     orders: dict[str, str]
+    directions: dict[str, str]
     # The field its examples are grouped by, in the order of its choices.
     grouped_by: str
 

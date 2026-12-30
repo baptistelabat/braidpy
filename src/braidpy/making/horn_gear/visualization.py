@@ -42,6 +42,7 @@ without it knowing the difference.
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Optional
 
 import numpy as np
@@ -75,7 +76,7 @@ from .simulation import (
     simulate,
     state_period,
 )
-from .tracks import Track, simulation_period, slot_cycles, walk
+from .tracks import Position, Track, simulation_period, slot_cycles, walk
 
 # Which way a gear is turning, at a glance: green clockwise, red the other
 # way, grey standing still.  An ordinary machine turns every gear every step,
@@ -300,6 +301,79 @@ def _carrier_marker_sizes(
     }
 
 
+def _curves(
+    machine: BraidingMachine, tracks: list[Track]
+) -> tuple[dict[tuple[tuple[str, str, str], ...], None], list[int | None]]:
+    """The distinct closed curves the tracks run round, each as the runs of
+    gears it is made of, in the order they are first met; and for each track,
+    the number of its curve (None for a track that goes nowhere)."""
+    period = simulation_period(machine)
+    paths: dict[tuple[tuple[str, str, str], ...], None] = {}
+    curve_of: list[int | None] = []
+    for track in tracks:
+        # Walked over the machine's period, a carrier can go round its loop
+        # many times: drawn once.
+        runs = tuple(repeating_unit(_track_runs(walk(machine, track[0], period))))
+        if not runs:
+            curve_of.append(None)
+            continue
+        # Same loop entered at a different gear is still the same loop.
+        curve = min(runs[i:] + runs[:i] for i in range(len(runs)))
+        paths.setdefault(curve, None)
+        curve_of.append(list(paths).index(curve))
+    return paths, curve_of
+
+
+def carrier_curves(
+    machine: BraidingMachine, carriers: dict[int, Position]
+) -> dict[int, tuple[int, int]]:
+    """The curve each carrier goes round, as the track plan draws it
+    (:func:`track_arcs`: the closed curve the carrier's track runs round, which
+    several of the machine's slot cycles share), and its place along it: the
+    carriers in the order they come to the curve's first gear, as they go
+    round, which is the order they follow each other.
+
+    Args:
+        machine: The machine, with fixed tracks.
+        carriers: Carrier number -> (gear, slot) it starts at.
+
+    Returns:
+        Carrier number -> (the curve's number, from 0, in the order
+        :func:`track_arcs` draws them; its place among that curve's carriers,
+        from 0).  A carrier starting where no track goes is left out.
+    """
+    paths, _ = _curves(machine, slot_cycles(machine))
+    curves = list(paths)
+    period = simulation_period(machine)
+    along: dict[int, list[tuple[tuple[int, int], int]]] = {}
+    for k, (gear, slot) in carriers.items():
+        # The carrier's own path: a slot cycle can be walked either way, but
+        # a carrier goes round it the way it is set off.
+        runs = tuple(repeating_unit(_track_runs(walk(machine, (gear, slot), period))))
+        if not runs:
+            continue
+        curve = curves.index(min(runs[i:] + runs[:i] for i in range(len(runs))))
+        # Its place along the curve is when it comes to the curve's first gear:
+        # simulated, the carriers go by one after the other, the order they
+        # follow each other round.
+        ref = curves[curve][0][0]
+        path = walk(machine, (gear, slot), period)
+        entry = next(
+            (
+                t
+                for t in range(1, len(path))
+                if path[t][0] == ref and path[t - 1][0] != ref
+            ),
+            len(path),
+        )
+        along.setdefault(curve, []).append(((entry, slot), k))
+    found: dict[int, tuple[int, int]] = {}
+    for curve, there in along.items():
+        for place, (_, k) in enumerate(sorted(there)):
+            found[k] = (curve, place)
+    return found
+
+
 def track_arcs(
     machine: BraidingMachine,
     layout: dict[str, tuple[float, float]],
@@ -344,17 +418,7 @@ def track_arcs(
     # distinct slots: two slots that sit side by side in a track need not be a
     # step apart in time, and on a flat braid reading them as though they were
     # draws a jump between the two end gears, which do not touch.
-    period = simulation_period(machine)
-    paths: dict[tuple[tuple[str, str, str], ...], None] = {}
-    for track in tracks:
-        # Walked over the machine's period, a carrier can go round its loop
-        # many times: drawn once.
-        runs = tuple(repeating_unit(_track_runs(walk(machine, track[0], period))))
-        if not runs:
-            continue
-        # Same loop entered at a different gear is still the same loop.
-        paths.setdefault(min(runs[i:] + runs[:i] for i in range(len(runs))), None)
-
+    paths, _ = _curves(machine, tracks)
     found = []
     for runs in paths:
         arcs = []
@@ -966,6 +1030,212 @@ def visualize_tracks(
     return fig
 
 
+@dataclass(frozen=True)
+class _Scene:
+    """What an animation's frames share: the machine as laid out, the
+    carriers' colors and sizes, and the traces that never change from one
+    frame to the next.
+
+    Most of a frame is the same picture as the frame before it.  The links,
+    the contact crosses, the gear labels and the axial columns never move at
+    all; the discs only change colour, and only on a machine that holds a
+    gear; the punchcard only lights a different row, and only if there is a
+    programme.  Those are built once and drawn once into the figure — copying
+    them into every frame of a long cycle is most of what such a page would
+    weigh, and most of the time it takes to write.
+    """
+
+    machine: BraidingMachine
+    scale: float
+    layout_pos: dict
+    radii_dict: dict
+    angles: dict
+    carrier_radii: dict
+    bobbin_sizes: dict
+    phases: int
+    collision_info: CollisionError | None
+    carrier_colors: dict
+    still_links: list
+    still_contacts: list
+    still_labels: list
+    still_axials: list
+    discs_change: bool
+    still_discs: list | None
+    card_changes: bool
+    still_card: list | None
+
+    @staticmethod
+    def of(
+        machine: BraidingMachine,
+        *,
+        scale: float,
+        n_steps: int,
+        history: list,
+        collision_info: CollisionError | None,
+        layout_pos: dict,
+        radii_dict: dict,
+        angles: dict,
+        carrier_radii: dict,
+        bobbin_sizes: dict,
+        phases: int,
+    ) -> _Scene:
+        """The scene of a machine's run of ``n_steps`` steps, ``history``."""
+        carrier_colors = {
+            c.carrier_id: PALETTE[i % len(PALETTE)]
+            for i, c in enumerate(history[0].carriers)
+        }
+        discs_change = len({machine.turning_gears(t) for t in range(n_steps + 1)}) > 1
+        card_changes = phases > 1
+        return _Scene(
+            machine=machine,
+            scale=scale,
+            layout_pos=layout_pos,
+            radii_dict=radii_dict,
+            angles=angles,
+            carrier_radii=carrier_radii,
+            bobbin_sizes=bobbin_sizes,
+            phases=phases,
+            collision_info=collision_info,
+            carrier_colors=carrier_colors,
+            still_links=_connection_traces(machine, layout_pos, radii_dict),
+            still_contacts=_contact_point_traces(machine, layout_pos, radii_dict),
+            still_labels=_gear_label_traces(machine, layout_pos),
+            still_axials=_axial_traces(machine, layout_pos),
+            discs_change=discs_change,
+            still_discs=(
+                None
+                if discs_change
+                else _disc_traces(machine, layout_pos, radii_dict, 0)
+            ),
+            card_changes=card_changes,
+            still_card=(
+                None
+                if card_changes
+                else _punchcard_traces(machine, layout_pos, radii_dict, current_phase=0)
+            ),
+        )
+
+
+def _carrier_trace(scene: _Scene, state: MachineState, frac: float) -> go.BaseTraceType:
+    """The carriers at a moment, a fraction ``frac`` of the way to the next
+    step."""
+    machine = scene.machine
+    t = state.time
+    xs, ys, htexts, colors_list, texts, sizes = [], [], [], [], [], []
+    for c in state.carriers:
+        x, y = carrier_xy(
+            machine,
+            scene.layout_pos,
+            scene.angles,
+            scene.carrier_radii,
+            c.position,
+            t,
+            frac,
+        )
+        gear_name, _ = machine.riding_position(c.position, t)
+        xs.append(x)
+        ys.append(y)
+        htexts.append(f"C{c.carrier_id} @ {c.gear}[{c.slot}]")
+        colors_list.append(scene.carrier_colors[c.carrier_id])
+        texts.append(str(c.carrier_id))
+        sizes.append(scene.bobbin_sizes[gear_name])
+
+    return go.Scatter(
+        x=xs,
+        y=ys,
+        mode="markers+text",
+        marker=dict(
+            size=sizes,
+            color=colors_list,
+            line=dict(width=1.5, color="white"),
+        ),
+        text=texts,
+        textposition="middle center",
+        textfont=dict(size=9, color="white"),
+        hovertext=htexts,
+        hoverinfo="text",
+        name="Carriers",
+        showlegend=False,
+    )
+
+
+def _met_trace(scene: _Scene, state: MachineState) -> go.BaseTraceType:
+    """The carriers that met, ringed, at the step they met; nothing at
+    any other."""
+    collision_info = scene.collision_info
+    xs, ys = [], []
+    if collision_info is not None and state.time == collision_info.step:
+        for c in state.carriers:
+            if c.position in collision_info.collisions:
+                x, y = carrier_xy(
+                    scene.machine,
+                    scene.layout_pos,
+                    scene.angles,
+                    scene.carrier_radii,
+                    c.position,
+                    state.time,
+                )
+                xs.append(x)
+                ys.append(y)
+    return go.Scatter(
+        x=xs,
+        y=ys,
+        mode="markers",
+        marker=dict(
+            size=[2 * max(scene.bobbin_sizes.values())] * len(xs),
+            color="rgba(0,0,0,0)",
+            line=dict(width=3, color="#d62728"),
+        ),
+        hoverinfo="skip",
+        name="Met",
+        showlegend=False,
+    )
+
+
+def _frame_traces(
+    scene: _Scene, state: MachineState, frac: float
+) -> tuple[list[go.BaseTraceType], list[bool]]:
+    """One frame's traces in drawing order, each flagged if it can change."""
+    machine, layout_pos, radii_dict = scene.machine, scene.layout_pos, scene.radii_dict
+    t = state.time
+    parts: list[tuple[list[go.BaseTraceType], bool]] = [
+        (scene.still_links, False),
+        (scene.still_contacts, False),
+        (
+            scene.still_discs
+            if scene.still_discs is not None
+            else _disc_traces(machine, layout_pos, radii_dict, t),
+            scene.discs_change,
+        ),
+        (
+            _slot_traces(
+                machine, layout_pos, radii_dict, scene.angles, t, frac, scene.scale
+            ),
+            True,
+        ),
+        (scene.still_labels, False),
+        (scene.still_axials, False),
+        (
+            scene.still_card
+            if scene.still_card is not None
+            else _punchcard_traces(
+                machine, layout_pos, radii_dict, current_phase=t % scene.phases
+            ),
+            scene.card_changes,
+        ),
+        # Under the carriers, wider than them: the carriers stay the last
+        # thing drawn.  Empty all the way through unless carriers met.
+        ([_met_trace(scene, state)], scene.collision_info is not None),
+        ([_carrier_trace(scene, state, frac)], True),
+    ]
+    traces: list[go.BaseTraceType] = []
+    moves: list[bool] = []
+    for group, changes in parts:
+        traces.extend(group)
+        moves.extend([changes] * len(group))
+    return traces, moves
+
+
 def animate(
     machine: BraidingMachine,
     n_steps: Optional[int] = None,
@@ -1062,139 +1332,19 @@ def animate(
         )
         title = f"{title} — COLLISION at step {collision_info.step} ({coll_detail})"
 
-    carrier_colors = {
-        c.carrier_id: PALETTE[i % len(PALETTE)]
-        for i, c in enumerate(history[0].carriers)
-    }
-
-    # Where a carrier is, and why transfers stay continuous: see ``carrier_xy``.
-
-    # Most of a frame is the same picture as the frame before it.  The links,
-    # the contact crosses, the gear labels and the axial columns never move at
-    # all; the discs only change colour, and only on a machine that holds a
-    # gear; the punchcard only lights a different row, and only if there is a
-    # programme.  Those are built once here and drawn once into the figure —
-    # copying them into every frame of a long cycle is most of what such a page
-    # would weigh, and most of the time it takes to write.
-    still_links = _connection_traces(machine, layout_pos, radii_dict)
-    still_contacts = _contact_point_traces(machine, layout_pos, radii_dict)
-    still_labels = _gear_label_traces(machine, layout_pos)
-    still_axials = _axial_traces(machine, layout_pos)
-
-    discs_change = len({machine.turning_gears(t) for t in range(n_steps + 1)}) > 1
-    still_discs = (
-        None if discs_change else _disc_traces(machine, layout_pos, radii_dict, 0)
+    scene = _Scene.of(
+        machine,
+        scale=scale,
+        n_steps=n_steps,
+        history=history,
+        collision_info=collision_info,
+        layout_pos=layout_pos,
+        radii_dict=radii_dict,
+        angles=angles,
+        carrier_radii=carrier_radii,
+        bobbin_sizes=bobbin_sizes,
+        phases=_phases,
     )
-    card_changes = _phases > 1
-    still_card = (
-        None
-        if card_changes
-        else _punchcard_traces(machine, layout_pos, radii_dict, current_phase=0)
-    )
-
-    def _carrier_trace(state: MachineState, frac: float) -> go.BaseTraceType:
-        t = state.time
-        xs, ys, htexts, colors_list, texts, sizes = [], [], [], [], [], []
-        for c in state.carriers:
-            x, y = carrier_xy(
-                machine, layout_pos, angles, carrier_radii, c.position, t, frac
-            )
-            gear_name, _ = machine.riding_position(c.position, t)
-            xs.append(x)
-            ys.append(y)
-            htexts.append(f"C{c.carrier_id} @ {c.gear}[{c.slot}]")
-            colors_list.append(carrier_colors[c.carrier_id])
-            texts.append(str(c.carrier_id))
-            sizes.append(bobbin_sizes[gear_name])
-
-        return go.Scatter(
-            x=xs,
-            y=ys,
-            mode="markers+text",
-            marker=dict(
-                size=sizes,
-                color=colors_list,
-                line=dict(width=1.5, color="white"),
-            ),
-            text=texts,
-            textposition="middle center",
-            textfont=dict(size=9, color="white"),
-            hovertext=htexts,
-            hoverinfo="text",
-            name="Carriers",
-            showlegend=False,
-        )
-
-    def _met_trace(state: MachineState) -> go.BaseTraceType:
-        """The carriers that met, ringed, at the step they met; nothing at
-        any other."""
-        xs, ys = [], []
-        if collision_info is not None and state.time == collision_info.step:
-            for c in state.carriers:
-                if c.position in collision_info.collisions:
-                    x, y = carrier_xy(
-                        machine,
-                        layout_pos,
-                        angles,
-                        carrier_radii,
-                        c.position,
-                        state.time,
-                    )
-                    xs.append(x)
-                    ys.append(y)
-        return go.Scatter(
-            x=xs,
-            y=ys,
-            mode="markers",
-            marker=dict(
-                size=[2 * max(bobbin_sizes.values())] * len(xs),
-                color="rgba(0,0,0,0)",
-                line=dict(width=3, color="#d62728"),
-            ),
-            hoverinfo="skip",
-            name="Met",
-            showlegend=False,
-        )
-
-    def _build(
-        state: MachineState, frac: float
-    ) -> tuple[list[go.BaseTraceType], list[bool]]:
-        """One frame's traces in drawing order, each flagged if it can change."""
-        t = state.time
-        parts: list[tuple[list[go.BaseTraceType], bool]] = [
-            (still_links, False),
-            (still_contacts, False),
-            (
-                still_discs
-                if still_discs is not None
-                else _disc_traces(machine, layout_pos, radii_dict, t),
-                discs_change,
-            ),
-            (
-                _slot_traces(machine, layout_pos, radii_dict, angles, t, frac, scale),
-                True,
-            ),
-            (still_labels, False),
-            (still_axials, False),
-            (
-                still_card
-                if still_card is not None
-                else _punchcard_traces(
-                    machine, layout_pos, radii_dict, current_phase=t % _phases
-                ),
-                card_changes,
-            ),
-            # Under the carriers, wider than them: the carriers stay the last
-            # thing drawn.  Empty all the way through unless carriers met.
-            ([_met_trace(state)], collision_info is not None),
-            ([_carrier_trace(state, frac)], True),
-        ]
-        traces: list[go.BaseTraceType] = []
-        moves: list[bool] = []
-        for group, changes in parts:
-            traces.extend(group)
-            moves.extend([changes] * len(group))
-        return traces, moves
 
     frames: list[go.Frame] = []
     # Every frame gets its own notch on the slider, so it can be scrubbed to
@@ -1210,7 +1360,7 @@ def animate(
     # which traces it carries — only the ones that can change.  Plotly pairs
     # traces between frames by index, so the indices are taken from the one
     # full build and stay the same all the way through.
-    base_traces, moves = _build(history[0], 0.0)
+    base_traces, moves = _frame_traces(scene, history[0], 0.0)
     n_below = len(track_traces)
     updates = [n_below + i for i, changes in enumerate(moves) if changes]
 
@@ -1229,7 +1379,7 @@ def animate(
         for k in range(1 if last else n_substeps):
             fname = f"{t_idx}_{k}"
             slider_marks.append((fname, str(t_idx) if k == 0 else ""))
-            traces, _ = _build(state, k / n_substeps)
+            traces, _ = _frame_traces(scene, state, k / n_substeps)
             frames.append(
                 go.Frame(
                     data=[

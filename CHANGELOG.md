@@ -6,6 +6,153 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Suggest a braid for the catalog, with no account** (Braid Studio, **Suggest
+  for the catalog**, on braidpy's own site): a small dialog sends the braid shown
+  (its link), its name, where it comes from and who to credit, and how to reach
+  the sender if they wish, to the maintainer through Web3Forms, which keeps the
+  maintainer's address out of the page; a hidden box catches robots. It is read
+  by hand and nothing is published by itself. The dialog also offers the same as
+  a prefilled GitHub issue.
+
+- **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
+  Studio are real links**: right-click gives "Open link in new tab". "Make it
+  as…" also offers the braid word itself, to make again or copy.
+
+- **Structured braids start colored by track** in Braid Studio: a horn gear
+  machine (one with colors of its own, as a multiband's bands, keeps them), an
+  Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
+  own, Edo yatsu, Naiki, and mojikou.sakura.ne.jp's, which the file gives no
+  colors for). Where they have several tracks, one of them of several strands,
+  each track is in shades of one color along it, as the *Shades of each
+  group's color* scheme does, instead of a color taken by strand number; with
+  every strand alone on its track, or all going round one, the colors they had
+  stay, and so do the colors an author chose (Kongo, Hira naiki, Kaku yatsu,
+  Hayatomo genji, Rikyu arare...). Braid words keep the palette. Colors chosen
+  by hand still win. `CatalogedMobidai.by_track` says which.
+
+- **The front page's catalog opens a braid from anywhere on its line**, as its
+  title does (a link inside it, a selection of its text, Ctrl or Cmd click
+  keep their own meaning). The picture, clicked, is enlarged over the page
+  until closed (the button, Escape, or a click outside); where there is a
+  pointer, it grows beside it at its own size on hover. Both have the braid's
+  name as a legend.
+
+- **Round curves** (`braidpy.round_curves`): `kept_round_curve` says which
+  round curve a reducible braid keeps, and in which conjugate (the braid
+  read from another start, with the conjugator): `RoundCurve`, `round_curves(n)`
+  (Caruso's figure 3: nine for five strands) and `round_curve_path`, where
+  the strands inside go through each factor. `Braid.is_reducible` asks it,
+  the same answer. `RoundCurve.tube()` says which strands of the braid as
+  given run together as the tube. Braid Studio's card says which, and the
+  braid diagram draws the other strands fainter (not hidden) while the word
+  typed is the braid described, with *Read from* the braid read from where
+  the curve is round. A new rewrite button, **Show one tube**, writes the
+  braid `c · y · c⁻¹` (the same braid, only the word changes), `y` the braid
+  read from where the curve is round, and the diagram sets `y` apart by two
+  lines with a ring round the tube at each (`RoundCurve.tube_form`,
+  `words.tube_section`). A braid may have several tubes
+  (`round_curves.round_tubes`, each told once): pressed again, the button shows
+  the next, with the same word for the same tube, until the last, then says
+  every tube is shown. `Braid.is_reducible` looks at the braid as written, and
+  as read from each of its crossings, before the summit sets, so a braid that
+  keeps its curve as it is needs no conjugator.
+  `conjugacy.sliding_circuit_conjugators` gives each braid of the sliding
+  circuit set with what conjugates to it.
+
+- **The ring program, without a braid word between** (`docs/source/ring_program.md`,
+  its own page, moved out of *Making a braid*): `lace.card_from_program` makes
+  a lace card from a ring program, the step back from `card_program`, and
+  `hexagonal.routed_from_program` a hexagonal programme from one that is a row;
+  `routed_program(braid)` is now `routed_from_program(from_braid(braid))`, the
+  same programmes. A program a machine's rule does not allow is refused, with
+  why.
+
+- A page of the documentation, **Converting between braiding methods**
+  (`docs/source/conversions.md`), tables from which braiding method to which
+  braidpy converts, directly in Braid Studio or in braidpy, or through the
+  braid word, and how exactly; with the diagonal the conversions inside one braiding
+  method, and the list of what is missing and uneven.
+
+- **Weaves as braids** (`braidpy.weaving`, `catalogs.weaves`): one weft strand
+  going out and back over and under the warp threads, a crossing each way it
+  goes over or under, so a weave is the braid of its picks. Plain, twill 2/2,
+  satin of 5, basket 2×2 and herringbone twill are in the catalog and among
+  Braid Studio's examples (with French titles), each as a weaver's draft
+  (threading, tie-up, treadling: `weaving.drawdown`); honeycomb wants a draft
+  checked against a source and is left for later. A test follows the strands to check that the
+  weft goes over just the threads each pick says.
+- **`ConjugacyClass`** (`braid.conjugacy_class()`,
+  `braidpy.conjugacy_class`): a braid read from any starting point, equal
+  when conjugate (proven, as for a pattern) and hashed by a key of its
+  strands, writhe, permutation's cycle type and summit infimum and
+  supremum. `w` and `w w` are two classes and one pattern. The inverse,
+  mirror image, powers and roots go through to classes, and `circuit()`
+  gives the sliding circuit set, a canonical piece of the class.
+
+- Braid Studio's card **draws the normal form** of a braid word of up to 400
+  crossings in it, as Caruso's figures do: the half twists Δ, each a heavier
+  line, and the permutation braids, each set apart from the next by a line
+
+- Braid Studio's braid diagram **sets apart the parts of the normal form**: when
+  the word typed is the braid's left normal form (after **Normal form**, then
+  **Braid**), a line runs between the permutation braids, and a heavier one
+  between the half twists, as in Caruso's figures, up to 400 crossings
+  (`garside_canonical_form.normal_form_marks`).
+
+- **Caruso's pseudo-Anosov braids** (`catalogs.braids.caruso`, k = 2 and 3 in
+  the catalog): five strands, `(σ₂σ₁)^(3k+1) σ₄^(2k+2) σ₃ σ₄^(2k−1)`, whose
+  super summit set grows exponentially. braidpy agrees with the paper:
+  infimum 0, supremum `4k − 1`, neither periodic nor reducible, and a super
+  summit set well over its `2^(2k−2)` bound (424, 2428 and 10784 braids at
+  k = 2, 3, 4). Issue 342.
+
+- **Cyclic sliding** (`conjugacy.cyclic_sliding`, `sliding_circuit_set`,
+  `is_rigid`, `has_rigid_conjugate`), after Gebhardt and González-Meneses:
+  a part of the super summit set that is often far smaller, 14, 22 and 30
+  braids for Caruso's k = 2, 3, 4. `Braid.is_reducible` asks it where the
+  super summit set is past the limit and the braid is not periodic (the same
+  answer as the super summit set's on 277 random braids and cables checked),
+  so Caruso's k = 10 is told pseudo-Anosov. `Braid.infimum`, `supremum`, `canonical_length`,
+  `summit_infimum` and `summit_supremum` give a braid's Garside invariants.
+
+- An Ashley sinnet from a shape can lead its strands round the disk the way
+  the book's #3058 and #3059 do, all anticlockwise (**Way strands go
+  round**, `direction="anticlockwise"`, `sinnet_from_shape(all_right=True)`),
+  where it led them only the usual way, odd spaces anticlockwise and even
+  ones clockwise. The braid word is the same; the marudai sends the strands
+  the other way round. Where a shape makes the book's moves in the book's
+  order (#3045, #3047, #3049, #3051, #3057 to #3059, #3070), the disk's
+  steps are now the book's exactly.
+
+- Ashley sinnets from a shape can be made with **opposite strands together**,
+  as the book makes a square or an oblong on a corner: the moves in a
+  new order and the strands as many across the centre as the shape is
+  symmetric (`order="opposite"`, `making.ashley.symmetric_counts`). The
+  book's #3070, #3073 and #3074 are now made by their shapes: the same braid
+  as the book's, where a shape's own order made another, asymmetric, one that
+  looked like a diamond.
+
+- Braid Studio groups a kumihimo disk's strands, and a braid word's, a
+  second way, by **loop**: the cycles of the permutation of the braid made,
+  after the tracks. A drifting disk's tracks, which come out the same
+  whatever the cycles, become fewer loops as cycles are made (kongo gumi's
+  two groups of four are one loop after two cycles, two again after eight);
+  the **Groups** menu chooses.
+
+- Braid Studio colours all the strands by a scheme from the **Colors** menu
+  above them: random (and another draw), rainbow, a color for each group,
+  shades of each group's color, and a pattern of shades along each group
+  that repeats with each period that fits every group (light and dark in
+  turn for an even number of strands, three shades for a multiple of
+  three). A group is a track, the closed path strands go round: a
+  machine's yarns are grouped by the curve the track plan draws their
+  carrier on, and by slot cycle, a sinnet's by the track of the moves
+  that take them, a disk's by the slots they go through, a word's by the
+  cycles of its repeating unit's permutation, a cable's by bundle (`strand["group"]`,
+  `strand["place"]` and `result["groupings"]`, `horn_gear.carrier_curves`,
+  `horn_gear.carrier_cycles`, `making.ashley_solid_sinnet.strand_tracks`,
+  `making.mobidai.strand_orbits`).
+
 - Kaku yatsu's moves are made in pairs, each with the one across the disk
   from it, as the braid is made by hand: 6 steps a cycle, not 12. The braid
   is the same.
@@ -166,6 +313,64 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- **The Dehornoy floor, said as it is.** `GarsideCanonicalFactors.dehornoy_floor`
+  was only a bound, and the same one for both normal forms, though the field it
+  halves counts Δ in Artin's form and δ, a `1/n` turn, in Birman, Ko and Lee's:
+  a full twist, floor 1, came out `n // 2` in the second (3 on six strands).
+  It is now `dehornoy_floor_lower_bound`, which takes the form into account
+  (`kind`, `"artin"` or `"band"`: `n_half_twist // 2` or `// n_strands`); the
+  old name answers, warning, for this release and the next. The floor itself
+  is `Braid.dehornoy_floor()`, found by Dehornoy's order from that bound.
+
+- The page's "Track" and "Loop" groups of a word and a disk are made by one
+  function, `apps.web._result.grouped_by_cycles`, rather than three copies of
+  the same comprehension: the same groups for every build.
+
+- `braidpy.making.ashley` (1774 lines) keeps the search for a sinnet and the
+  sinnet from a shape; what finds a shape from a sinnet's moves, and the grids
+  (`move_groups`, `shapes_from_moves`, `grid_shape`, `grid_outline`, `Cell`,
+  `GRIDS`, `cell_images`...), is `braidpy.making.ashley_grid`. The old names
+  answer, warning, for this release and the next. The same shapes and sinnets.
+
+- *Further reading* lists Krauskopf, Rauh and Hein (2025), on listing all the
+  collision-free carrier arrangements of maypole braiding machines, beside the
+  other maypole machine simulations.
+
+- `braidpy.making.lace` (1296 lines) keeps the card, its text and its reading
+  back; the search for a card, `lace_card` and `ring_card`, is
+  `braidpy.making.lace_search`. The old names answer, warning, for this release
+  and the next. The same cards for every braid.
+
+- `braidpy.apps.web.machines` (1144 lines) is three: the lace machine's and
+  the hexagonal machine's sources, with their entries, are `apps.web.lace_machines` and
+  `apps.web.hexagonal_machines`. The sources are offered in the same order, and the page's
+  JSON is the same for every build.
+
+- `braidpy.apps.web.disks` (1041 lines) keeps the kumihimo and mobidai
+  sources; Ashley's sinnets and shapes are `apps.web.shapes` (`shape_drawing`
+  and `shape_of` too). `braidpy.web.disks` still answers for both, warning.
+
+- `horn_gear.visualization.animate` (296 lines) is a scene of what its frames
+  share and three functions that build a frame's traces; the same figure, byte
+  for byte, for the machines compared.
+
+- Braid Studio has one palette in its scripts: `colours.js` takes `PALETTE`
+  from `schemes.js` rather than writing it a second time. Nothing changes on
+  the page.
+
+- **braidpy needs Python 3.11 or later**, and is tested on 3.11 to 3.15. Python
+  3.10 had been failing the daily run since the web app took `typing.NotRequired`
+  and the tests `tomllib`; both are in 3.11, and 3.10 is nearly at its end of
+  life. (`braidpy.geometry.weave.mesh`'s edge normal is also typed so that
+  mypy accepts it on every numpy.)
+
+- `braidpy.conjugacy_class` and `properties.conjugacy_class`, which listed a
+  few conjugates by the generators, are now `braidpy.conjugates` and
+  `properties.conjugates`: it was not the conjugacy class, which is
+  `braid.conjugacy_class()` now. The old names keep working, warning, for
+  this release and one more; `braidpy.conjugacy_class` is the module of that
+  class now, and still answers a call as the function did.
+
 - Braid Studio is ready to make a braid a second sooner on every visit:
   Python no longer works out what can be made, which the page already has
   from the site (`catalog.json`, made with it) — 1.2 s of the 3.8 s
@@ -188,6 +393,31 @@ What changed in each release of braidpy.
   `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed
+
+- `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
+  whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
+  but the second word repeats nothing, so its "repeating unit" was the whole
+  word, with another writhe, and the fingerprints told them apart before any
+  search. The pattern is now the braid's own root repeated the most times
+  (`largest_root`), found only where the word's unit could be a power, up to
+  `conjugacy.ROOT_MOST_STRANDS` (7) strands, and not for a unit whose crossings
+  cancel (any number of repeats would be possible); beyond these the word's unit
+  stands for it as before. `similarity.fingerprint` is still of the word's unit, which
+  its module now says.
+
+- The documentation builds with no warning of its own: a field list in
+  `carriers_job`'s docstring, and the README's link to the licence (now the
+  licence's own page, which PyPI shows too).
+
+- An Ashley sinnet made from a shape is made on a marudai, as the same sinnet
+  from its moves is, the default now: it was only tightened sideways, a
+  thin bundle of yarns on a ring, where the sinnet from its moves took its
+  cross-section's shape (a triangle for #3047). Its moves are the same (a
+  test says so for #3059), and its track plan is still the view.
+
+- On Braid Studio, the bobbins of an Ashley sinnet, drawn from a shape or
+  on the drawing of a solid sinnet, are in the colors of its strands: those
+  chosen for them, changing as they are.
 
 - On Braid Studio, the strands on the drawing of a kumihimo disk are in the
   colors of the braid — the catalogue's, or those chosen, changing as they

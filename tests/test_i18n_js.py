@@ -8,10 +8,10 @@ import json
 import re
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 from test_site_build import PRIVATE, WEB, _build
 
 build = _build()
@@ -44,7 +44,7 @@ def test_a_text_is_found_whole_its_spaces_run_together_and_kept(tmp_path):
         ["Strands", "  Top\n   view ", " 64 slots, 12 moves a repeat "],
         tmp_path=tmp_path,
     )
-    assert out == ["Brins", "  Vue de dessus ", " 64 fentes, 12 mouvements par motif "]
+    assert out == ["Fils", "  Vue de dessus ", " 64 encoches, 12 mouvements par motif "]
     assert not missing
 
 
@@ -58,8 +58,8 @@ def test_a_pattern_s_words_are_looked_up_and_put_in_their_own_order(tmp_path):
         tmp_path=tmp_path,
     )
     assert out == [
-        "Kongo gumi, 8 brins, 2 cycles",
-        "ABOK n° 3042, tresse ronde à 8 brins, 3 cycles",
+        "Kongo gumi, 8 fils, 2 cycles",
+        "ABOK n° 3042, tresse ronde à 8 fils, 3 cycles",
         "Tresse plate, 3 fuseaux",
     ]
     assert not missing
@@ -78,8 +78,8 @@ def test_a_note_keeps_the_lines_of_its_card(tmp_path):
 
 
 def test_what_the_catalog_lacks_stays_in_english_and_is_listed(tmp_path):
-    out, missing = shown(["No such words here", "3 · 4", "Brins"], tmp_path=tmp_path)
-    assert out == ["No such words here", "3 · 4", "Brins"]
+    out, missing = shown(["No such words here", "3 · 4", "Fils"], tmp_path=tmp_path)
+    assert out == ["No such words here", "3 · 4", "Fils"]
     assert missing == {"No such words here"}
 
 
@@ -93,7 +93,7 @@ def test_a_site_in_english_is_shown_in_french_once_chosen_and_back(tmp_path):
     out, missing = shown(
         ["Strands", "Top view"], language="en", tmp_path=tmp_path, chosen="fr"
     )
-    assert out == ["Brins", "Vue de dessus"]
+    assert out == ["Fils", "Vue de dessus"]
     assert not missing
     out, _ = shown(["Strands"], language="fr", tmp_path=tmp_path, chosen="en")
     assert out == ["Strands"]

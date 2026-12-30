@@ -459,7 +459,7 @@ def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
     off the grid's cells about the oblong's centre; each image a cell of
     the drawing, by name."""
     from braidpy.apps.web import shape_drawing
-    from braidpy.making.ashley import GRID_SYMMETRIES
+    from braidpy.making.ashley_grid import GRID_SYMMETRIES
 
     triangle = shape_drawing(
         {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
@@ -489,7 +489,7 @@ def test_a_shapes_braids_are_listed_grid_by_grid_from_a_single_cell():
     braids come grid by grid, each grid's first a single cell, and every
     shape a grid offers has one."""
     from braidpy.apps.web._settings import Shape
-    from braidpy.apps.web.disks import _cells_in
+    from braidpy.apps.web.shapes import _cells_in
 
     about = catalog()["shape"]
     examples = about["examples"]
@@ -509,7 +509,7 @@ def test_a_sinnet_made_from_a_shape_gives_its_shape():
     says; moves of your own that a shape makes give it too, with strands
     more or less in its spaces, and that shape's sinnet is the one asked
     for, move for move; a sinnet no shape makes gives none."""
-    from braidpy.apps.web.disks import _shape_sinnet
+    from braidpy.apps.web.shapes import _shape_sinnet
     from braidpy.catalogs.solid_sinnets import DRAWN
 
     made = build({"source": "sinnet", "name": "abok_3047"}, tighten=False)

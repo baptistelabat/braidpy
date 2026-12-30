@@ -31,11 +31,7 @@ import re
 import shutil
 import subprocess
 import sys
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.10: tomllib's forerunner
-    import tomli as tomllib
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Optional
@@ -86,6 +82,7 @@ PAGE = [
     "diagram.js",
     "word.js",
     "starts.js",
+    "schemes.js",
     "movetext.js",
     "machine.js",
     "gears.js",
@@ -100,9 +97,12 @@ PAGE = [
     "insets.js",
     "trackmarks.js",
     "info.js",
+    "links.js",
     "section.js",
     "colours.js",
     "controls.js",
+    "suggestion.js",
+    "suggest.js",
     "i18n.js",
     # Its workers, and what they load.
     "worker.js",

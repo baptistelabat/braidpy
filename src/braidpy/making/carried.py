@@ -265,8 +265,8 @@ def carriers_job(
         n_steps: Steps of the machine to make.
         carriers: The loading; the machine's own if None.
         gear_diameter: The machine's mean gear, across, in yarn diameters.
-        ring_height, ring_radius, take_off, tension, friction, substeps,
-            tied: As :func:`eyes_job` takes them.
+        ring_height, ring_radius, take_off, tension, friction, substeps, tied:
+            As :func:`eyes_job` takes them.
 
     Returns:
         The job (:func:`eyes_job`), its ``deck`` the machine's gears.
