@@ -10,6 +10,18 @@ What changed in each release of braidpy.
   the import button **Import from Braid 3D (.b3d)…**, and a link beside it opens
   [Braid 3D](https://craftdesignonline.com/braid-3d/), the web designer whose
   files they are, as the messages and the docs say too.
+- **The suggestion dialog asks for a picture** of the braid (a link to an image
+  or a photo, if the sender has one) and says that a braid already in the catalog
+  can be suggested again for a change of colours that stands out: the link keeps
+  the colours chosen.
+
+- **Suggest a braid for the catalog, with no account** (Braid Studio, **Suggest
+  for the catalog**, on braidpy's own site): a small dialog sends the braid shown
+  (its link), its name, where it comes from and who to credit, and how to reach
+  the sender if they wish, to the maintainer through Web3Forms, which keeps the
+  maintainer's address out of the page; a hidden box catches robots. It is read
+  by hand and nothing is published by itself. The dialog also offers the same as
+  a prefilled GitHub issue.
 
 - **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
   Studio are real links**: right-click gives "Open link in new tab". "Make it
@@ -391,6 +403,7 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- **The braid diagram no longer greys strands by itself**: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that **Show one tube** writes, where the tube is the point; the card still says which strands run together.
 - `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
   whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
   but the second word repeats nothing, so its "repeating unit" was the whole
