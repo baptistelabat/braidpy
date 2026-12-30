@@ -17,7 +17,8 @@ What changed in each release of braidpy.
   (20 mm for 32 gears, 22 mm for the others), the gear's hole (8 mm), the gap, the pins' distance (293 mm) and the
   length (340 mm, those of 32 gears, longer for more) are settings; in Braid
   Studio they are fields of the lace machine, **Cardboards to cut (SVG)** is in
-  **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet.
+  **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet. A card
+  that repeats is cut as its smallest unit only (`card_unit`).
   `planform_html` (and **Save…**) also give it as A4 pages to print at true
   size, to join, or a strip to a page on the diagonal (`planform_pages`).
 - **Structured braids start colored by track** in Braid Studio: a horn gear

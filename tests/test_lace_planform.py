@@ -17,6 +17,7 @@ from braidpy.making.lace_planform import (
     A4_LANDSCAPE_MM,
     MACHINE_SEGMENTS,
     CardPlanform,
+    card_unit,
     diagonal_fit,
     machine_segments,
     number_paths,
@@ -340,7 +341,7 @@ def test_pages_to_print_cut_the_strips_in_pages_of_a_sheet_at_true_size():
 
 
 def test_more_strips_than_a_page_holds_go_on_more_pages():
-    steps = _card(32, " / ".join(["A"] * 12))
+    steps = _card(32, " / ".join("ABCDEFGHIJKL"))
     assert len(planform_pages(steps)) == 4
 
 
@@ -405,3 +406,20 @@ def test_each_hole_is_numbered_on_a_layer_that_is_neither_cut_nor_engraved():
     # Nothing to cut or engrave in it: only text, no stroke.
     assert not list(layer.iter(f"{SVG}circle")) and not list(layer.iter(f"{SVG}path"))
     assert layer.get("stroke") == "none"
+
+
+def test_a_card_that_repeats_is_cut_as_its_smallest_unit_only():
+    unit = _card(32, "A C / B / -")
+    card = unit * 3
+    assert len(card_unit(card)) == 3
+    once, thrice = planform_svg(unit), planform_svg(card)
+    assert once == thrice
+    assert ET.fromstring(thrice).get("height") == f"{3 * 20:.3f}mm"
+    # Printed too: a page for each step of the unit only.
+    assert len(planform_pages(card, diagonal=True)) == 3
+    # A card that repeats nothing shorter is cut whole.
+    assert card_unit(_card(32, "A / B / A")) == [
+        (tuple(a), tuple(c)) for a, c in _card(32, "A / B / A")
+    ]
+    # And a card of one step, or one step repeated, is one strip.
+    assert len(card_unit(_card(32, "A / A / A"))) == 1

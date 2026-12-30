@@ -42,12 +42,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Optional
 
+from braidpy.pure_braid import repeating_unit
+
 __all__ = [
     "A4_LANDSCAPE_MM",
     "MACHINE_SEGMENTS",
     "MACHINE_WIDTH_MM",
     "CardPlanform",
     "StripLayout",
+    "card_unit",
     "diagonal_fit",
     "machine_segments",
     "number_paths",
@@ -505,6 +508,23 @@ def _layer(name: str, label: str, color: str, body: Sequence[str]) -> str:
     )
 
 
+def card_unit(
+    steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
+) -> list[tuple[Sequence[bool], Sequence[bool]]]:
+    """The steps of a card that, repeated, make it: the machine goes round and
+    round its cardboards, so a card that repeats is cut once, as its smallest
+    unit.
+
+    Args:
+        steps: The card, per step its two lines.
+
+    Returns:
+        The unit: the card itself if it repeats nothing shorter.
+    """
+    keyed = [(tuple(a), tuple(c)) for a, c in steps]
+    return keyed[: len(repeating_unit(keyed))]
+
+
 @dataclass(frozen=True)
 class _Sheet:
     """The drawing of the cardboards, in millimetres: the shapes of each layer,
@@ -517,6 +537,7 @@ class _Sheet:
     width: float
     height: float
     step: float
+    rows: int
 
 
 def _sheet(
@@ -524,6 +545,7 @@ def _sheet(
     planform: Optional[CardPlanform],
 ) -> _Sheet:
     """The cardboards of a punchcard drawn: see :func:`planform_svg`."""
+    steps = card_unit(steps)
     n_gears = len(steps[0][0])
     p = (planform or CardPlanform()).resolved(n_gears)
     assert p.length_mm is not None and p.pin_distance_mm is not None
@@ -618,14 +640,16 @@ def _sheet(
             f'<path d="M {k * across:.3f} 0 V {height:.3f}"/>'
             for k in range(1, len(layouts))
         )
-    return _Sheet(holes, outlines, numbers, labels, sheet, height, step)
+    return _Sheet(holes, outlines, numbers, labels, sheet, height, step, len(steps))
 
 
 def planform_svg(
     steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
     planform: Optional[CardPlanform] = None,
 ) -> str:
-    """The cardboards of a punchcard, as one sheet to cut.
+    """The cardboards of a punchcard, as one sheet to cut.  A card that repeats
+    is cut as its smallest repeating unit only (:func:`card_unit`): the
+    machine goes round and round its cardboards.
 
     Args:
         steps: The card, per step its two lines: per gear, whether it turns
@@ -824,9 +848,9 @@ def _diagonal_pages(steps, planform, sheet, page_mm, margin):
         ]
     )
     pages = []
-    for row in range(len(steps)):
+    for row in range(sheet.rows):
         top = row * sheet.step
-        label = f"Page {row + 1} of {len(steps)}: strip {row + 1}"
+        label = f"Page {row + 1} of {sheet.rows}: strip {row + 1}"
         # The strip's number, drawn beside it, since the end it is at is left off.
         pages.append(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{page_w:g}mm" '

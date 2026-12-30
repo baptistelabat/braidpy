@@ -219,6 +219,19 @@ def _planformed(result: Result, spec: Spec) -> Result:
         length_mm=Lace.card_length.read(spec) or None,
         spacing_mm=Lace.card_spacing.read(spec),
     )
+    from braidpy.making.lace_planform import card_unit
+
+    cut = len(card_unit(steps))
+    if cut < len(steps):
+        # The machine goes round and round its cardboards: a card that
+        # repeats is cut once.
+        result["notes"] = [
+            *result.get("notes", []),
+            (
+                f"The card repeats every {cut} steps: only those {cut} are cut as "
+                "cardboards, the machine going round and round them."
+            ),
+        ]
     try:
         result["planform"] = planform_svg(steps, planform)
         result["planform_print"] = planform_html(steps, planform)
