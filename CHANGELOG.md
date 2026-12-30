@@ -11,7 +11,7 @@ What changed in each release of braidpy.
   millimetres, a strip for each step (`1`, `2`, `3`…) one under another, with
   the holes of both its lines (anticlockwise along the upper side, clockwise
   along the lower), two pin holes, groups of three holes to link the strips
-  (the gears' holes are in segments between them, as each machine has them: `32F 16/16`, `48F 16/18/14`, `64F 16/16 + 16/16` for two strips a step), and the numbers on their own
+  (the gears' holes are in segments between them, as each machine has them: `32F 16/16`, `48F 16/18/14`, `64F 16/16 + 16/16` for two strips a step, side by side, the first on the left), and the numbers on their own
   layer to engrave, to open in Inkscape and cut with a laser. The strip's width
   (22 mm), the gear's hole (8 mm), the gap, the pins' distance (387 mm) and the
   length (440 mm, those of 32 gears, longer for more) are settings; in Braid

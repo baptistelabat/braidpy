@@ -375,10 +375,11 @@ def planform_svg(
 
     Returns:
         An SVG, in millimetres, with three layers: ``Cut: holes``,
-        ``Cut: outlines`` and ``Engrave: numbers``.  A strip for each step
-        (two, end to end, for a machine of many gears: ``3-1``, ``3-2``),
-        numbered from 1, one under another from the top, the gears along
-        their length from the left; its anticlockwise line of holes along its
+        ``Cut: outlines`` and ``Engrave: numbers``.  A row for each step,
+        numbered from 1, one under another from the top, its strip across it,
+        the gears along its length from the left: two strips for a machine
+        of many gears, side by side, ``3-1`` on the left and ``3-2`` on the
+        right; its anticlockwise line of holes along its
         upper side, its clockwise line along its lower.
 
     Raises:
@@ -392,42 +393,58 @@ def planform_svg(
     width, length = p.width_mm, p.length_mm
     layouts = strip_layouts(n_gears, p)
     many = len(layouts) > 1
+    # A step a row, its strips side by side across it, the first on the left.
     cards = [
-        (f"{number}-{part}" if many else str(number), anticlockwise, clockwise, layout)
-        for number, (anticlockwise, clockwise) in enumerate(steps, start=1)
-        for part, layout in enumerate(layouts, start=1)
+        (
+            f"{number}-{part}" if many else str(number),
+            anticlockwise,
+            clockwise,
+            layout,
+            row,
+            column,
+        )
+        for row, (number, (anticlockwise, clockwise)) in enumerate(
+            enumerate(steps, start=1)
+        )
+        for column, (part, layout) in enumerate(enumerate(layouts, start=1))
     ]
     step = width + p.spacing_mm
-    sheet = len(cards) * step - p.spacing_mm
+    across = length + p.spacing_mm
+    height = len(steps) * step - p.spacing_mm
+    sheet = len(layouts) * across - p.spacing_mm
     holes: list[str] = []
     outlines: list[str] = []
     numbers: list[str] = []
-    for k, (name, anticlockwise, clockwise, layout) in enumerate(cards):
-        top = k * step
+    for name, anticlockwise, clockwise, layout, row, column in cards:
+        top = row * step
+        left = column * across
         cy = top + width / 2
         above, below = cy - p.lines_apart_mm / 2, cy + p.lines_apart_mm / 2
         for gear, x in layout.gears:
             if anticlockwise[gear]:
-                holes.append(_circle(x, above, p.hole_diameter_mm))
+                holes.append(_circle(left + x, above, p.hole_diameter_mm))
             if clockwise[gear]:
-                holes.append(_circle(x, below, p.hole_diameter_mm))
+                holes.append(_circle(left + x, below, p.hole_diameter_mm))
         for sign in (-1, 1):
-            pin = length / 2 + sign * p.pin_distance_mm / 2
+            pin = left + length / 2 + sign * p.pin_distance_mm / 2
             holes.append(_circle(pin, cy, p.pin_diameter_mm))
         for x in layout.groups:
-            holes.append(_circle(x, cy, p.lacing_diameter_mm))
+            holes.append(_circle(left + x, cy, p.lacing_diameter_mm))
             if p.spacing_mm > 0:
-                holes.append(_half_circle(x, top, p.lacing_diameter_mm, 1))
-                holes.append(_half_circle(x, top + width, p.lacing_diameter_mm, -1))
+                holes.append(_half_circle(left + x, top, p.lacing_diameter_mm, 1))
+                holes.append(
+                    _half_circle(left + x, top + width, p.lacing_diameter_mm, -1)
+                )
             else:
                 # One against the next, a hole is shared: made once, by the
-                # strip under it, and by the last strip for the sheet's end.
-                holes.append(_circle(x, top, p.lacing_diameter_mm))
-                if k == len(cards) - 1:
-                    holes.append(_circle(x, top + width, p.lacing_diameter_mm))
+                # strip under it, and by the last row for the sheet's end.
+                holes.append(_circle(left + x, top, p.lacing_diameter_mm))
+                if row == len(steps) - 1:
+                    holes.append(_circle(left + x, top + width, p.lacing_diameter_mm))
         if p.spacing_mm > 0:
             outlines.append(
-                f'<rect x="0" y="{top:.3f}" width="{length:.3f}" height="{width:.3f}"/>'
+                f'<rect x="{left:.3f}" y="{top:.3f}" width="{length:.3f}" '
+                f'height="{width:.3f}"/>'
             )
         # The number sits before the first lacing group, as far as there is
         # room.
@@ -437,7 +454,7 @@ def planform_svg(
             f'<path d="{d}"/>'
             for d in number_paths(
                 name,
-                NUMBER_LEFT_MM,
+                left + NUMBER_LEFT_MM,
                 top + (width - NUMBER_HEIGHT_MM) / 2,
                 NUMBER_HEIGHT_MM,
                 digit,
@@ -445,17 +462,21 @@ def planform_svg(
         )
     if p.spacing_mm == 0:
         # One outline for the sheet, the cuts between strips made once.
-        outlines.append(f'<path d="M 0 0 H {length:.3f} V {sheet:.3f} H 0 Z"/>')
+        outlines.append(f'<path d="M 0 0 H {sheet:.3f} V {height:.3f} H 0 Z"/>')
         outlines.extend(
-            f'<path d="M 0 {k * step:.3f} H {length:.3f}"/>'
-            for k in range(1, len(cards))
+            f'<path d="M 0 {k * step:.3f} H {sheet:.3f}"/>'
+            for k in range(1, len(steps))
+        )
+        outlines.extend(
+            f'<path d="M {k * across:.3f} 0 V {height:.3f}"/>'
+            for k in range(1, len(layouts))
         )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<svg xmlns="http://www.w3.org/2000/svg" '
         'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
-        f'width="{length:.3f}mm" height="{sheet:.3f}mm" '
-        f'viewBox="0 0 {length:.3f} {sheet:.3f}">\n'
+        f'width="{sheet:.3f}mm" height="{height:.3f}mm" '
+        f'viewBox="0 0 {sheet:.3f} {height:.3f}">\n'
         + "\n".join(
             [
                 _layer("holes", "Cut: holes", CUT_COLOR, holes),

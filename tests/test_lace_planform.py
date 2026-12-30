@@ -93,15 +93,38 @@ def test_a_machine_of_three_segments_is_longer_than_its_gears_alone_make_it():
     ]
 
 
-def test_a_machine_of_many_gears_has_two_strips_to_a_step():
+def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     svg = planform_svg(read_card("A / B", 64))
     root = ET.fromstring(svg)
-    # 64F 16/16 + 16/16: two strips of 440 mm, four strips for two steps.
-    assert root.get("width") == "440.000mm"
-    assert root.get("height") == f"{4 * 22:.3f}mm"
+    # 64F 16/16 + 16/16: two strips of 440 mm across, a row for each step.
+    assert root.get("width") == "880.000mm"
+    assert root.get("height") == f"{2 * 22:.3f}mm"
     numbers = _layers(svg)["Engrave: numbers"]
     # 1-1, 1-2, 2-1, 2-2: a dash is one segment, a one two, a two five.
     assert len(list(numbers.iter(f"{SVG}path"))) == 5 + 8 + 8 + 11
+    # The first strips are on the left, the second on the right: the numbers
+    # of a row are at the strips' left ends, 440 mm apart.
+    starts = sorted(
+        {
+            round(
+                min(float(v) for v in re.findall(r"-?\d+\.\d+", str(p.get("d")))[0::2])
+            )
+            for p in numbers.iter(f"{SVG}path")
+        }
+    )
+    assert starts[0] == 2 and any(abs(x - 442) < 1 for x in starts)
+
+
+def test_the_second_half_of_the_gears_is_on_the_strip_on_the_right():
+    # Gears A (0) and AG (32) turn in the one step: one on each strip.
+    svg = planform_svg(read_card("A AG", 64))
+    holes = [h for h in _holes(svg) if h[2] == 8]
+    assert len(holes) == 2
+    (first, *_), (second, *_) = sorted(holes)
+    plan = CardPlanform().resolved(64)
+    layouts = strip_layouts(64, plan)
+    assert round(first, 6) == round(dict(layouts[0].gears)[0], 6)
+    assert round(second, 6) == round(440 + dict(layouts[1].gears)[32], 6)
 
 
 def test_a_machine_not_in_the_table_has_its_gears_shared_out_evenly():
