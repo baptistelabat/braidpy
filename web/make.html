@@ -312,7 +312,7 @@
             <option value="stl">For 3D printing (STL)</option>
             <option value="obj">3D model (OBJ)</option>
             <option value="json">Yarn points (JSON)</option>
-            <option value="b3d" id="save-b3d" hidden>For braid3dmin (B3D)</option>
+            <option value="b3d" id="save-b3d" hidden>For Braid 3D (.b3d)</option>
             <option value="planform" id="save-planform" hidden>Cardboards to cut (SVG)</option>
             <option value="planform-print" id="save-planform-print" hidden>Cardboards to print, A4 pages (HTML)</option>
             <option value="planform-diagonal" id="save-planform-diagonal" hidden>
@@ -322,11 +322,19 @@
           <button
             id="import-b3d"
             type="button"
-            title="A .b3d file saved by braid3d, read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them."
+            title="A .b3d file saved by Braid 3D (craftdesignonline.com/braid-3d), read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them."
           >
-            Import B3D…
+            Import from Braid 3D (.b3d)…
           </button>
           <input id="import-b3d-file" type="file" accept=".b3d" hidden />
+          <a
+            class="link"
+            href="https://craftdesignonline.com/braid-3d/"
+            target="_blank"
+            rel="noopener"
+            title="Braid 3D, the web designer whose .b3d files this reads and writes"
+            >Braid 3D ↗</a
+          >
         </div>
         <div id="empty" class="empty">
           <p>The braid appears here.</p>
