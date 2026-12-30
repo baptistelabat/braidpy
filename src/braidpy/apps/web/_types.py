@@ -394,6 +394,12 @@ class Result(_Result, total=False):
     disk: DiskProgram
     # A loop braid's track plan, drawn (making.loop_plan.loop_plan_svg), an SVG.
     loop_plan: str
+    # A lace machine's card, as the cardboards to cut: an SVG, in millimetres.
+    planform: str
+    # The same on A4 pages to print, as a web page: pages to join, or a strip
+    # to a page on the diagonal.
+    planform_print: str
+    planform_diagonal: str
     # A disk's or a sinnet's moves, one by one, as a page to read or print (HTML).
     moves_page: str
     # A sinnet made from a shape, drawn as Ashley draws it.

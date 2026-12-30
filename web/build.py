@@ -152,6 +152,27 @@ def _wheel(source: str | Path, out: Path) -> Path:
     return made.pop()
 
 
+# braidpy's dependencies that the page needs and Pyodide does not bring: pure
+# Python, so a wheel from PyPI as it is.  (numpy, Pyodide's own, is loaded by
+# name; the others, for drawing or for what the page does not ask, are left.)
+PAGE_DEPENDENCIES = ("hershey-fonts",)
+
+
+def _downloaded(requirement: str, out: Path) -> Path:
+    """The wheel of a pure-Python dependency, from PyPI, as it is."""
+    before = set(out.glob("*.whl"))
+    if shutil.which("uvx"):
+        command = ["uvx", "pip"]
+    else:
+        command = [sys.executable, "-m", "pip"]
+    command += ["download", "--no-deps", "--only-binary", ":all:", "-d", str(out)]
+    subprocess.run([*command, requirement], check=True, cwd=ROOT)
+    made = set(out.glob("*.whl")) - before
+    if len(made) != 1:
+        raise RuntimeError(f"Expected one wheel of {requirement}, got {made}.")
+    return made.pop()
+
+
 # A page file named in another, in double quotes, as a module's imports, a
 # worker, importScripts and the page's stylesheet and script name them:
 # "name.js", "./name.js".
@@ -503,6 +524,7 @@ def build(
     wheels = site / "wheels"
     wheels.mkdir()
     braidpy = _wheel(ROOT, wheels)
+    needed = [_downloaded(name, wheels) for name in PAGE_DEPENDENCIES]
     # The site's own packages, installed after braidpy, whose catalogs
     # they add to (braidpy.catalogs.entry.extended).
     own = [_wheel(package, wheels) for package in described["packages"]]
@@ -511,7 +533,7 @@ def build(
         json.dumps(
             {
                 "version": version,
-                "wheels": [_fingerprinted(w) for w in (braidpy, *own)],
+                "wheels": [_fingerprinted(w) for w in (braidpy, *needed, *own)],
             },
             indent=2,
         )
