@@ -53,6 +53,8 @@ export function describe(result, seconds, facts = false) {
   // and the strands that run together as a tube, if there is one.
   showTube(facts ? null : result.info?.round_curve?.strands, result.info?.word);
   $("board").hidden = false;
+  // A disk's or a sinnet's moves have a page of their own (button by Braid).
+  $("moves").hidden = facts || !result.moves_page;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;

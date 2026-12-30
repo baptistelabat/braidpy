@@ -88,6 +88,7 @@ def disk_legends(
     n_slots: int,
     clockwise: bool = True,
     colors: Optional[Mapping[Hashable, str]] = None,
+    after: str = "",
 ) -> list[MoveLegend]:
     """A kumihimo disk's moves, one legend a step.
 
@@ -103,6 +104,8 @@ def disk_legends(
         n_slots: Slots round the disk.
         clockwise: Whether slot numbers go round clockwise, seen from above.
         colors: Each strand's colour; one colour for all if None.
+        after: What to do once the moves are made, to make them again, if
+            anything: a last legend, with the disk as the moves leave it.
 
     Returns:
         The legends.
@@ -151,6 +154,10 @@ def disk_legends(
                 labels,
                 *(first or (None, None)),
             )
+        )
+    if after:
+        out.append(
+            MoveLegend(after, _slot_fills(where, n_slots, colors), ("",) * n_slots)
         )
     return out
 

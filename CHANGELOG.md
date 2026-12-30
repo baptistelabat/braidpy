@@ -9,7 +9,9 @@ What changed in each release of braidpy.
 - **The moves of a kumihimo disk or an Ashley sinnet as a page** (Braid Studio,
   **Save… › The moves, a page to print**; `braidpy.making.moves_page`): a title,
   and for each move a picture of the ring before it and a legend saying which
-  strand goes where, and over how many.
+  strand goes where, and over how many; a **Moves page** button by the Braid
+  button opens it, and a disk whose strands come round a slot each cycle (kongo
+  gumi) ends with how to repeat.
 
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an

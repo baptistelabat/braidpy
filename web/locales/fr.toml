@@ -126,6 +126,8 @@
 "3D model (OBJ)" = "Modèle 3D (OBJ)"
 "Yarn points (JSON)" = "Points des fils (JSON)"
 "The moves, a page to print (HTML)" = "Les mouvements, une page à imprimer (HTML)"
+"Moves page" = "Page des mouvements"
+"The moves of this disk or sinnet, one by one, each with a picture and a legend, on a page to read or print" = "Les mouvements de ce disque ou de ce sinnet, un à un, chacun avec une image et une légende, sur une page à lire ou à imprimer"
 "For braid3dmin (B3D)" = "Pour braid3dmin (B3D)"
 "Import B3D…" = "Importer B3D…"
 "The braid appears here." = "La tresse apparaît ici."

@@ -77,3 +77,22 @@ def test_studio_gives_a_page_for_a_disk_and_a_sinnet():
 
 def test_a_word_has_no_page():
     assert "moves_page" not in build({"source": "word", "word": "1 2 1 2"})
+
+
+def test_a_disk_whose_strands_drift_says_how_to_repeat():
+    # Kongo gumi: the strands end a cycle one slot round, the disk not turned.
+    page = build({"source": "mobidai", "name": "KONGO_8"})["moves_page"]
+    assert (
+        "To repeat: make the same moves again, every slot number 1 slot lower" in page
+    )
+    # A last legend after the moves, with no arrow.
+    legends = disk_legends({0: 1}, [{0: 2}], 8, after="Then repeat.")
+    assert [legend.text for legend in legends][-1] == "Then repeat."
+    assert legends[-1].source is None
+    # A kumihimo pattern comes back to where it began: nothing to say.
+    assert (
+        "To repeat"
+        not in build({"source": "kumihimo", "pattern": "SRSR", "n_strands": 8})[
+            "moves_page"
+        ]
+    )

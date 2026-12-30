@@ -134,6 +134,14 @@ for (const asked of ["focus", "pointerdown"]) {
   });
 }
 
+// The moves page, opened to read or print: from the button by Braid, and
+// saved from Save… too.
+$("moves").addEventListener("click", () => {
+  if (!lastResult?.moves_page) return;
+  const page = new Blob([lastResult.moves_page], { type: "text/html" });
+  window.open(URL.createObjectURL(page), "_blank");
+});
+
 $("save").addEventListener("change", (event) => {
   const what = event.target.value;
   event.target.value = "";
