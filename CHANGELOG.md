@@ -6,32 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
-- **A Jacquard lace machine's card, as cardboards to cut**
-  (`braidpy.making.lace_planform`): `planform_svg` writes a sheet in
-  millimetres, a strip for each step (`1`, `2`, `3`…) one under another, with
-  the holes of both its lines (anticlockwise along the upper side, clockwise
-  along the lower), two pin holes, groups of three holes to link the strips
-  (the gears' holes, all on one grid, are in segments between them with two positions left empty at each, a gap two holes wide, as each machine has them: `32F 16/16`, `48F 16/18/14`, `64F 16/16 + 16/16` for two strips a step, side by side, the first gears on the right one, numbered from the right), and the numbers on their own
-  layer to engrave, gears numbered from the right end, each hole's number on
-  a reference layer that is neither cut nor engraved, to open in Inkscape and cut with a laser. The strip's width
-  (21 mm, whatever the machine: it depends on the cardboard), the gear's hole (8 mm), the gap, the pins' distance (293 mm) and the
-  length (340 mm, those of 32 gears, longer for more) are settings; in Braid
-  Studio they are fields of the lace machine, folded away under **Cardboards to cut**
-  as the yarn's are, with the pin and lacing holes' diameters, the distance between
-  the two lines, the positions left empty at a group, the gears in each segment
-  (`CardPlanform.empty_positions`, `segments`…) and the side of the number, so that
-  any machine's measurements can be given; **Cardboards to cut (SVG)** is in
-  **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet. A card
-  that repeats is cut as its smallest unit only (`card_unit`).
-  `planform_html` (and **Save…**) also give it as A4 pages to print at true
-  size, to join, and a check print: one strip with every gear's hole punched,
-  on the diagonal of a page, to lay on the machine before cutting
-  (`planform_pages`). The layers are in the order to make them: numbers to
-  engrave, **Cut 1: holes**, **Cut 2: horizontal lines** from the top of the
-  sheet to its foot, and **Cut 3: vertical sides** last, so that no strip
-  falls before; no outline round the sheet.
-  The engraved numbers are strokes of a single-stroke font (Hershey's, the new
-  dependency `hershey-fonts`, which Braid Studio's build bundles).
+- **Braid Studio says what `.b3d` is**: the Save entry is **For Braid 3D (.b3d)**,
+  the import button **Import from Braid 3D (.b3d)…**, and a link beside it opens
+  [Braid 3D](https://craftdesignonline.com/braid-3d/), the web designer whose
+  files they are, as the messages and the docs say too.
 - **The suggestion dialog asks for a picture** of the braid (a link to an image
   or a photo, if the sender has one) and says that a braid already in the catalog
   can be suggested again for a change of colours that stands out: the link keeps
@@ -425,6 +403,7 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- **A braid made with the site shows its kin**: "Also made as" and "Nearest braids" were left empty for the braids Braid Studio ships made (the page's worker did not have their description to look them up with, and said nothing).
 - **The braid diagram no longer greys strands by itself**: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that **Show one tube** writes, where the tube is the point; the card still says which strands run together.
 - `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
   whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
