@@ -9,13 +9,13 @@
       content="Describe a braid — a braid word, a kumihimo pattern, a disk braid, an Ashley sinnet, a braiding machine or a lace machine — and see it laid and tightened in 3D, computed by braidpy in your browser."
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=829cd64939" />
+    <link rel="stylesheet" href="style.css?v=e387586d8e" />
     <script>
       // braidpy's worker starts first, while three.js and the page's
       // modules load: Python is the slowest to start.  What it says before
       // the page is ready to hear it is kept for workers.js to read.
       window.braidpy = (() => {
-        const worker = new Worker("worker.js?v=829cd64939");
+        const worker = new Worker("worker.js?v=e387586d8e");
         const early = [];
         worker.onmessage = ({ data }) => early.push(data);
         const pyodideUrl =
@@ -42,8 +42,8 @@
       }
     </script>
     <!-- First, on its own: the page is shown once its words are in the site's language. -->
-    <script type="module" src="i18n.js?v=829cd64939"></script>
-    <script type="module" src="app.js?v=829cd64939"></script>
+    <script type="module" src="i18n.js?v=e387586d8e"></script>
+    <script type="module" src="app.js?v=e387586d8e"></script>
   </head>
   <body>
     <!-- The site's name, where to look braids up, and what the page is: out
@@ -52,6 +52,14 @@
       <h1>Braid Studio</h1>
       <a class="topbar-link" href="./">Look braids up</a>
       <span class="topbar-gap"></span>
+      <button
+        id="settings-open"
+        type="button"
+        class="settings-button"
+        title="The defaults you want, kept in this browser only"
+      >
+        My settings
+      </button>
       <a class="support-button" href="https://github.com/sponsors/baptistelabat" target="_blank" rel="noopener">Sponsor braidpy</a>
       <details class="menu site-about">
         <summary title="About this page">ⓘ</summary>
@@ -342,6 +350,21 @@
       </div>
 
     <!-- The braidpy site's own: a site that is not braidpy's has no catalog of ours to suggest to. -->
+    <dialog id="settings-dialog" class="suggest" aria-labelledby="settings-title">
+      <form id="settings-form" method="dialog">
+        <h2 id="settings-title">My settings</h2>
+        <p>
+          The defaults you want, kept in this browser only: nothing is sent anywhere and no cookie is
+          set. A link's own values come first; empty, the page's own are used.
+        </p>
+        <div class="settings-fields"></div>
+        <div class="actions-row">
+          <button id="settings-reset" type="button">Forget them all</button>
+          <button id="settings-close" type="button">Close</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="suggest-dialog" class="suggest" aria-labelledby="suggest-title">
       <form id="suggest-form" method="dialog">
         <h2 id="suggest-title">Suggest for the catalog</h2>

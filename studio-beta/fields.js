@@ -5,12 +5,13 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=829cd64939";
-import { attachEditor, attachShape } from "./editor.js?v=829cd64939";
-import { attachMachine } from "./machine.js?v=829cd64939";
-import { attachGears } from "./gears.js?v=829cd64939";
-import { $, helpButton } from "./page.js?v=829cd64939";
-import { submit } from "./workers.js?v=829cd64939";
+import { attachDiagram } from "./diagram.js?v=e387586d8e";
+import { attachEditor, attachShape } from "./editor.js?v=e387586d8e";
+import { attachMachine } from "./machine.js?v=e387586d8e";
+import { attachGears } from "./gears.js?v=e387586d8e";
+import { $, helpButton } from "./page.js?v=e387586d8e";
+import { savedDefaults } from "./settings.js?v=e387586d8e";
+import { submit } from "./workers.js?v=e387586d8e";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -429,7 +430,10 @@ const named = (name) => [...$("form").elements].find((element) => element.name =
 export function renderFields(source, values = {}) {
   const about = catalog[source];
   // As asked, else the braid's own, else the source's.
-  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
+  // The page's own, then the visitor's saved ones (settings.js), then the
+  // braid chosen's, then what the link says.
+  const saved = savedDefaults(FIELDS[source].map((field) => field.name).filter(Boolean));
+  const defaults = { ...about.defaults, ...saved, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
   // How many times it is made sits by the button, for every source that

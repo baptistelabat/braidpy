@@ -1585,3 +1585,20 @@ select option.own {
   font-size: 1.1em;
   color: #1b6e2d;
 }
+
+/* The dialog of the visitor's own settings reuses the suggestion dialog. */
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-fields .hint {
+  opacity: 0.75;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
