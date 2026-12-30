@@ -294,7 +294,7 @@ const FIELDS = {
     {
       kind: "heading",
       label: "Cardboards to cut",
-      hint: "The card is cut as cardboards, a strip for each line of each step. Save them from Save…, Cardboards to cut (SVG): a sheet in millimetres for Inkscape and a laser cutter, with a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer, to engrave. Lengths are in millimetres; 0 for the width, the distance between the pin holes or the length is that of a machine of this many gears (20, 293 and 340 mm for 32).",
+      hint: "The card is cut as cardboards, a strip for each line of each step. Save them from Save…, Cardboards to cut (SVG): a sheet in millimetres for Inkscape and a laser cutter, with a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer, to engrave. Lengths are in millimetres; 0 for the width is 21 mm, for the distance between the pin holes or the length that of a machine of this many gears (293 and 340 mm for 32). The holes are cut first, then the outlines, strip by strip: the layers are in that order.",
     },
     { name: "card_width", label: "Cardboard width (mm)", kind: "number", min: 0, max: 200, step: 0.5 },
     { name: "card_hole", label: "Hole (mm)", kind: "number", min: 1, max: 100, step: 0.5 },

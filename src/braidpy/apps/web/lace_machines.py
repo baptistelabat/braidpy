@@ -236,7 +236,10 @@ def _planformed(result: Result, spec: Spec) -> Result:
         result["planform"] = planform_svg(steps, planform)
         result["planform_print"] = planform_html(steps, planform)
         try:
-            result["planform_diagonal"] = planform_html(steps, planform, diagonal=True)
+            # The check print, to lay on the machine before cutting: one strip
+            # with every gear's hole punched, whatever the card.
+            every = [((True,) * len(steps[0][0]), (True,) * len(steps[0][0]))]
+            result["planform_diagonal"] = planform_html(every, planform, diagonal=True)
         except ValueError:
             # Not on the diagonal: more than a strip to a step, or too wide.
             pass

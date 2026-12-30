@@ -14,13 +14,17 @@ What changed in each release of braidpy.
   (the gears' holes, all on one grid, are in segments between them with two positions left empty at each, a gap two holes wide, as each machine has them: `32F 16/16`, `48F 16/18/14`, `64F 16/16 + 16/16` for two strips a step, side by side, the first gears on the right one, numbered from the right), and the numbers on their own
   layer to engrave, gears numbered from the right end, each hole's number on
   a reference layer that is neither cut nor engraved, to open in Inkscape and cut with a laser. The strip's width
-  (20 mm for 32 gears, 22 mm for the others), the gear's hole (8 mm), the gap, the pins' distance (293 mm) and the
+  (21 mm, whatever the machine: it depends on the cardboard), the gear's hole (8 mm), the gap, the pins' distance (293 mm) and the
   length (340 mm, those of 32 gears, longer for more) are settings; in Braid
   Studio they are fields of the lace machine, **Cardboards to cut (SVG)** is in
   **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet. A card
   that repeats is cut as its smallest unit only (`card_unit`).
   `planform_html` (and **Save…**) also give it as A4 pages to print at true
-  size, to join, or a strip to a page on the diagonal (`planform_pages`).
+  size, to join, and a check print: one strip with every gear's hole punched,
+  on the diagonal of a page, to lay on the machine before cutting
+  (`planform_pages`). The layers are in the order to make them: numbers to
+  engrave, **Cut 1: holes**, then **Cut 2: outlines**, a path for each strip,
+  strip by strip, no outline round the sheet.
   The engraved numbers are strokes of a single-stroke font (Hershey's, the new
   dependency `hershey-fonts`, which Braid Studio's build bundles).
 - **Structured braids start colored by track** in Braid Studio: a horn gear

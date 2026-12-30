@@ -15,7 +15,9 @@ from braidpy.catalogs.machines import LACE
 from braidpy.making.lace import read_card
 from braidpy.making.lace_planform import (
     A4_LANDSCAPE_MM,
+    DEFAULT_WIDTH_MM,
     MACHINE_SEGMENTS,
+    SHEET_MARGIN_MM,
     CardPlanform,
     card_unit,
     diagonal_fit,
@@ -27,6 +29,8 @@ from braidpy.making.lace_planform import (
     strip_layouts,
 )
 
+W, M = DEFAULT_WIDTH_MM, SHEET_MARGIN_MM
+HOLES, OUTLINES = "Cut 1: holes", "Cut 2: outlines, strip by strip, after the holes"
 SVG = "{http://www.w3.org/2000/svg}"
 INKSCAPE = "{http://www.inkscape.org/namespaces/inkscape}"
 
@@ -41,14 +45,14 @@ def _layers(svg: str) -> dict[str, ET.Element]:
 
 
 def _holes(svg: str) -> list[tuple[float, float, float]]:
-    layer = _layers(svg)["Cut: holes"]
+    layer = _layers(svg)[HOLES]
     return [
         (float(str(c.get("cx"))), float(str(c.get("cy"))), float(str(c.get("r"))) * 2)
         for c in layer.iter(f"{SVG}circle")
     ]
 
 
-def _gear_holes(svg: str, width: float = 20):
+def _gear_holes(svg: str, width: float = W):
     """The gears' holes: the 8 mm holes off a strip's middle line, where the
     pin holes are."""
     return [h for h in _holes(svg) if h[2] == 8 and h[1] % width != width / 2]
@@ -56,7 +60,7 @@ def _gear_holes(svg: str, width: float = 20):
 
 def test_the_32_gear_machine_has_the_strips_it_was_measured_on():
     plan = CardPlanform().resolved(32)
-    assert (plan.width_mm, plan.length_mm, plan.pin_distance_mm) == (20, 340, 293)
+    assert (plan.width_mm, plan.length_mm, plan.pin_distance_mm) == (W, 340, 293)
     assert (plan.hole_diameter_mm, plan.hole_gap_mm) == (8, 0)
     # Three groups of lacing holes: one on the middle, two 310 mm apart.
     (layout,) = strip_layouts(32, plan)
@@ -121,9 +125,8 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     svg = planform_svg(read_card("A / B", 64))
     root = ET.fromstring(svg)
     # 64F 16/16 + 16/16: two strips of 340 mm across, a row for each step.
-    assert root.get("width") == "680.000mm"
-    # 22 mm wide: the machines but the 32-gear one have the default.
-    assert root.get("height") == f"{2 * 22:.3f}mm"
+    assert root.get("width") == f"{680 + 2 * M:.3f}mm"
+    assert root.get("height") == f"{2 * W + 2 * M:.3f}mm"
     numbers = _layers(svg)["Engrave: numbers"]
     # Each strip is numbered by its step only: 1, 1, 2, 2.
     assert len(list(numbers.iter(f"{SVG}path"))) == 4
@@ -140,7 +143,7 @@ def test_the_first_gears_are_on_the_strip_on_the_right():
     # Gears A (1) and AG (33) turn in the one step: A on the right strip, AG on
     # the left, both strips numbered from their right.
     svg = planform_svg(read_card("A AG", 64))
-    holes = _gear_holes(svg, 22)
+    holes = _gear_holes(svg)
     assert len(holes) == 2
     (left, *_), (right, *_) = sorted(holes)
     layouts = strip_layouts(64, CardPlanform().resolved(64))
@@ -162,12 +165,12 @@ def test_a_machine_not_in_the_table_has_its_gears_shared_out_evenly():
 def test_a_sheet_is_a_strip_a_step_one_under_another_from_the_top():
     svg = planform_svg(_card(32))
     root = ET.fromstring(svg)
-    assert root.get("width") == "340.000mm"
-    assert root.get("height") == f"{3 * 20:.3f}mm"
-    assert root.get("viewBox") == "0 0 340.000 60.000"
+    assert root.get("width") == f"{340 + 2 * M:.3f}mm"
+    assert root.get("height") == f"{3 * W + 2 * M:.3f}mm"
+    assert root.get("viewBox") == f"{-M:g} {-M:g} {340 + 2 * M:.3f} {3 * W + 2 * M:.3f}"
     assert set(_layers(svg)) == {
-        "Cut: holes",
-        "Cut: outlines",
+        HOLES,
+        OUTLINES,
         "Engrave: numbers",
         "Reference: hole numbers (not cut, not engraved)",
     }
@@ -176,13 +179,13 @@ def test_a_sheet_is_a_strip_a_step_one_under_another_from_the_top():
 def test_both_lines_of_a_step_are_on_its_strip_one_along_each_side():
     # Step 1: gears A and C anticlockwise, none clockwise; step 2: gear B.
     holes = _gear_holes(planform_svg(_card(32)))
-    first = [h for h in holes if h[1] < 20]
+    first = [h for h in holes if h[1] < W]
     assert len(first) == 2
     # The anticlockwise line is along the upper side of the strip.
-    assert all(y < 10 for _, y, _ in first)
-    second = [h for h in holes if 20 <= h[1] < 40]
+    assert all(y < W / 2 for _, y, _ in first)
+    second = [h for h in holes if W <= h[1] < 2 * W]
     # Step 2's gear B is the clockwise line, along the lower side.
-    assert len(second) == 1 and second[0][1] > 20 + 10
+    assert len(second) == 1 and second[0][1] > W + W / 2
     (layout,) = strip_layouts(32, CardPlanform().resolved(32))
     where = dict(layout.gears)
     assert [round(x, 6) for x, _, _ in first] == [
@@ -194,7 +197,7 @@ def test_both_lines_of_a_step_are_on_its_strip_one_along_each_side():
 
 def test_each_strip_has_its_two_pin_holes_293_mm_apart_along_its_middle():
     holes = _holes(planform_svg(_card(32)))
-    pins = [h for h in holes if h[2] == 8 and h[1] == 10 and h[0] in (23.5, 316.5)]
+    pins = [h for h in holes if h[2] == 8 and h[1] == W / 2 and h[0] in (23.5, 316.5)]
     assert len(pins) == 2
     assert pins[1][0] - pins[0][0] == 293
 
@@ -204,18 +207,18 @@ def test_the_lacing_groups_are_a_hole_on_the_middle_and_one_half_on_each_edge():
     small = [h for h in holes if h[2] == 5 and abs(h[0] - 170) < 1]
     # The middle group of a strip each side: centres at 0, 11 and 22 (the
     # sheet's edges and the strip's middle, the edge between shared).
-    assert sorted(y for _, y, _ in small) == [0, 10, 20]
+    assert sorted(y for _, y, _ in small) == [0, W / 2, W]
     # The gears' holes keep clear of it.
     for x, y, d in holes:
         if d == 8:
-            assert ((x - 170) ** 2 + (y - 10) ** 2) ** 0.5 > 4 + 2.5
+            assert ((x - 170) ** 2 + (y - W / 2) ** 2) ** 0.5 > 4 + 2.5
 
 
 def test_strips_spaced_apart_have_their_own_edge_holes():
     svg = planform_svg(_card(32, "A / B"), CardPlanform(spacing_mm=3))
     root = ET.fromstring(svg)
-    assert root.get("height") == f"{2 * 20 + 3:.3f}mm"
-    halves = list(_layers(svg)["Cut: holes"].iter(f"{SVG}path"))
+    assert root.get("height") == f"{2 * W + 3 + 2 * M:.3f}mm"
+    halves = list(_layers(svg)[HOLES].iter(f"{SVG}path"))
     # Two strips, three groups, each an edge hole at each edge.
     assert len(halves) == 2 * 3 * 2
 
@@ -244,11 +247,11 @@ def test_a_card_of_the_catalog_is_cut_with_holes_for_gears_of_its_line_only():
     plan = CardPlanform().resolved(card.n_gears)
     (layout,) = strip_layouts(card.n_gears, plan)
     centers = dict(layout.gears)
-    for x, y, _ in _gear_holes(svg, 22):
-        _, inside = divmod(y, 22)
+    for x, y, _ in _gear_holes(svg):
+        _, inside = divmod(y, W)
         gear = min(centers, key=lambda g: abs(centers[g] - x))
         # The upper line is the anticlockwise one, of the even gears.
-        assert (gear % 2 == 0) == (inside < 11)
+        assert (gear % 2 == 0) == (inside < W / 2)
 
 
 @pytest.mark.parametrize(
@@ -273,8 +276,8 @@ def test_every_hole_of_both_lines_is_on_one_grid_of_a_pitch_in_both_directions()
     holes = _gear_holes(svg)
     xs = sorted({round(x - holes[0][0], 6) for x, _, _ in holes})
     assert all(x % 8 == 0 for x in xs)
-    # Two lines, 8 mm apart, the strip's middle between them (10 - 4, 10 + 4).
-    assert sorted({round(y % 20, 6) for _, y, _ in holes}) == [6, 14]
+    # Two lines, 8 mm apart, the strip's middle between them.
+    assert sorted({round(y % W, 6) for _, y, _ in holes}) == [W / 2 - 4, W / 2 + 4]
     # Neighbouring gears are on different lines, a pitch along.
     first, second = sorted(holes)[:2]
     assert (second[0] - first[0], abs(second[1] - first[1])) == (8, 8)
@@ -317,16 +320,17 @@ def test_a_number_at_neither_end_is_refused():
         planform_svg(_card(32), CardPlanform(number_side="middle"))
 
 
-def test_a_strip_is_20_mm_wide_on_the_32_gear_machine_and_22_on_the_others():
-    assert CardPlanform().resolved(32).width_mm == 20
-    assert CardPlanform().resolved(48).width_mm == 22
+def test_a_strip_is_21_mm_wide_whatever_the_machine_unless_asked():
+    assert DEFAULT_WIDTH_MM == 21
+    assert CardPlanform().resolved(32).width_mm == 21
+    assert CardPlanform().resolved(48).width_mm == 21
     assert CardPlanform(width_mm=25).resolved(32).width_mm == 25
 
 
 def test_pages_to_print_cut_the_strips_in_pages_of_a_sheet_at_true_size():
     steps = _card(32, "A C / B / - / A / B / C / A B")
     pages = planform_pages(steps)
-    # A4 landscape, 12 mm blank: 9 strips of 20 mm fit down a page, 273 mm
+    # A4 landscape, 12 mm blank: 8 strips of 21 mm fit down a page, 273 mm
     # along it: a 340 mm strip is two pages along.
     assert len(pages) == 2
     for page in pages:
@@ -359,7 +363,7 @@ def test_a_strip_is_printed_at_a_page_to_itself_on_the_diagonal():
 def test_the_diagonal_keeps_the_pin_holes_and_lacing_holes_on_the_page():
     plan = CardPlanform().resolved(32)
     angle, longest = diagonal_fit(297 - 12, 210 - 12, plan.width_mm)
-    assert 33 < angle < 34 and 328 < longest < 329
+    assert 33 < angle < 34 and 327 < longest < 328
     crop = (340 - longest) / 2
     # Only the plain ends are left off: less than the outer group's edge
     # (12.5 mm from the end), so less than the pin hole's (19.5 mm).
@@ -387,12 +391,12 @@ def test_gears_are_numbered_from_the_right_the_first_on_the_upper_line():
     # clockwise on the lower, A the rightmost of all the gears.
     svg = planform_svg(read_card("A B", 32))
     a, b = sorted(_gear_holes(svg), key=lambda h: -h[0])
-    assert (a[0], a[1]) == (302.0, 6.0)
-    assert (b[0], b[1]) == (294.0, 14.0)
+    assert (a[0], a[1]) == (302.0, W / 2 - 4)
+    assert (b[0], b[1]) == (294.0, W / 2 + 4)
     # And the last gear, AF (32), is the leftmost, on the lower line.
     svg = planform_svg(read_card("AF", 32))
     (last,) = _gear_holes(svg)
-    assert (last[0], last[1]) == (38.0, 14.0)
+    assert (last[0], last[1]) == (38.0, W / 2 + 4)
 
 
 def test_every_place_is_numbered_on_a_layer_that_is_neither_cut_nor_engraved():
@@ -417,7 +421,7 @@ def test_a_card_that_repeats_is_cut_as_its_smallest_unit_only():
     assert len(card_unit(card)) == 3
     once, thrice = planform_svg(unit), planform_svg(card)
     assert once == thrice
-    assert ET.fromstring(thrice).get("height") == f"{3 * 20:.3f}mm"
+    assert ET.fromstring(thrice).get("height") == f"{3 * W + 2 * M:.3f}mm"
     # Printed too: a page for each step of the unit only.
     assert len(planform_pages(card, diagonal=True)) == 3
     # A card that repeats nothing shorter is cut whole.
@@ -426,3 +430,75 @@ def test_a_card_that_repeats_is_cut_as_its_smallest_unit_only():
     ]
     # And a card of one step, or one step repeated, is one strip.
     assert len(card_unit(_card(32, "A / A / A"))) == 1
+
+
+def _contour_edges(path_data: str) -> list[tuple[float, float, float, float]]:
+    """The straight edges a contour's path draws, each as ordered ends."""
+    tokens = path_data.replace("Z", "").split()
+    edges: list[tuple[float, float, float, float]] = []
+    start = here = (0.0, 0.0)
+    k = 0
+    while k < len(tokens):
+        t = tokens[k]
+        if t == "M":
+            here = start = (float(tokens[k + 1]), float(tokens[k + 2]))
+            k += 3
+            continue
+        if t == "L":
+            to = (float(tokens[k + 1]), float(tokens[k + 2]))
+            k += 3
+        elif t == "H":
+            to = (float(tokens[k + 1]), here[1])
+            k += 2
+        else:  # V
+            to = (here[0], float(tokens[k + 1]))
+            k += 2
+        edges.append((here[0], here[1], to[0], to[1]))
+        here = to
+    if "Z" in path_data:
+        edges.append((here[0], here[1], start[0], start[1]))
+    return edges
+
+
+def test_the_contours_are_a_path_for_each_strip_not_the_whole_sheet_at_once():
+    svg = planform_svg(_card(32, "A / B / C"))
+    layers = _layers(svg)
+    paths = list(layers[OUTLINES].iter(f"{SVG}path"))
+    # A path for each of the three strips, top to bottom; none round the sheet.
+    assert [p.get("id") for p in paths] == ["strip-1-1", "strip-2-1", "strip-3-1"]
+    first = _contour_edges(str(paths[0].get("d")))
+    assert len(first) == 4
+    # The edge two strips share is drawn once, by the first: the second leaves
+    # its top out, the third likewise.
+    second = _contour_edges(str(paths[1].get("d")))
+    assert len(second) == 3 and all(
+        e[1] != W or e[3] != W or e[0] == e[2] for e in second
+    )
+    assert not any(e[1] == W and e[3] == W for e in second)
+    assert len(_contour_edges(str(paths[2].get("d")))) == 3
+    all_edges = [e for p in paths for e in _contour_edges(str(p.get("d")))]
+    keys = [(min(a, c), min(b, d), max(a, c), max(b, d)) for a, b, c, d in all_edges]
+    assert len(keys) == len(set(keys))
+
+
+def test_two_strips_a_step_share_the_edge_between_them_once():
+    svg = planform_svg(read_card("A", 64))
+    paths = list(_layers(svg)[OUTLINES].iter(f"{SVG}path"))
+    assert len(paths) == 2
+    edges = [e for p in paths for e in _contour_edges(str(p.get("d")))]
+    middle = [e for e in edges if e[0] == e[2] == 340]
+    assert len(middle) == 1
+
+
+def test_the_holes_are_made_before_the_contours_and_numbers_before_both():
+    svg = planform_svg(_card(32))
+    order = [str(g.get(f"{INKSCAPE}label")) for g in ET.fromstring(svg).iter(f"{SVG}g")]
+    assert order[:3] == ["Engrave: numbers", HOLES, OUTLINES]
+
+
+def test_the_page_has_a_margin_so_that_the_edge_is_not_cut_half_by_a_browser():
+    root = ET.fromstring(planform_svg(_card(32)))
+    x, y, w, h = (float(v) for v in str(root.get("viewBox")).split())
+    assert (x, y) == (-M, -M) and w == 340 + 2 * M
+    # The page's size in millimetres is the view box's: true scale.
+    assert root.get("width") == f"{w:.3f}mm" and root.get("height") == f"{h:.3f}mm"
