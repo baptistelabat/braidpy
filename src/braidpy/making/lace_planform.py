@@ -160,6 +160,11 @@ ENGRAVE_COLOR = "#0000ff"
 #: engraved.
 LABEL_COLOR = "#00a000"
 LABEL_SIZE_MM = 3.5
+#: Where the card does not punch a gear's hole, the place is marked all the
+#: same, by a fine dotted circle of the hole's size and a finer number: the
+#: dash and the gap of the dots, the number's size, in millimetres.
+UNPUNCHED_DASH_MM = (0.3, 0.5)
+UNPUNCHED_LABEL_SIZE_MM = 2.2
 #: A hairline, in millimetres.
 LINE_WIDTH_MM = 0.1
 
@@ -444,12 +449,24 @@ def _circle(cx: float, cy: float, diameter: float) -> str:
     return f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{diameter / 2:.3f}"/>'
 
 
-def _label(cx: float, cy: float, gear: int) -> str:
-    """A hole's number, in it."""
-    size = LABEL_SIZE_MM
-    return (
+def _label(
+    cx: float, cy: float, gear: int, punched: bool = True, diameter: float = 0.0
+) -> str:
+    """A hole's number, in it; where the card does not punch it, the place of
+    the hole of this ``diameter``, a fine dotted circle (in the layer's
+    color) with a finer number."""
+    size = LABEL_SIZE_MM if punched else UNPUNCHED_LABEL_SIZE_MM
+    text = (
         f'<text x="{cx:.3f}" y="{cy + size * 0.35:.3f}" font-size="{size:g}" '
         f'text-anchor="middle" font-family="sans-serif">{gear + 1}</text>'
+    )
+    if punched:
+        return text
+    dash = " ".join(f"{d:g}" for d in UNPUNCHED_DASH_MM)
+    return (
+        f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{diameter / 2:.3f}" fill="none" '
+        f'stroke="currentColor" stroke-width="{LINE_WIDTH_MM:g}" '
+        f'stroke-dasharray="{dash}"/>\n  {text}'
     )
 
 
@@ -468,7 +485,9 @@ def _label_layer(body: Sequence[str]) -> str:
     return (
         '<g id="labels" inkscape:groupmode="layer" '
         'inkscape:label="Reference: hole numbers (not cut, not engraved)" '
-        f'fill="{LABEL_COLOR}" stroke="none">\n  ' + "\n  ".join(body) + "\n</g>"
+        f'fill="{LABEL_COLOR}" color="{LABEL_COLOR}" stroke="none">\n  '
+        + "\n  ".join(body)
+        + "\n</g>"
     )
 
 
@@ -555,12 +574,19 @@ def _sheet(
         cy = top + width / 2
         above, below = cy - p.lines_apart_mm / 2, cy + p.lines_apart_mm / 2
         for gear, x in layout.gears:
-            if anticlockwise[gear]:
-                holes.append(_circle(left + x, above, p.hole_diameter_mm))
-                labels.append(_label(left + x, above, gear))
-            if clockwise[gear]:
-                holes.append(_circle(left + x, below, p.hole_diameter_mm))
-                labels.append(_label(left + x, below, gear))
+            # Odd gears (A, C…, even from 0) turn anticlockwise and have the
+            # upper line, the others the lower; every gear's place is
+            # numbered, punched or not.
+            line, punched = (
+                (above, anticlockwise[gear])
+                if gear % 2 == 0
+                else (below, clockwise[gear])
+            )
+            if punched:
+                holes.append(_circle(left + x, line, p.hole_diameter_mm))
+            labels.append(
+                _label(left + x, line, gear, bool(punched), p.hole_diameter_mm)
+            )
         for sign in (-1, 1):
             pin = left + length / 2 + sign * p.pin_distance_mm / 2
             holes.append(_circle(pin, cy, p.pin_diameter_mm))
@@ -846,9 +872,8 @@ def _diagonal_pages(steps, planform, sheet, page_mm, margin):
 def _print_labels(body: Sequence[str]) -> str:
     """The holes' numbers on a page to print, in grey."""
     return (
-        f'<g id="labels" fill="{PRINT_NOTE_COLOR}" stroke="none">\n  '
-        + "\n  ".join(body)
-        + "\n</g>"
+        f'<g id="labels" fill="{PRINT_NOTE_COLOR}" color="{PRINT_NOTE_COLOR}" '
+        'stroke="none">\n  ' + "\n  ".join(body) + "\n</g>"
     )
 
 

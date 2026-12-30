@@ -395,16 +395,19 @@ def test_gears_are_numbered_from_the_right_the_first_on_the_upper_line():
     assert (last[0], last[1]) == (38.0, 14.0)
 
 
-def test_each_hole_is_numbered_on_a_layer_that_is_neither_cut_nor_engraved():
+def test_every_place_is_numbered_on_a_layer_that_is_neither_cut_nor_engraved():
     svg = planform_svg(read_card("A B AF", 32))
     layer = _layers(svg)["Reference: hole numbers (not cut, not engraved)"]
     texts = [str(t.text) for t in layer.iter(f"{SVG}text")]
-    # A hole's number: 1 (A), 2 (B), 32 (AF).
-    assert texts == ["1", "2", "32"]
-    # Not on the pin holes or the lacing holes: one to a gear's hole.
-    assert len(texts) == len(_gear_holes(svg))
-    # Nothing to cut or engrave in it: only text, no stroke.
-    assert not list(layer.iter(f"{SVG}circle")) and not list(layer.iter(f"{SVG}path"))
+    # Every gear's place, punched or not: 32 numbers, 1 to 32.
+    assert sorted(texts, key=int) == [str(k) for k in range(1, 33)]
+    # Where the card punches nothing, a fine dotted circle marks the place:
+    # one for each of the 29 places not punched (A, B and AF are the 3).
+    dotted = [c for c in layer.iter(f"{SVG}circle")]
+    assert len(dotted) == 32 - len(_gear_holes(svg)) == 29
+    assert all(c.get("stroke-dasharray") and c.get("fill") == "none" for c in dotted)
+    # Nothing to cut or engrave in it: no path, and a fine line, not the cut's.
+    assert not list(layer.iter(f"{SVG}path"))
     assert layer.get("stroke") == "none"
 
 
