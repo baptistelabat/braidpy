@@ -126,8 +126,10 @@ failing stops the rest:
 
 1. **On `develop`, a release PR** sets the version in `pyproject.toml`,
    `server.json` (twice), `CITATION.cff` (and its date) and `uv.lock`
-   (`uv lock`), turns `CHANGELOG.md`'s
-   "Unreleased" into the version and its date, and takes the
+   (`uv lock`), writes `CHANGELOG.md`'s
+   section for the version and its date (a short summary of what the merged
+   pull requests since the last release changed, as the GitHub release's
+   notes say it; the changelog takes no line from each pull request), and takes the
    documentation's pictures of Braid Studio again
    (`make docs-screenshots`), so that they show the release. From
    anywhere the studio can't be opened, name the branch

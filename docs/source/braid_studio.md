@@ -678,9 +678,10 @@ The studio has a form and a 3D view.
   The View menu.
   ```
 
-- **Import B3D…**, in the toolbar beside **Save…** and whatever the braid
-  shown, reads a `.b3d` file saved by braid3d (the designer braid3dmin runs)
-  or saved here for braid3dmin, as your own mobidai braid: its yarns in their
+- **Import from Braid 3D (.b3d)…**, in the toolbar beside **Save…** (with a
+  link to [Braid 3D](https://craftdesignonline.com/braid-3d/), the web
+  designer whose files these are), reads a `.b3d` file saved by Braid 3D (the
+  designer braid3dmin runs) or saved here for it, as your own mobidai braid: its yarns in their
   colours, its moves, and its repeat as cycles, on a disk of as few slots
   as hold its yarns ({mod}`braidpy.apps.b3d` says how). It is the braid the
   design makes, crossing for crossing; only the spacing round the disk may
@@ -688,6 +689,13 @@ The studio has a form and a 3D view.
   braid3d does not say, goes up the slots, as any mobidai move of half a
   turn does. A braid saved here reads back as it was made, but for the
   disk's turns, which the file leaves out.
+- A kumihimo disk's braid or an Ashley sinnet can be saved as **The moves, a
+  page to print** (HTML): a title, then for each move of one cycle a small
+  picture of the ring before it, the strand that moves marked with an arrow
+  to where it goes, and a sentence saying what to do (the strand in slot 5
+  goes to slot 9, clockwise, over the strands in slots 6 and 8; for a sinnet,
+  the strand of a space goes to another, over so many strands). Open the file
+  in a browser to read it or print it.
 - **Suggest for the catalog**, in the same toolbar, lets anybody send the braid
   shown to be added to the catalog, with no account: a dialog asks for its name,
   where it comes from and who to credit, a link to a picture or a photo of it if
@@ -701,7 +709,7 @@ The studio has a form and a 3D view.
 - The address bar always describes the braid shown, so **Copy link** shares
   it. **Save…** keeps a picture, the yarns as an STL file for 3D printing or
   an OBJ model, or their points as JSON. A braid made on a disk can also be
-  saved **for braid3dmin** (B3D): the braid as made move by move on the
+  saved **for Braid 3D (.b3d)**: the braid as made move by move on the
   marudai, each yarn bead by bead, with its moves listed as braid3dmin
   lists them, and with each step where the yarns are before it, as
   braid3dmin writes them. When the disk turns with the braid on it, nothing

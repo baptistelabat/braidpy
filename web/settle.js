@@ -440,7 +440,7 @@ function asB3d({ id, result, twist, d }) {
     let making =
       onDisk && onDisk.same === same && onDisk.made === JSON.stringify(program.steps) ? onDisk.making : null;
     if (!making) {
-      status("Making it on the marudai, for braid3dmin…");
+      status("Making it on the marudai, for Braid 3D…");
       making = beginOnMarudai(program);
       program.steps.forEach((moves, k) => making.step(moves, k));
     }

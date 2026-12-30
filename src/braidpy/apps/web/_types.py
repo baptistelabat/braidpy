@@ -392,6 +392,8 @@ class Result(_Result, total=False):
     timeline: Timeline
     tighten: Tightening
     disk: DiskProgram
+    # A disk's or a sinnet's moves, one by one, as a page to read or print (HTML).
+    moves_page: str
     # A sinnet made from a shape, drawn as Ashley draws it.
     ashley_shape: ShapeDrawing
     # A sinnet made on Ashley's stand: the shape it is made from, asked for
