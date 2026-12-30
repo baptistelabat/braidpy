@@ -7,19 +7,19 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm, showTube } from "./diagram.js?v=659e10c7bf";
-import { catalog } from "./fields.js?v=659e10c7bf";
-import { englishText, tr } from "./i18n.js?v=659e10c7bf";
-import { $, round } from "./page.js?v=659e10c7bf";
-import { lastResult } from "./scene.js?v=659e10c7bf";
-import { widestAcross } from "./section.js?v=659e10c7bf";
-import { writeSpec } from "./spec.js?v=659e10c7bf";
-import { pending, submit, worker } from "./workers.js?v=659e10c7bf";
+import { showNormalForm, showTube } from "./diagram.js?v=ccf6077218";
+import { catalog } from "./fields.js?v=ccf6077218";
+import { englishText, tr } from "./i18n.js?v=ccf6077218";
+import { $, round } from "./page.js?v=ccf6077218";
+import { lastResult } from "./scene.js?v=ccf6077218";
+import { widestAcross } from "./section.js?v=ccf6077218";
+import { writeSpec } from "./spec.js?v=ccf6077218";
+import { pending, submit, worker } from "./workers.js?v=ccf6077218";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
 // gives the view the room.
-const TABS = ["tab-about", "tab-strands", "tab-more"];
+const TABS = ["tab-about", "tab-strands", "tab-more", "tab-cards"];
 function choose(chosen) {
   const board = $("board");
   const again = $(chosen).getAttribute("aria-selected") === "true";
@@ -33,6 +33,23 @@ function choose(chosen) {
 }
 for (const tab of TABS) $(tab).addEventListener("click", () => choose(tab));
 $("board-fold").addEventListener("click", () => $("board").classList.toggle("folded"));
+
+// A lace machine's card as the cardboards to cut (planform, an SVG) in a tab
+// of its own, as the picture it will be cut as; no tab for another braid.
+let cardsUrl = null;
+function showCards(planform) {
+  if (cardsUrl) URL.revokeObjectURL(cardsUrl);
+  cardsUrl = planform ? URL.createObjectURL(new Blob([planform], { type: "image/svg+xml" })) : null;
+  $("cards-image").src = cardsUrl ?? "";
+  $("tab-cards").hidden = !planform;
+  // Showing, and no longer there: back to the braid.
+  if (!planform && $("tab-cards").getAttribute("aria-selected") === "true") {
+    $("tab-about").setAttribute("aria-selected", "true");
+    $("tab-cards").setAttribute("aria-selected", "false");
+    $("about").hidden = false;
+    $("cards-panel").hidden = true;
+  }
+}
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -180,6 +197,7 @@ export function describe(result, seconds, facts = false) {
     if (stale) detail.replaceChildren(PENDING);
     list.append(term, detail);
   }
+  if (!facts) showCards(result.planform);
   const notes = $("notes");
   notes.replaceChildren(
     ...(result.notes ?? []).map((note) => {
