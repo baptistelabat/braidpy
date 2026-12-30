@@ -13,8 +13,8 @@ What changed in each release of braidpy.
   along the lower), two pin holes, groups of three holes to link the strips
   (the gears' holes are in segments between them, as each machine has them: `32F 16/16`, `48F 16/18/14`, `64F 16/16 + 16/16` for two strips a step, side by side, the first on the left), and the numbers on their own
   layer to engrave, to open in Inkscape and cut with a laser. The strip's width
-  (22 mm), the gear's hole (8 mm), the gap, the pins' distance (387 mm) and the
-  length (440 mm, those of 32 gears, longer for more) are settings; in Braid
+  (22 mm), the gear's hole (8 mm), the gap, the pins' distance (293 mm) and the
+  length (340 mm, those of 32 gears, longer for more) are settings; in Braid
   Studio they are fields of the lace machine, **Cardboards to cut (SVG)** is in
   **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet.
 - **Structured braids start colored by track** in Braid Studio: a horn gear

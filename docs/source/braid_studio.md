@@ -305,7 +305,7 @@ The studio has a form and a 3D view.
   layers (holes and outlines); the numbers, drawn as lines, are blue on their
   own layer, to engrave. The settings are in the form: a strip's width (22 mm),
   a gear's hole (8 mm), the gap between the holes of neighbouring gears (0),
-  the distance between the pin holes and the strip's length (387 mm and 440 mm
+  the distance between the pin holes and the strip's length (293 mm and 340 mm
   for the 32 gears these were measured on, wider by a gear's width for each
   gear more, narrower for each less), and the room between strips (0).
 

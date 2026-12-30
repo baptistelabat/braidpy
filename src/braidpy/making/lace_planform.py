@@ -69,15 +69,25 @@ MACHINE_SEGMENTS: dict[int, tuple[tuple[int, ...], ...]] = {
 #: The most gears a machine not in the table has on one strip.
 MOST_GEARS_ONE_STRIP = 56
 
-#: On the 32-gear machine two groups of lacing holes are 202.5 mm apart round
-#: 16 holes of 8 mm: a margin of this much between a group and the nearest
-#: hole's edge, either side.
-SEGMENT_MARGIN_MM = (202.5 - 16 * 8.0) / 2
+#: Measured on a 32-gear machine's cardboard: its length, the distance between
+#: its two pin holes and between its two outer groups of lacing holes, in
+#: millimetres.
+REFERENCE_LENGTH_MM = 340.0
+REFERENCE_PIN_DISTANCE_MM = 293.0
+REFERENCE_GROUPS_APART_MM = 310.0
+#: That machine's gears: its two segments between groups hold 16 holes of 8 mm
+#: each, with a margin between a group's centre and the nearest hole's edge,
+#: either side.
+REFERENCE_SEGMENT_HOLES = 16
+REFERENCE_PITCH_MM = 8.0
+SEGMENT_MARGIN_MM = (
+    REFERENCE_GROUPS_APART_MM / 2 - REFERENCE_SEGMENT_HOLES * REFERENCE_PITCH_MM
+) / 2
 
-#: The first and last groups are this far in from a strip's ends (a strip of
-#: 440 mm has them 405 mm apart), and the pin holes this far.
-LACING_END_MARGIN_MM = 17.5
-PIN_END_MARGIN_MM = 26.5
+#: The first and last groups are this far in from a strip's ends, and the pin
+#: holes this far.
+LACING_END_MARGIN_MM = (REFERENCE_LENGTH_MM - REFERENCE_GROUPS_APART_MM) / 2
+PIN_END_MARGIN_MM = (REFERENCE_LENGTH_MM - REFERENCE_PIN_DISTANCE_MM) / 2
 
 #: A number is engraved this far in from the strip's end, as high as that
 #: and no nearer a lacing group than this room.

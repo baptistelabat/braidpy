@@ -51,16 +51,16 @@ def _gear_holes(svg: str):
 
 def test_the_32_gear_machine_has_the_strips_it_was_measured_on():
     plan = CardPlanform().resolved(32)
-    assert (plan.width_mm, plan.length_mm, plan.pin_distance_mm) == (22, 440, 387)
+    assert (plan.width_mm, plan.length_mm, plan.pin_distance_mm) == (22, 340, 293)
     assert (plan.hole_diameter_mm, plan.hole_gap_mm) == (8, 0)
-    # Three groups of lacing holes: one on the middle, two 405 mm apart.
+    # Three groups of lacing holes: one on the middle, two 310 mm apart.
     (layout,) = strip_layouts(32, plan)
-    assert layout.groups == (17.5, 220.0, 422.5)
+    assert layout.groups == (15.0, 170.0, 325.0)
     # Sixteen holes between each two groups, a gear's hole every 8 mm.
     assert len(layout.gears) == 32
     assert [round(x, 6) for _, x in layout.gears[:2]] == [
-        round(17.5 + 37.25 + 4, 6),
-        round(17.5 + 37.25 + 12, 6),
+        round(15 + 13.5 + 4, 6),
+        round(15 + 13.5 + 12, 6),
     ]
 
 
@@ -82,28 +82,28 @@ def test_each_machine_of_the_table_has_its_holes_in_the_segments_it_names(
             assert [round(b - a, 6) for a, b in pairwise(between)] == [8] * (holes - 1)
         assert (
             layout.groups[0]
-            == 17.5 + (plan.length_mm - sum(plan.segment_mm(h) for h in strip) - 35) / 2
+            == 15 + (plan.length_mm - sum(plan.segment_mm(h) for h in strip) - 30) / 2
         )
 
 
 def test_a_machine_of_three_segments_is_longer_than_its_gears_alone_make_it():
     # 48F 16/18/14: four groups, three margins' worth more than two segments.
     plan = CardPlanform().resolved(48)
-    assert plan.length_mm == 35 + 48 * 8 + 3 * 74.5
-    assert plan.pin_distance_mm == plan.length_mm - 53
+    assert plan.length_mm == 30 + 48 * 8 + 3 * 27
+    assert plan.pin_distance_mm == plan.length_mm - 47
     (layout,) = strip_layouts(48, plan)
     assert [round(b - a, 6) for a, b in zip(layout.groups, layout.groups[1:])] == [
-        202.5,
-        218.5,
-        186.5,
+        155.0,
+        171.0,
+        139.0,
     ]
 
 
 def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     svg = planform_svg(read_card("A / B", 64))
     root = ET.fromstring(svg)
-    # 64F 16/16 + 16/16: two strips of 440 mm across, a row for each step.
-    assert root.get("width") == "880.000mm"
+    # 64F 16/16 + 16/16: two strips of 340 mm across, a row for each step.
+    assert root.get("width") == "680.000mm"
     assert root.get("height") == f"{2 * 22:.3f}mm"
     numbers = _layers(svg)["Engrave: numbers"]
     # 1-1, 1-2, 2-1, 2-2: a dash is one segment, a one two, a two five.
@@ -114,7 +114,7 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
         round(min(float(v) for v in re.findall(r"-?\d+\.\d+", str(p.get("d")))[0::2]))
         for p in numbers.iter(f"{SVG}path")
     )
-    assert starts[0] == 2 and starts[-1] > 860
+    assert starts[0] == 2 and starts[-1] > 660
 
 
 def test_the_second_half_of_the_gears_is_on_the_strip_on_the_right():
@@ -126,7 +126,7 @@ def test_the_second_half_of_the_gears_is_on_the_strip_on_the_right():
     plan = CardPlanform().resolved(64)
     layouts = strip_layouts(64, plan)
     assert round(first, 6) == round(dict(layouts[0].gears)[0], 6)
-    assert round(second, 6) == round(440 + dict(layouts[1].gears)[32], 6)
+    assert round(second, 6) == round(340 + dict(layouts[1].gears)[32], 6)
 
 
 def test_a_machine_not_in_the_table_has_its_gears_shared_out_evenly():
@@ -141,9 +141,9 @@ def test_a_machine_not_in_the_table_has_its_gears_shared_out_evenly():
 def test_a_sheet_is_a_strip_a_step_one_under_another_from_the_top():
     svg = planform_svg(_card(32))
     root = ET.fromstring(svg)
-    assert root.get("width") == "440.000mm"
+    assert root.get("width") == "340.000mm"
     assert root.get("height") == f"{3 * 22:.3f}mm"
-    assert root.get("viewBox") == "0 0 440.000 66.000"
+    assert root.get("viewBox") == "0 0 340.000 66.000"
     assert set(_layers(svg)) == {"Cut: holes", "Cut: outlines", "Engrave: numbers"}
 
 
@@ -166,23 +166,23 @@ def test_both_lines_of_a_step_are_on_its_strip_one_along_each_side():
     assert round(second[0][0], 6) == round(where[1], 6)
 
 
-def test_each_strip_has_its_two_pin_holes_387_mm_apart_along_its_middle():
+def test_each_strip_has_its_two_pin_holes_293_mm_apart_along_its_middle():
     holes = _holes(planform_svg(_card(32)))
-    pins = [h for h in holes if h[2] == 8 and h[1] == 11 and h[0] in (26.5, 413.5)]
+    pins = [h for h in holes if h[2] == 8 and h[1] == 11 and h[0] in (23.5, 316.5)]
     assert len(pins) == 2
-    assert pins[1][0] - pins[0][0] == 387
+    assert pins[1][0] - pins[0][0] == 293
 
 
 def test_the_lacing_groups_are_a_hole_on_the_middle_and_one_half_on_each_edge():
     holes = _holes(planform_svg(_card(32, "A")))
-    small = [h for h in holes if h[2] == 5 and abs(h[0] - 220) < 1]
+    small = [h for h in holes if h[2] == 5 and abs(h[0] - 170) < 1]
     # The middle group of a strip each side: centres at 0, 11 and 22 (the
     # sheet's edges and the strip's middle, the edge between shared).
     assert sorted(y for _, y, _ in small) == [0, 11, 22]
     # The gears' holes keep clear of it.
     for x, y, d in holes:
         if d == 8:
-            assert ((x - 220) ** 2 + (y - 11) ** 2) ** 0.5 > 4 + 2.5
+            assert ((x - 170) ** 2 + (y - 11) ** 2) ** 0.5 > 4 + 2.5
 
 
 def test_strips_spaced_apart_have_their_own_edge_holes():
@@ -201,8 +201,8 @@ def test_strips_are_numbered_by_step_on_their_own_layer_at_one_end():
     assert len(paths) == 2 + 5 + 5
     for path in paths:
         numbers = [float(v) for v in re.findall(r"-?\d+\.\d+", str(path.get("d")))]
-        # In the right end, beyond the last lacing group (at 425 mm).
-        assert all(425 <= x <= 440 for x in numbers[0::2])
+        # In the right end, beyond the last lacing group (at 325 mm).
+        assert all(325 <= x <= 340 for x in numbers[0::2])
 
 
 def test_a_number_is_drawn_without_a_font():
@@ -268,7 +268,7 @@ def _number_xs(svg: str) -> list[float]:
 
 
 def test_a_single_strip_is_numbered_at_its_right_end_unless_asked():
-    assert min(_number_xs(planform_svg(_card(32)))) > 420
+    assert min(_number_xs(planform_svg(_card(32)))) > 320
     assert (
         max(_number_xs(planform_svg(_card(32), CardPlanform(number_side="left")))) < 20
     )
@@ -277,13 +277,13 @@ def test_a_single_strip_is_numbered_at_its_right_end_unless_asked():
 def test_two_strips_to_a_step_are_numbered_at_the_outside_ends():
     xs = _number_xs(planform_svg(read_card("A", 64)))
     # 1-1 at the left end of the left strip, 1-2 at the right end of the right.
-    assert any(x < 20 for x in xs) and any(x > 860 for x in xs)
-    assert not any(20 < x < 860 for x in xs)
+    assert any(x < 20 for x in xs) and any(x > 660 for x in xs)
+    assert not any(20 < x < 660 for x in xs)
     # Asked, both at the right ends of their strips.
     both = _number_xs(
         planform_svg(read_card("A", 64), CardPlanform(number_side="right"))
     )
-    assert not any(x < 420 for x in both) and any(425 < x < 440 for x in both)
+    assert not any(x < 320 for x in both) and any(325 < x < 340 for x in both)
 
 
 def test_a_number_at_neither_end_is_refused():
