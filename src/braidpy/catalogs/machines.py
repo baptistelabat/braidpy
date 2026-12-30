@@ -133,6 +133,8 @@ class LaceRing:
     n_gears: int
     steps: tuple[tuple[tuple[bool, ...], tuple[bool, ...]], ...]
     threaded: tuple[int, ...] | None = None
+    # Made round a core, as a tube: the Studio's ``core`` setting for it.
+    core: str | None = None
 
     def machine(self) -> BraidingMachine:
         """The machine, its gears driven by the card."""
@@ -173,6 +175,38 @@ def _card(braid: str, n_gears: int) -> Callable[[], LaceRing]:
     return make
 
 
+def _tubular_card(name: str, n_gears: int, *, flat: bool) -> Callable[[], LaceRing]:
+    """The tubular machine ``name`` of :data:`CATALOG` made on a lace machine
+    of ``n_gears`` gears: round a core as the tube it is, its ring word's
+    shortest stretch (:func:`~braidpy.making.lace_search.ring_card`); or, if
+    ``flat``, as its braid word, the ring word's middle filled in
+    (:func:`~braidpy.annulus_braid.solid_word`), its repeating unit as a
+    flat card (:func:`~braidpy.making.lace_search.lace_card`), a conjugate of
+    the tube's braid."""
+
+    def make() -> LaceRing:
+        from braidpy.annulus_braid import solid_word
+        from braidpy.braid import Braid
+        from braidpy.making.horn_gear.word import annular_word, ring_unit
+        from braidpy.making.lace import card_conjugate
+        from braidpy.making.lace_search import lace_card, ring_card
+        from braidpy.pure_braid import repeating_unit
+
+        machine = CATALOG[name].make()
+        if not flat:
+            unit, _ = ring_unit(machine)
+            card = ring_card(list(unit.moves), unit.n_strands, n_gears=n_gears)
+            return LaceRing(card.n_gears, card.steps, tuple(card.threaded()), "yarn")
+        moves = [int(g) for g in annular_word(machine).generators]
+        n = max(abs(g) for g in moves)
+        word = Braid(tuple(solid_word(moves, n)), n)
+        once = Braid(tuple(repeating_unit(list(word.generators))), n)
+        card = lace_card(card_conjugate(once.shortened()), n_gears)
+        return LaceRing(card.n_gears, card.steps, tuple(card.threaded()))
+
+    return make
+
+
 # Jacquard lace machines, in the order to offer them: punchcards for braids
 # of the braid catalogue, each a pass of the card a repeat of the braid,
 # then a ring turning every gear, as a tubular braider does.
@@ -192,6 +226,18 @@ LACE: dict[str, Entry[LaceRing]] = {
     ),
     "lace_flat6": Entry("Regular flat braid of 6, 8 gears", _card("regular_flat6", 8)),
     "lace_tubular_8": Entry("Every gear turning, 8 gears and bobbins", _ring(8)),
+    # The same tubular braid of 12 two ways, on a lace machine of 32 gears:
+    # as the tube it is, going round the ring, and as its flat braid word.
+    "lace_tubular_12_round": Entry(
+        "Tubular braid of 12 made round a core, 32 gears",
+        _tubular_card("tubular_12", 32, flat=False),
+        cycles=12,
+    ),
+    "lace_tubular_12_flat": Entry(
+        "Tubular braid of 12 as its flat braid word, 32 gears",
+        _tubular_card("tubular_12", 32, flat=True),
+        cycles=6,
+    ),
 }
 # Then the lace machines installed packages add (braidpy.catalogs.entry.extended),
 # by the entry point name "lace_machines": a dict of Entry of LaceRing.
