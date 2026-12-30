@@ -245,6 +245,11 @@ geometry, core, foundation; the modules of each are listed in
 <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">[tool.importlinter]</span></code>, and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">layers</span></code> checks them.
 A new module goes in its area’s list; an import going up is mended, never
 let through.</p></li>
+<li><p><strong>Dependencies are allowed.</strong> Before writing something low level (fonts,
+geometry, file formats), look for a maintained library and use it: add it to
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">dependencies</span></code>. What Braid Studio runs in the page needs
+it too: Pyodide brings numpy, and a pure-Python one goes in
+<code class="docutils literal notranslate"><span class="pre">PAGE_DEPENDENCIES</span></code> in <code class="docutils literal notranslate"><span class="pre">web/build.py</span></code>, which bundles its wheel.</p></li>
 <li><p><strong>One implementation.</strong> Do not copy code between modules, nor between
 Python and JavaScript. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">duplicates</span></code> checks both and runs in CI.</p></li>
 <li><p><strong>JavaScript only where the browser needs speed.</strong> When a Python algorithm
