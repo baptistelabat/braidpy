@@ -58,10 +58,11 @@ def test_the_32_gear_machine_has_the_strips_it_was_measured_on():
     assert layout.groups == (15.0, 170.0, 325.0)
     # Sixteen holes between each two groups, a gear's hole every 8 mm.
     assert len(layout.gears) == 32
-    # The holes in the middle, 16 and 16 on one grid, the 8 mm position of the
-    # middle group left empty between them: a gap two holes wide.
+    # The holes in the middle, 16 and 16 on one grid, two positions left empty
+    # between them, the middle group between: a gap two holes wide from edge
+    # to edge, 24 mm from centre to centre.
     xs = [x for _, x in layout.gears]
-    assert (xs[0], xs[15], xs[16], xs[-1]) == (42.0, 162.0, 178.0, 298.0)
+    assert (xs[0], xs[15], xs[16], xs[-1]) == (38.0, 158.0, 182.0, 302.0)
 
 
 @pytest.mark.parametrize("n_gears, segments", sorted(MACHINE_SEGMENTS.items()))
@@ -86,21 +87,21 @@ def test_each_machine_of_the_table_has_its_holes_in_the_segments_it_names(
     for layout in layouts:
         first = layout.gears[0][1]
         assert all((x - first) % 8 == 0 for _, x in layout.gears)
-        # A group between two segments is on the empty position: a hole
-        # either side, a pitch from it.
+        # A group between two segments is in the middle of the empty
+        # positions: a hole 12 mm either side, a gap of 16 between edges.
         for group in layout.groups[1:-1]:
             near = sorted(abs(x - group) for _, x in layout.gears)[:2]
-            assert near == [8, 8]
+            assert near == [12, 12]
 
 
-def test_a_machine_of_three_segments_has_two_positions_left_empty():
-    # 48F 16/18/14: three segments, a position empty between each two, and the
-    # strip as much longer as 48 gears and two positions need: 50 pitches.
+def test_a_machine_of_three_segments_has_two_groups_between_its_segments():
+    # 48F 16/18/14: three segments, two positions empty between each two, and
+    # the strip as much longer as 48 gears and four positions need: 52 pitches.
     plan = CardPlanform().resolved(48)
-    assert plan.length_mm == 50 * 8 + 76
+    assert plan.length_mm == 52 * 8 + 68
     assert plan.pin_distance_mm == plan.length_mm - 47
     (layout,) = strip_layouts(48, plan)
-    assert layout.groups == (15.0, 170.0, 322.0, 461.0)
+    assert layout.groups == (15.0, 170.0, 330.0, 469.0)
 
 
 def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
