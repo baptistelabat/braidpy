@@ -386,6 +386,7 @@ What changed in each release of braidpy.
 
 ### Fixed
 
+- **A braid made with the site shows its kin**: "Also made as" and "Nearest braids" were left empty for the braids Braid Studio ships made (the page's worker did not have their description to look them up with, and said nothing).
 - `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
   whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
   but the second word repeats nothing, so its "repeating unit" was the whole
