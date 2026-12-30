@@ -24,7 +24,7 @@ FIGURE = Path(__file__).parent / "source" / "lace_cardboard_32f.svg"
 
 #: Measured on a cardboard, worked out from what was measured, and chosen.
 MEASURED, WORKED_OUT, CHOSEN = "#c0392b", "#d97706", "#2563eb"
-GREY = "#6b7280"
+GRAY = "#6b7280"
 
 # The drawing's scale in pixels to a millimetre, and its padding: whole strip,
 # then the ends in detail.
@@ -192,10 +192,10 @@ def whole(out, hdim, vdim, X, Y, scale):
     hdim(0, left - 4, 2, g(left - 4), WORKED_OUT, up=False)
     hdim(right + 4, L, 2, g(L - right - 4), WORKED_OUT, up=False)
     out.append(
-        f'<text x="{X(right):.1f}" y="{Y(0) - 6:.1f}" text-anchor="middle" fill="{GREY}" font-size="12">gear 1 (A)</text>'
+        f'<text x="{X(right):.1f}" y="{Y(0) - 6:.1f}" text-anchor="middle" fill="{GRAY}" font-size="12">gear 1 (A)</text>'
     )
     out.append(
-        f'<text x="{X(left):.1f}" y="{Y(0) - 6:.1f}" text-anchor="middle" fill="{GREY}" font-size="12">gear 32</text>'
+        f'<text x="{X(left):.1f}" y="{Y(0) - 6:.1f}" text-anchor="middle" fill="{GRAY}" font-size="12">gear 32</text>'
     )
 
 
@@ -209,7 +209,7 @@ def left_end(out, hdim, vdim, X, Y, scale):
     hdim(first, nxt, 0, "pitch 8", MEASURED, up=False)
     vdim(GROUPS[0] - 11, 0, W, f"width {g(W)}", MEASURED)
     out.append(
-        f'<text x="{X(GROUPS[0]) + 6:.1f}" y="{Y(0) + 14:.1f}" fill="{GREY}" font-size="11">lacing 5: middle + half on each edge</text>'
+        f'<text x="{X(GROUPS[0]) + 6:.1f}" y="{Y(0) + 14:.1f}" fill="{GRAY}" font-size="11">lacing 5: middle + half on each edge</text>'
     )
     out.append(
         f'<text x="{X(PINS[0]) - 2.5 * scale:.1f}" y="{Y(MIDDLE) + 4:.1f}" fill="{MEASURED}" font-size="11">pin 8</text>'
@@ -217,10 +217,10 @@ def left_end(out, hdim, vdim, X, Y, scale):
     vdim(first + 28, UPPER, LOWER, "rows 8 apart", MEASURED)
     vdim(first - 24, 0, UPPER - 4, g(UPPER - 4), WORKED_OUT, dx=-30)
     out.append(
-        f'<text x="{X(first) - 4 * scale:.1f}" y="{Y(UPPER) - 4 * scale - 6:.1f}" fill="{GREY}" font-size="11">top line: gears 1, 3, 5… (A, C, E…), anticlockwise</text>'
+        f'<text x="{X(first) - 4 * scale:.1f}" y="{Y(UPPER) - 4 * scale - 6:.1f}" fill="{GRAY}" font-size="11">top line: gears 1, 3, 5… (A, C, E…), anticlockwise</text>'
     )
     out.append(
-        f'<text x="{X(first) + 8 * scale:.1f}" y="{Y(LOWER) + 4 * scale + 14:.1f}" fill="{GREY}" font-size="11">second line: gears 2, 4, 6… (B, D, F…), clockwise</text>'
+        f'<text x="{X(first) + 8 * scale:.1f}" y="{Y(LOWER) + 4 * scale + 14:.1f}" fill="{GRAY}" font-size="11">second line: gears 2, 4, 6… (B, D, F…), clockwise</text>'
     )
 
 
@@ -232,7 +232,7 @@ def middle(out, hdim, vdim, X, Y, scale):
     hdim(a, b, 3, f"{g(b - a)} centre to centre (3 pitches)", MEASURED)
     hdim(a + 4, b - 4, 1, f"{g(b - a - 8)} edge to edge: two holes wide", MEASURED)
     out.append(
-        f'<text x="{X(GROUPS[1]) + 8:.1f}" y="{Y(MIDDLE) - 12:.1f}" fill="{GREY}" font-size="11">group, lacing holes 5</text>'
+        f'<text x="{X(GROUPS[1]) + 8:.1f}" y="{Y(MIDDLE) - 12:.1f}" fill="{GRAY}" font-size="11">group, lacing holes 5</text>'
     )
 
 
