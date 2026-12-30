@@ -79,8 +79,8 @@ SEGMENT_MARGIN_MM = (202.5 - 16 * 8.0) / 2
 LACING_END_MARGIN_MM = 17.5
 PIN_END_MARGIN_MM = 26.5
 
-#: A number is engraved this far in from the strip's left end, as high as
-#: that and no nearer a lacing group than this room.
+#: A number is engraved this far in from the strip's end, as high as that
+#: and no nearer a lacing group than this room.
 NUMBER_LEFT_MM = 2.0
 NUMBER_HEIGHT_MM = 8.0
 NUMBER_ROOM_MM = 1.0
@@ -88,10 +88,6 @@ NUMBER_ROOM_MM = 1.0
 #: less if they would not fit before the first lacing group.
 NUMBER_DIGIT_WIDTH_MM = 5.0
 NUMBER_SPACING = 0.5
-
-#: The two lines of holes are this share of the strip's width apart, the
-#: strip's middle between them, if not set.
-LINES_APART_SHARE = 1 / 3
 
 #: The colors of the layers: cut in red, engrave in blue, as laser cutters
 #: expect them.
@@ -179,7 +175,10 @@ class CardPlanform:
         pin_diameter_mm: A pin hole.
         lacing_diameter_mm: A hole of a group that links the strips.
         lines_apart_mm: Between the two lines of holes, across the strip,
-            None for a third of its width.
+            None for the pitch along it: the holes are on one grid.
+        number_side: Which end of a strip its number is at, "left" or "right";
+            None for the right on a machine with one strip to a step and the
+            left on one with two.
         spacing_mm: Between strips on the sheet; none, one against the next.
     """
 
@@ -189,9 +188,10 @@ class CardPlanform:
     segments: Optional[tuple[tuple[int, ...], ...]] = None
     length_mm: Optional[float] = None
     pin_distance_mm: Optional[float] = None
-    pin_diameter_mm: float = 5.0
+    pin_diameter_mm: float = 8.0
     lacing_diameter_mm: float = 5.0
     lines_apart_mm: Optional[float] = None
+    number_side: Optional[str] = None
     spacing_mm: float = 0.0
 
     @property
@@ -224,12 +224,9 @@ class CardPlanform:
         length = natural if self.length_mm is None else self.length_mm
         pins = length - 2 * PIN_END_MARGIN_MM
         pins = pins if self.pin_distance_mm is None else self.pin_distance_mm
-        apart = self.lines_apart_mm
-        if apart is None:
-            apart = min(
-                self.width_mm * LINES_APART_SHARE,
-                max(self.width_mm - self.hole_diameter_mm, 0.0),
-            )
+        # The two lines of holes are a pitch apart across the strip, as the
+        # gears' holes are along it: all on one grid.
+        apart = self.pitch_mm if self.lines_apart_mm is None else self.lines_apart_mm
         made = replace(
             self,
             segments=tuple(tuple(strip) for strip in segments),
@@ -243,6 +240,8 @@ class CardPlanform:
                     f"The {label} comes out at {getattr(made, name):g} mm: it must "
                     "be above zero."
                 )
+        if self.number_side not in (None, "left", "right"):
+            raise ValueError("A number is at the left or the right.")
         if min(self.hole_gap_mm, self.spacing_mm, apart) < 0:
             raise ValueError("A gap or a spacing is zero or more.")
         if made.hole_diameter_mm > made.width_mm:
@@ -446,15 +445,19 @@ def planform_svg(
                 f'<rect x="{left:.3f}" y="{top:.3f}" width="{length:.3f}" '
                 f'height="{width:.3f}"/>'
             )
-        # The number sits before the first lacing group, as far as there is
-        # room.
-        free = layout.groups[0] - p.lacing_diameter_mm / 2 - NUMBER_LEFT_MM
+        # The number sits beyond the group at the end it is at, as far as
+        # there is room.
+        right = (p.number_side or ("left" if many else "right")) == "right"
+        end = length - layout.groups[-1] if right else layout.groups[0]
+        free = end - p.lacing_diameter_mm / 2 - NUMBER_LEFT_MM
         digit = _digit_width(len(name), free - NUMBER_ROOM_MM)
+        text_width = digit * (len(name) * (1 + NUMBER_SPACING) - NUMBER_SPACING)
+        start = length - NUMBER_LEFT_MM - text_width if right else NUMBER_LEFT_MM
         numbers.extend(
             f'<path d="{d}"/>'
             for d in number_paths(
                 name,
-                left + NUMBER_LEFT_MM,
+                left + start,
                 top + (width - NUMBER_HEIGHT_MM) / 2,
                 NUMBER_HEIGHT_MM,
                 digit,

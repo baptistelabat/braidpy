@@ -43,6 +43,12 @@ def _holes(svg: str) -> list[tuple[float, float, float]]:
     ]
 
 
+def _gear_holes(svg: str):
+    """The gears' holes: the 8 mm holes off a strip's middle line, where the
+    pin holes are."""
+    return [h for h in _holes(svg) if h[2] == 8 and h[1] % 22 != 11]
+
+
 def test_the_32_gear_machine_has_the_strips_it_was_measured_on():
     plan = CardPlanform().resolved(32)
     assert (plan.width_mm, plan.length_mm, plan.pin_distance_mm) == (22, 440, 387)
@@ -118,7 +124,7 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
 def test_the_second_half_of_the_gears_is_on_the_strip_on_the_right():
     # Gears A (0) and AG (32) turn in the one step: one on each strip.
     svg = planform_svg(read_card("A AG", 64))
-    holes = [h for h in _holes(svg) if h[2] == 8]
+    holes = _gear_holes(svg)
     assert len(holes) == 2
     (first, *_), (second, *_) = sorted(holes)
     plan = CardPlanform().resolved(64)
@@ -147,7 +153,7 @@ def test_a_sheet_is_a_strip_a_step_one_under_another_from_the_top():
 
 def test_both_lines_of_a_step_are_on_its_strip_one_along_each_side():
     # Step 1: gears A and C anticlockwise, none clockwise; step 2: gear B.
-    holes = [h for h in _holes(planform_svg(_card(32))) if h[2] == 8]
+    holes = _gear_holes(planform_svg(_card(32)))
     first = [h for h in holes if h[1] < 22]
     assert len(first) == 2
     # The anticlockwise line is along the upper side of the strip.
@@ -166,7 +172,7 @@ def test_both_lines_of_a_step_are_on_its_strip_one_along_each_side():
 
 def test_each_strip_has_its_two_pin_holes_387_mm_apart_along_its_middle():
     holes = _holes(planform_svg(_card(32)))
-    pins = [h for h in holes if h[2] == 5 and h[1] == 11 and h[0] in (26.5, 413.5)]
+    pins = [h for h in holes if h[2] == 8 and h[1] == 11 and h[0] in (26.5, 413.5)]
     assert len(pins) == 2
     assert pins[1][0] - pins[0][0] == 387
 
@@ -199,8 +205,8 @@ def test_strips_are_numbered_by_step_on_their_own_layer_at_one_end():
     assert len(paths) == 2 + 5 + 5
     for path in paths:
         numbers = [float(v) for v in re.findall(r"-?\d+\.\d+", str(path.get("d")))]
-        # In the left end, before the first lacing group (at 15 mm).
-        assert all(0 <= x <= 15 for x in numbers[0::2])
+        # In the right end, beyond the last lacing group (at 425 mm).
+        assert all(425 <= x <= 440 for x in numbers[0::2])
 
 
 def test_a_number_is_drawn_without_a_font():
@@ -216,9 +222,7 @@ def test_a_card_of_the_catalog_is_cut_with_holes_for_gears_of_its_line_only():
     plan = CardPlanform().resolved(card.n_gears)
     (layout,) = strip_layouts(card.n_gears, plan)
     centers = dict(layout.gears)
-    for x, y, d in _holes(svg):
-        if d != 8:
-            continue
+    for x, y, _ in _gear_holes(svg):
         _, inside = divmod(y, 22)
         gear = min(centers, key=lambda g: abs(centers[g] - x))
         # The upper line is the anticlockwise one, of the even gears.
@@ -240,3 +244,42 @@ def test_a_card_of_the_catalog_is_cut_with_holes_for_gears_of_its_line_only():
 def test_settings_that_do_not_fit_are_refused(settings):
     with pytest.raises(ValueError):
         planform_svg(_card(32), CardPlanform(**settings))
+
+
+def test_every_hole_of_both_lines_is_on_one_grid_of_a_pitch_in_both_directions():
+    svg = planform_svg(read_card("A B C D E F G H", 32))
+    holes = _gear_holes(svg)
+    xs = sorted({round(x - holes[0][0], 6) for x, _, _ in holes})
+    assert all(x % 8 == 0 for x in xs)
+    # Two lines, 8 mm apart, the strip's middle between them (11 - 4, 11 + 4).
+    assert sorted({round(y % 22, 6) for _, y, _ in holes}) == [7, 15]
+    # Neighbouring gears are on different lines, a pitch along.
+    first, second = sorted(holes)[:2]
+    assert (second[0] - first[0], abs(second[1] - first[1])) == (8, 8)
+
+
+def test_the_pin_holes_are_as_wide_as_the_gears_holes():
+    assert CardPlanform().pin_diameter_mm == CardPlanform().hole_diameter_mm == 8
+
+
+@pytest.mark.parametrize(
+    "n_gears, side, left_most",
+    [(32, None, False), (32, "left", True), (64, None, True), (64, "right", False)],
+)
+def test_a_number_is_at_the_right_of_a_single_strip_and_at_the_left_of_two(
+    n_gears, side, left_most
+):
+    layer = _layers(planform_svg(_card(n_gears), CardPlanform(number_side=side)))[
+        "Engrave: numbers"
+    ]
+    xs = [
+        float(v)
+        for path in layer.iter(f"{SVG}path")
+        for v in re.findall(r"-?\d+\.\d+", str(path.get("d")))[0::2]
+    ]
+    assert (min(xs) < 20) == left_most
+
+
+def test_a_number_at_neither_end_is_refused():
+    with pytest.raises(ValueError):
+        planform_svg(_card(32), CardPlanform(number_side="middle"))
