@@ -124,8 +124,8 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     # 22 mm wide: the machines but the 32-gear one have the default.
     assert root.get("height") == f"{2 * 22:.3f}mm"
     numbers = _layers(svg)["Engrave: numbers"]
-    # 1-1, 1-2, 2-1, 2-2: a dash is one segment, a one two, a two five.
-    assert len(list(numbers.iter(f"{SVG}path"))) == 4 * 3
+    # Each strip is numbered by its step only: 1, 1, 2, 2.
+    assert len(list(numbers.iter(f"{SVG}path"))) == 4
     # The first strips are on the left, the second on the right, each numbered
     # at its outside end.
     starts = sorted(
@@ -301,7 +301,7 @@ def test_a_single_strip_is_numbered_at_its_right_end_unless_asked():
 
 def test_two_strips_to_a_step_are_numbered_at_the_outside_ends():
     xs = _number_xs(planform_svg(read_card("A", 64)))
-    # 1-1 at the left end of the left strip, 1-2 at the right end of the right.
+    # The left strip's at its left end, the right strip's at its right end.
     assert any(x < 20 for x in xs) and any(x > 660 for x in xs)
     assert not any(20 < x < 660 for x in xs)
     # Asked, both at the right ends of their strips.

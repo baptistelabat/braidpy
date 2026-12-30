@@ -531,11 +531,10 @@ def _sheet(
     assert p.width_mm is not None
     width, length = p.width_mm, p.length_mm
     layouts = strip_layouts(n_gears, p)
-    many = len(layouts) > 1
     # A step a row, its strips side by side across it, the first on the left.
     cards = [
         (
-            f"{number}-{part}" if many else str(number),
+            str(number),
             anticlockwise,
             clockwise,
             layout,
@@ -641,8 +640,7 @@ def planform_svg(
         number.  A row for each step,
         numbered from 1, one under another from the top, its strip across it,
         the gears along its length from the left: two strips for a machine
-        of many gears, side by side, ``3-1`` on the left and ``3-2`` on the
-        right; its anticlockwise line of holes along its
+        of many gears, side by side, each numbered by its step; its anticlockwise line of holes along its
         upper side, its clockwise line along its lower.
 
     Raises:
