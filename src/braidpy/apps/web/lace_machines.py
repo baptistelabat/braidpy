@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import (
     TYPE_CHECKING,
     Any,
+    Optional,
     cast,
 )
 
@@ -193,6 +194,95 @@ def _lace_on_disk(spec: Spec) -> Result:
 
 
 def _from_lace(spec: Spec) -> Result:
+    """A Jacquard lace machine's braid (:func:`_lace_result`), with the
+    cardboards its card is cut as (:func:`_planformed`)."""
+    return _planformed(_lace_result(spec), spec)
+
+
+def _segments(text: str) -> Optional[tuple[tuple[int, ...], ...]]:
+    """The gears in each segment of each strip as typed: ``16 16`` for one
+    strip, ``16 16 / 16 16`` for two; None, the machine's, if nothing is."""
+    if not text.strip():
+        return None
+    try:
+        strips = tuple(
+            tuple(int(word) for word in strip.split()) for strip in text.split("/")
+        )
+    except ValueError:
+        raise ValueError(
+            "The gears in each segment are numbers: 16 16, or 16 16 / 16 16 for "
+            "two strips."
+        ) from None
+    if not all(strips) or any(n < 1 for strip in strips for n in strip):
+        raise ValueError("A segment holds one gear or more.")
+    return strips
+
+
+def _number_side(side: str) -> Optional[str]:
+    """Which end of a strip its number is at; None, the outer one, if none."""
+    side = side.strip().lower()
+    if side not in Lace.card_number_sides:
+        raise ValueError("A number is at the left or the right.")
+    return side or None
+
+
+def _planformed(result: Result, spec: Spec) -> Result:
+    """The result with the card's cardboards as one sheet to cut, an SVG
+    (:func:`braidpy.making.lace_planform.planform_svg`), as set in millimetres
+    in the form; a setting that does not fit the machine is told in the
+    notes, the braid still made."""
+    from braidpy.making.lace_planform import (
+        CardPlanform,
+        planform_html,
+        planform_svg,
+    )
+
+    _, _, steps, _ = _lace_card(spec)
+    from braidpy.making.lace_planform import card_unit
+
+    cut = len(card_unit(steps))
+    if cut < len(steps):
+        # The machine goes round and round its cardboards: a card that
+        # repeats is cut once.
+        result["notes"] = [
+            *result.get("notes", []),
+            (
+                f"The card repeats every {cut} steps: only those {cut} are cut as "
+                "cardboards, the machine going round and round them."
+            ),
+        ]
+    try:
+        # A length of 0 is that of a machine of this many gears.
+        planform = CardPlanform(
+            width_mm=Lace.card_width.read(spec) or None,
+            hole_diameter_mm=Lace.card_hole.read(spec),
+            hole_gap_mm=Lace.card_gap.read(spec),
+            pin_distance_mm=Lace.card_pins.read(spec) or None,
+            length_mm=Lace.card_length.read(spec) or None,
+            spacing_mm=Lace.card_spacing.read(spec),
+            pin_diameter_mm=Lace.card_pin_hole.read(spec),
+            lacing_diameter_mm=Lace.card_lacing.read(spec),
+            lines_apart_mm=Lace.card_lines.read(spec) or None,
+            empty_positions=Lace.card_empty.read(spec),
+            segments=_segments(Lace.card_segments.read(spec)),
+            number_side=_number_side(Lace.card_number_side.read(spec)),
+        )
+        result["planform"] = planform_svg(steps, planform)
+        result["planform_print"] = planform_html(steps, planform)
+        try:
+            # The check print, to lay on the machine before cutting: one strip
+            # with every gear's hole punched, whatever the card.
+            every = [((True,) * len(steps[0][0]), (True,) * len(steps[0][0]))]
+            result["planform_diagonal"] = planform_html(every, planform, diagonal=True)
+        except ValueError:
+            # Not on the diagonal: more than a strip to a step, or too wide.
+            pass
+    except ValueError as error:
+        result["notes"] = [*result.get("notes", []), f"Cardboards not made: {error}"]
+    return result
+
+
+def _lace_result(spec: Spec) -> Result:
     """A Jacquard lace machine's braid: its card run so many passes, read
     off the machine itself (:func:`~braidpy.making.lace.ring_braid`) — or,
     to be made on a marudai, off its card (:func:`_lace_on_disk`)."""

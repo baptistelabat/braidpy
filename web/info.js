@@ -20,7 +20,7 @@ import { pending, submit, worker } from "./workers.js";
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
 // gives the view the room.
-const TABS = ["tab-about", "tab-strands", "tab-more"];
+const TABS = ["tab-about", "tab-strands", "tab-more", "tab-cards"];
 function choose(chosen) {
   const board = $("board");
   const again = $(chosen).getAttribute("aria-selected") === "true";
@@ -34,6 +34,25 @@ function choose(chosen) {
 }
 for (const tab of TABS) $(tab).addEventListener("click", () => choose(tab));
 $("board-fold").addEventListener("click", () => $("board").classList.toggle("folded"));
+
+// A lace machine's card as the cardboards to cut (planform, an SVG) in a tab
+// of its own, as the picture it will be cut as; no tab for another braid.
+let cardsUrl = null;
+function showCards(planform, diagonal) {
+  if (cardsUrl) URL.revokeObjectURL(cardsUrl);
+  cardsUrl = planform ? URL.createObjectURL(new Blob([planform], { type: "image/svg+xml" })) : null;
+  $("cards-image").src = cardsUrl ?? "";
+  $("tab-cards").hidden = !planform;
+  // Not every machine's strips fit a page on the diagonal.
+  $("cards-save-diagonal").hidden = !diagonal;
+  // Showing, and no longer there: back to the braid.
+  if (!planform && $("tab-cards").getAttribute("aria-selected") === "true") {
+    $("tab-about").setAttribute("aria-selected", "true");
+    $("tab-cards").setAttribute("aria-selected", "false");
+    $("about").hidden = false;
+    $("cards-panel").hidden = true;
+  }
+}
 
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
@@ -181,6 +200,7 @@ export function describe(result, seconds, facts = false) {
     if (stale) detail.replaceChildren(PENDING);
     list.append(term, detail);
   }
+  if (!facts) showCards(result.planform, result.planform_diagonal);
   const notes = $("notes");
   notes.replaceChildren(
     ...(result.notes ?? []).map((note) => {
