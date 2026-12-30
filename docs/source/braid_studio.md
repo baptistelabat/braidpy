@@ -690,11 +690,14 @@ The studio has a form and a 3D view.
   disk's turns, which the file leaves out.
 - **Suggest for the catalog**, in the same toolbar, lets anybody send the braid
   shown to be added to the catalog, with no account: a dialog asks for its name,
-  where it comes from and who to credit, and how to reach them if they wish,
+  where it comes from and who to credit, a link to a picture or a photo of it if
+  there is one, and how to reach them if they wish,
   and for their agreement that it may be published with its credit. It goes to
   the maintainer by mail (through Web3Forms, so that no address is in the page),
   is read by hand, and nothing is published by itself. For somebody with a
-  GitHub account, the dialog links the same suggestion as a prefilled issue.
+  GitHub account, the dialog links the same suggestion as a prefilled issue. A
+  braid already in the catalog can be suggested again for a change of colours
+  that stands out: the link keeps the colours chosen.
 - The address bar always describes the braid shown, so **Copy link** shares
   it. **Save…** keeps a picture, the yarns as an STL file for 3D printing or
   an OBJ model, or their points as JSON. A braid made on a disk can also be

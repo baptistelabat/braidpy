@@ -40,6 +40,17 @@ def test_the_body_carries_the_link_the_credit_and_the_agreement():
     assert body["botcheck"] is False
 
 
+def test_a_picture_is_carried_in_the_message_and_the_issue():
+    fields = {"link": LINK, "name": "x", "picture": "https://example.org/b.jpg"}
+    out = made(fields)
+    assert "Picture or photo: https://example.org/b.jpg" in out["body"]["message"]
+    assert (
+        "Picture: https://example.org/b.jpg"
+        in parse_qs(urlparse(out["issue"]).query)["question"][0]
+    )
+    assert "Picture or photo: (none)" in made({"link": LINK})["body"]["message"]
+
+
 def test_a_contact_that_is_an_address_is_where_an_answer_goes():
     assert made({"link": LINK, "contact": "ana@example.org"})["body"]["email"] == (
         "ana@example.org"
