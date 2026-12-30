@@ -150,14 +150,14 @@ $("save").addEventListener("change", (event) => {
     if (!lastResult.disk) return;
     const name = fileName("b3d");
     const status = $("status");
-    status.textContent = "Making it on the marudai, for braid3dmin…";
+    status.textContent = "Making it on the marudai, for Braid 3D…";
     b3dOf(lastResult).then(
       (text) => {
         download(name, URL.createObjectURL(new Blob([text], { type: "text/plain" })));
-        status.textContent = `Saved for braid3dmin: ${name}`;
+        status.textContent = `Saved for Braid 3D: ${name}`;
       },
       (error) => {
-        status.textContent = `Not saved for braid3dmin: ${error.message}`;
+        status.textContent = `Not saved for Braid 3D: ${error.message}`;
       },
     );
     return;
