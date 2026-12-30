@@ -79,6 +79,7 @@ PAGE = [
     "app.js",
     "page.js",
     "fields.js",
+    "loopplan.js",
     "diagram.js",
     "word.js",
     "starts.js",
