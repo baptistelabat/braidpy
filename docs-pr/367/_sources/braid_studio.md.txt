@@ -298,7 +298,7 @@ The studio has a form and a 3D view.
   **1**, **2**, **3**…, one under another from the top, the gears along it from
   the left; both of the step's lines are on it, the anticlockwise gears' holes
   along its upper side and the clockwise gears' along its lower, so each line
-  has the holes of every other gear only. Each strip also has two pin holes
+  has the holes of every other gear only, the holes of both lines on one grid, a gear's hole 8 mm from the next along the strip and from the other line across it. The number is at the right end of a strip, or at the left on a machine of two strips to a step. Each strip also has two pin holes (8 mm, as the gears' holes)
   and three groups of three small holes to link the strips, one on the middle
   and one half on each edge, so that strips one above the other make whole
   holes. The gears' holes are in segments between the groups, as many to each as the machine has them (`32F 16/16`, `48F 16/18/14`, and `64F 16/16 + 16/16` for two strips to a step, side by side on its row, the first on the left and the second on the right: {data}`~braidpy.making.lace_planform.MACHINE_SEGMENTS`), a machine not in the table having them shared out evenly. The cuts are red, in two
