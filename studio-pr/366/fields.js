@@ -5,12 +5,13 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=5e5c952452";
-import { attachEditor, attachShape } from "./editor.js?v=5e5c952452";
-import { attachMachine } from "./machine.js?v=5e5c952452";
-import { attachGears } from "./gears.js?v=5e5c952452";
-import { $, helpButton } from "./page.js?v=5e5c952452";
-import { submit } from "./workers.js?v=5e5c952452";
+import { attachDiagram } from "./diagram.js?v=7af21fc0b2";
+import { attachEditor, attachShape } from "./editor.js?v=7af21fc0b2";
+import { attachLoopPlan } from "./loopplan.js?v=7af21fc0b2";
+import { attachMachine } from "./machine.js?v=7af21fc0b2";
+import { attachGears } from "./gears.js?v=7af21fc0b2";
+import { $, helpButton } from "./page.js?v=7af21fc0b2";
+import { submit } from "./workers.js?v=7af21fc0b2";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -610,6 +611,7 @@ export function renderFields(source, values = {}) {
   if (source === "mobidai" || source === "sinnet") attachEditor(source, holder);
   if (source === "shape") attachShape(holder);
   if (source === "word") attachDiagram(holder);
+  if (source === "loop") attachLoopPlan(holder);
   if (source === "machine") attachGears(holder);
   if (source === "machine" || source === "lace" || source === "hexagonal") attachMachine(holder);
   if (about.examples) attachExamples(source, about.examples, holder);

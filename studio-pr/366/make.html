@@ -9,13 +9,13 @@
       content="Describe a braid — a braid word, a kumihimo pattern, a disk braid, an Ashley sinnet, a braiding machine or a lace machine — and see it laid and tightened in 3D, computed by braidpy in your browser."
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=5e5c952452" />
+    <link rel="stylesheet" href="style.css?v=7af21fc0b2" />
     <script>
       // braidpy's worker starts first, while three.js and the page's
       // modules load: Python is the slowest to start.  What it says before
       // the page is ready to hear it is kept for workers.js to read.
       window.braidpy = (() => {
-        const worker = new Worker("worker.js?v=5e5c952452");
+        const worker = new Worker("worker.js?v=7af21fc0b2");
         const early = [];
         worker.onmessage = ({ data }) => early.push(data);
         const pyodideUrl =
@@ -42,8 +42,8 @@
       }
     </script>
     <!-- First, on its own: the page is shown once its words are in the site's language. -->
-    <script type="module" src="i18n.js?v=5e5c952452"></script>
-    <script type="module" src="app.js?v=5e5c952452"></script>
+    <script type="module" src="i18n.js?v=7af21fc0b2"></script>
+    <script type="module" src="app.js?v=7af21fc0b2"></script>
   </head>
   <body>
     <!-- The site's name, where to look braids up, and what the page is: out
@@ -142,6 +142,14 @@
       <div class="panel-foot">
         <div class="actions-row">
           <button id="build" type="submit" form="form" disabled>Loading…</button>
+          <button
+            id="moves"
+            type="button"
+            hidden
+            title="The moves of this disk or sinnet, one by one, each with a picture and a legend, on a page to read or print"
+          >
+            Moves page
+          </button>
           <span id="times" class="times" hidden><span id="times-field"></span> times</span>
           <button
             id="restart"
@@ -269,27 +277,88 @@
           <button id="share" type="button" title="Copy a link to this braid">
             Copy link
           </button>
+          <button
+            id="suggest"
+            type="button"
+            title="Send this braid to be added to the catalog, with no account needed"
+          >
+            Suggest for the catalog
+          </button>
           <select id="save" aria-label="Save the braid">
             <option value="" selected disabled>Save…</option>
             <option value="png">Picture (PNG)</option>
             <option value="stl">For 3D printing (STL)</option>
             <option value="obj">3D model (OBJ)</option>
             <option value="json">Yarn points (JSON)</option>
-            <option value="b3d" id="save-b3d" hidden>For braid3dmin (B3D)</option>
+            <option value="moves" id="save-moves" hidden>The moves, a page to print (HTML)</option>
+            <option value="b3d" id="save-b3d" hidden>For Braid 3D (.b3d)</option>
           </select>
           <button
             id="import-b3d"
             type="button"
-            title="A .b3d file saved by braid3d, read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them."
+            title="A .b3d file saved by Braid 3D (craftdesignonline.com/braid-3d), read as your own disk braid: its yarns, in their colours, and its moves, on a disk of as few slots as hold them."
           >
-            Import B3D…
+            Import from Braid 3D (.b3d)…
           </button>
           <input id="import-b3d-file" type="file" accept=".b3d" hidden />
+          <a
+            class="link"
+            href="https://craftdesignonline.com/braid-3d/"
+            target="_blank"
+            rel="noopener"
+            title="Braid 3D, the web designer whose .b3d files this reads and writes"
+            >Braid 3D ↗</a
+          >
         </div>
         <div id="empty" class="empty">
           <p>The braid appears here.</p>
         </div>
       </div>
+
+    <!-- The braidpy site's own: a site that is not braidpy's has no catalog of ours to suggest to. -->
+    <dialog id="suggest-dialog" class="suggest" aria-labelledby="suggest-title">
+      <form id="suggest-form" method="dialog">
+        <h2 id="suggest-title">Suggest for the catalog</h2>
+        <p>
+          Send the braid shown, to be added to the catalog. It is read by hand and nothing is
+          published by itself. No account is needed.
+        </p>
+        <p class="muted">Its link: <code id="suggest-link"></code></p>
+        <label>Its name <input name="name" maxlength="80" autocomplete="off" /></label>
+        <label
+          >Where it comes from, and who to credit
+          <textarea name="credit" rows="3" maxlength="1500"></textarea>
+        </label>
+        <label
+          >A link to a picture or a photo of the braid, if you have one
+          <input name="picture" type="url" maxlength="500" autocomplete="off" placeholder="https://" />
+        </label>
+        <p class="muted">
+          Already in the catalog? A change of colours that stands out is welcome too: the link above
+          keeps the colours you chose.
+        </p>
+        <label
+          >How to reach you, if you wish (an address, or a name on a site)
+          <input name="contact" maxlength="200" autocomplete="off" />
+        </label>
+        <!-- A box nobody sees, which a robot filling every field ticks. -->
+        <label class="away" aria-hidden="true"
+          >Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"
+        /></label>
+        <label class="check"
+          ><input type="checkbox" name="agree" required /> It may be published in the catalog,
+          with its credit.</label
+        >
+        <p id="suggest-status" class="status" role="status" aria-live="polite"></p>
+        <div class="actions-row">
+          <button id="suggest-send" type="submit">Send</button>
+          <a id="suggest-issue" class="link" href="#" target="_blank" rel="noopener"
+            >Or open it as an issue on GitHub</a
+          >
+          <button id="suggest-cancel" type="button">Close</button>
+        </div>
+      </form>
+    </dialog>
     </main>
   </body>
 </html>

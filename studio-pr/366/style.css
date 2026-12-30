@@ -1,3 +1,16 @@
+/* A loop braid's track plan, under its fields. */
+.loop-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.loop-plan-picture svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
@@ -670,6 +683,12 @@ button:disabled {
 
 /* A link that makes another braid, underlined as a page's link is: on
  * the card, and under a shape's track plan. */
+.kin a.link {
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .kin button.link,
 .editor button.link,
 #fields button.link {
@@ -1481,4 +1500,76 @@ ul.links {
   .braids td.pic {
     width: 76px;
   }
+}
+
+/* The dialog to suggest a braid for the catalog. */
+.suggest {
+  max-width: 34em;
+  width: calc(100% - 32px);
+  border: 1px solid var(--line, #bbb);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.suggest form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suggest h2 {
+  margin: 0;
+}
+
+.suggest p {
+  margin: 0;
+}
+
+.suggest label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggest label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.suggest code {
+  word-break: break-all;
+}
+
+/* The robots' trap: out of sight and out of the way of a person, not
+   display: none, which a robot may skip. */
+.suggest .away {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.suggest .status.failed {
+  color: #b00020;
+}
+
+.suggest .actions-row {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Once sent, only the thank you and Close are left of the dialog. */
+.suggest form.sent > :not(h2):not(.status):not(.actions-row) {
+  display: none;
+}
+
+.suggest form.sent .actions-row > :not(#suggest-cancel) {
+  display: none;
+}
+
+.suggest form.sent .status {
+  font-size: 1.1em;
+  color: #1b6e2d;
 }
