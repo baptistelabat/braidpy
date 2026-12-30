@@ -101,6 +101,8 @@ PAGE = [
     "section.js",
     "colours.js",
     "controls.js",
+    "settings.js",
+    "mysettings.js",
     "suggestion.js",
     "suggest.js",
     "i18n.js",

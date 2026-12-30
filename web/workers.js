@@ -17,6 +17,7 @@ import { unpack } from "./frames.js";
 import { machineShapes, machineWanted } from "./machine.js";
 import { $ } from "./page.js";
 import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js";
+import { laceGears } from "./settings.js";
 import { readSpec, specFromHash, writeSpec } from "./spec.js";
 
 // Started by the page itself, before its modules (make.html).
@@ -88,6 +89,15 @@ const keys = new Map(); // id -> what it was made from
 const kinOf = new Map();
 // And the braid made other ways.
 const makingOf = new Map();
+// The gears the visitor wants a lace card made for (settings.js): told to
+// braidpy before any braid is asked, and again when it changes, the other ways
+// of the braids kept made again.
+worker.postMessage({ type: "gears", value: laceGears() });
+document.addEventListener("setting", ({ detail }) => {
+  if (detail.name !== "lace_gears") return;
+  makingOf.clear();
+  worker.postMessage({ type: "gears", value: laceGears() });
+});
 
 function fromBraidpy({ data }) {
   // Laid by braidpy: shown, and handed on to be settled — stopping what

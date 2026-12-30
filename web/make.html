@@ -55,6 +55,14 @@
       <h1>{{name}}</h1>
       <a class="topbar-link" href="./">Look braids up</a>
       <span class="topbar-gap"></span>
+      <button
+        id="settings-open"
+        type="button"
+        class="settings-button"
+        title="The defaults you want, kept in this browser only"
+      >
+        My settings
+      </button>
       <!-- if sponsor -->
       <a class="support-button" href="{{sponsor}}" target="_blank" rel="noopener">Sponsor braidpy</a>
       <!-- end if -->
@@ -352,6 +360,21 @@
 
     <!-- The braidpy site's own: a site that is not braidpy's has no catalog of ours to suggest to. -->
     <!-- if sponsor -->
+    <dialog id="settings-dialog" class="suggest" aria-labelledby="settings-title">
+      <form id="settings-form" method="dialog">
+        <h2 id="settings-title">My settings</h2>
+        <p>
+          The defaults you want, kept in this browser only: nothing is sent anywhere and no cookie is
+          set. A link's own values come first; empty, the page's own are used.
+        </p>
+        <div class="settings-fields"></div>
+        <div class="actions-row">
+          <button id="settings-reset" type="button">Forget them all</button>
+          <button id="settings-close" type="button">Close</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="suggest-dialog" class="suggest" aria-labelledby="suggest-title">
       <form id="suggest-form" method="dialog">
         <h2 id="suggest-title">Suggest for the catalog</h2>

@@ -21,6 +21,7 @@
 //   info.js      the card: what is known of the braid
 //   links.js     a link that makes another braid, to open here or in a new tab
 //   controls.js  the view's controls, sharing and saving
+//   mysettings.js the visitor's own defaults, kept in the browser (settings.js)
 //   suggest.js   suggest the braid for the catalog (suggestion.js: what is sent)
 //   page.js      what they all share
 //   i18n.js      the page in the site's language
@@ -42,4 +43,5 @@ import "./insets.js";
 import "./info.js";
 import "./colours.js";
 import "./controls.js";
+import "./mysettings.js";
 import "./suggest.js";

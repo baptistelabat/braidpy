@@ -10,7 +10,7 @@ the page can open.
 """
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, Optional
 
 # Longest repeating unit the page is shown how to make: a card or a list of
 # moves longer than this is no help to a braider, and slow in a browser.
@@ -101,7 +101,7 @@ def _bundled(info: Mapping[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
+def for_page(info: Mapping[str, Any], gears: Optional[int] = None) -> dict[str, Any]:
     """What Braid Studio shows of the other ways of making the braid it
     made: its repeating unit as moves on a kumihimo disk, and as a lace
     machine's punchcard.  Ashley's stand is searched for only when asked
@@ -109,6 +109,9 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
 
     Args:
         info: What :func:`braidpy.apps.web.build` said of the braid.
+        gears: Gears of the lace machine, even and at least as many as it
+            takes to hold the strands with a notch to spare; the fewest that
+            make the card if None.
 
     Returns:
         ``disk``: Braid Studio's description of the disk braid, on the
@@ -123,10 +126,10 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
         its bobbins routed across the grid (:func:`_hexagonal`).
         Empty for a braid with no braid word, or too long.
     """
-    from braidpy.apps.web._settings import DISK_SLOTS
+    from braidpy.apps.web._settings import DISK_SLOTS, Lace
     from braidpy.making.disk import disk_moves
     from braidpy.making.lace import card_conjugate
-    from braidpy.making.lace_search import lace_card
+    from braidpy.making.lace_search import FEWEST_GEARS, lace_card
 
     found = _unit(info)
     if found is None:
@@ -148,13 +151,28 @@ def for_page(info: Mapping[str, Any]) -> dict[str, Any]:
     bundled = _bundled(info)
     if bundled is not None:
         shown["bundled"] = bundled
-    tube = _tube_card(info)
-    if tube is not None:
-        card, repeats = tube
-    else:
-        # The card repeats the unit: a conjugate of it is the same braid
-        # once repeated, and may take far fewer steps (card_conjugate).
-        card = lace_card(card_conjugate(unit))
+    try:
+        if gears is not None and (
+            gears % 2 or not FEWEST_GEARS <= gears <= Lace.n_gears.high
+        ):
+            raise ValueError(
+                f"A lace machine has an even number of gears, {FEWEST_GEARS} to "
+                f"{Lace.n_gears.high}: not {gears}."
+            )
+        tube = _tube_card(info, gears)
+        if tube is not None:
+            card, repeats = tube
+        else:
+            # The card repeats the unit: a conjugate of it is the same braid
+            # once repeated, and may take far fewer steps (card_conjugate).
+            card = lace_card(card_conjugate(unit), n_gears=gears)
+    except ValueError as error:
+        # Not on that many gears: said, and no card.
+        shown["lace_error"] = str(error)
+        hexagonal = _hexagonal(unit, repeats)
+        if hexagonal is not None:
+            shown["hexagonal"] = hexagonal
+        return shown
     spec = card.spec(cycles=_passes("lace", repeats))
     if tube is not None:
         # Round a core, so that the tube is seen as one.
@@ -218,7 +236,7 @@ def _hexagonal(unit, repeats: int) -> dict[str, Any] | None:
     }
 
 
-def _tube_card(info: Mapping[str, Any]):
+def _tube_card(info: Mapping[str, Any], gears: Optional[int] = None):
     """For a braid made round a core, as a tube — on a ring of gears, or a
     ring word — its lace card made as a tube
     (:func:`~braidpy.making.lace_search.ring_card`), and how many times the braid
@@ -232,8 +250,11 @@ def _tube_card(info: Mapping[str, Any]):
     if len(moves) > _MOST_CROSSINGS:
         return None
     try:
-        card = ring_card(moves, int(info["ring_strands"]))
+        card = ring_card(moves, int(info["ring_strands"]), n_gears=gears)
     except ValueError:
+        # Too few gears, or an odd number, is told; no card makes it, as before.
+        if gears is not None:
+            raise
         return None
     return card, int(info["ring_repeats"])
 

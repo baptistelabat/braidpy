@@ -13,6 +13,7 @@ import { englishText, tr } from "./i18n.js";
 import { makeLink } from "./links.js";
 import { $, round } from "./page.js";
 import { lastResult } from "./scene.js";
+import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js";
 import { widestAcross } from "./section.js";
 import { writeSpec } from "./spec.js";
 import { pending, submit, worker } from "./workers.js";
@@ -282,7 +283,7 @@ export function showMaking(making) {
   // whatever else it can be made as.
   const info = described?.result?.info;
   const word = info?.word;
-  if (!making?.lace && !word) return;
+  if (!making?.lace && !making?.lace_error && !word) return;
   making = making ?? {};
   const title = document.createElement("h3");
   title.textContent = "Make it as…";
@@ -383,7 +384,26 @@ export function showMaking(making) {
     }),
   );
 
+  // The gears the card is made for: the fewest that make it, or a machine's:
+  // a setting of the visitor's, kept (settings.js).
+  const gearsChoice = () => {
+    const choose = document.createElement("select");
+    choose.className = "small";
+    choose.title = "The gears of the lace machine: the fewest that make the card, or the machine you have (kept for next time)";
+    choose.append(new Option("Fewest gears", ""));
+    for (const gears of GEAR_CHOICES) choose.append(new Option(`${gears} gears`, String(gears)));
+    choose.value = String(laceGears() ?? "");
+    choose.addEventListener("change", () => setSetting("lace_gears", choose.value));
+    return choose;
+  };
   const lace = making.lace;
+  if (making.lace_error) {
+    item(
+      document.createTextNode("Lace machine "),
+      muted(`${making.lace_error} `),
+      gearsChoice(),
+    );
+  }
   if (lace) {
     const card =
       `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
@@ -397,6 +417,7 @@ export function showMaking(making) {
           ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
           : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
       ),
+      gearsChoice(),
       small("Copy card", (button) => copyText(card, button)),
       small("Download", () => {
         const file = new Blob([card], { type: "text/plain" });

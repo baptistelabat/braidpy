@@ -865,6 +865,17 @@
 "Tubular braid of 12 made round a core, 32 gears" = "Tresse tubulaire de 12 faite autour d'une âme, 32 poupées arbrées"
 "Tubular braid of 12 as its flat braid word, 32 gears" = "Tresse tubulaire de 12 en mot de tresse plat, 32 poupées arbrées"
 
+# My settings (web/settings.js, web/mysettings.js)
+"My settings" = "Mes réglages"
+"The defaults you want, kept in this browser only" = "Les valeurs par défaut que vous voulez, gardées dans ce navigateur seulement"
+"The defaults you want, kept in this browser only: nothing is sent anywhere and no cookie is set. A link's own values come first; empty, the page's own are used." = "Les valeurs par défaut que vous voulez, gardées dans ce navigateur seulement : rien n'est envoyé nulle part et aucun cookie n'est déposé. Les valeurs d'un lien passent d'abord ; vide, celles de la page sont utilisées."
+"Lace machine gears, for Make it as…" = "Poupées arbrées de la machine à dentelle, pour La faire comme…"
+"The gears of the lace machine a braid's card is made for: the fewest that make it, or the machine you have." = "Les poupées arbrées de la machine à dentelle pour laquelle on fait le carton : le moins possible, ou celles de votre machine."
+"Fewest gears" = "Le moins de poupées arbrées"
+"{#} gears" = "{} poupées arbrées"
+"the page's own" = "celle de la page"
+"Forget them all" = "Tout oublier"
+"The gears of the lace machine: the fewest that make the card, or the machine you have (kept for next time)" = "Les poupées arbrées de la machine à dentelle : le moins possible pour faire le carton, ou celles de votre machine (gardé pour la prochaine fois)"
 # ------------------------------------------------- the lace machine's cardboards
 
 "Gear hole (mm)" = "Trou de poupée arbrée (mm)"
