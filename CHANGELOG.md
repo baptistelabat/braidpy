@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Braid Studio says what `.b3d` is**: the Save entry is **For Braid 3D (.b3d)**,
+  the import button **Import from Braid 3D (.b3d)…**, and a link beside it opens
+  [Braid 3D](https://craftdesignonline.com/braid-3d/), the web designer whose
+  files they are, as the messages and the docs say too.
+
 - **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
   Studio are real links**: right-click gives "Open link in new tab". "Make it
   as…" also offers the braid word itself, to make again or copy.
