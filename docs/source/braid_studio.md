@@ -293,19 +293,21 @@ The studio has a form and a 3D view.
   **Cardboards to cut** (in **Save…**, with a lace machine) saves the card as
   the cardboards it is punched on, as one SVG in millimetres to open in
   Inkscape at true size and cut with a laser
-  ({func}`~braidpy.making.lace_planform.planform_svg`): a strip for each of a
-  step's two lines, **1A**, **1B**, **2A**… (A the anticlockwise line, B the
-  clockwise one), side by side, each with a hole where the card turns a gear —
-  a strip has the holes of every other gear only — two pin holes, and three
-  groups of three small holes to link the strips, one on the middle of each
-  hole's strip and one half on each edge, so that strips side by side make
-  whole holes. The cuts are red, in two layers (holes and outlines); the
-  numbers, drawn as lines, are blue on their own layer, to engrave. The
-  settings are in the form: a strip's width (22 mm), a gear's hole (8 mm), the
-  gap between the holes of neighbouring gears (0), the distance between the pin
-  holes and the strip's length (387 mm and 440 mm for the 32 gears these were
-  measured on, wider by a gear's width for each gear more, narrower for each
-  less), and the room between strips (0).
+  ({func}`~braidpy.making.lace_planform.planform_svg`), and the **Cardboards**
+  tab, after **Other ways**, shows the same sheet. A strip for each step,
+  **1**, **2**, **3**…, one under another from the top, the gears along it from
+  the left; both of the step's lines are on it, the anticlockwise gears' holes
+  along its upper side and the clockwise gears' along its lower, so each line
+  has the holes of every other gear only. Each strip also has two pin holes
+  and three groups of three small holes to link the strips, one on the middle
+  and one half on each edge, so that strips one above the other make whole
+  holes. The gears' holes are in segments between the groups, as many to each as the machine has them (`32F 16/16`, `48F 16/18/14`, and `64F 16/16 + 16/16` for two strips to a step, end to end: {data}`~braidpy.making.lace_planform.MACHINE_SEGMENTS`), a machine not in the table having them shared out evenly. The cuts are red, in two
+  layers (holes and outlines); the numbers, drawn as lines, are blue on their
+  own layer, to engrave. The settings are in the form: a strip's width (22 mm),
+  a gear's hole (8 mm), the gap between the holes of neighbouring gears (0),
+  the distance between the pin holes and the strip's length (387 mm and 440 mm
+  for the 32 gears these were measured on, wider by a gear's width for each
+  gear more, narrower for each less), and the room between strips (0).
 
   ```{screenshot} lace_card
   The plait's card, by gear names, and the ring of gears it drives.

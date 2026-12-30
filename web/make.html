@@ -175,6 +175,9 @@
             Strands
           </button>
           <button type="button" role="tab" id="tab-more" aria-controls="more" aria-selected="false">Other ways</button>
+          <button type="button" role="tab" id="tab-cards" aria-controls="cards-panel" aria-selected="false" hidden>
+            Cardboards
+          </button>
           <button type="button" id="board-fold" class="fold" title="Fold the card away, to give the view the room">
             ▾
           </button>
@@ -210,6 +213,13 @@
           <div id="kin" class="kin"></div>
           <div id="making" class="kin making"></div>
           <ul id="notes" class="notes"></ul>
+        </div>
+        <!-- A lace machine's card as the cardboards to cut, at true scale. -->
+        <div id="cards-panel" class="tab-panel cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+          <p class="lede">
+            The card as cardboards, one strip a step, to cut with a laser: save them from Save…, in millimetres, for Inkscape.
+          </p>
+          <img id="cards-image" alt="The cardboards the card is cut as" />
         </div>
       </section>
 
