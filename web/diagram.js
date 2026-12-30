@@ -93,7 +93,8 @@ export function showNormalForm(garside) {
           // permutation braids A1, A2…
           names: [
             ...Array(Math.abs(garside.half_twists)).fill(garside.half_twists < 0 ? "Δ⁻¹" : "Δ"),
-            ...Array(garside.marks.length - Math.abs(garside.half_twists)).keys().map((k) => `A${k + 1}`),
+            // Array.from, not an iterator's map: older Firefox has none.
+            ...Array.from({ length: garside.marks.length - Math.abs(garside.half_twists) }, (_, k) => `A${k + 1}`),
           ],
         }),
       }
