@@ -678,9 +678,10 @@ The studio has a form and a 3D view.
   The View menu.
   ```
 
-- **Import B3D…**, in the toolbar beside **Save…** and whatever the braid
-  shown, reads a `.b3d` file saved by braid3d (the designer braid3dmin runs)
-  or saved here for braid3dmin, as your own mobidai braid: its yarns in their
+- **Import from Braid 3D (.b3d)…**, in the toolbar beside **Save…** (with a
+  link to [Braid 3D](https://craftdesignonline.com/braid-3d/), the web
+  designer whose files these are), reads a `.b3d` file saved by Braid 3D (the
+  designer braid3dmin runs) or saved here for it, as your own mobidai braid: its yarns in their
   colours, its moves, and its repeat as cycles, on a disk of as few slots
   as hold its yarns ({mod}`braidpy.apps.b3d` says how). It is the braid the
   design makes, crossing for crossing; only the spacing round the disk may
@@ -708,7 +709,7 @@ The studio has a form and a 3D view.
 - The address bar always describes the braid shown, so **Copy link** shares
   it. **Save…** keeps a picture, the yarns as an STL file for 3D printing or
   an OBJ model, or their points as JSON. A braid made on a disk can also be
-  saved **for braid3dmin** (B3D): the braid as made move by move on the
+  saved **for Braid 3D (.b3d)**: the braid as made move by move on the
   marudai, each yarn bead by bead, with its moves listed as braid3dmin
   lists them, and with each step where the yarns are before it, as
   braid3dmin writes them. When the disk turns with the braid on it, nothing
