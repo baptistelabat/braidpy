@@ -97,9 +97,12 @@ PAGE = [
     "insets.js",
     "trackmarks.js",
     "info.js",
+    "links.js",
     "section.js",
     "colours.js",
     "controls.js",
+    "suggestion.js",
+    "suggest.js",
     "i18n.js",
     # Its workers, and what they load.
     "worker.js",

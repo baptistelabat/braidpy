@@ -234,3 +234,36 @@ def test_the_sliding_circuit_set_is_given_with_what_conjugates_to_each():
     assert set(found) == sliding_circuit_set(braid)
     for form, c in found.items():
         assert artin_left_normal_form((c.inverse() * braid * c).generators, 5) == form
+
+
+def test_a_braid_and_a_conjugate_of_it_are_one_pattern_whatever_the_words():
+    """The pattern is the braid's own root repeated the most times, not its
+    word's repeating unit: ``(σ₁σ₂)²`` repeats ``σ₁σ₂``, but the conjugate
+    ``σ₂⁻¹(σ₁σ₂)²σ₂`` repeats nothing as written."""
+    a = Braid([1, 2], 3) ** 2
+    b = Braid([2], 3).inverse() * a * Braid([2], 3)
+    assert are_conjugate(a, b)
+    assert same_pattern(a, b) and same_pattern(b, a)
+
+
+@pytest.mark.parametrize(
+    "word, n, power, by",
+    [
+        ([1, 2], 3, 2, [2]),
+        ([1, 2], 3, 3, [-1]),
+        ([1, 1, 1, 2], 3, 2, [2, 2]),
+        ([1, 2, 3], 4, 2, [3, -1]),
+        ([1, 2, 3], 4, 3, [2]),
+        ([1, 3], 4, 2, [2]),
+    ],
+)
+def test_conjugating_a_power_never_makes_another_pattern(word, n, power, by):
+    braid = Braid(word, n) ** power
+    c = Braid(by, n)
+    assert same_pattern(braid, c.inverse() * braid * c)
+
+
+def test_a_power_and_its_root_are_one_pattern_and_other_roots_are_not():
+    root = Braid([1, 2], 3)
+    assert same_pattern(root**2, root**3)
+    assert not same_pattern(root**2, Braid([1, -2], 3) ** 2)
