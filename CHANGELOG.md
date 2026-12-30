@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Braid Studio says what `.b3d` is**: the Save entry is **For Braid 3D (.b3d)**,
+  the import button **Import from Braid 3D (.b3d)…**, and a link beside it opens
+  [Braid 3D](https://craftdesignonline.com/braid-3d/), the web designer whose
+  files they are, as the messages and the docs say too.
 - **The suggestion dialog asks for a picture** of the braid (a link to an image
   or a photo, if the sender has one) and says that a braid already in the catalog
   can be suggested again for a change of colours that stands out: the link keeps
@@ -399,7 +403,7 @@ What changed in each release of braidpy.
 
 ### Fixed
 
-- **The normal form's lines show as the word is typed**: the braid diagram set the parts of a normal form apart (the dashed lines, Δ and the permutation braids) only once the braid was made; typed, a word that is its own normal form had none, until Braid was pressed. They show at once now.
+- **A braid made with the site shows its kin**: "Also made as" and "Nearest braids" were left empty for the braids Braid Studio ships made (the page's worker did not have their description to look them up with, and said nothing).
 - **The braid diagram no longer greys strands by itself**: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that **Show one tube** writes, where the tube is the point; the card still says which strands run together.
 - `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
   whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
