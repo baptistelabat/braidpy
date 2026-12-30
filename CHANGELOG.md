@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Braid Studio says what `.b3d` is**: the Save entry is **For Braid 3D (.b3d)**,
+  the import button **Import from Braid 3D (.b3d)…**, and a link beside it opens
+  [Braid 3D](https://craftdesignonline.com/braid-3d/), the web designer whose
+  files they are, as the messages and the docs say too.
 - **The suggestion dialog asks for a picture** of the braid (a link to an image
   or a photo, if the sender has one) and says that a braid already in the catalog
   can be suggested again for a change of colours that stands out: the link keeps
