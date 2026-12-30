@@ -70,3 +70,12 @@ def test_a_plan_that_is_not_one_is_refused(given):
 def test_the_book_s_plans_are_each_named_once():
     names = [plan["name"] for plan in Loop.plans]
     assert len(names) == len(set(names))
+
+
+def test_a_loop_braid_comes_with_its_track_plan_drawn():
+    result = build({"source": "loop", "plan": "XOXO"}, tighten=False, kind_now=False)
+    assert result["loop_plan"].startswith("<svg")
+    many = build(
+        {"source": "loop", "plan": "XOXO 2\nOOOO 3"}, tighten=False, kind_now=False
+    )
+    assert many["loop_plan"].count("<animateMotion") == 4

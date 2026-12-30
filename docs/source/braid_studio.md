@@ -549,7 +549,11 @@ The studio has a form and a 3D view.
   **Several lines** are several stretches of one braid, each its transfers
   and the cycles it is made, as `XXXX 2`: a solid braid that parts into two
   for a stretch and closes again (`XXXX 2`, `OOOO 2`, `XXXX 2`), or that
-  turns hollow.
+  turns hollow. Under the fields the plan is **drawn** (
+  {func}`~braidpy.making.loop_plan.loop_plan_svg`): its transfers over two rows
+  of numbered bumps, each track a closed curve of its own colour with a dot, a
+  strand, going round it the way the moves run; several lines are drawn one
+  under another.
 
 - The yarn diameter and the tightening steps, left empty, take the braid's
   own defaults, shown greyed with "default" once it is made; going into the

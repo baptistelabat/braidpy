@@ -39,6 +39,7 @@ def _from_loop(spec: Spec) -> Result:
     """A loop braid's track plan made as a sinnet, flat or round a core."""
     from braidpy.making.loop_plan import (
         loop_plan,
+        loop_plan_svg,
         loop_sections_sinnet,
         loop_sinnet,
         parse_flags,
@@ -63,7 +64,14 @@ def _from_loop(spec: Spec) -> Result:
         cycles = 1
     if sinnet.n_strands > Loop.most_strands:
         raise ValueError(f"That is over {Loop.most_strands} strands.")
-    return _sinnet_result(sinnet, spec, cycles, called)
+    result = _sinnet_result(sinnet, spec, cycles, called)
+    # The plan drawn, each track a colour with a strand going round it.
+    result["loop_plan"] = loop_plan_svg(
+        [(f, n) for f, n in (sections if len(sections) > 1 else [(flags, cycles)])],
+        ring,
+        turned,
+    )
+    return result
 
 
 def _loop_entry() -> Source:

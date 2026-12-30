@@ -141,3 +141,40 @@ def test_transfers_are_read_from_text():
 def test_one_section_made_so_many_cycles_is_the_sinnet_made_so_many_times():
     plan = loop_plan("XOOX")
     assert loop_braid([("XOOX", 3)]).generators == loop_sinnet(plan).braid(3).generators
+
+
+def test_the_plan_is_drawn_a_curve_and_a_moving_strand_for_each_track():
+    import xml.etree.ElementTree as ET
+
+    from braidpy.making.loop_plan import loop_plan_svg
+
+    svg = loop_plan_svg([("XOXO", 1)])
+    root = ET.fromstring(svg)
+    ns = "{http://www.w3.org/2000/svg}"
+    # Two tracks: a curve and a dot going round each, and a bump a space.
+    curves = [p for p in root.iter(f"{ns}path")]
+    dots = [m for m in root.iter(f"{ns}animateMotion")]
+    assert len(curves) == len(dots) == len(loop_plan("XOXO").tracks) == 2
+    assert [t.text for t in root.iter(f"{ns}text")].count("X") == 2
+    assert len([c for c in root.iter(f"{ns}circle") if c.get("r") == "7.5"]) == 8
+    # A ring of straight transfers: four tracks.
+    ring = ET.fromstring(loop_plan_svg([("OOOO", 1)], ring=True))
+    assert len(list(ring.iter(f"{ns}animateMotion"))) == 4
+
+
+def test_a_turned_track_is_drawn_going_the_other_way_and_one_not_there_is_refused():
+    from braidpy.making.loop_plan import loop_plan_svg
+
+    assert loop_plan_svg([("XOXO", 1)], turned=[1]) != loop_plan_svg([("XOXO", 1)])
+    with pytest.raises(ValueError, match="No track 3"):
+        loop_plan_svg([("XOXO", 1)], turned=[3])
+
+
+def test_plans_braided_one_after_another_are_drawn_one_under_another():
+    from braidpy.making.loop_plan import loop_plan_svg
+
+    one = loop_plan_svg([("XOXO", 1)])
+    two = loop_plan_svg([("XOXO", 2), ("OOOO", 3)])
+    assert "XOXO × 2" in two and "OOOO × 3" in two
+    height = lambda svg: float(svg.split('height="')[1].split('"')[0])
+    assert height(two) > 1.8 * height(one)

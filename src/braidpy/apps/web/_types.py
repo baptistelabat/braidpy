@@ -392,6 +392,8 @@ class Result(_Result, total=False):
     timeline: Timeline
     tighten: Tightening
     disk: DiskProgram
+    # A loop braid's track plan, drawn (making.loop_plan.loop_plan_svg), an SVG.
+    loop_plan: str
     # A sinnet made from a shape, drawn as Ashley draws it.
     ashley_shape: ShapeDrawing
     # A sinnet made on Ashley's stand: the shape it is made from, asked for

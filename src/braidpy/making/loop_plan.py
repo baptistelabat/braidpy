@@ -47,6 +47,7 @@ __all__ = [
     "LoopPlan",
     "loop_braid",
     "loop_plan",
+    "loop_plan_svg",
     "loop_sections_sinnet",
     "loop_sinnet",
     "parse_flags",
@@ -330,3 +331,160 @@ def loop_braid(
 ) -> Braid:
     """The braid of :func:`loop_sections_sinnet`, made once through."""
     return loop_sections_sinnet(sections, ring, extra).braid(1)
+
+
+# ---------------------------------------------------------------- drawing
+
+#: The drawing, in pixels: a column's width, the two rows of bumps apart, a
+#: bump's radius, the margin, the room above for the transfers' letters, and
+#: between two plans one under another.
+COLUMN_PX = 60
+ROWS_APART_PX = 78
+BUMP_PX = 7.5
+MARGIN_PX = 22
+LETTERS_PX = 22
+PLANS_APART_PX = 60
+#: How far a curve between two bumps of one row bulges, for each column apart.
+BULGE_PX = 22
+#: A strand moving round its track, drawn as a dot, takes this long to pass a
+#: bump (seconds), and is this big (pixels).
+SECONDS_A_BUMP = 0.7
+DOT_PX = 4.2
+TRACK_PX = 2.6
+FONT_PX = 11
+LETTER_COLOR = "#555"
+
+
+def _bump_points(plan: LoopPlan, top: float) -> dict[int, tuple[float, float]]:
+    """Where each space's bump is drawn, in pixels, the plan's upper row
+    ``top`` down the picture."""
+    points = {}
+    for space in range(1, plan.n_spaces + 1):
+        row, column = plan.bump(space)
+        x = MARGIN_PX + (column + 0.5) * COLUMN_PX
+        points[space] = (x, top + (0 if row == "T" else ROWS_APART_PX))
+    return points
+
+
+def _curve(
+    a: tuple[float, float], b: tuple[float, float], up: bool, ring: bool, width: float
+) -> list[str]:
+    """The path data to go from bump ``a`` to bump ``b`` (a curve: an S
+    between the rows, an arc bulging outwards in one row).  Round a ring, a
+    leg that wraps round the edge is drawn off each edge, clipped by the
+    picture."""
+    legs = [(a, b)]
+    if ring and abs(b[0] - a[0]) > width / 2:
+        shift = width if b[0] < a[0] else -width
+        legs = [(a, (b[0] + shift, b[1])), ((a[0] - shift, a[1]), b)]
+    out = []
+    for (x0, y0), (x1, y1) in legs:
+        if abs(y1 - y0) > 1:
+            mid = (y0 + y1) / 2
+            out.append(
+                f"M {x0:.1f} {y0:.1f} C {x0:.1f} {mid:.1f} {x1:.1f} {mid:.1f} {x1:.1f} {y1:.1f}"
+            )
+        else:
+            bulge = BULGE_PX * max(abs(x1 - x0) / COLUMN_PX, 1) * (-1 if up else 1)
+            cx = (x0 + x1) / 2
+            out.append(
+                f"M {x0:.1f} {y0:.1f} Q {cx:.1f} {y0 + bulge:.1f} {x1:.1f} {y1:.1f}"
+            )
+    return out
+
+
+def loop_plan_svg(
+    sections: Sequence[tuple[str, int]],
+    ring: bool = False,
+    turned: Sequence[int] = (),
+    colors: Optional[Sequence[str]] = None,
+) -> str:
+    """The track plans as a picture: for each plan, its columns' transfers
+    (``X`` or ``O``) over two rows of bumps, and each track a closed curve of
+    its own colour through its bumps, a dot going round it the way its
+    strands go (the way :meth:`LoopPlan.moves` runs, unless the track is
+    ``turned``), the bumps numbered as the sinnet's spaces.  Several plans,
+    braided one after another, are drawn one under another with their cycles.
+
+    Args:
+        sections: Each plan's transfers (:func:`parse_flags`) and its cycles.
+        ring: Whether the columns close up round.
+        turned: The tracks made the other way round, from 1.
+        colors: One for each track, in order, then again; the page's.
+
+    Returns:
+        An SVG, its dots moving by themselves (SMIL).
+
+    Raises:
+        ValueError: As :func:`loop_plan`, and for a track not there.
+    """
+    from html import escape
+
+    from braidpy.utils import PALETTE
+
+    palette = list(colors or PALETTE)
+    plans = [(loop_plan(flags, ring), cycles) for flags, cycles in sections]
+    columns = plans[0][0].n_columns
+    width = columns * COLUMN_PX
+    out: list[str] = []
+    top = MARGIN_PX + LETTERS_PX
+    for index, (plan, cycles) in enumerate(plans):
+        points = _bump_points(plan, top)
+        if len(plans) > 1:
+            out.append(
+                f'<text x="{MARGIN_PX}" y="{top - LETTERS_PX - 6:.0f}" '
+                f'font-size="{FONT_PX}" fill="{LETTER_COLOR}">'
+                f"{escape(plan.flags)} × {cycles}</text>"
+            )
+        for k, flag in enumerate(plan.flags):
+            out.append(
+                f'<text x="{MARGIN_PX + (k + 0.5) * COLUMN_PX:.1f}" y="{top - 12:.0f}" '
+                f'text-anchor="middle" font-size="{FONT_PX + 2}" font-weight="bold" '
+                f'fill="{LETTER_COLOR}">{flag}</text>'
+            )
+        tracks = plan.space_tracks()
+        for number in turned:
+            if not 1 <= number <= len(tracks):
+                raise ValueError(f"No track {number}: the plan has {len(tracks)}.")
+            tracks[number - 1] = [tracks[number - 1][0], *tracks[number - 1][:0:-1]]
+        for number, spaces in enumerate(tracks):
+            color = palette[number % len(palette)]
+            legs: list[str] = []
+            for k, space in enumerate(spaces):
+                nxt = spaces[(k + 1) % len(spaces)]
+                up = plan.bump(space)[0] == "T"
+                legs += _curve(points[space], points[nxt], up, ring, width)
+            data = " ".join(legs)
+            out.append(
+                f'<path d="{data}" fill="none" stroke="{color}" stroke-width="{TRACK_PX}" '
+                'stroke-linecap="round" opacity="0.85"/>'
+            )
+            # A strand going round, over the legs one after another.
+            out.append(
+                f'<circle r="{DOT_PX}" fill="{color}" stroke="#fff" stroke-width="1">'
+                f'<animateMotion dur="{SECONDS_A_BUMP * len(spaces):.1f}s" '
+                f'repeatCount="indefinite" path="{data}"/></circle>'
+            )
+        for space, (x, y) in points.items():
+            out.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{BUMP_PX}" fill="#fff" '
+                f'stroke="{LETTER_COLOR}" stroke-width="1"/>'
+                f'<text x="{x:.1f}" y="{y + 3.5:.1f}" text-anchor="middle" '
+                f'font-size="{FONT_PX - 2}" fill="{LETTER_COLOR}">{space}</text>'
+            )
+        top += ROWS_APART_PX + PLANS_APART_PX + LETTERS_PX
+    height = top - PLANS_APART_PX - LETTERS_PX + MARGIN_PX + BULGE_PX
+    full = width + 2 * MARGIN_PX
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {full:.0f} {height:.0f}" '
+        f'width="{full:.0f}" height="{height:.0f}" role="img" '
+        'aria-label="The track plan">'
+        f'<clipPath id="loop-clip"><rect x="{MARGIN_PX}" y="0" width="{width:.0f}" '
+        f'height="{height:.0f}"/></clipPath>'
+        + (
+            f'<g clip-path="url(#loop-clip)">{"".join(out)}</g>'
+            if ring
+            else "".join(out)
+        )
+        + "</svg>"
+    )
