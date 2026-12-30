@@ -510,7 +510,7 @@ def _layer(name: str, label: str, color: str, body: Sequence[str]) -> str:
 
 def card_unit(
     steps: Sequence[tuple[Sequence[bool], Sequence[bool]]],
-) -> list[tuple[Sequence[bool], Sequence[bool]]]:
+) -> list[tuple[tuple[bool, ...], tuple[bool, ...]]]:
     """The steps of a card that, repeated, make it: the machine goes round and
     round its cardboards, so a card that repeats is cut once, as its smallest
     unit.
