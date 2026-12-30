@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=7af21fc0b2";
-import { drawSection, section, top } from "./insets.js?v=7af21fc0b2";
-import { $ } from "./page.js?v=7af21fc0b2";
+import { copyText } from "./info.js?v=f455a2cad5";
+import { drawSection, section, top } from "./insets.js?v=f455a2cad5";
+import { $ } from "./page.js?v=f455a2cad5";
 import {
   awake,
   braid,
@@ -28,8 +28,8 @@ import {
   scene,
   showTubes,
   showWireframe,
-} from "./scene.js?v=7af21fc0b2";
-import { b3dOf, worker } from "./workers.js?v=7af21fc0b2";
+} from "./scene.js?v=f455a2cad5";
+import { b3dOf, worker } from "./workers.js?v=f455a2cad5";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -130,8 +130,33 @@ $("import-b3d-file").addEventListener("change", async (event) => {
 for (const asked of ["focus", "pointerdown"]) {
   $("save").addEventListener(asked, () => {
     $("save-b3d").hidden = !lastResult?.disk;
+    // A lace machine's card, as the cardboards to cut.
+    $("save-planform").hidden = !lastResult?.planform;
+    $("save-planform-print").hidden = !lastResult?.planform_print;
+    $("save-planform-diagonal").hidden = !lastResult?.planform_diagonal;
     $("save-moves").hidden = !lastResult?.moves_page;
   });
+}
+
+// The cardboards of a lace machine's card, saved from Save… or from their tab:
+// as an SVG to cut, or as A4 pages to print, flat or on the diagonal.
+function savePlanform(what) {
+  if (what === "planform") {
+    if (!lastResult?.planform) return;
+    const blob = new Blob([lastResult.planform], { type: "image/svg+xml" });
+    download(fileName("svg"), URL.createObjectURL(blob));
+    return;
+  }
+  const html = what === "planform-print" ? lastResult?.planform_print : lastResult?.planform_diagonal;
+  if (!html) return;
+  download(fileName("html"), URL.createObjectURL(new Blob([html], { type: "text/html" })));
+}
+for (const [id, what] of [
+  ["cards-save-svg", "planform"],
+  ["cards-save-print", "planform-print"],
+  ["cards-save-diagonal", "planform-diagonal"],
+]) {
+  $(id).addEventListener("click", () => savePlanform(what));
 }
 
 // The moves page, opened to read or print: from the button by Braid, and
@@ -160,6 +185,10 @@ $("save").addEventListener("change", (event) => {
         status.textContent = `Not saved for Braid 3D: ${error.message}`;
       },
     );
+    return;
+  }
+  if (what.startsWith("planform")) {
+    savePlanform(what);
     return;
   }
   if (what === "moves") {
