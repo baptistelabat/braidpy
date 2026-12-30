@@ -364,28 +364,30 @@ export function showMaking(making) {
   );
 
   const lace = making.lace;
-  const card =
-    `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
-    "Two lines a step, ● punched: the gears turning anticlockwise ↺, then clockwise ↻.\n" +
-    lace.card +
-    "\n";
-  item(
-    lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
-    muted(
-      lace.tube
-        ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
-        : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
-    ),
-    small("Copy card", (button) => copyText(card, button)),
-    small("Download", () => {
-      const file = new Blob([card], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(file);
-      a.download = "lace-card.txt";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }),
-  );
+  if (lace) {
+    const card =
+      `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
+      "Two lines a step, ● punched: the gears turning anticlockwise ↺, then clockwise ↻.\n" +
+      lace.card +
+      "\n";
+    item(
+      lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
+      muted(
+        lace.tube
+          ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
+          : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
+      ),
+      small("Copy card", (button) => copyText(card, button)),
+      small("Download", () => {
+        const file = new Blob([card], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file);
+        a.download = "lace-card.txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }),
+    );
+  }
 
   // A hexagonal machine with switches, its bobbins routed across the grid,
   // one to a gear (braidpy.making.hexagonal.routed_program): to make here,
