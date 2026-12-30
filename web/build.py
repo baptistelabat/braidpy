@@ -437,6 +437,10 @@ def _made_kept(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) ->
     wanted = ["data", "made"] if premade else ["data"]
     if not all((kept / part).is_dir() for part in wanted):
         return False
+    # A keep that was cut short (a failed build saves its cache too) has no
+    # index of the braids made: not kept, to be made again.
+    if premade and not (kept / "made" / "index.json.gz").is_file():
+        return False
     for path in (kept / "data").iterdir():
         shutil.copyfile(path, site / path.name)
     if premade:
