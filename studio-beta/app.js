@@ -19,6 +19,7 @@
 //   frames.js    a marudai's moments, kept short for Grow and put back
 //   insets.js    the cross-section and the view from above
 //   info.js      the card: what is known of the braid
+//   links.js     a link that makes another braid, to open here or in a new tab
 //   controls.js  the view's controls, sharing and saving
 //   page.js      what they all share
 //   i18n.js      the page in the site's language
@@ -26,17 +27,17 @@
 //
 // Each sets itself up as it loads, in this order.
 
-import "./elsewhere.js?v=64e6c5c5eb";
-import "./i18n.js?v=64e6c5c5eb";
-import "./fields.js?v=64e6c5c5eb";
-import "./diagram.js?v=64e6c5c5eb";
-import "./machine.js?v=64e6c5c5eb";
-import "./editor.js?v=64e6c5c5eb";
-import "./spec.js?v=64e6c5c5eb";
-import "./workers.js?v=64e6c5c5eb";
-import "./defaults.js?v=64e6c5c5eb";
-import "./scene.js?v=64e6c5c5eb";
-import "./insets.js?v=64e6c5c5eb";
-import "./info.js?v=64e6c5c5eb";
-import "./colours.js?v=64e6c5c5eb";
-import "./controls.js?v=64e6c5c5eb";
+import "./elsewhere.js?v=2a72ca905b";
+import "./i18n.js?v=2a72ca905b";
+import "./fields.js?v=2a72ca905b";
+import "./diagram.js?v=2a72ca905b";
+import "./machine.js?v=2a72ca905b";
+import "./editor.js?v=2a72ca905b";
+import "./spec.js?v=2a72ca905b";
+import "./workers.js?v=2a72ca905b";
+import "./defaults.js?v=2a72ca905b";
+import "./scene.js?v=2a72ca905b";
+import "./insets.js?v=2a72ca905b";
+import "./info.js?v=2a72ca905b";
+import "./colours.js?v=2a72ca905b";
+import "./controls.js?v=2a72ca905b";

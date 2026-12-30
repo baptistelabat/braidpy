@@ -508,6 +508,7 @@ export const catalogs = {
 "{#} gears, {#} steps a repeat": "{} poupées arbrées, {} pas par motif",
 "{#} gears, {#} steps a repeat, made as a tube": "{} poupées arbrées, {} pas par motif, faite en tube",
 "Copy card": "Copier le carton",
+"Copy word": "Copier le mot",
 "{#} gears, {#} steps a repeat, a bobbin a gear": "{} poupées arbrées, {} pas par motif, une bobine par poupée arbrée",
 "Copy programme": "Copier le programme",
 "Download": "Télécharger",
