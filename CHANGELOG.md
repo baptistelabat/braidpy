@@ -6,6 +6,14 @@ What changed in each release of braidpy.
 
 ### New
 
+- **Suggest a braid for the catalog, with no account** (Braid Studio, **Suggest
+  for the catalog**, on braidpy's own site): a small dialog sends the braid shown
+  (its link), its name, where it comes from and who to credit, and how to reach
+  the sender if they wish, to the maintainer through Web3Forms, which keeps the
+  maintainer's address out of the page; a hidden box catches robots. It is read
+  by hand and nothing is published by itself. The dialog also offers the same as
+  a prefilled GitHub issue.
+
 - **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
   Studio are real links**: right-click gives "Open link in new tab". "Make it
   as…" also offers the braid word itself, to make again or copy.
