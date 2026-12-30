@@ -16,6 +16,23 @@ What changed in each release of braidpy.
   of Ashley's method has the spaces and tracks of the solid rectangle
   (`XXXX`). In Braid Studio, **Loop braid, from its track plan** makes them,
   with the book's plans to start from.
+- **The suggestion dialog asks for a picture** of the braid (a link to an image
+  or a photo, if the sender has one) and says that a braid already in the catalog
+  can be suggested again for a change of colours that stands out: the link keeps
+  the colours chosen.
+
+- **Suggest a braid for the catalog, with no account** (Braid Studio, **Suggest
+  for the catalog**, on braidpy's own site): a small dialog sends the braid shown
+  (its link), its name, where it comes from and who to credit, and how to reach
+  the sender if they wish, to the maintainer through Web3Forms, which keeps the
+  maintainer's address out of the page; a hidden box catches robots. It is read
+  by hand and nothing is published by itself. The dialog also offers the same as
+  a prefilled GitHub issue.
+
+- **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
+  Studio are real links**: right-click gives "Open link in new tab". "Make it
+  as…" also offers the braid word itself, to make again or copy.
+
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an
   Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
@@ -311,6 +328,15 @@ What changed in each release of braidpy.
 
 ### Changed
 
+- **The Dehornoy floor, said as it is.** `GarsideCanonicalFactors.dehornoy_floor`
+  was only a bound, and the same one for both normal forms, though the field it
+  halves counts Δ in Artin's form and δ, a `1/n` turn, in Birman, Ko and Lee's:
+  a full twist, floor 1, came out `n // 2` in the second (3 on six strands).
+  It is now `dehornoy_floor_lower_bound`, which takes the form into account
+  (`kind`, `"artin"` or `"band"`: `n_half_twist // 2` or `// n_strands`); the
+  old name answers, warning, for this release and the next. The floor itself
+  is `Braid.dehornoy_floor()`, found by Dehornoy's order from that bound.
+
 - The page's "Track" and "Loop" groups of a word and a disk are made by one
   function, `apps.web._result.grouped_by_cycles`, rather than three copies of
   the same comprehension: the same groups for every build.
@@ -382,6 +408,18 @@ What changed in each release of braidpy.
   `MOST_CROSSINGS_SHORTENED` goes.
 
 ### Fixed
+
+- **The braid diagram no longer greys strands by itself**: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that **Show one tube** writes, where the tube is the point; the card still says which strands run together.
+- `conjugacy.same_pattern` no longer tells apart a braid and a conjugate of it
+  whose words repeat differently: `(σ₁σ₂)²` and `σ₂⁻¹(σ₁σ₂)²σ₂` are one pattern,
+  but the second word repeats nothing, so its "repeating unit" was the whole
+  word, with another writhe, and the fingerprints told them apart before any
+  search. The pattern is now the braid's own root repeated the most times
+  (`largest_root`), found only where the word's unit could be a power, up to
+  `conjugacy.ROOT_MOST_STRANDS` (7) strands, and not for a unit whose crossings
+  cancel (any number of repeats would be possible); beyond these the word's unit
+  stands for it as before. `similarity.fingerprint` is still of the word's unit, which
+  its module now says.
 
 - The documentation builds with no warning of its own: a field list in
   `carriers_job`'s docstring, and the README's link to the licence (now the

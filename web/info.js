@@ -7,9 +7,10 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm, showTube } from "./diagram.js";
+import { showNormalForm } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
+import { makeLink } from "./links.js";
 import { $, round } from "./page.js";
 import { lastResult } from "./scene.js";
 import { widestAcross } from "./section.js";
@@ -50,8 +51,6 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form.
   showNormalForm(facts ? null : result.info?.garside);
-  // and the strands that run together as a tube, if there is one.
-  showTube(facts ? null : result.info?.round_curve?.strands, result.info?.word);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
@@ -234,15 +233,7 @@ export function showKin(kin) {
     const list = document.createElement("ul");
     for (const method of methods) {
       const item = document.createElement("li");
-      const make = document.createElement("button");
-      make.type = "button";
-      make.className = "link";
-      make.textContent = method.title;
-      make.title = `Make it: ${method.title}`;
-      make.addEventListener("click", () => {
-        writeSpec(method.spec);
-        submit();
-      });
+      const make = makeLink(method.title, method.spec, `Make it: ${method.title}`);
       const from = document.createElement("span");
       from.className = "muted";
       const source = catalog[method.source]?.title ?? method.source;
@@ -265,7 +256,12 @@ export function showKin(kin) {
 export function showMaking(making) {
   const box = $("making");
   box.replaceChildren();
-  if (!making || !making.lace) return;
+  // The braid's own word, to make as a braid word: always there to choose,
+  // whatever else it can be made as.
+  const info = described?.result?.info;
+  const word = info?.word;
+  if (!making?.lace && !word) return;
+  making = making ?? {};
   const title = document.createElement("h3");
   title.textContent = "Make it as…";
   title.title = "The same braid, made another way: each checked by reading the braid back off what makes it";
@@ -282,17 +278,7 @@ export function showMaking(making) {
     span.textContent = text;
     return span;
   };
-  const link = (text, spec) => {
-    const make = document.createElement("button");
-    make.type = "button";
-    make.className = "link";
-    make.textContent = text;
-    make.addEventListener("click", () => {
-      writeSpec(spec);
-      submit();
-    });
-    return make;
-  };
+  const link = (text, spec) => makeLink(text, spec);
   const small = (text, act) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -301,6 +287,14 @@ export function showMaking(making) {
     button.addEventListener("click", () => act(button));
     return button;
   };
+
+  if (word) {
+    item(
+      link("Braid word", { source: "word", layout: "row", word, n_strands: info.n_strands, repeat: 1 }),
+      muted(` ${info.n_strands} strands `),
+      small("Copy word", (button) => copyText(word, button)),
+    );
+  }
 
   if (making.disk) {
     const moves = making.disk.moves.split(", ").length;
@@ -368,28 +362,30 @@ export function showMaking(making) {
   );
 
   const lace = making.lace;
-  const card =
-    `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
-    "Two lines a step, ● punched: the gears turning anticlockwise ↺, then clockwise ↻.\n" +
-    lace.card +
-    "\n";
-  item(
-    lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
-    muted(
-      lace.tube
-        ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
-        : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
-    ),
-    small("Copy card", (button) => copyText(card, button)),
-    small("Download", () => {
-      const file = new Blob([card], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(file);
-      a.download = "lace-card.txt";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }),
-  );
+  if (lace) {
+    const card =
+      `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
+      "Two lines a step, ● punched: the gears turning anticlockwise ↺, then clockwise ↻.\n" +
+      lace.card +
+      "\n";
+    item(
+      lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
+      muted(
+        lace.tube
+          ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
+          : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
+      ),
+      small("Copy card", (button) => copyText(card, button)),
+      small("Download", () => {
+        const file = new Blob([card], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file);
+        a.download = "lace-card.txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }),
+    );
+  }
 
   // A hexagonal machine with switches, its bobbins routed across the grid,
   // one to a gear (braidpy.making.hexagonal.routed_program): to make here,

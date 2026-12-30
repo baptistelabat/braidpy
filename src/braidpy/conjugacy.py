@@ -70,6 +70,7 @@ from braidpy.garside_canonical_form import (
 )
 
 __all__ = [
+    "ROOT_MOST_STRANDS",
     "NormalForm",
     "SuperSummitSetTooLarge",
     "are_conjugate",
@@ -644,9 +645,17 @@ def same_pattern(a: Braid, b: Braid, limit: int | None = 10000) -> bool:
 
     Home braids repeated as often are conjugate exactly when their units
     are, a braid's roots being unique up to conjugacy (González-Meneses):
-    so then the units are compared, far shorter.  And braids whose
-    fingerprints differ (:func:`~braidpy.similarity.same_fingerprint`) are
-    different already: no search is made.
+    so then the units are compared, far shorter; and found conjugate, the
+    patterns are the same.  But the unit is the word's own repeat, not the
+    braid's root: ``(σ₁σ₂)²`` repeats ``σ₁σ₂`` as written, while
+    ``σ₂⁻¹(σ₁σ₂)²σ₂``, the same pattern read from another start, repeats
+    nothing as written.  So where the words' units are not conjugate and one
+    could be a power (:func:`_could_be_a_power`), the braids' own roots repeated
+    the most times (:func:`largest_root`) are compared instead, up to
+    :data:`ROOT_MOST_STRANDS` strands, the search for them going through the
+    ``n!`` permutation braids, and for braids whose crossings do not cancel.  Braids whose roots' fingerprints differ
+    (:func:`~braidpy.similarity.same_fingerprint`) are different already: no
+    conjugacy search is made.
 
     Args:
         a: A braid.
@@ -663,14 +672,61 @@ def same_pattern(a: Braid, b: Braid, limit: int | None = 10000) -> bool:
 
     if a.n_strands != b.n_strands:
         return False
-    if not same_fingerprint(fingerprint(a), fingerprint(b)):
-        return False
+    # Units that are conjugate say it at once, whatever else is.
     (unit, whole), (other_unit, other) = home(a), home(b)
-    if len(whole.generators) * len(other_unit.generators) == len(
-        other.generators
-    ) * len(unit.generators):
-        return are_conjugate(unit, other_unit, limit)
-    return are_conjugate(whole, other, limit)
+    if same_fingerprint(fingerprint(a), fingerprint(b)):
+        if len(whole.generators) * len(other_unit.generators) == len(
+            other.generators
+        ) * len(unit.generators):
+            if are_conjugate(unit, other_unit, limit):
+                return True
+        elif are_conjugate(whole, other, limit):
+            return True
+    # Not by the words' own units: by the braids' roots, where one could hide.
+    if not (_could_be_a_power(unit) or _could_be_a_power(other_unit)):
+        return False
+    roots = [_pattern_root(braid, limit) for braid in (a, b)]
+    if not same_fingerprint(fingerprint(roots[0]), fingerprint(roots[1])):
+        return False
+    return are_conjugate(roots[0], roots[1], limit)
+
+
+#: The most strands a braid's root is searched for on, to compare patterns
+#: (:func:`same_pattern`): the search goes through the ``n!`` permutation
+#: braids, which is quick to 7 strands and not beyond.
+ROOT_MOST_STRANDS = 7
+
+
+def _could_be_a_power(unit: Braid) -> bool:
+    """Whether a braid might be the ``k``-th power of another, ``k`` 2 or
+    more, by what is cheap to know: its crossings' signs add up to a multiple
+    of ``k``, and its strands' permutation has a ``k``-th root.  A braid whose
+    crossings cancel is not asked: any ``k`` up to its crossings would be
+    possible, each a search of its own, and it is left to its word's unit."""
+    total = abs(unit.writhe())
+    if unit.n_strands > ROOT_MOST_STRANDS or not total:
+        return False
+    return any(
+        total % k == 0 and _has_root_permutation(unit, k) for k in range(2, total + 1)
+    )
+
+
+def _pattern_root(braid: Braid, limit: int | None) -> Braid:
+    """The braid's pattern as one braid: the root, repeated the most times,
+    of the word's own repeating unit.  A unit that cannot be a power
+    (:func:`_could_be_a_power`) is its own root; where the search is too large
+    (more than :data:`ROOT_MOST_STRANDS` strands, or more braids than
+    ``limit``) the word's unit stays, and two writings of one pattern may then
+    be told apart."""
+    from braidpy.pure_braid import repeating_unit
+
+    unit = Braid(tuple(repeating_unit(braid.generators)), braid.n_strands)
+    if not _could_be_a_power(unit):
+        return unit
+    try:
+        return largest_root(unit, limit)[0]
+    except SuperSummitSetTooLarge:
+        return unit
 
 
 # The name it had: what it tells is the pattern (braidpy.braid_pattern).

@@ -73,7 +73,8 @@ const REWRITES = [
 ];
 
 // How much of its colour a strand outside a tube keeps, to leave the tube
-// standing out and the rest still to be followed.
+// standing out and the rest still to be followed: only in a word written to
+// show a tube (Show one tube), never in the braid as it is.
 const TUBE_OUTSIDE_ALPHA = 0.3;
 
 // The normal form of the braid last described (braidpy.apps.web), its word and
@@ -82,9 +83,6 @@ const TUBE_OUTSIDE_ALPHA = 0.3;
 let normal = null;
 let redraw = null;
 const tokens = (text) => text.trim().split(/\s+/).join(" ");
-// The word typed as many times as the braid is made.
-const repeatCount = () => Math.max(1, Number(document.querySelector("[name=repeat]")?.value) || 1);
-const repeated = (text) => Array(repeatCount()).fill(tokens(text)).join(" ");
 export function showNormalForm(garside) {
   normal = garside?.word
     ? {
@@ -100,16 +98,6 @@ export function showNormalForm(garside) {
         }),
       }
     : null;
-  if (redraw) redraw();
-}
-
-// The strands of the braid last described that run together as a tube
-// (braidpy.round_curves.RoundCurve.tube), by the place each starts at from 0,
-// and the word that braid is made of: shown in the diagram while the word
-// typed, repeated as it is, is that word.
-let tube = null;
-export function showTube(strands, word) {
-  tube = strands ? { strands: new Set(strands.map((strand) => strand - 1)), word } : null;
   if (redraw) redraw();
 }
 
@@ -223,8 +211,7 @@ export function attachDiagram(holder) {
   let grid = null;
   let hover = null;
   // What the word typed is known to be, as the normal form of the braid, or
-  // written to show its tube, or whose strands run as a tube: drawn only while
-  // the word is the very one.
+  // written to show its tube: drawn only while the word is the very one.
   const shown = () => {
     if (layoutField.value !== "row") return null;
     const typed = tokens(wordField.value);
@@ -246,12 +233,9 @@ export function attachDiagram(holder) {
           : `Tube ${section.number} of ${section.of}: strands ${[...section.strands].map((k) => k + 1).join(" ")}. The braid is c · y · c⁻¹: the curve is round in y`,
       };
     }
-    if (normal && typed === normal.word) return { marks: normal.marks, strands: tubeNow() };
-    return { marks: [], strands: tubeNow() };
+    if (normal && typed === normal.word) return { marks: normal.marks, strands: null };
+    return { marks: [], strands: null };
   };
-  // The strands of the braid described that run as a tube, while the word
-  // typed, repeated as it is, is that braid's.
-  const tubeNow = () => (tube && repeated(wordField.value) === tube.word ? tube.strands : null);
   const draw = () => {
     const shownNow = shown();
     grid = drawDiagram(
