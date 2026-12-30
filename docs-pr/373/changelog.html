@@ -127,6 +127,17 @@
 the import button <strong>Import from Braid 3D (.b3d)…</strong>, and a link beside it opens
 <a class="reference external" href="https://craftdesignonline.com/braid-3d/">Braid 3D</a>, the web designer whose
 files they are, as the messages and the docs say too.</p></li>
+<li><p><strong>The suggestion dialog asks for a picture</strong> of the braid (a link to an image
+or a photo, if the sender has one) and says that a braid already in the catalog
+can be suggested again for a change of colours that stands out: the link keeps
+the colours chosen.</p></li>
+<li><p><strong>Suggest a braid for the catalog, with no account</strong> (Braid Studio, <strong>Suggest
+for the catalog</strong>, on braidpy’s own site): a small dialog sends the braid shown
+(its link), its name, where it comes from and who to credit, and how to reach
+the sender if they wish, to the maintainer through Web3Forms, which keeps the
+maintainer’s address out of the page; a hidden box catches robots. It is read
+by hand and nothing is published by itself. The dialog also offers the same as
+a prefilled GitHub issue.</p></li>
 <li><p><strong>The “Make it as…”, “Also made as” and “Nearest braids” entries in Braid
 Studio are real links</strong>: right-click gives “Open link in new tab”. “Make it
 as…” also offers the braid word itself, to make again or copy.</p></li>
@@ -464,6 +475,7 @@ offered round a ring. Which layouts each rewrite is offered for is data,
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>The braid diagram no longer greys strands by itself</strong>: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that <strong>Show one tube</strong> writes, where the tube is the point; the card still says which strands run together.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">conjugacy.same_pattern</span></code> no longer tells apart a braid and a conjugate of it
 whose words repeat differently: <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)²</span></code> and <code class="docutils literal notranslate"><span class="pre">σ₂⁻¹(σ₁σ₂)²σ₂</span></code> are one pattern,
 but the second word repeats nothing, so its “repeating unit” was the whole
