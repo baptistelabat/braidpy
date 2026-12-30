@@ -108,17 +108,13 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     numbers = _layers(svg)["Engrave: numbers"]
     # 1-1, 1-2, 2-1, 2-2: a dash is one segment, a one two, a two five.
     assert len(list(numbers.iter(f"{SVG}path"))) == 5 + 8 + 8 + 11
-    # The first strips are on the left, the second on the right: the numbers
-    # of a row are at the strips' left ends, 440 mm apart.
+    # The first strips are on the left, the second on the right, each numbered
+    # at its outside end.
     starts = sorted(
-        {
-            round(
-                min(float(v) for v in re.findall(r"-?\d+\.\d+", str(p.get("d")))[0::2])
-            )
-            for p in numbers.iter(f"{SVG}path")
-        }
+        round(min(float(v) for v in re.findall(r"-?\d+\.\d+", str(p.get("d")))[0::2]))
+        for p in numbers.iter(f"{SVG}path")
     )
-    assert starts[0] == 2 and any(abs(x - 442) < 1 for x in starts)
+    assert starts[0] == 2 and starts[-1] > 860
 
 
 def test_the_second_half_of_the_gears_is_on_the_strip_on_the_right():
@@ -262,22 +258,32 @@ def test_the_pin_holes_are_as_wide_as_the_gears_holes():
     assert CardPlanform().pin_diameter_mm == CardPlanform().hole_diameter_mm == 8
 
 
-@pytest.mark.parametrize(
-    "n_gears, side, left_most",
-    [(32, None, False), (32, "left", True), (64, None, True), (64, "right", False)],
-)
-def test_a_number_is_at_the_right_of_a_single_strip_and_at_the_left_of_two(
-    n_gears, side, left_most
-):
-    layer = _layers(planform_svg(_card(n_gears), CardPlanform(number_side=side)))[
-        "Engrave: numbers"
-    ]
-    xs = [
+def _number_xs(svg: str) -> list[float]:
+    layer = _layers(svg)["Engrave: numbers"]
+    return [
         float(v)
         for path in layer.iter(f"{SVG}path")
         for v in re.findall(r"-?\d+\.\d+", str(path.get("d")))[0::2]
     ]
-    assert (min(xs) < 20) == left_most
+
+
+def test_a_single_strip_is_numbered_at_its_right_end_unless_asked():
+    assert min(_number_xs(planform_svg(_card(32)))) > 420
+    assert (
+        max(_number_xs(planform_svg(_card(32), CardPlanform(number_side="left")))) < 20
+    )
+
+
+def test_two_strips_to_a_step_are_numbered_at_the_outside_ends():
+    xs = _number_xs(planform_svg(read_card("A", 64)))
+    # 1-1 at the left end of the left strip, 1-2 at the right end of the right.
+    assert any(x < 20 for x in xs) and any(x > 860 for x in xs)
+    assert not any(20 < x < 860 for x in xs)
+    # Asked, both at the right ends of their strips.
+    both = _number_xs(
+        planform_svg(read_card("A", 64), CardPlanform(number_side="right"))
+    )
+    assert not any(x < 420 for x in both) and any(425 < x < 440 for x in both)
 
 
 def test_a_number_at_neither_end_is_refused():

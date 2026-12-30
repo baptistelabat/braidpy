@@ -177,8 +177,9 @@ class CardPlanform:
         lines_apart_mm: Between the two lines of holes, across the strip,
             None for the pitch along it: the holes are on one grid.
         number_side: Which end of a strip its number is at, "left" or "right";
-            None for the right on a machine with one strip to a step and the
-            left on one with two.
+            None for the outer one: the right for a single strip, and for
+            two strips side by side the left of the first and the right of
+            the second.
         spacing_mm: Between strips on the sheet; none, one against the next.
     """
 
@@ -447,7 +448,9 @@ def planform_svg(
             )
         # The number sits beyond the group at the end it is at, as far as
         # there is room.
-        right = (p.number_side or ("left" if many else "right")) == "right"
+        right = (
+            p.number_side == "right" if p.number_side else column == len(layouts) - 1
+        )
         end = length - layout.groups[-1] if right else layout.groups[0]
         free = end - p.lacing_diameter_mm / 2 - NUMBER_LEFT_MM
         digit = _digit_width(len(name), free - NUMBER_ROOM_MM)
