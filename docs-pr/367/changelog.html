@@ -131,15 +131,38 @@ along the lower), two pin holes, groups of three holes to link the strips
 (the gears’ holes, all on one grid, are in segments between them with two positions left empty at each, a gap two holes wide, as each machine has them: <code class="docutils literal notranslate"><span class="pre">32F</span> <span class="pre">16/16</span></code>, <code class="docutils literal notranslate"><span class="pre">48F</span> <span class="pre">16/18/14</span></code>, <code class="docutils literal notranslate"><span class="pre">64F</span> <span class="pre">16/16</span> <span class="pre">+</span> <span class="pre">16/16</span></code> for two strips a step, side by side, the first gears on the right one, numbered from the right), and the numbers on their own
 layer to engrave, gears numbered from the right end, each hole’s number on
 a reference layer that is neither cut nor engraved, to open in Inkscape and cut with a laser. The strip’s width
-(20 mm for 32 gears, 22 mm for the others), the gear’s hole (8 mm), the gap, the pins’ distance (293 mm) and the
+(21 mm, whatever the machine: it depends on the cardboard), the gear’s hole (8 mm), the gap, the pins’ distance (293 mm) and the
 length (340 mm, those of 32 gears, longer for more) are settings; in Braid
-Studio they are fields of the lace machine, <strong>Cardboards to cut (SVG)</strong> is in
+Studio they are fields of the lace machine, folded away under <strong>Cardboards to cut</strong>
+as the yarn’s are, with the pin and lacing holes’ diameters, the distance between
+the two lines, the positions left empty at a group, the gears in each segment
+(<code class="docutils literal notranslate"><span class="pre">CardPlanform.empty_positions</span></code>, <code class="docutils literal notranslate"><span class="pre">segments</span></code>…) and the side of the number, so that
+any machine’s measurements can be given; <strong>Cardboards to cut (SVG)</strong> is in
 <strong>Save…</strong> and a <strong>Cardboards</strong> tab, after <strong>Other ways</strong>, shows the sheet. A card
 that repeats is cut as its smallest unit only (<code class="docutils literal notranslate"><span class="pre">card_unit</span></code>).
 <code class="docutils literal notranslate"><span class="pre">planform_html</span></code> (and <strong>Save…</strong>) also give it as A4 pages to print at true
-size, to join, or a strip to a page on the diagonal (<code class="docutils literal notranslate"><span class="pre">planform_pages</span></code>).
+size, to join, and a check print: one strip with every gear’s hole punched,
+on the diagonal of a page, to lay on the machine before cutting
+(<code class="docutils literal notranslate"><span class="pre">planform_pages</span></code>). The layers are in the order to make them: numbers to
+engrave, <strong>Cut 1: holes</strong>, <strong>Cut 2: horizontal lines</strong> from the top of the
+sheet to its foot, and <strong>Cut 3: vertical sides</strong> last, so that no strip
+falls before; no outline round the sheet.
 The engraved numbers are strokes of a single-stroke font (Hershey’s, the new
 dependency <code class="docutils literal notranslate"><span class="pre">hershey-fonts</span></code>, which Braid Studio’s build bundles).</p></li>
+<li><p><strong>The suggestion dialog asks for a picture</strong> of the braid (a link to an image
+or a photo, if the sender has one) and says that a braid already in the catalog
+can be suggested again for a change of colours that stands out: the link keeps
+the colours chosen.</p></li>
+<li><p><strong>Suggest a braid for the catalog, with no account</strong> (Braid Studio, <strong>Suggest
+for the catalog</strong>, on braidpy’s own site): a small dialog sends the braid shown
+(its link), its name, where it comes from and who to credit, and how to reach
+the sender if they wish, to the maintainer through Web3Forms, which keeps the
+maintainer’s address out of the page; a hidden box catches robots. It is read
+by hand and nothing is published by itself. The dialog also offers the same as
+a prefilled GitHub issue.</p></li>
+<li><p><strong>The “Make it as…”, “Also made as” and “Nearest braids” entries in Braid
+Studio are real links</strong>: right-click gives “Open link in new tab”. “Make it
+as…” also offers the braid word itself, to make again or copy.</p></li>
 <li><p><strong>Structured braids start colored by track</strong> in Braid Studio: a horn gear
 machine (one with colors of its own, as a multiband’s bands, keeps them), an
 Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
@@ -474,6 +497,7 @@ offered round a ring. Which layouts each rewrite is offered for is data,
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>The braid diagram no longer greys strands by itself</strong>: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that <strong>Show one tube</strong> writes, where the tube is the point; the card still says which strands run together.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">conjugacy.same_pattern</span></code> no longer tells apart a braid and a conjugate of it
 whose words repeat differently: <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)²</span></code> and <code class="docutils literal notranslate"><span class="pre">σ₂⁻¹(σ₁σ₂)²σ₂</span></code> are one pattern,
 but the second word repeats nothing, so its “repeating unit” was the whole
