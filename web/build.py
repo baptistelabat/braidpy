@@ -97,6 +97,7 @@ PAGE = [
     "insets.js",
     "trackmarks.js",
     "info.js",
+    "links.js",
     "section.js",
     "colours.js",
     "controls.js",

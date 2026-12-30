@@ -6,6 +6,10 @@ What changed in each release of braidpy.
 
 ### New
 
+- **The "Make it as…", "Also made as" and "Nearest braids" entries in Braid
+  Studio are real links**: right-click gives "Open link in new tab". "Make it
+  as…" also offers the braid word itself, to make again or copy.
+
 - **Structured braids start colored by track** in Braid Studio: a horn gear
   machine (one with colors of its own, as a multiband's bands, keeps them), an
   Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
