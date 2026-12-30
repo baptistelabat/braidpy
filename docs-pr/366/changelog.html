@@ -133,6 +133,20 @@ braid that parts in two for a stretch and closes again. The diamond oblong
 of Ashley’s method has the spaces and tracks of the solid rectangle
 (<code class="docutils literal notranslate"><span class="pre">XXXX</span></code>). In Braid Studio, <strong>Loop braid, from its track plan</strong> makes them,
 with the book’s plans to start from.</p></li>
+<li><p><strong>The suggestion dialog asks for a picture</strong> of the braid (a link to an image
+or a photo, if the sender has one) and says that a braid already in the catalog
+can be suggested again for a change of colours that stands out: the link keeps
+the colours chosen.</p></li>
+<li><p><strong>Suggest a braid for the catalog, with no account</strong> (Braid Studio, <strong>Suggest
+for the catalog</strong>, on braidpy’s own site): a small dialog sends the braid shown
+(its link), its name, where it comes from and who to credit, and how to reach
+the sender if they wish, to the maintainer through Web3Forms, which keeps the
+maintainer’s address out of the page; a hidden box catches robots. It is read
+by hand and nothing is published by itself. The dialog also offers the same as
+a prefilled GitHub issue.</p></li>
+<li><p><strong>The “Make it as…”, “Also made as” and “Nearest braids” entries in Braid
+Studio are real links</strong>: right-click gives “Open link in new tab”. “Make it
+as…” also offers the braid word itself, to make again or copy.</p></li>
 <li><p><strong>Structured braids start colored by track</strong> in Braid Studio: a horn gear
 machine (one with colors of its own, as a multiband’s bands, keeps them), an
 Ashley sinnet and a kumihimo disk whose colors nobody chose (a disk of your
@@ -396,6 +410,14 @@ written out until pure, or cut to its smallest repeating unit
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>The Dehornoy floor, said as it is.</strong> <code class="docutils literal notranslate"><span class="pre">GarsideCanonicalFactors.dehornoy_floor</span></code>
+was only a bound, and the same one for both normal forms, though the field it
+halves counts Δ in Artin’s form and δ, a <code class="docutils literal notranslate"><span class="pre">1/n</span></code> turn, in Birman, Ko and Lee’s:
+a full twist, floor 1, came out <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">//</span> <span class="pre">2</span></code> in the second (3 on six strands).
+It is now <code class="docutils literal notranslate"><span class="pre">dehornoy_floor_lower_bound</span></code>, which takes the form into account
+(<code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;artin&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;band&quot;</span></code>: <code class="docutils literal notranslate"><span class="pre">n_half_twist</span> <span class="pre">//</span> <span class="pre">2</span></code> or <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">n_strands</span></code>); the
+old name answers, warning, for this release and the next. The floor itself
+is <code class="docutils literal notranslate"><span class="pre">Braid.dehornoy_floor()</span></code>, found by Dehornoy’s order from that bound.</p></li>
 <li><p>The page’s “Track” and “Loop” groups of a word and a disk are made by one
 function, <code class="docutils literal notranslate"><span class="pre">apps.web._result.grouped_by_cycles</span></code>, rather than three copies of
 the same comprehension: the same groups for every build.</p></li>
@@ -459,6 +481,17 @@ offered round a ring. Which layouts each rewrite is offered for is data,
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
 <ul class="simple">
+<li><p><strong>The braid diagram no longer greys strands by itself</strong>: a braid that keeps a round curve (a reducible one, as handle reduction often gives) had its other strands drawn fainter whenever its word was typed. They are now drawn fainter only in the word that <strong>Show one tube</strong> writes, where the tube is the point; the card still says which strands run together.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">conjugacy.same_pattern</span></code> no longer tells apart a braid and a conjugate of it
+whose words repeat differently: <code class="docutils literal notranslate"><span class="pre">(σ₁σ₂)²</span></code> and <code class="docutils literal notranslate"><span class="pre">σ₂⁻¹(σ₁σ₂)²σ₂</span></code> are one pattern,
+but the second word repeats nothing, so its “repeating unit” was the whole
+word, with another writhe, and the fingerprints told them apart before any
+search. The pattern is now the braid’s own root repeated the most times
+(<code class="docutils literal notranslate"><span class="pre">largest_root</span></code>), found only where the word’s unit could be a power, up to
+<code class="docutils literal notranslate"><span class="pre">conjugacy.ROOT_MOST_STRANDS</span></code> (7) strands, and not for a unit whose crossings
+cancel (any number of repeats would be possible); beyond these the word’s unit
+stands for it as before. <code class="docutils literal notranslate"><span class="pre">similarity.fingerprint</span></code> is still of the word’s unit, which
+its module now says.</p></li>
 <li><p>The documentation builds with no warning of its own: a field list in
 <code class="docutils literal notranslate"><span class="pre">carriers_job</span></code>’s docstring, and the README’s link to the licence (now the
 licence’s own page, which PyPI shows too).</p></li>

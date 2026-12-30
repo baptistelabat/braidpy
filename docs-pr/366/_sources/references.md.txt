@@ -150,6 +150,7 @@ Historical braids by Masako Kinoshita https://loopbraiding.com/ https://www.ee0r
 Ingrid Crickmore blog https://loopbraider.com/
 A 14-strand, 7-loop D-shaped braid (unorthodox) https://loopbraider.com/2015/04/21/uo-dshaped-7tut/
 Braid planner by Gary Mitchell https://www.islandbraider.com/
+Interview of Noémi Speiser, whose track plans braidpy's loop braids come from (The Gaze magazine) https://www.thegazemagazine.com/no%C3%A9mi-speiser
 ## 📺 Video Resource
 
 - [YouTube: Braids Explained](https://www.youtube.com/watch?v=8DBhTXM_Br4)
