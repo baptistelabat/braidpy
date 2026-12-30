@@ -799,6 +799,8 @@ export const catalogs = {
 "Cardboards not made: {}": "Cartons non faits : {}",
 "Cardboards": "Cartons",
 "The card as cardboards, one strip a step, to cut with a laser: save them from Save…, in millimetres, for Inkscape.": "Le carton en bandes de carton, une bande par pas, à découper au laser : enregistrez-les par Enregistrer…, en millimètres, pour Inkscape.",
-"The cardboards the card is cut as": "Les cartons dans lesquels le carton est découpé"
+"The cardboards the card is cut as": "Les cartons dans lesquels le carton est découpé",
+"Cardboards to print, A4 pages (HTML)": "Cartons à imprimer, pages A4 (HTML)",
+"Cardboards to print, a strip a page on the diagonal (HTML)": "Cartons à imprimer, une bande par page en diagonale (HTML)"
 }
 };

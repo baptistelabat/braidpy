@@ -6,10 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=68484a6768";
-import { drawTracks } from "./insets.js?v=68484a6768";
-import { inTime } from "./page.js?v=68484a6768";
-import { worker } from "./workers.js?v=68484a6768";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=15cfd87ed5";
+import { drawTracks } from "./insets.js?v=15cfd87ed5";
+import { inTime } from "./page.js?v=15cfd87ed5";
+import { worker } from "./workers.js?v=15cfd87ed5";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot

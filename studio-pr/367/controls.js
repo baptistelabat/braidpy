@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=68484a6768";
-import { drawSection, section, top } from "./insets.js?v=68484a6768";
-import { $ } from "./page.js?v=68484a6768";
+import { copyText } from "./info.js?v=15cfd87ed5";
+import { drawSection, section, top } from "./insets.js?v=15cfd87ed5";
+import { $ } from "./page.js?v=15cfd87ed5";
 import {
   awake,
   braid,
@@ -28,8 +28,8 @@ import {
   scene,
   showTubes,
   showWireframe,
-} from "./scene.js?v=68484a6768";
-import { b3dOf, worker } from "./workers.js?v=68484a6768";
+} from "./scene.js?v=15cfd87ed5";
+import { b3dOf, worker } from "./workers.js?v=15cfd87ed5";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -131,6 +131,8 @@ for (const asked of ["focus", "pointerdown"]) {
     $("save-b3d").hidden = !lastResult?.disk;
     // A lace machine's card, as the cardboards to cut.
     $("save-planform").hidden = !lastResult?.planform;
+    $("save-planform-print").hidden = !lastResult?.planform_print;
+    $("save-planform-diagonal").hidden = !lastResult?.planform_diagonal;
   });
 }
 
@@ -158,6 +160,12 @@ $("save").addEventListener("change", (event) => {
     if (!lastResult.planform) return;
     const blob = new Blob([lastResult.planform], { type: "image/svg+xml" });
     download(fileName("svg"), URL.createObjectURL(blob));
+    return;
+  }
+  if (what === "planform-print" || what === "planform-diagonal") {
+    const html = what === "planform-print" ? lastResult.planform_print : lastResult.planform_diagonal;
+    if (!html) return;
+    download(fileName("html"), URL.createObjectURL(new Blob([html], { type: "text/html" })));
     return;
   }
   if (what === "png") {
