@@ -37,11 +37,13 @@ $("board-fold").addEventListener("click", () => $("board").classList.toggle("fol
 // A lace machine's card as the cardboards to cut (planform, an SVG) in a tab
 // of its own, as the picture it will be cut as; no tab for another braid.
 let cardsUrl = null;
-function showCards(planform) {
+function showCards(planform, diagonal) {
   if (cardsUrl) URL.revokeObjectURL(cardsUrl);
   cardsUrl = planform ? URL.createObjectURL(new Blob([planform], { type: "image/svg+xml" })) : null;
   $("cards-image").src = cardsUrl ?? "";
   $("tab-cards").hidden = !planform;
+  // Not every machine's strips fit a page on the diagonal.
+  $("cards-save-diagonal").hidden = !diagonal;
   // Showing, and no longer there: back to the braid.
   if (!planform && $("tab-cards").getAttribute("aria-selected") === "true") {
     $("tab-about").setAttribute("aria-selected", "true");
@@ -197,7 +199,7 @@ export function describe(result, seconds, facts = false) {
     if (stale) detail.replaceChildren(PENDING);
     list.append(term, detail);
   }
-  if (!facts) showCards(result.planform);
+  if (!facts) showCards(result.planform, result.planform_diagonal);
   const notes = $("notes");
   notes.replaceChildren(
     ...(result.notes ?? []).map((note) => {

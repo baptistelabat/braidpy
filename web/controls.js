@@ -136,6 +136,27 @@ for (const asked of ["focus", "pointerdown"]) {
   });
 }
 
+// The cardboards of a lace machine's card, saved from Save… or from their tab:
+// as an SVG to cut, or as A4 pages to print, flat or on the diagonal.
+function savePlanform(what) {
+  if (what === "planform") {
+    if (!lastResult?.planform) return;
+    const blob = new Blob([lastResult.planform], { type: "image/svg+xml" });
+    download(fileName("svg"), URL.createObjectURL(blob));
+    return;
+  }
+  const html = what === "planform-print" ? lastResult?.planform_print : lastResult?.planform_diagonal;
+  if (!html) return;
+  download(fileName("html"), URL.createObjectURL(new Blob([html], { type: "text/html" })));
+}
+for (const [id, what] of [
+  ["cards-save-svg", "planform"],
+  ["cards-save-print", "planform-print"],
+  ["cards-save-diagonal", "planform-diagonal"],
+]) {
+  $(id).addEventListener("click", () => savePlanform(what));
+}
+
 $("save").addEventListener("change", (event) => {
   const what = event.target.value;
   event.target.value = "";
@@ -156,16 +177,8 @@ $("save").addEventListener("change", (event) => {
     );
     return;
   }
-  if (what === "planform") {
-    if (!lastResult.planform) return;
-    const blob = new Blob([lastResult.planform], { type: "image/svg+xml" });
-    download(fileName("svg"), URL.createObjectURL(blob));
-    return;
-  }
-  if (what === "planform-print" || what === "planform-diagonal") {
-    const html = what === "planform-print" ? lastResult.planform_print : lastResult.planform_diagonal;
-    if (!html) return;
-    download(fileName("html"), URL.createObjectURL(new Blob([html], { type: "text/html" })));
+  if (what.startsWith("planform")) {
+    savePlanform(what);
     return;
   }
   if (what === "png") {
