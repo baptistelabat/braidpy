@@ -179,6 +179,20 @@ def _kumihimo_cycles(pattern: str, n_strands: int):
     return start, steps, n_slots
 
 
+def _moves_page(title: str, start, steps, n_slots: int, clockwise: bool, colors) -> str:
+    """A disk's moves, one cycle, one by one, as a page (:func:`braidpy.making.moves_page.moves_html`)."""
+    from braidpy.making.moves_page import disk_legends, moves_html
+
+    way = "clockwise" if clockwise else "anticlockwise"
+    return moves_html(
+        f"{title}: the moves",
+        disk_legends(start, steps, n_slots, clockwise, colors),
+        f"One cycle, on a disk of {n_slots} slots numbered {way} from the top; "
+        "a strand moves the short way round, over those it passes.",
+        clockwise,
+    )
+
+
 def _from_kumihimo(spec: Spec) -> Result:
     """A kumihimo pattern of S and R moves, repeated so many times on so
     many strands, made on its disk, round a core if asked."""
@@ -221,6 +235,15 @@ def _from_kumihimo(spec: Spec) -> Result:
         result, core, keys, _disk_program(start, steps, n_slots, False, yarns)
     )
     result["info"]["made"] = repeat
+    once = kumihimo_steps(pattern, n_strands)[2]
+    result["moves_page"] = _moves_page(
+        f"Kumihimo {pattern}, {n_strands} strands",
+        start,
+        once,
+        n_slots,
+        False,
+        dict(zip(start, _hues(n_strands))),
+    )
     return result
 
 
@@ -304,6 +327,10 @@ def _from_mobidai(spec: Spec) -> Result:
         _disk_program(start, steps, config.n_slots, clockwise, yarns),
     )
     result["info"]["made"] = cycles
+    once = mobidai_steps(config, 1)[1]
+    result["moves_page"] = _moves_page(
+        result["title"], start, once, config.n_slots, clockwise, color_of
+    )
     # The track each strand goes round the disk, the slots it goes through.
     orbit = strand_orbits(config)
     grouped(

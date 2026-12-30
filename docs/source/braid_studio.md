@@ -688,6 +688,13 @@ The studio has a form and a 3D view.
   braid3d does not say, goes up the slots, as any mobidai move of half a
   turn does. A braid saved here reads back as it was made, but for the
   disk's turns, which the file leaves out.
+- A kumihimo disk's braid or an Ashley sinnet can be saved as **The moves, a
+  page to print** (HTML): a title, then for each move of one cycle a small
+  picture of the ring before it, the strand that moves marked with an arrow
+  to where it goes, and a sentence saying what to do (the strand in slot 5
+  goes to slot 9, clockwise, over the strands in slots 6 and 8; for a sinnet,
+  the strand of a space goes to another, over so many strands). Open the file
+  in a browser to read it or print it.
 - The address bar always describes the braid shown, so **Copy link** shares
   it. **Save…** keeps a picture, the yarns as an STL file for 3D printing or
   an OBJ model, or their points as JSON. A braid made on a disk can also be
