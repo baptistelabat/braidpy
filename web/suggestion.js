@@ -26,10 +26,11 @@ function clipped(text, most = MOST_CHARACTERS) {
 }
 
 // What the person wrote, as one text to read: the braid's link first.
-export function suggestionText({ link, name, credit, contact }) {
+export function suggestionText({ link, name, credit, contact, picture }) {
   return [
     `Braid: ${clipped(name) || "(no name given)"}`,
     `Link: ${clipped(link)}`,
+    `Picture or photo: ${clipped(picture) || "(none)"}`,
     `Where it comes from, and who to credit:\n${clipped(credit) || "(not said)"}`,
     `Contact: ${clipped(contact) || "(none)"}`,
     "The sender agreed that it may be published in the catalog, with its credit.",
@@ -54,13 +55,14 @@ export function suggestionBody(fields, botcheck = false) {
 
 // A prefilled issue, for whoever has a GitHub account and would rather the
 // suggestion were public.
-export function issueAddress({ link, name, credit }) {
+export function issueAddress({ link, name, credit, picture }) {
   const query = new URLSearchParams({
     template: ISSUE_TEMPLATE,
     title: `Catalog: ${clipped(name, 80) || "a braid"}`,
     question: [
       `Please add this braid to the catalog: ${clipped(link, MOST_ISSUE_CHARACTERS)}`,
       clipped(credit, MOST_ISSUE_CHARACTERS) && `From: ${clipped(credit, MOST_ISSUE_CHARACTERS)}`,
+      clipped(picture, MOST_ISSUE_CHARACTERS) && `Picture: ${clipped(picture, MOST_ISSUE_CHARACTERS)}`,
     ]
       .filter(Boolean)
       .join("\n\n"),

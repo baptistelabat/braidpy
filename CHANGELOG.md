@@ -6,6 +6,11 @@ What changed in each release of braidpy.
 
 ### New
 
+- **The suggestion dialog asks for a picture** of the braid (a link to an image
+  or a photo, if the sender has one) and says that a braid already in the catalog
+  can be suggested again for a change of colours that stands out: the link keeps
+  the colours chosen.
+
 - **Suggest a braid for the catalog, with no account** (Braid Studio, **Suggest
   for the catalog**, on braidpy's own site): a small dialog sends the braid shown
   (its link), its name, where it comes from and who to credit, and how to reach

@@ -25,6 +25,7 @@ function wire() {
       link: location.href,
       name: data.get("name"),
       credit: data.get("credit"),
+    picture: data.get("picture"),
       contact: data.get("contact"),
     };
   }
