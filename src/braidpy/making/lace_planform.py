@@ -154,35 +154,79 @@ ENGRAVE_COLOR = "#0000ff"
 #: The layer of the holes' numbers, a reference for whoever cuts: not cut, not
 #: engraved.
 LABEL_COLOR = "#00a000"
-LABEL_SIZE_MM = 3.0
+LABEL_SIZE_MM = 3.5
 #: A hairline, in millimetres.
 LINE_WIDTH_MM = 0.1
 
-#: Segments of a seven-segment digit, as named from the top: a top, b upper
-#: right, c lower right, d bottom, e lower left, f upper left, g middle; a
-#: dash is the middle one.
-_SEGMENTS = {
-    "0": "abcdef",
-    "1": "bc",
-    "2": "abdeg",
-    "3": "abcdg",
-    "4": "bcfg",
-    "5": "acdfg",
-    "6": "acdefg",
-    "7": "abc",
-    "8": "abcdefg",
-    "9": "abcdfg",
-    "-": "g",
-}
-#: Each segment's two ends, in a character one unit wide and two high.
-_ENDS = {
-    "a": ((0, 0), (1, 0)),
-    "b": ((1, 0), (1, 1)),
-    "c": ((1, 1), (1, 2)),
-    "d": ((0, 2), (1, 2)),
-    "e": ((0, 1), (0, 2)),
-    "f": ((0, 0), (0, 1)),
-    "g": ((0, 1), (1, 1)),
+#: A digit as a line to engrave, in a character one unit wide and two high:
+#: the points the pen goes through, from the top left; a dash is a short
+#: line across the middle.
+_GLYPHS = {
+    "0": ((0, 0), (1, 0), (1, 2), (0, 2), (0, 0)),
+    "1": ((0.15, 0.45), (0.6, 0), (0.6, 2)),
+    "2": ((0, 0.4), (0.25, 0.05), (0.75, 0.05), (1, 0.45), (0, 2), (1, 2)),
+    "3": (
+        (0, 0.1),
+        (1, 0.1),
+        (0.5, 0.9),
+        (1, 1.3),
+        (1, 1.7),
+        (0.7, 2),
+        (0.3, 2),
+        (0, 1.7),
+    ),
+    "4": ((0.75, 2), (0.75, 0), (0, 1.3), (1, 1.3)),
+    "5": (
+        (1, 0),
+        (0.1, 0),
+        (0, 0.9),
+        (0.7, 0.8),
+        (1, 1.1),
+        (1, 1.7),
+        (0.7, 2),
+        (0, 1.9),
+    ),
+    "6": (
+        (0.9, 0.1),
+        (0.4, 0),
+        (0, 0.5),
+        (0, 1.7),
+        (0.3, 2),
+        (0.8, 2),
+        (1, 1.6),
+        (0.8, 1.2),
+        (0.3, 1.2),
+        (0, 1.5),
+    ),
+    "7": ((0, 0), (1, 0), (0.35, 2)),
+    "8": (
+        (0.5, 1),
+        (0.1, 0.7),
+        (0.1, 0.2),
+        (0.5, 0),
+        (0.9, 0.2),
+        (0.9, 0.7),
+        (0.5, 1),
+        (0.05, 1.3),
+        (0.05, 1.8),
+        (0.5, 2),
+        (0.95, 1.8),
+        (0.95, 1.3),
+        (0.5, 1),
+    ),
+    "9": (
+        (0.1, 1.9),
+        (0.6, 2),
+        (1, 1.5),
+        (1, 0.3),
+        (0.7, 0),
+        (0.2, 0),
+        (0, 0.4),
+        (0.2, 0.8),
+        (0.7, 0.8),
+        (1, 0.5),
+    ),
+    "-": ((0.1, 1), (0.9, 1)),
 }
 
 #: The lengths of a planform that must be above zero, named as they are said.
@@ -379,8 +423,8 @@ def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
 def number_paths(
     text: str, x: float, y: float, height: float, width: float
 ) -> list[str]:
-    """A number, as lines to engrave: seven-segment digits, so that no font
-    is needed.
+    """A number, as lines to engrave: each digit drawn with a pen, so that no
+    font is needed.
 
     Args:
         text: The digits, with dashes.
@@ -390,20 +434,19 @@ def number_paths(
         width: How wide each is, the room between them half as much again.
 
     Returns:
-        A path's data for each segment, in the units given.
+        A path's data for each character, in the units given.
     """
     paths = []
     scale_x, scale_y = width, height / 2
     for k, char in enumerate(text):
-        if char not in _SEGMENTS:
+        if char not in _GLYPHS:
             raise ValueError(f"No character {char!r}: digits and dashes.")
         left = x + k * width * (1 + NUMBER_SPACING)
-        for segment in _SEGMENTS[char]:
-            (x0, y0), (x1, y1) = _ENDS[segment]
-            paths.append(
-                f"M {left + x0 * scale_x:.3f} {y + y0 * scale_y:.3f} "
-                f"L {left + x1 * scale_x:.3f} {y + y1 * scale_y:.3f}"
-            )
+        points = " L ".join(
+            f"{left + px * scale_x:.3f} {y + py * scale_y:.3f}"
+            for px, py in _GLYPHS[char]
+        )
+        paths.append(f"M {points}")
     return paths
 
 
@@ -421,15 +464,11 @@ def _circle(cx: float, cy: float, diameter: float) -> str:
 
 
 def _label(cx: float, cy: float, gear: int) -> str:
-    """A hole's number, in it, above its name: ``12`` over ``L``."""
-    from braidpy.making.lace import gear_name
-
+    """A hole's number, in it."""
     size = LABEL_SIZE_MM
     return (
-        f'<text x="{cx:.3f}" y="{cy - 0.3:.3f}" font-size="{size:g}" '
+        f'<text x="{cx:.3f}" y="{cy + size * 0.35:.3f}" font-size="{size:g}" '
         f'text-anchor="middle" font-family="sans-serif">{gear + 1}</text>'
-        f'<text x="{cx:.3f}" y="{cy + size:.3f}" font-size="{size * 0.9:g}" '
-        f'text-anchor="middle" font-family="sans-serif">{gear_name(gear)}</text>'
     )
 
 
@@ -594,7 +633,7 @@ def planform_svg(
         An SVG, in millimetres, with four layers: ``Cut: holes``,
         ``Cut: outlines``, ``Engrave: numbers`` and, to read the sheet by and
         neither cut nor engrave, ``Reference: hole numbers``: each hole's gear
-        number over its name.  A row for each step,
+        number.  A row for each step,
         numbered from 1, one under another from the top, its strip across it,
         the gears along its length from the left: two strips for a machine
         of many gears, side by side, ``3-1`` on the left and ``3-2`` on the

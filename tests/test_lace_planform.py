@@ -123,7 +123,7 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     assert root.get("height") == f"{2 * 22:.3f}mm"
     numbers = _layers(svg)["Engrave: numbers"]
     # 1-1, 1-2, 2-1, 2-2: a dash is one segment, a one two, a two five.
-    assert len(list(numbers.iter(f"{SVG}path"))) == 5 + 8 + 8 + 11
+    assert len(list(numbers.iter(f"{SVG}path"))) == 4 * 3
     # The first strips are on the left, the second on the right, each numbered
     # at its outside end.
     starts = sorted(
@@ -218,8 +218,8 @@ def test_strips_spaced_apart_have_their_own_edge_holes():
 def test_strips_are_numbered_by_step_on_their_own_layer_at_one_end():
     layer = _layers(planform_svg(_card(32)))["Engrave: numbers"]
     paths = list(layer.iter(f"{SVG}path"))
-    # 1 2 3: a one has two segments, a two five, a three five.
-    assert len(paths) == 2 + 5 + 5
+    # 1 2 3: a path a digit.
+    assert len(paths) == 3
     for path in paths:
         numbers = [float(v) for v in re.findall(r"-?\d+\.\d+", str(path.get("d")))]
         # In the right end, beyond the last lacing group (at 325 mm).
@@ -227,8 +227,8 @@ def test_strips_are_numbered_by_step_on_their_own_layer_at_one_end():
 
 
 def test_a_number_is_drawn_without_a_font():
-    assert len(number_paths("8", 0, 0, 8, 4)) == 7
-    assert len(number_paths("1-2", 0, 0, 8, 4)) == 2 + 1 + 5
+    assert len(number_paths("8", 0, 0, 8, 4)) == 1
+    assert len(number_paths("1-2", 0, 0, 8, 4)) == 3
     with pytest.raises(ValueError):
         number_paths("Z", 0, 0, 8, 4)
 
@@ -394,10 +394,10 @@ def test_each_hole_is_numbered_on_a_layer_that_is_neither_cut_nor_engraved():
     svg = planform_svg(read_card("A B AF", 32))
     layer = _layers(svg)["Reference: hole numbers (not cut, not engraved)"]
     texts = [str(t.text) for t in layer.iter(f"{SVG}text")]
-    # A hole's number over its name: 1 A, 2 B, 32 AF.
-    assert texts == ["1", "A", "2", "B", "32", "AF"]
-    # Not on the pin holes or the lacing holes: one pair a gear's hole.
-    assert len(texts) == 2 * len(_gear_holes(svg))
+    # A hole's number: 1 (A), 2 (B), 32 (AF).
+    assert texts == ["1", "2", "32"]
+    # Not on the pin holes or the lacing holes: one to a gear's hole.
+    assert len(texts) == len(_gear_holes(svg))
     # Nothing to cut or engrave in it: only text, no stroke.
     assert not list(layer.iter(f"{SVG}circle")) and not list(layer.iter(f"{SVG}path"))
     assert layer.get("stroke") == "none"
