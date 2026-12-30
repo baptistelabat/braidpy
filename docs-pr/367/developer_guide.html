@@ -378,8 +378,10 @@ failing stops the rest:</p>
 <ol class="arabic">
 <li><p><strong>On <code class="docutils literal notranslate"><span class="pre">develop</span></code>, a release PR</strong> sets the version in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>,
 <code class="docutils literal notranslate"><span class="pre">server.json</span></code> (twice), <code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code> (and its date) and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>
-(<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">lock</span></code>), turns <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>’s
-“Unreleased” into the version and its date, and takes the
+(<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">lock</span></code>), writes <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code>’s
+section for the version and its date (a short summary of what the merged
+pull requests since the last release changed, as the GitHub release’s
+notes say it; the changelog takes no line from each pull request), and takes the
 documentation’s pictures of Braid Studio again
 (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs-screenshots</span></code>), so that they show the release. From
 anywhere the studio can’t be opened, name the branch
