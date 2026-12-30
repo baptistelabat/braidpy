@@ -540,4 +540,42 @@ class Lace:
     # How it is to be settled: on a marudai, made from its card alone.
     settle = Text("settle", "")
     core = CORE
-    shown = (name, core, cycles)
+    # The cardboards the card is cut as (making.lace_planform), in
+    # millimetres: a strip's width, a gear's hole, the gap between holes, the
+    # distance between the pin holes and the strip's length (0: those of a
+    # machine of so many gears), and the room between strips; and, to fit any
+    # machine: the pin holes' and the lacing holes' diameters, the distance
+    # between the two lines of holes (0: a pitch), the positions left empty at
+    # each group of lacing holes, the gears in each segment of each strip
+    # (``16 16`` or ``16 18 14``; strips apart by ``/``; none: the machine's)
+    # and which end of a strip its number is at (none: the outer one).
+    card_width = Number("card_width", 0.0, low=0.0, high=200.0)
+    card_hole = Number("card_hole", 8.0, low=1.0, high=100.0)
+    card_gap = Number("card_gap", 0.0, low=0.0, high=100.0)
+    card_pins = Number("card_pins", 0.0, low=0.0, high=2000.0)
+    card_length = Number("card_length", 0.0, low=0.0, high=2000.0)
+    card_spacing = Number("card_spacing", 0.0, low=0.0, high=100.0)
+    card_pin_hole = Number("card_pin_hole", 8.0, low=1.0, high=100.0)
+    card_lacing = Number("card_lacing", 5.0, low=1.0, high=50.0)
+    card_lines = Number("card_lines", 0.0, low=0.0, high=100.0)
+    card_empty = Count("card_empty", 2, low=1, high=8)
+    card_segments = Text("card_segments", "")
+    card_number_side = Text("card_number_side", "")
+    card_number_sides = ("", "left", "right")
+    shown = (
+        name,
+        core,
+        cycles,
+        card_width,
+        card_hole,
+        card_gap,
+        card_pins,
+        card_length,
+        card_spacing,
+        card_pin_hole,
+        card_lacing,
+        card_lines,
+        card_empty,
+        card_segments,
+        card_number_side,
+    )

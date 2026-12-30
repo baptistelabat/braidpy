@@ -183,6 +183,9 @@
             Strands
           </button>
           <button type="button" role="tab" id="tab-more" aria-controls="more" aria-selected="false">Other ways</button>
+          <button type="button" role="tab" id="tab-cards" aria-controls="cards-panel" aria-selected="false" hidden>
+            Cardboards
+          </button>
           <button type="button" id="board-fold" class="fold" title="Fold the card away, to give the view the room">
             ▾
           </button>
@@ -218,6 +221,24 @@
           <div id="kin" class="kin"></div>
           <div id="making" class="kin making"></div>
           <ul id="notes" class="notes"></ul>
+        </div>
+        <!-- A lace machine's card as the cardboards to cut, at true scale. -->
+        <div id="cards-panel" class="tab-panel cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+          <p class="lede">
+            The card as cardboards, one strip a step, to cut with a laser: save them from Save…, in millimetres, for Inkscape.
+          </p>
+          <div class="cards-save">
+            <button type="button" id="cards-save-svg" class="small" title="The cardboards as an SVG in millimetres, for Inkscape and the laser cutter">
+              Save to cut (SVG)
+            </button>
+            <button type="button" id="cards-save-print" class="small" title="The cardboards on A4 pages to print at true size, to join where a strip goes on">
+              Save to print (HTML)
+            </button>
+            <button type="button" id="cards-save-diagonal" class="small" title="One strip with every hole punched, on an A4 page, on the diagonal, to lay on the machine and check before cutting" hidden>
+              Save the check print, diagonal (HTML)
+            </button>
+          </div>
+          <img id="cards-image" alt="The cardboards the card is cut as" />
         </div>
       </section>
 
@@ -301,6 +322,11 @@
             <option value="json">Yarn points (JSON)</option>
             <option value="moves" id="save-moves" hidden>The moves, a page to print (HTML)</option>
             <option value="b3d" id="save-b3d" hidden>For Braid 3D (.b3d)</option>
+            <option value="planform" id="save-planform" hidden>Cardboards to cut (SVG)</option>
+            <option value="planform-print" id="save-planform-print" hidden>Cardboards to print, A4 pages (HTML)</option>
+            <option value="planform-diagonal" id="save-planform-diagonal" hidden>
+              Check print, one strip with every hole, on the diagonal (HTML)
+            </option>
           </select>
           <button
             id="import-b3d"
