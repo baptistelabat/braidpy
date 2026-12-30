@@ -83,7 +83,8 @@ def test_a_disk_whose_strands_drift_says_how_to_repeat():
     # Kongo gumi: the strands end a cycle one slot round, the disk not turned.
     page = build({"source": "mobidai", "name": "KONGO_8"})["moves_page"]
     assert (
-        "To repeat: make the same moves again, every slot number 1 slot lower" in page
+        "To repeat: make the same moves again, offset by 1 slot: every slot number 1 slot lower than before"
+        in page
     )
     # A last legend after the moves, with no arrow.
     legends = disk_legends({0: 1}, [{0: 2}], 8, after="Then repeat.")

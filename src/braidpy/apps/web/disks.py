@@ -197,10 +197,11 @@ def _to_repeat(start, config) -> str:
     plural = "s" if by != 1 else ""
     way = "higher" if drift > 0 else "lower"
     return (
-        f"To repeat: make the same moves again, every slot number {by} "
-        f"slot{plural} {way} (the strands end the cycle {by} slot{plural} round "
-        f"from where they started), or turn the disk {by} slot{plural} the other "
-        "way and keep the numbers."
+        f"To repeat: make the same moves again, offset by {by} slot{plural}: "
+        f"every slot number {by} slot{plural} {way} than before (the strands end "
+        f"the cycle {by} slot{plural} round from where they started). It is the "
+        f"same as turning the disk {by} slot{plural} the other way and keeping "
+        "the numbers."
     )
 
 
