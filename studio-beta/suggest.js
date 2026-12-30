@@ -7,8 +7,8 @@
 // (suggestion.js), nothing is published by itself, and nobody's address is in
 // the page.
 
-import { $ } from "./page.js?v=7aba5bea96";
-import { FORM_URL, issueAddress, suggestionBody } from "./suggestion.js?v=7aba5bea96";
+import { $ } from "./page.js?v=f7de742cbe";
+import { FORM_URL, issueAddress, suggestionBody } from "./suggestion.js?v=f7de742cbe";
 
 // Only braidpy's own site has the button (make.html): another's has none.
 if (document.getElementById("suggest")) wire();
@@ -25,6 +25,7 @@ function wire() {
       link: location.href,
       name: data.get("name"),
       credit: data.get("credit"),
+    picture: data.get("picture"),
       contact: data.get("contact"),
     };
   }

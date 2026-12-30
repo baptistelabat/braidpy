@@ -7,15 +7,15 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm, showTube } from "./diagram.js?v=7aba5bea96";
-import { catalog } from "./fields.js?v=7aba5bea96";
-import { englishText, tr } from "./i18n.js?v=7aba5bea96";
-import { makeLink } from "./links.js?v=7aba5bea96";
-import { $, round } from "./page.js?v=7aba5bea96";
-import { lastResult } from "./scene.js?v=7aba5bea96";
-import { widestAcross } from "./section.js?v=7aba5bea96";
-import { writeSpec } from "./spec.js?v=7aba5bea96";
-import { pending, submit, worker } from "./workers.js?v=7aba5bea96";
+import { showNormalForm } from "./diagram.js?v=f7de742cbe";
+import { catalog } from "./fields.js?v=f7de742cbe";
+import { englishText, tr } from "./i18n.js?v=f7de742cbe";
+import { makeLink } from "./links.js?v=f7de742cbe";
+import { $, round } from "./page.js?v=f7de742cbe";
+import { lastResult } from "./scene.js?v=f7de742cbe";
+import { widestAcross } from "./section.js?v=f7de742cbe";
+import { writeSpec } from "./spec.js?v=f7de742cbe";
+import { pending, submit, worker } from "./workers.js?v=f7de742cbe";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -51,8 +51,6 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form.
   showNormalForm(facts ? null : result.info?.garside);
-  // and the strands that run together as a tube, if there is one.
-  showTube(facts ? null : result.info?.round_curve?.strands, result.info?.word);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
