@@ -49,8 +49,9 @@ export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
   // The braid diagram sets the parts of the normal form apart, if the word
-  // typed is the braid's normal form.
-  showNormalForm(facts ? null : result.info?.garside);
+  // typed is the braid's normal form: as soon as it is typed, from what is
+  // known of the word (facts), not only once the braid is made.
+  showNormalForm(result.info?.garside);
   $("board").hidden = false;
   $("about").classList.toggle("stale", stale);
   $("about").classList.toggle("facts", facts);
