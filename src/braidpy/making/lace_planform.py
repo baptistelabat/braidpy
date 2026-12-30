@@ -20,8 +20,11 @@ half on the neighbouring strip, so that strips one above the other make
 whole holes.  A group stands near each end, and others between: the gears'
 holes are in **segments** between the groups, so many to each
 (:data:`MACHINE_SEGMENTS`: ``32F 16/16`` is two segments of 16 holes, three
-groups; ``48F 16/18/14`` three segments, four groups), each segment as long as
-its holes and a margin either side.  A machine of many gears has two strips
+groups; ``48F 16/18/14`` three segments, four groups).  The holes of a strip
+are all on one grid a pitch apart, a position left empty between two segments,
+where a group between them is: a gap two holes wide from one hole's centre to
+the next's.  The outer groups are a fixed way in from the strip's ends, which
+are as far from the nearest hole as the 32-gear machine's.  A machine of many gears has two strips
 to a step, end to end, ``64F 16/16 + 16/16``: each carries half the gears.
 Two pin holes, ``pin_distance_mm`` apart, hold a strip on the machine.
 
@@ -81,13 +84,18 @@ MOST_GEARS_ONE_STRIP = 56
 REFERENCE_LENGTH_MM = 340.0
 REFERENCE_PIN_DISTANCE_MM = 293.0
 REFERENCE_GROUPS_APART_MM = 310.0
-#: That machine's gears: its two segments between groups hold 16 holes of 8 mm
-#: each, with a margin between a group's centre and the nearest hole's edge,
-#: either side.
+#: That machine's gears: 16 holes of 8 mm in each of its two segments, the
+#: holes all on one grid a pitch apart, with one grid position left empty,
+#: where the group of lacing holes between the segments is.
 REFERENCE_SEGMENT_HOLES = 16
 REFERENCE_PITCH_MM = 8.0
-SEGMENT_MARGIN_MM = (
-    REFERENCE_GROUPS_APART_MM / 2 - REFERENCE_SEGMENT_HOLES * REFERENCE_PITCH_MM
+REFERENCE_SEGMENTS = 2
+#: From the strip's end to the nearest hole's edge: what is left of the length
+#: once the holes and the empty position are on it, shared between the ends.
+END_MARGIN_MM = (
+    REFERENCE_LENGTH_MM
+    - (REFERENCE_SEGMENTS * REFERENCE_SEGMENT_HOLES + REFERENCE_SEGMENTS - 1)
+    * REFERENCE_PITCH_MM
 ) / 2
 
 #: The first and last groups are this far in from a strip's ends, and the pin
@@ -217,9 +225,11 @@ class CardPlanform:
         """From one gear's hole to the next gear's."""
         return self.hole_diameter_mm + self.hole_gap_mm
 
-    def segment_mm(self, holes: int) -> float:
-        """How long a segment of so many holes is."""
-        return holes * self.pitch_mm + 2 * SEGMENT_MARGIN_MM
+    def block_mm(self, strip: Sequence[int]) -> float:
+        """How long a strip's holes are, from the first position to the last,
+        with a position left empty between two segments for the group of
+        lacing holes there."""
+        return (sum(strip) + len(strip) - 1) * self.pitch_mm
 
     def resolved(self, n_gears: int) -> CardPlanform:
         """The settings with every one left out worked out for a machine of
@@ -235,10 +245,7 @@ class CardPlanform:
             raise ValueError(
                 f"The segments hold {held} holes: the machine has {n_gears} gears."
             )
-        natural = max(
-            2 * LACING_END_MARGIN_MM + sum(self.segment_mm(h) for h in strip)
-            for strip in segments
-        )
+        natural = max(self.block_mm(strip) + 2 * END_MARGIN_MM for strip in segments)
         length = natural if self.length_mm is None else self.length_mm
         pins = length - 2 * PIN_END_MARGIN_MM
         pins = pins if self.pin_distance_mm is None else self.pin_distance_mm
@@ -300,21 +307,24 @@ def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
     planform is worked out (:meth:`CardPlanform.resolved`).
     """
     assert planform.segments is not None and planform.length_mm is not None
+    pitch, length = planform.pitch_mm, planform.length_mm
     layouts = []
     gear = 0
     for strip in planform.segments:
-        natural = 2 * LACING_END_MARGIN_MM + sum(planform.segment_mm(h) for h in strip)
-        x = LACING_END_MARGIN_MM + (planform.length_mm - natural) / 2
-        groups = [x]
+        # The holes in the middle of the strip, all on one grid, a position
+        # empty between two segments: a group of lacing holes is there.
+        x = (length - planform.block_mm(strip)) / 2 + pitch / 2
+        groups = [LACING_END_MARGIN_MM]
         gears = []
-        for holes in strip:
-            reach = (holes - 1) * planform.pitch_mm / 2
-            first = x + planform.segment_mm(holes) / 2 - reach
-            for k in range(holes):
-                gears.append((gear, first + k * planform.pitch_mm))
+        for k, holes in enumerate(strip):
+            for _ in range(holes):
+                gears.append((gear, x))
                 gear += 1
-            x += planform.segment_mm(holes)
-            groups.append(x)
+                x += pitch
+            if k < len(strip) - 1:
+                groups.append(x)
+                x += pitch
+        groups.append(length - LACING_END_MARGIN_MM)
         layouts.append(StripLayout(tuple(groups), tuple(gears)))
     return layouts
 
