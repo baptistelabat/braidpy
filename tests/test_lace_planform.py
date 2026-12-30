@@ -77,9 +77,11 @@ def test_each_machine_of_the_table_has_its_holes_in_the_segments_it_names(
     plan = CardPlanform().resolved(n_gears)
     layouts = strip_layouts(n_gears, plan)
     assert len(layouts) == len(segments)
-    gears = [g for layout in layouts for g, _ in layout.gears]
+    # The strips are laid from the left, the gears numbered from the right: the
+    # table's first strip, with the first gears, is the rightmost.
+    gears = [g for layout in reversed(layouts) for g, _ in layout.gears]
     assert gears == list(range(n_gears))
-    for layout, strip in zip(layouts, segments):
+    for layout, strip in zip(layouts, reversed(segments)):
         # A group each end and between, the holes between each two as named.
         assert len(layout.groups) == len(strip) + 1
         # The gears are numbered from the right: the table's first segment is
@@ -133,16 +135,18 @@ def test_a_machine_of_many_gears_has_two_strips_to_a_step_side_by_side():
     assert starts[0] == 2 and starts[-1] > 660
 
 
-def test_the_second_half_of_the_gears_is_on_the_strip_on_the_right():
-    # Gears A (0) and AG (32) turn in the one step: one on each strip.
+def test_the_first_gears_are_on_the_strip_on_the_right():
+    # Gears A (1) and AG (33) turn in the one step: A on the right strip, AG on
+    # the left, both strips numbered from their right.
     svg = planform_svg(read_card("A AG", 64))
     holes = _gear_holes(svg, 22)
     assert len(holes) == 2
-    (first, *_), (second, *_) = sorted(holes)
-    plan = CardPlanform().resolved(64)
-    layouts = strip_layouts(64, plan)
-    assert round(first, 6) == round(dict(layouts[0].gears)[0], 6)
-    assert round(second, 6) == round(340 + dict(layouts[1].gears)[32], 6)
+    (left, *_), (right, *_) = sorted(holes)
+    layouts = strip_layouts(64, CardPlanform().resolved(64))
+    assert round(left, 6) == round(dict(layouts[0].gears)[32], 6)
+    assert round(right, 6) == round(340 + dict(layouts[1].gears)[0], 6)
+    # Both are at the right end of their strips: 302 mm in.
+    assert (left, right - 340) == (302.0, 302.0)
 
 
 def test_a_machine_not_in_the_table_has_its_gears_shared_out_evenly():

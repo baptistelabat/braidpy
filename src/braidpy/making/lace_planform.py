@@ -25,7 +25,8 @@ are all on one grid a pitch apart, two positions left empty between two
 segments, the group between them in the middle: a gap two holes wide from one
 hole's edge to the next's.  The outer groups are a fixed way in from the strip's ends, which
 are as far from the nearest hole as the 32-gear machine's.  A machine of many gears has two strips
-to a step, end to end, ``64F 16/16 + 16/16``: each carries half the gears.
+to a step, side by side, ``64F 16/16 + 16/16``: each carries half the gears, the
+first half on the right strip, the gears being numbered from the right.
 Two pin holes, ``pin_distance_mm`` apart, hold a strip on the machine.
 
 The sheet is an SVG in millimetres, to be opened in Inkscape at true size
@@ -387,8 +388,9 @@ class StripLayout:
 def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
     """The strips a step is cut as: where the groups and the gears' holes are
     on each, the strip's groups and holes together in its middle.  Gears are
-    numbered from the right end of a strip to the left, so the gear 0 (``A``)
-    is the rightmost: its line is the upper one, the anticlockwise gears
+    numbered from the right end of a strip to the left, and from the right
+    strip to the left on a machine of two strips to a step, so the gear 0
+    (``A``) is the rightmost: its line is the upper one, the anticlockwise gears
     ``A``, ``C``… above and the clockwise ``B``, ``D``… below.  The planform is
     worked out (:meth:`CardPlanform.resolved`).
     """
@@ -417,7 +419,10 @@ def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
         groups = sorted(length - g for g in groups)
         gears = [(gear, length - x) for gear, x in gears]
         layouts.append(StripLayout(tuple(groups), tuple(gears)))
-    return layouts
+    # The strips are in the order they are laid on the sheet, from the left:
+    # the gears are numbered from the right, so the table's first strip, with
+    # the first gears, is the rightmost.
+    return layouts[::-1]
 
 
 def number_paths(
