@@ -299,8 +299,8 @@ The studio has a form and a 3D view.
   the left; both of the step's lines are on it, the anticlockwise gears' holes
   (A, C, E… or 1, 3, 5…) along its upper side and the clockwise gears' (B, D,
   F… or 2, 4, 6…) along its lower, the gears numbered from the right end of
-  the strip to the left, and each hole's number over its name written on a
-  layer of its own to read the sheet by, neither cut nor engraved. So each line
+  the strip to the left, and each hole's number written on a layer of its own to read the sheet by,
+  neither cut nor engraved. So each line
   has the holes of every other gear only, the holes of both lines on one grid, a gear's hole 8 mm from the next along the strip and from the other line across it. The number is at the right end of a strip, or on a machine of two strips to a step at the outside: the left end of the first and the right end of the second. Each strip also has two pin holes (8 mm, as the gears' holes)
   and three groups of three small holes to link the strips, one on the middle
   and one half on each edge, so that strips one above the other make whole
@@ -318,6 +318,8 @@ The studio has a form and a 3D view.
   the distance between the pin holes and the strip's length (293 mm and 340 mm
   for the 32 gears these were measured on, wider by a gear's width for each
   gear more, narrower for each less), and the room between strips (0).
+
+  ![A 32-gear machine's cardboard with its measurements, in millimetres: the whole strip, its left end and its middle group](lace_cardboard_32f.svg)
 
   ```{screenshot} lace_card
   The plait's card, by gear names, and the ring of gears it drives.
