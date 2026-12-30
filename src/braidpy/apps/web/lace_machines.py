@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import (
     TYPE_CHECKING,
     Any,
+    Optional,
     cast,
 )
 
@@ -198,6 +199,33 @@ def _from_lace(spec: Spec) -> Result:
     return _planformed(_lace_result(spec), spec)
 
 
+def _segments(text: str) -> Optional[tuple[tuple[int, ...], ...]]:
+    """The gears in each segment of each strip as typed: ``16 16`` for one
+    strip, ``16 16 / 16 16`` for two; None, the machine's, if nothing is."""
+    if not text.strip():
+        return None
+    try:
+        strips = tuple(
+            tuple(int(word) for word in strip.split()) for strip in text.split("/")
+        )
+    except ValueError:
+        raise ValueError(
+            "The gears in each segment are numbers: 16 16, or 16 16 / 16 16 for "
+            "two strips."
+        ) from None
+    if not all(strips) or any(n < 1 for strip in strips for n in strip):
+        raise ValueError("A segment holds one gear or more.")
+    return strips
+
+
+def _number_side(side: str) -> Optional[str]:
+    """Which end of a strip its number is at; None, the outer one, if none."""
+    side = side.strip().lower()
+    if side not in Lace.card_number_sides:
+        raise ValueError("A number is at the left or the right.")
+    return side or None
+
+
 def _planformed(result: Result, spec: Spec) -> Result:
     """The result with the card's cardboards as one sheet to cut, an SVG
     (:func:`braidpy.making.lace_planform.planform_svg`), as set in millimetres
@@ -210,15 +238,6 @@ def _planformed(result: Result, spec: Spec) -> Result:
     )
 
     _, _, steps, _ = _lace_card(spec)
-    # A length of 0 is that of a machine of this many gears.
-    planform = CardPlanform(
-        width_mm=Lace.card_width.read(spec) or None,
-        hole_diameter_mm=Lace.card_hole.read(spec),
-        hole_gap_mm=Lace.card_gap.read(spec),
-        pin_distance_mm=Lace.card_pins.read(spec) or None,
-        length_mm=Lace.card_length.read(spec) or None,
-        spacing_mm=Lace.card_spacing.read(spec),
-    )
     from braidpy.making.lace_planform import card_unit
 
     cut = len(card_unit(steps))
@@ -233,6 +252,21 @@ def _planformed(result: Result, spec: Spec) -> Result:
             ),
         ]
     try:
+        # A length of 0 is that of a machine of this many gears.
+        planform = CardPlanform(
+            width_mm=Lace.card_width.read(spec) or None,
+            hole_diameter_mm=Lace.card_hole.read(spec),
+            hole_gap_mm=Lace.card_gap.read(spec),
+            pin_distance_mm=Lace.card_pins.read(spec) or None,
+            length_mm=Lace.card_length.read(spec) or None,
+            spacing_mm=Lace.card_spacing.read(spec),
+            pin_diameter_mm=Lace.card_pin_hole.read(spec),
+            lacing_diameter_mm=Lace.card_lacing.read(spec),
+            lines_apart_mm=Lace.card_lines.read(spec) or None,
+            empty_positions=Lace.card_empty.read(spec),
+            segments=_segments(Lace.card_segments.read(spec)),
+            number_side=_number_side(Lace.card_number_side.read(spec)),
+        )
         result["planform"] = planform_svg(steps, planform)
         result["planform_print"] = planform_html(steps, planform)
         try:

@@ -16,7 +16,11 @@ What changed in each release of braidpy.
   a reference layer that is neither cut nor engraved, to open in Inkscape and cut with a laser. The strip's width
   (21 mm, whatever the machine: it depends on the cardboard), the gear's hole (8 mm), the gap, the pins' distance (293 mm) and the
   length (340 mm, those of 32 gears, longer for more) are settings; in Braid
-  Studio they are fields of the lace machine, **Cardboards to cut (SVG)** is in
+  Studio they are fields of the lace machine, folded away under **Cardboards to cut**
+  as the yarn's are, with the pin and lacing holes' diameters, the distance between
+  the two lines, the positions left empty at a group, the gears in each segment
+  (`CardPlanform.empty_positions`, `segments`…) and the side of the number, so that
+  any machine's measurements can be given; **Cardboards to cut (SVG)** is in
   **Save…** and a **Cardboards** tab, after **Other ways**, shows the sheet. A card
   that repeats is cut as its smallest unit only (`card_unit`).
   `planform_html` (and **Save…**) also give it as A4 pages to print at true

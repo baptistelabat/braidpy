@@ -483,3 +483,18 @@ def test_the_page_has_a_margin_so_that_the_edge_is_not_cut_half_by_a_browser():
     assert (x, y) == (-M, -M) and w == 340 + 2 * M
     # The page's size in millimetres is the view box's: true scale.
     assert root.get("width") == f"{w:.3f}mm" and root.get("height") == f"{h:.3f}mm"
+
+
+def test_the_positions_left_empty_at_a_group_are_a_setting_of_two_by_default():
+    assert CardPlanform().empty_positions == 2
+    wide = CardPlanform(empty_positions=4).resolved(32)
+    (layout,) = strip_layouts(32, wide)
+    gears = dict(layout.gears)
+    # Between the 16th and 17th gear: 4 positions, a gap of 5 pitches centre to
+    # centre of the gears either side (4 empty, 8 mm each).
+    assert abs(gears[15] - gears[16]) == pytest.approx(5 * 8)
+    # The default is the measured 3 pitches.
+    (usual,) = strip_layouts(32, CardPlanform().resolved(32))
+    assert abs(dict(usual.gears)[15] - dict(usual.gears)[16]) == pytest.approx(3 * 8)
+    with pytest.raises(ValueError):
+        planform_svg(_card(32), CardPlanform(empty_positions=0))

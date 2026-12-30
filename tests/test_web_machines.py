@@ -323,6 +323,53 @@ def test_a_lace_machine_offers_the_cardboards_of_its_card_to_cut():
     assert wide != result["planform"]
 
 
+def test_every_cardboard_setting_can_be_given_and_none_is_by_default():
+    spec = {"source": "lace", "name": "lace_flat6"}
+    plain = build(spec, tighten=False, kind_now=False)["planform"]
+    # What the form gives when untouched is what was always made.
+    defaults = {
+        "card_pin_hole": 8,
+        "card_lacing": 5,
+        "card_lines": 0,
+        "card_empty": 2,
+        "card_segments": "",
+        "card_number_side": "",
+    }
+    same = build({**spec, **defaults}, tighten=False, kind_now=False)["planform"]
+    assert same == plain
+    # And each, given, changes the cardboards.
+    for setting, value in {
+        "card_pin_hole": 6,
+        "card_lacing": 4,
+        "card_lines": 7,
+        "card_empty": 3,
+        "card_number_side": "left",
+    }.items():
+        changed = build({**spec, setting: value}, tighten=False, kind_now=False)
+        assert changed["planform"] != plain, setting
+    # The gears in each segment, as typed: eight gears, in 2 and 6 or all one.
+    cut = build({**spec, "card_segments": "2 6"}, tighten=False, kind_now=False)
+    assert cut["planform"] != plain
+    one = build({**spec, "card_segments": "8"}, tighten=False, kind_now=False)
+    assert one["planform"].startswith("<?xml")
+
+
+def test_cardboard_settings_that_are_not_understood_are_told():
+    for setting, value in [
+        ("card_segments", "three"),
+        ("card_segments", "3 / "),
+        ("card_segments", "2 2"),
+        ("card_number_side", "middle"),
+    ]:
+        result = build(
+            {"source": "lace", "name": "lace_flat6", setting: value},
+            tighten=False,
+            kind_now=False,
+        )
+        assert "planform" not in result, (setting, value)
+        assert any(n.startswith("Cardboards not made") for n in result["notes"])
+
+
 def test_cardboards_that_do_not_fit_are_told_and_the_braid_still_made():
     result = build(
         {"source": "lace", "name": "lace_flat6", "card_hole": 99},

@@ -325,7 +325,14 @@ The studio has a form and a 3D view.
   a gear's hole (8 mm), the gap between the holes of neighbouring gears (0),
   the distance between the pin holes and the strip's length (293 mm and 340 mm
   for the 32 gears these were measured on, wider by a gear's width for each
-  gear more, narrower for each less), and the room between strips (0).
+  gear more, narrower for each less), and the room between strips (0). To
+  fit any machine, whatever its measurements, there are also the pin holes'
+  diameter (8 mm), the lacing holes' (5 mm), the distance between the two lines
+  of holes (a pitch), the positions left empty at each group of lacing holes
+  (2), the gears in each segment of each strip (`16 16`, or `16 18 14`; two
+  strips apart by `/`: the machine's if empty) and which end of a strip its
+  number is at. They are all folded away under **Cardboards to cut**, as the
+  yarn's are under **Yarn and tightening**: open it to change them.
 
   ![A 32-gear machine's cardboard with its measurements, in millimetres: the whole strip, its left end and its middle group](lace_cardboard_32f.svg)
 

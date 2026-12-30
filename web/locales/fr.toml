@@ -843,8 +843,20 @@
 
 # ------------------------------------------------- the lace machine's cardboards
 
+"Gear hole (mm)" = "Trou de poupée arbrée (mm)"
+"Between the two lines (mm)" = "Entre les deux lignes (mm)"
+"0: one hole's pitch, the holes on one grid." = "0 : le pas d'un trou, les trous sur une même grille."
+"Pin hole (mm)" = "Trou de broche (mm)"
+"Lacing hole (mm)" = "Trou de laçage (mm)"
+"Empty places at a group" = "Places vides à un groupe"
+"Places of the grid left empty where a group of lacing holes is, between two segments." = "Places de la grille laissées vides là où est un groupe de trous de laçage, entre deux segments."
+"Gears in each segment" = "Poupées arbrées par segment"
+"As 16 16, or 16 18 14 for three segments; two strips apart by /, as 16 16 / 16 16. Empty: the machine's." = "Comme 16 16, ou 16 18 14 pour trois segments ; deux bandes séparées par /, comme 16 16 / 16 16. Vide : celui de la machine."
+"Number at" = "Numéro à"
+"the outer end" = "l'extrémité extérieure"
+"the left end" = "l'extrémité gauche"
+"the right end" = "l'extrémité droite"
 "Cardboard width (mm)" = "Largeur du carton (mm)"
-"Hole (mm)" = "Trou (mm)"
 "Gap between holes (mm)" = "Écart entre les trous (mm)"
 "Between pin holes (mm)" = "Entre les trous des broches (mm)"
 "Cardboard length (mm)" = "Longueur du carton (mm)"

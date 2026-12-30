@@ -233,6 +233,9 @@ class CardPlanform:
         lacing_diameter_mm: A hole of a group that links the strips.
         lines_apart_mm: Between the two lines of holes, across the strip,
             None for the pitch along it: the holes are on one grid.
+        empty_positions: Positions of the grid left empty between two segments,
+            for the group of lacing holes there (a gap of that many holes
+            from edge to edge).
         number_side: Which end of a strip its number is at, "left" or "right";
             None for the outer one: the right for a single strip, and for
             two strips side by side the left of the first and the right of
@@ -249,6 +252,7 @@ class CardPlanform:
     pin_diameter_mm: float = 8.0
     lacing_diameter_mm: float = 5.0
     lines_apart_mm: Optional[float] = None
+    empty_positions: int = EMPTY_POSITIONS_PER_GROUP
     number_side: Optional[str] = None
     spacing_mm: float = 0.0
 
@@ -261,7 +265,7 @@ class CardPlanform:
         """How long a strip's holes are, from the first position to the last,
         with positions left empty between two segments for the group of
         lacing holes there."""
-        empty = EMPTY_POSITIONS_PER_GROUP * (len(strip) - 1)
+        empty = self.empty_positions * (len(strip) - 1)
         return (sum(strip) + empty) * self.pitch_mm
 
     def resolved(self, n_gears: int) -> CardPlanform:
@@ -301,6 +305,8 @@ class CardPlanform:
                     f"The {label} comes out at {getattr(made, name):g} mm: it must "
                     "be above zero."
                 )
+        if self.empty_positions < 1:
+            raise ValueError("A group of lacing holes has one position empty or more.")
         if self.number_side not in (None, "left", "right"):
             raise ValueError("A number is at the left or the right.")
         if min(self.hole_gap_mm, self.spacing_mm, apart) < 0:
@@ -358,8 +364,8 @@ def strip_layouts(n_gears: int, planform: CardPlanform) -> list[StripLayout]:
                 x += pitch
             if k < len(strip) - 1:
                 # The group is between the empty positions.
-                groups.append(x + (EMPTY_POSITIONS_PER_GROUP - 1) * pitch / 2)
-                x += EMPTY_POSITIONS_PER_GROUP * pitch
+                groups.append(x + (planform.empty_positions - 1) * pitch / 2)
+                x += planform.empty_positions * pitch
         groups.append(length - LACING_END_MARGIN_MM)
         # The gears are numbered from the right end of the strip to the left:
         # the first segment of the table is at the right.
