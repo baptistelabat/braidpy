@@ -23,8 +23,9 @@ What changed in each release of braidpy.
   size, to join, and a check print: one strip with every gear's hole punched,
   on the diagonal of a page, to lay on the machine before cutting
   (`planform_pages`). The layers are in the order to make them: numbers to
-  engrave, **Cut 1: holes**, then **Cut 2: outlines**, a path for each strip,
-  strip by strip, no outline round the sheet.
+  engrave, **Cut 1: holes**, **Cut 2: horizontal lines** from the top of the
+  sheet to its foot, and **Cut 3: vertical sides** last, so that no strip
+  falls before; no outline round the sheet.
   The engraved numbers are strokes of a single-stroke font (Hershey's, the new
   dependency `hershey-fonts`, which Braid Studio's build bundles).
 - **Structured braids start colored by track** in Braid Studio: a horn gear

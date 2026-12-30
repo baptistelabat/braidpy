@@ -317,9 +317,9 @@ The studio has a form and a 3D view.
   machine and check against its gears before cutting (for the 32 gears for
   now, a machine of two strips to a step is not printed so) ({func}`~braidpy.making.lace_planform.planform_html`). The gears' holes are in segments between the groups, as many to each as the machine has them, all on one grid with two positions left empty at each group between two segments (a gap two holes wide from edge to edge, the group between) (`32F 16/16`, `48F 16/18/14`, and `64F 16/16 + 16/16` for two strips to a step, side by side on its row, each numbered by its step, the gears numbered from the right so that the first gears are on the right strip: {data}`~braidpy.making.lace_planform.MACHINE_SEGMENTS`), a machine not in the table having them shared out evenly. The cuts are red, in two
   layers to cut in order: the holes first, so that a strip does not move when
-  it is cut, then the outlines, a path for each strip, one after another from
-  the top (an edge two strips share drawn once, and no outline round the whole
-  sheet); the numbers, drawn as lines of a single-stroke font, are blue on
+  it is cut; then the horizontal lines, along the strips, from the top of the
+  sheet to its foot; the vertical sides last, each strip's after another, so
+  that no strip falls before (no outline round the whole sheet); the numbers, drawn as lines of a single-stroke font, are blue on
   their own layer, to engrave first. The sheet's page has a millimetre
   of room all round, so that no viewer cuts its edge. The settings are in the form: a strip's width (21 mm, which depends on the cardboard used and not on the machine),
   a gear's hole (8 mm), the gap between the holes of neighbouring gears (0),

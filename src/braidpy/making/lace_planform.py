@@ -170,6 +170,8 @@ LINE_WIDTH_MM = 0.1
 #: the outline on its edge is whole in a viewer that clips to the page (a
 #: browser), not half out of it; coordinates are the cardboards' own.
 SHEET_MARGIN_MM = 1.0
+#: Two coordinates this close, in millimetres, are one.
+EPSILON_MM = 1e-6
 
 #: The numbers are engraved in a single-stroke font (Hershey's), each digit a
 #: line the laser follows, not an outline to fill.
@@ -446,36 +448,42 @@ def _digit_width(characters: int, room: float) -> float:
     )
 
 
-def _contour(
-    name: str,
-    left: float,
-    top: float,
-    length: float,
-    width: float,
-    drawn: set[tuple[float, float, float, float]],
-    spacing: float,
-) -> str:
-    """One strip's contour, a path of its own to cut, strip by strip and not
-    the whole sheet's at once: where strips touch (no spacing between them)
-    an edge is drawn once, by the first strip, the next leaving it out."""
-    right, bottom = left + length, top + width
-    if spacing > 0:
-        return f'<path id="strip-{name}" d="M {left:.3f} {top:.3f} H {right:.3f} V {bottom:.3f} H {left:.3f} Z"/>'
-    edges = [
-        (left, top, right, top),
-        (right, top, right, bottom),
-        (right, bottom, left, bottom),
-        (left, bottom, left, top),
+def _horizontal_lines(
+    segments: Sequence[tuple[float, float, float]],
+) -> list[str]:
+    """The lines along the strips, as paths to cut from the top of the sheet
+    to its foot: a line is one path, from end to end, where the strips on it
+    touch; the same line of two strips (above one, under the other) once."""
+    runs: list[list[float]] = []
+    for y, x0, x1 in sorted(set(segments)):
+        if (
+            runs
+            and abs(runs[-1][0] - y) < EPSILON_MM
+            and runs[-1][2] >= x0 - EPSILON_MM
+        ):
+            runs[-1][2] = max(runs[-1][2], x1)
+        else:
+            runs.append([y, x0, x1])
+    return [
+        f'<path id="line-{k}" d="M {x0:.3f} {y:.3f} H {x1:.3f}"/>'
+        for k, (y, x0, x1) in enumerate(runs, start=1)
     ]
-    # An edge is the same drawn either way: kept by its sorted ends.
-    keys = [(min(a, c), min(b, d), max(a, c), max(b, d)) for a, b, c, d in edges]
-    new = [e for e, key in zip(edges, keys) if key not in drawn]
-    drawn.update(keys)
-    if len(new) == 4:
-        d = f"M {left:.3f} {top:.3f} H {right:.3f} V {bottom:.3f} H {left:.3f} Z"
-    else:
-        d = " ".join(f"M {a:.3f} {b:.3f} L {c:.3f} {e:.3f}" for a, b, c, e in new)
-    return f'<path id="strip-{name}" d="{d}"/>'
+
+
+def _vertical_sides(
+    sides: Sequence[tuple[float, float, float, str]],
+) -> list[str]:
+    """The strips' short sides, to cut last, a path to each strip's side: the
+    strips from the top down, each from its left side to its right; a side two
+    strips share once."""
+    seen: set[tuple[float, float, float]] = set()
+    paths = []
+    for x, y0, y1, name in sorted(sides, key=lambda s: (s[1], s[0])):
+        if (x, y0, y1) in seen:
+            continue
+        seen.add((x, y0, y1))
+        paths.append(f'<path id="side-{name}" d="M {x:.3f} {y0:.3f} V {y1:.3f}"/>')
+    return paths
 
 
 def _circle(cx: float, cy: float, diameter: float) -> str:
@@ -556,13 +564,20 @@ class _Sheet:
     the sheet's size and the distance from one row of strips to the next."""
 
     holes: list[str]
-    outlines: list[str]
+    lines: list[str]
+    sides: list[str]
     numbers: list[str]
     labels: list[str]
     width: float
     height: float
     step: float
     rows: int
+
+    @property
+    def outlines(self) -> list[str]:
+        """Every cut that is not a hole, in the order to make them: the
+        lines along the strips, then their sides."""
+        return [*self.lines, *self.sides]
 
 
 def _sheet(
@@ -598,11 +613,11 @@ def _sheet(
     height = len(steps) * step - p.spacing_mm
     sheet = len(layouts) * across - p.spacing_mm
     holes: list[str] = []
-    outlines: list[str] = []
     numbers: list[str] = []
     labels: list[str] = []
-    # The edges of the strips already drawn, where strips touch.
-    drawn: set[tuple[float, float, float, float]] = set()
+    # The strips' long edges and short sides, cut apart (see _sheet's end).
+    long_edges: list[tuple[float, float, float]] = []
+    short_sides: list[tuple[float, float, float, str]] = []
     for name, anticlockwise, clockwise, layout, row, column in cards:
         top = row * step
         left = column * across
@@ -638,11 +653,12 @@ def _sheet(
                 holes.append(_circle(left + x, top, p.lacing_diameter_mm))
                 if row == len(steps) - 1:
                     holes.append(_circle(left + x, top + width, p.lacing_diameter_mm))
-        outlines.append(
-            _contour(
-                f"{name}-{column + 1}", left, top, length, width, drawn, p.spacing_mm
-            )
-        )
+        long_edges += [(top, left, left + length), (top + width, left, left + length)]
+        label = f"{name}-{column + 1}"
+        short_sides += [
+            (left, top, top + width, f"{label}-left"),
+            (left + length, top, top + width, f"{label}-right"),
+        ]
         # The number sits beyond the group at the end it is at, as far as
         # there is room.
         right = (
@@ -663,7 +679,17 @@ def _sheet(
                 digit,
             )
         )
-    return _Sheet(holes, outlines, numbers, labels, sheet, height, step, len(steps))
+    return _Sheet(
+        holes,
+        _horizontal_lines(long_edges),
+        _vertical_sides(short_sides),
+        numbers,
+        labels,
+        sheet,
+        height,
+        step,
+        len(steps),
+    )
 
 
 def planform_svg(
@@ -681,12 +707,13 @@ def planform_svg(
         planform: How they are cut.
 
     Returns:
-        An SVG, in millimetres, with four layers, in the order to make them:
-        ``Engrave: numbers``, ``Cut 1: holes`` (before the strips can move),
-        ``Cut 2: outlines`` (a path for each strip, one after another, down
-        the sheet, an edge two strips share drawn once) and, to read the sheet
-        by and neither cut nor engrave, ``Reference: hole numbers``: each
-        gear's number, punched or not.  A row for each step,
+        An SVG, in millimetres, with layers in the order to make them:
+        ``Engrave: numbers``, ``Cut 1: holes`` (before a strip can move),
+        ``Cut 2: horizontal lines`` (along the strips, from the top of the
+        sheet to its foot), ``Cut 3: vertical sides`` (the strips' short
+        sides, last, so that no strip falls before) and, to read the sheet by
+        and neither cut nor engrave, ``Reference: hole numbers``: each gear's
+        number, punched or not.  A row for each step,
         numbered from 1, one under another from the top, its strip across it,
         the gears along its length from the left: two strips for a machine
         of many gears, side by side, each numbered by its step; its anticlockwise line of holes along its
@@ -710,10 +737,16 @@ def planform_svg(
                 _layer("numbers", "Engrave: numbers", ENGRAVE_COLOR, sheet.numbers),
                 _layer("holes", "Cut 1: holes", CUT_COLOR, sheet.holes),
                 _layer(
-                    "outlines",
-                    "Cut 2: outlines, strip by strip, after the holes",
+                    "lines",
+                    "Cut 2: horizontal lines, top to bottom",
                     CUT_COLOR,
-                    sheet.outlines,
+                    sheet.lines,
+                ),
+                _layer(
+                    "sides",
+                    "Cut 3: vertical sides, last",
+                    CUT_COLOR,
+                    sheet.sides,
                 ),
                 _label_layer(sheet.labels),
             ]

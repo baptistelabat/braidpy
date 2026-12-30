@@ -30,7 +30,8 @@ from braidpy.making.lace_planform import (
 )
 
 W, M = DEFAULT_WIDTH_MM, SHEET_MARGIN_MM
-HOLES, OUTLINES = "Cut 1: holes", "Cut 2: outlines, strip by strip, after the holes"
+HOLES = "Cut 1: holes"
+LINES, SIDES = "Cut 2: horizontal lines, top to bottom", "Cut 3: vertical sides, last"
 SVG = "{http://www.w3.org/2000/svg}"
 INKSCAPE = "{http://www.inkscape.org/namespaces/inkscape}"
 
@@ -170,7 +171,8 @@ def test_a_sheet_is_a_strip_a_step_one_under_another_from_the_top():
     assert root.get("viewBox") == f"{-M:g} {-M:g} {340 + 2 * M:.3f} {3 * W + 2 * M:.3f}"
     assert set(_layers(svg)) == {
         HOLES,
-        OUTLINES,
+        LINES,
+        SIDES,
         "Engrave: numbers",
         "Reference: hole numbers (not cut, not engraved)",
     }
@@ -432,68 +434,47 @@ def test_a_card_that_repeats_is_cut_as_its_smallest_unit_only():
     assert len(card_unit(_card(32, "A / A / A"))) == 1
 
 
-def _contour_edges(path_data: str) -> list[tuple[float, float, float, float]]:
-    """The straight edges a contour's path draws, each as ordered ends."""
-    tokens = path_data.replace("Z", "").split()
-    edges: list[tuple[float, float, float, float]] = []
-    start = here = (0.0, 0.0)
-    k = 0
-    while k < len(tokens):
-        t = tokens[k]
-        if t == "M":
-            here = start = (float(tokens[k + 1]), float(tokens[k + 2]))
-            k += 3
-            continue
-        if t == "L":
-            to = (float(tokens[k + 1]), float(tokens[k + 2]))
-            k += 3
-        elif t == "H":
-            to = (float(tokens[k + 1]), here[1])
-            k += 2
-        else:  # V
-            to = (here[0], float(tokens[k + 1]))
-            k += 2
-        edges.append((here[0], here[1], to[0], to[1]))
-        here = to
-    if "Z" in path_data:
-        edges.append((here[0], here[1], start[0], start[1]))
-    return edges
+def _paths(svg: str, label: str) -> list[ET.Element]:
+    return list(_layers(svg)[label].iter(f"{SVG}path"))
 
 
-def test_the_contours_are_a_path_for_each_strip_not_the_whole_sheet_at_once():
+def test_the_horizontal_lines_are_cut_from_the_top_down_the_sides_last():
     svg = planform_svg(_card(32, "A / B / C"))
-    layers = _layers(svg)
-    paths = list(layers[OUTLINES].iter(f"{SVG}path"))
-    # A path for each of the three strips, top to bottom; none round the sheet.
-    assert [p.get("id") for p in paths] == ["strip-1-1", "strip-2-1", "strip-3-1"]
-    first = _contour_edges(str(paths[0].get("d")))
-    assert len(first) == 4
-    # The edge two strips share is drawn once, by the first: the second leaves
-    # its top out, the third likewise.
-    second = _contour_edges(str(paths[1].get("d")))
-    assert len(second) == 3 and all(
-        e[1] != W or e[3] != W or e[0] == e[2] for e in second
+    lines = [str(p.get("d")) for p in _paths(svg, LINES)]
+    # The top of the sheet, then the line between each two strips, then the
+    # foot: four, each end to end, in that order.
+    assert lines == [f"M 0.000 {k * W:.3f} H 340.000" for k in range(4)]
+    sides = [(p.get("id"), str(p.get("d"))) for p in _paths(svg, SIDES)]
+    # Then the sides, a strip after another from the top, left then right.
+    assert [i for i, _ in sides] == [
+        f"side-{n}-1-{end}" for n in (1, 2, 3) for end in ("left", "right")
+    ]
+    assert sides[0][1] == f"M 0.000 0.000 V {W:.3f}"
+    assert sides[1][1] == f"M 340.000 0.000 V {W:.3f}"
+    # Nothing round the whole sheet: no path is a closed contour.
+    assert not any(
+        "Z" in str(p.get("d")) for p in _paths(svg, LINES) + _paths(svg, SIDES)
     )
-    assert not any(e[1] == W and e[3] == W for e in second)
-    assert len(_contour_edges(str(paths[2].get("d")))) == 3
-    all_edges = [e for p in paths for e in _contour_edges(str(p.get("d")))]
-    keys = [(min(a, c), min(b, d), max(a, c), max(b, d)) for a, b, c, d in all_edges]
-    assert len(keys) == len(set(keys))
 
 
-def test_two_strips_a_step_share_the_edge_between_them_once():
+def test_two_strips_a_step_share_a_line_and_the_side_between_them_once():
     svg = planform_svg(read_card("A", 64))
-    paths = list(_layers(svg)[OUTLINES].iter(f"{SVG}path"))
-    assert len(paths) == 2
-    edges = [e for p in paths for e in _contour_edges(str(p.get("d")))]
-    middle = [e for e in edges if e[0] == e[2] == 340]
-    assert len(middle) == 1
+    lines = [str(p.get("d")) for p in _paths(svg, LINES)]
+    # The strips touch: a line of the whole width, 680 mm, at the top and foot.
+    assert lines == ["M 0.000 0.000 H 680.000", f"M 0.000 {W:.3f} H 680.000"]
+    xs = [float(str(p.get("d")).split()[1]) for p in _paths(svg, SIDES)]
+    assert sorted(xs) == [0, 340, 680]
 
 
-def test_the_holes_are_made_before_the_contours_and_numbers_before_both():
+def test_strips_spaced_apart_have_their_own_lines_and_sides():
+    svg = planform_svg(_card(32, "A / B"), CardPlanform(spacing_mm=3))
+    assert len(_paths(svg, LINES)) == 4 and len(_paths(svg, SIDES)) == 4
+
+
+def test_the_holes_are_made_before_the_lines_then_the_sides_and_numbers_first():
     svg = planform_svg(_card(32))
     order = [str(g.get(f"{INKSCAPE}label")) for g in ET.fromstring(svg).iter(f"{SVG}g")]
-    assert order[:3] == ["Engrave: numbers", HOLES, OUTLINES]
+    assert order[:4] == ["Engrave: numbers", HOLES, LINES, SIDES]
 
 
 def test_the_page_has_a_margin_so_that_the_edge_is_not_cut_half_by_a_browser():
