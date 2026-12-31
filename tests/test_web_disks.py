@@ -425,5 +425,152 @@ def test_a_shape_is_drawn_without_its_braid():
     from braidpy.apps.web import shape_drawing
 
     spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
-    whole = build({**spec, "cycles": 1, "iterations": 0}, tighten=False)
+    spec = {**spec, "cycles": 1, "iterations": 0}
+    whole = build(spec, tighten=False)
     assert shape_drawing(spec) == whole["ashley_shape"]
+
+
+def test_a_shape_s_sinnet_on_ashley_s_stand_is_the_same_braid():
+    """The drawing carries the shape's sinnet as your own on Ashley's stand:
+    made there, as many cycles, it is the shape's braid."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {
+        "source": "shape",
+        "grid": "square",
+        "shape": "oblong",
+        "size": 3,
+        "height": 4,
+    }
+    stand = shape_drawing(spec)["stand"]
+    assert (stand["source"], stand["name"]) == ("sinnet", "custom")
+    shaped = build({**spec, "cycles": stand["cycles"]}, tighten=False)["info"]
+    made = build(stand, tighten=False)["info"]
+    assert (made["word"], made["n_strands"]) == (shaped["word"], shaped["n_strands"])
+
+
+def test_a_shape_s_cells_come_with_their_images_under_its_grid_s_symmetries():
+    """A triangle's corner cell is taken onto another corner by a third of a
+    turn, onto each of the others by the mirrors through them, and onto
+    itself by the mirror through it, left out; by the grid's other
+    symmetries, not the triangle's, onto a cell beside it.  An
+    oblong's corner onto its three others, across and up and by a half
+    turn, but not by a quarter turn nor a diagonal mirror, which take it
+    off the grid's cells about the oblong's centre; each image a cell of
+    the drawing, by name."""
+    from braidpy.apps.web import shape_drawing
+    from braidpy.making.ashley_grid import GRID_SYMMETRIES
+
+    triangle = shape_drawing(
+        {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 4}
+    )
+    assert triangle["symmetries"] == list(GRID_SYMMETRIES["triangle"])
+    images = {cell["name"]: cell["images"] for cell in triangle["cells"]}
+    corner = images["0,0^"]
+    assert "mirror 30" not in corner
+    assert [corner[name] for name in ("turn 120", "mirror 90", "mirror 150")] == [
+        "2,0^",
+        "2,0^",
+        "0,2^",
+    ]
+    inside = {cell["name"] for cell in triangle["cells"] if cell["in"]}
+    assert corner["turn 60"] not in inside
+    assert all(image in images for named in images.values() for image in named.values())
+    oblong = shape_drawing(
+        {"source": "shape", "grid": "square", "shape": "oblong", "size": 3, "height": 4}
+    )
+    corner = next(cell for cell in oblong["cells"] if cell["name"] == "0,0")["images"]
+    assert sorted(corner) == ["mirror 0", "mirror 90", "turn 180"]
+    assert len(set(corner.values())) == 3
+
+
+def test_a_shapes_braids_are_listed_grid_by_grid_from_a_single_cell():
+    """The grid and the shape are set by the braid chosen, locked: so the
+    braids come grid by grid, each grid's first a single cell, and every
+    shape a grid offers has one."""
+    from braidpy.apps.web._settings import Shape
+    from braidpy.apps.web.shapes import _cells_in
+
+    about = catalog()["shape"]
+    examples = about["examples"]
+    assert about["grouped_by"] == "grid"
+    grids = [e["grid"] for e in examples]
+    assert list(dict.fromkeys(grids)) == list(Shape.grids)
+    assert grids == sorted(grids, key=list(Shape.grids).index)
+    for grid in Shape.grids:
+        first = next(e for e in examples if e["grid"] == grid)
+        assert len(_cells_in(first)) == 1
+    offered = {(e["grid"], e["shape"]) for e in examples}
+    assert offered == {(g, s) for g, shapes in Shape.shapes.items() for s in shapes}
+
+
+def test_a_sinnet_made_from_a_shape_gives_its_shape():
+    """The book's sinnets a shape draws give that shape, as the catalogue
+    says; moves of your own that a shape makes give it too, with strands
+    more or less in its spaces, and that shape's sinnet is the one asked
+    for, move for move; a sinnet no shape makes gives none."""
+    from braidpy.apps.web.shapes import _shape_sinnet
+    from braidpy.catalogs.solid_sinnets import DRAWN
+
+    made = build({"source": "sinnet", "name": "abok_3047"}, tighten=False)
+    drawn = {k: v for k, v in DRAWN["abok_3047"].items() if k != "makes"}
+    assert {k: v for k, v in made["shape_of"].items() if k in drawn} == drawn
+    own = {
+        "source": "sinnet",
+        "name": "custom",
+        "counts": "3 2 1 2 1 1",
+        "moves": "1>3, 2>6, 3>5, 4>1, 5>2, 6>4",
+        "cycles": 2,
+    }
+    shape = build(own, tighten=False)["shape_of"]
+    assert shape["extra"] == "1"
+    sinnet, _, _ = _shape_sinnet(shape)
+    assert list(sinnet.initial_counts_per_space) == [3, 2, 1, 2, 1, 1]
+    assert [list(m) for m in sinnet.moves] == [
+        [1, 3],
+        [2, 6],
+        [3, 5],
+        [4, 1],
+        [5, 2],
+        [6, 4],
+    ]
+    assert "shape_of" not in build(
+        {"source": "sinnet", "name": "abok_3079"}, tighten=False
+    )
+
+
+def test_a_sinnet_s_shape_is_told_from_its_moves_before_it_is_made():
+    """``shape_of`` answers from the moves alone, as the made braid carries
+    it: for the page to offer the shape at once."""
+    from braidpy.apps.web import shape_of
+
+    spec = {"source": "sinnet", "name": "abok_3045"}
+    assert shape_of(spec) == build(spec, tighten=False)["shape_of"]
+    assert shape_of({"source": "sinnet", "name": "abok_3079"}) is None
+
+
+def test_a_shape_offers_as_many_rings_of_cells_as_there_is_room_for():
+    """Room 1 offers the cells beside the shape, as before; each more ring
+    adds those beside the last, none twice, and the shape drawn is the same."""
+    from braidpy.apps.web import shape_drawing
+
+    spec = {
+        "source": "shape",
+        "grid": "square",
+        "shape": "oblong",
+        "size": 3,
+        "height": 2,
+    }
+    sizes = []
+    for room in (1, 2, 3):
+        drawing = shape_drawing({**spec, "room": room})
+        cells = drawing["cells"]
+        names = [c["name"] for c in cells]
+        assert len(names) == len(set(names))
+        sizes.append(sum(not c["in"] for c in cells))
+        assert sum(c["in"] for c in cells) == 2
+    # A 2 by 1 oblong: 6 cells beside it, then 10 more, then 14.
+    assert sizes == [6, 16, 30]
+    assert (
+        shape_drawing(spec)["outline"] == shape_drawing({**spec, "room": 3})["outline"]
+    )

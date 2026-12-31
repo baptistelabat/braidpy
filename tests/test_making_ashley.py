@@ -184,7 +184,8 @@ def test_moves_group_alike_for_a_shape_of_any_size():
     each with as many moves as lines fit across it."""
     from fractions import Fraction
 
-    from braidpy.making.ashley import move_groups, sinnet_from_shape
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import move_groups
 
     third = Fraction(1, 3)
     for lines in range(2, 9):
@@ -197,7 +198,8 @@ def test_moves_group_alike_for_a_shape_of_any_size():
 def test_a_shape_comes_back_from_its_moves_at_any_size():
     """A triangle's or an oblong's shape is made again from its moves, on
     its grid, drawing the very same lines, whatever its size."""
-    from braidpy.making.ashley import shapes_from_moves, sinnet_from_shape
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import shapes_from_moves
 
     for outline, wanted in [
         (triangle(3), ("triangle", "triangle", {3})),
@@ -226,12 +228,12 @@ def test_a_shape_comes_back_from_its_moves_at_any_size():
 def test_a_shape_on_a_grid_comes_back_from_its_moves(grid, shape, size, height):
     """An L, a U, a hollow square, a square on a corner and a hexagon come
     back from their moves alone, as the shape they were made of."""
-    from braidpy.making.ashley import (
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import (
         grid_lines,
         grid_outline,
         grid_shape,
         shapes_from_moves,
-        sinnet_from_shape,
     )
 
     outline, *holes = grid_outline(grid, grid_shape(grid, shape, size, height))
@@ -254,7 +256,7 @@ def test_the_book_s_moves_find_its_shape(number):
     the shape that draws their lines, however their moves are ordered or
     made, and with whatever strands."""
     from braidpy.catalogs import solid_sinnets as books
-    from braidpy.making.ashley import shapes_from_moves
+    from braidpy.making.ashley_grid import shapes_from_moves
 
     book = getattr(books, f"abok_{number}")
     assert shapes_from_moves(book.moves)[0].same_lines
@@ -263,7 +265,7 @@ def test_the_book_s_moves_find_its_shape(number):
 def test_moves_drawn_otherwise_find_no_shape():
     """A pentagon of four lines a side is not drawn as these shapes are."""
     from braidpy.catalogs.solid_sinnets import abok_3079
-    from braidpy.making.ashley import shapes_from_moves
+    from braidpy.making.ashley_grid import shapes_from_moves
 
     assert shapes_from_moves(abok_3079.moves) == []
 
@@ -313,7 +315,8 @@ def test_a_shape_on_a_grid_is_drawn_as_the_book_draws_it():
     """Rows of triangles on the triangular grid, outlined half a spacing
     beyond, are the book's triangles, line for line; squares, its
     oblongs."""
-    from braidpy.making.ashley import grid_outline, grid_shape, sinnet_from_shape
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import grid_outline, grid_shape
 
     for lines in range(2, 7):
         (outline,) = grid_outline(
@@ -329,7 +332,8 @@ def test_a_shape_on_a_grid_is_drawn_as_the_book_draws_it():
 def test_a_skewed_shape_without_its_halfway_lines_is_the_square_one():
     """Skewed, a shape keeps its lines' order round the outline: without
     the lines halfway, it makes the square grid's sinnet."""
-    from braidpy.making.ashley import grid_outline, grid_shape, sinnet_from_shape
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import grid_outline, grid_shape
 
     for shape, size, height in (("oblong", 3, 5), ("L", 5, 2), ("frame", 6, 2)):
         square, *square_holes = grid_outline(
@@ -349,13 +353,8 @@ def test_lines_halfway_end_between_the_others_and_cross_one(size, height):
     """A parallelogram of a by b lines has a + b - 2 more halfway between
     their crossings, the two at its corners crossing nothing left out:
     each meets the outline between two lines' ends, and crosses a line."""
-    from braidpy.making.ashley import (
-        _crossing,
-        grid_halfway,
-        grid_outline,
-        grid_shape,
-        shape_lines,
-    )
+    from braidpy.making.ashley import _crossing, shape_lines
+    from braidpy.making.ashley_grid import grid_halfway, grid_outline, grid_shape
 
     (outline,) = grid_outline("skew", grid_shape("skew", "oblong", size, height))
     lines = shape_lines(outline, halfway=grid_halfway("skew"))
@@ -382,7 +381,8 @@ def test_lines_halfway_need_lines_two_ways():
 
 def test_a_line_is_cut_where_the_outline_turns_back():
     """Across a U, a line through both arms is two lines, one an arm."""
-    from braidpy.making.ashley import grid_outline, shape_lines
+    from braidpy.making.ashley import shape_lines
+    from braidpy.making.ashley_grid import grid_outline
 
     u = [(i, j) for i in range(4) for j in range(3) if not (i in (1, 2) and j > 0)]
     lines = shape_lines(*grid_outline("square", u))
@@ -402,7 +402,7 @@ def test_space_by_space_is_the_book_s_other_order():
 
 
 def test_cells_must_make_one_piece():
-    from braidpy.making.ashley import grid_outline
+    from braidpy.making.ashley_grid import grid_outline
 
     with pytest.raises(ValueError, match="point only"):
         grid_outline("square", [(0, 0), (1, 1)])
@@ -415,7 +415,8 @@ def test_a_hollow_square_s_spaces_alternate_round_the_stand():
     numbered together, by the way they lie from the middle: a line across
     a side, from the outline to the hole, joins two spaces side by side, as
     round a tube, every space still giving once and taking once."""
-    from braidpy.making.ashley import grid_outline, grid_shape, sinnet_from_shape
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import grid_outline, grid_shape
 
     outline, hole = grid_outline("square", grid_shape("square", "frame", 6, 2))
     made = sinnet_from_shape(outline, holes=[hole])
@@ -437,13 +438,8 @@ def test_a_shape_on_its_corner_has_the_book_s_lines(number, shape, size, height)
     its lines across and up, is drawn as the book draws #3073, #3074 and
     #3075: the same spaces joined, if not in the same order."""
     from braidpy.catalogs import solid_sinnets as books
-    from braidpy.making.ashley import (
-        _drawn,
-        grid_lines,
-        grid_outline,
-        grid_shape,
-        sinnet_from_shape,
-    )
+    from braidpy.making.ashley import sinnet_from_shape
+    from braidpy.making.ashley_grid import _drawn, grid_lines, grid_outline, grid_shape
 
     book = getattr(books, f"abok_{number}")
     outline, *holes = grid_outline(
@@ -461,14 +457,13 @@ def test_the_book_s_sinnets_are_drawn_as_the_catalog_says(name):
     """Each of the book's sinnets the catalog says a shape draws: the
     shape draws its lines, and makes its braid where it says so."""
     from braidpy.catalogs import solid_sinnets as books
-    from braidpy.making.ashley import (
+    from braidpy.making.ashley import corner_spaces, sinnet_from_shape
+    from braidpy.making.ashley_grid import (
         _drawn,
-        corner_spaces,
         grid_halfway,
         grid_lines,
         grid_outline,
         grid_shape,
-        sinnet_from_shape,
     )
 
     drawn = books.DRAWN[name]
@@ -486,6 +481,7 @@ def test_the_book_s_sinnets_are_drawn_as_the_catalog_says(name):
         outline,
         extra=[int(drawn.get("corners", 0)) * (s in corners) for s in range(1, n + 1)],
         order=str(drawn.get("order", "book")),
+        all_right=drawn.get("direction") == "anticlockwise",
         holes=holes,
         across=across,
         halfway=halfway,
@@ -501,7 +497,7 @@ def test_moves_whose_lines_do_not_cross_can_be_made_either_way_round(name):
     when their lines in Ashley's diagram do not cross, another when they
     do.  A group of parallel lines is so moves made in any order."""
     from braidpy.catalogs import solid_sinnets as books
-    from braidpy.making.ashley import _cross
+    from braidpy.making.ashley_grid import _cross
     from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
 
     sinnet = getattr(books, name)
@@ -514,3 +510,78 @@ def test_moves_whose_lines_do_not_cross_can_be_made_either_way_round(name):
         swapped = moves[:k] + [moves[k + 1], moves[k]] + moves[k + 2 :]
         other = AshleySolidSinnet(list(sinnet.initial_counts_per_space), swapped)
         assert (other.braid(1) == braid) == (not crossing), (k, moves[k], moves[k + 1])
+
+
+@pytest.mark.parametrize("name", ["abok_3070", "abok_3073", "abok_3074"])
+def test_a_square_on_a_corner_is_made_with_opposite_strands_together(name):
+    """The book's squares on a corner are made, from the shape, with opposite
+    strands together: its counts are the same across the centre, as the
+    shape is, and its braid is the book's."""
+    from braidpy.apps.web import shapes
+    from braidpy.catalogs import solid_sinnets as books
+
+    drawn = {k: v for k, v in books.DRAWN[name].items() if k not in ("makes", "cycles")}
+    assert drawn["order"] == "opposite"
+    made, _, _ = shapes._shape_sinnet({"source": "shape", **drawn})
+    counts = list(made.initial_counts_per_space)
+    n = len(counts)
+    assert counts == [counts[(i + n // 2) % n] for i in range(n)]
+    assert alike(made.braid(1), getattr(books, name).braid(1))
+
+
+def test_opposite_order_asks_for_a_shape_with_a_center():
+    """A triangle has no opposite moves to make together: it is refused."""
+    from braidpy.apps.web import shapes
+
+    with pytest.raises(ValueError, match="opposite pairs"):
+        shapes._shape_sinnet(
+            {
+                "source": "shape",
+                "grid": "triangle",
+                "shape": "triangle",
+                "order": "opposite",
+            }
+        )
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["abok_3045", "abok_3047", "abok_3057", "abok_3058", "abok_3059", "abok_3070"],
+)
+def test_a_shape_leads_the_strands_round_the_disk_as_the_book_does(name):
+    """Where a shape makes the book's moves in the book's order, the strands
+    go round the disk the way the book's do, so the marudai makes the same
+    braid move for move: #3058 and #3059 lead every strand anticlockwise."""
+    from braidpy.apps.web import shapes
+    from braidpy.catalogs import solid_sinnets as books
+
+    drawn = {k: v for k, v in books.DRAWN[name].items() if k not in ("makes", "cycles")}
+    made, _, _ = shapes._shape_sinnet({"source": "shape", **drawn})
+    book = getattr(books, name)
+    assert list(map(tuple, made.moves)) == list(map(tuple, book.moves))
+    assert made.all_right == book.all_right
+    assert made.disk(1).steps == book.disk(1).steps
+
+
+def test_the_direction_strands_go_round_is_a_choice_of_the_shape():
+    from braidpy.apps.web import shapes
+
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 3}
+    usual, _, _ = shapes._shape_sinnet(spec)
+    right, _, _ = shapes._shape_sinnet({**spec, "direction": "anticlockwise"})
+    assert not usual.all_right and right.all_right
+    assert usual.disk(1).steps != right.disk(1).steps
+    with pytest.raises(ValueError, match="direction"):
+        shapes._shape_sinnet({**spec, "direction": "sideways"})
+
+
+def test_the_grids_and_the_shapes_found_still_answer_at_the_old_path_with_a_warning():
+    import braidpy.making.ashley_grid as grid
+    from braidpy.making import ashley
+
+    for name in ("move_groups", "shapes_from_moves", "grid_shape", "GRIDS"):
+        with pytest.warns(DeprecationWarning, match="braidpy.making.ashley_grid"):
+            moved = getattr(ashley, name)
+        assert moved is getattr(grid, name)
+    # What stayed answers without a warning.
+    assert ashley.triangle is not None and ashley.oblong is not None

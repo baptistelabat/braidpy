@@ -1006,15 +1006,16 @@ https://www.facebook.com/photo?fbid=598774186878896&set=pcb.598774553545526
 # fmt: on
 
 
-# John Richings' posts of sinnets he made from the book, several to a post.
+# John Richings' posts of sinnets he made from the book, several to a post,
+# shared in the Ropeworks group on Facebook.
 _RICHINGS_1 = Link(
-    "John Richings, on Facebook",
+    "John Richings, Ropeworks group (Facebook)",
     "post",
     "https://www.facebook.com/johnrichings/posts/"
     "pfbid0pJh7t4KgQWMeJWx4SQHg18dqaT2G1Ho1YmmNqFJto2MraFz4muHhFSgWuZSr33ual",
 )
 _RICHINGS_2 = Link(
-    "John Richings, on Facebook",
+    "John Richings, Ropeworks group (Facebook)",
     "post",
     "https://www.facebook.com/johnrichings/posts/"
     "pfbid0sFpnjdzXANcj4NSp2ZK5B3C2vNpLnnWZ9X7ytgxx4e6aqxPwLto4NLsca6waPty4l",
@@ -1081,7 +1082,7 @@ LINKS: dict[str, tuple[Link, ...]] = {
     "abok_3074": (_RICHINGS_2,),
     "abok_3080": (
         Link(
-            "John Richings, on Facebook",
+            "John Richings, Ropeworks group (Facebook)",
             "post",
             "https://www.facebook.com/photo/?fbid=499834040106245&set=a.134484456641207",
         ),
@@ -1097,11 +1098,14 @@ LINKS: dict[str, tuple[Link, ...]] = {
 
 
 # The book's sinnets that a shape on a grid draws, as Ashley draws them
-# (braidpy.making.ashley.grid_shape, sinnet_from_shape): its grid, shape and
+# (braidpy.making.ashley_grid.grid_shape, sinnet_from_shape): its grid, shape and
 # size, in lines, as Braid Studio asks for them, the order of its moves if
-# not the book's alternating one, and the strands added at its corners.
+# not the book's alternating one, the direction strands go round if not the
+# usual (odd spaces anticlockwise, even clockwise) and the strands added at its
+# corners.
 # "makes": the sinnet so made is the book's braid; otherwise the shape draws
-# its lines, its moves made in another order.  "cycles", where more than
+# its lines, its moves made in another order (a square on a corner, which the
+# book makes with opposite strands together, is made so: order "opposite").  "cycles", where more than
 # three, as for CYCLES: enough to be half as long again as wide.
 DRAWN: dict[str, dict[str, str | int | bool]] = {
     "abok_3045": {
@@ -1146,6 +1150,7 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "shape": "triangle",
         "size": 2,
         "order": "spaces",
+        "direction": "anticlockwise",
         "cycles": 6,
         "makes": True,
     },
@@ -1153,6 +1158,7 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "grid": "triangle",
         "shape": "triangle",
         "size": 3,
+        "direction": "anticlockwise",
         "cycles": 7,
         "makes": True,
     },
@@ -1162,7 +1168,8 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "size": 2,
         "height": 2,
         "cycles": 6,
-        "makes": False,
+        "order": "opposite",
+        "makes": True,
     },
     "abok_3071": {
         "grid": "square",
@@ -1187,14 +1194,16 @@ DRAWN: dict[str, dict[str, str | int | bool]] = {
         "shape": "square",
         "size": 6,
         "cycles": 9,
-        "makes": False,
+        "order": "opposite",
+        "makes": True,
     },
     "abok_3074": {
         "grid": "diagonal",
         "shape": "square",
         "size": 8,
         "cycles": 10,
-        "makes": False,
+        "order": "opposite",
+        "makes": True,
     },
     "abok_3075": {
         "grid": "diagonal",

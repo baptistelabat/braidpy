@@ -253,6 +253,70 @@ def _typed_gears(browser, base: str, query: str) -> bool:
     return ok
 
 
+def _rewritten_word(browser, base: str, query: str) -> bool:
+    """A braid word rewritten in place: a button by the word has braidpy
+    rewrite it (braidpy.apps.web.rewritten), the form filled with what it
+    gives, and the braid made again.  Mirrored, 1 2 -3 is 3 -2 -1."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    spec = {"source": "word", "word": "1 2 -3", "n_strands": 4, "repeat": 1}
+    made = "() => document.getElementById('status').textContent.startsWith('Made')"
+    try:
+        page.goto(base + "make.html" + query + "#" + urlencode(spec))
+        page.wait_for_function(made, timeout=300000)
+        page.click(".word-rewrites button:text-is('Mirror')")
+        page.wait_for_function(
+            "() => document.querySelector('[name=word]').value === '3 -2 -1'",
+            timeout=120000,
+        )
+        page.wait_for_function(made, timeout=300000)
+        ok = not errors
+    except PlaywrightTimeout as error:
+        ok = False
+        errors.append(str(error).splitlines()[0])
+    print(
+        f"{'ok  ' if ok else 'FAIL'} rewritten word: mirrored in place, and made"
+        + (f"  errors: {errors}" if errors else "")
+    )
+    page.close()
+    return ok
+
+
+def _shape_on_stand(browser, base: str, query: str) -> bool:
+    """A shape's sinnet opened on Ashley's stand from its track plan: the
+    sinnet as your own (source "sinnet"), its moves the shape's, and made."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    spec = {"source": "shape", "grid": "triangle", "shape": "triangle", "size": 3}
+    made = "() => document.getElementById('status').textContent.startsWith('Made')"
+    try:
+        page.goto(base + "make.html" + query + "#" + urlencode(spec))
+        page.wait_for_function(made, timeout=300000)
+        page.click('button:text-is("On Ashley\'s stand")')
+        page.wait_for_function(
+            "() => document.getElementById('source').value === 'sinnet'"
+            " && document.querySelector('[name=moves]')?.value",
+            timeout=120000,
+        )
+        page.wait_for_function(made, timeout=300000)
+        ok = not errors
+    except PlaywrightTimeout as error:
+        ok = False
+        errors.append(str(error).splitlines()[0])
+    print(
+        f"{'ok  ' if ok else 'FAIL'} shape on the stand: its sinnet opened as your own, and made"
+        + (f"  errors: {errors}" if errors else "")
+    )
+    page.close()
+    return ok
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pyodide", help="Where Pyodide is; its CDN if not given.")
@@ -298,11 +362,12 @@ def main() -> int:
             ok = status.startswith("Made") and drawn == n_yarns and not errors
             # Settled as asked, not fallen back to sideways.
             if spec.get("settle") == "physics":
-                ok = ok and "Settled by physics" in page.inner_text("body")
+                # In the notes, on their own tab of the card over the view.
+                ok = ok and "Settled by physics" in (page.text_content("#notes") or "")
             # Made on a marudai, a moment of its making shows that
             # moment's beads, halfway through its history.
             if spec["source"] == "kumihimo":
-                page.evaluate("document.querySelector('details.menu').open = true")
+                page.evaluate("document.getElementById('view-menu').open = true")
                 page.check("#showbeads")
                 page.evaluate(
                     "() => { const s = document.getElementById('made');"
@@ -316,7 +381,7 @@ def main() -> int:
                 ok = ok and not page.evaluate(
                     "document.getElementById('beads-check').hidden"
                 )
-                page.evaluate("document.querySelector('details.menu').open = true")
+                page.evaluate("document.getElementById('view-menu').open = true")
                 page.check("#showbeads")
                 page.check("#wireframe")
                 ok = (
@@ -338,11 +403,13 @@ def main() -> int:
                 except PlaywrightTimeout:
                     ok = False
                     errors.append("the machine's handle did not turn")
-            # A sinnet's moves stepped through, the moves typed left as they are.
+            # A sinnet's moves stepped through from their start, where they
+            # open, going back greyed; the moves typed left as they are.
             if spec["source"] == "sinnet" and "moves" in spec:
                 try:
                     typed = page.input_value("textarea[name=moves]")
-                    page.click("button[title='Before the first move']")
+                    if not page.is_disabled("button[title='Before the first move']"):
+                        raise PlaywrightTimeout("the moves did not open at their start")
                     page.click("button[title='A move on']")
                     page.wait_for_function(
                         "() => [...document.querySelectorAll('.handle .step')]"
@@ -357,6 +424,8 @@ def main() -> int:
             # Two strands coloured at once are a group, recoloured together.
             if spec["source"] == "word":
                 try:
+                    # On their own tab of the card over the view.
+                    page.click("#tab-strands")
                     page.click("#strand-list button[data-strand='0']")
                     page.click(
                         "#strand-list button[data-strand='1']", modifiers=["Shift"]
@@ -435,6 +504,8 @@ def main() -> int:
                 page.screenshot(path=args.screenshots / f"{name}.png")
             page.close()
         failures += not _typed_gears(browser, base, query)
+        failures += not _rewritten_word(browser, base, query)
+        failures += not _shape_on_stand(browser, base, query)
         browser.close()
     server.shutdown()
     return 1 if failures else 0

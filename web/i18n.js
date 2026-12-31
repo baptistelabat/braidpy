@@ -130,7 +130,7 @@ function translated(book, text, whole) {
 // ------------------------------------------------------------ the page
 
 // The attributes whose words are read or shown; a page's description too.
-const ATTRIBUTES = ["title", "placeholder", "aria-label", "alt"];
+const ATTRIBUTES = ["title", "placeholder", "aria-label", "alt", "label"];
 const DESCRIPTION = 'meta[name="description"]';
 // What holds no words of the page's own.
 const KEPT = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "KBD", "SAMP"]);

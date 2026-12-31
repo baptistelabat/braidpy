@@ -22,7 +22,7 @@
 #   wait     what the braid is waited for: "settled" (by default), or "made"
 #            for a braid only made, as one woven over a shape
 #   click    parts of the page clicked first, in order: a menu opened
-#            ("details.menu summary"), a section unfolded
+#            ("#view-menu summary"), a section unfolded
 #   crop     what is kept: "page", the whole window (by default), or the parts
 #            of the page named, with a margin: one, or a list kept together.
 #            A part is an id ("viewer", the 3D view; "about", the card;
@@ -164,7 +164,7 @@ crop = ["label.field:has(#field-layout)", "label.field:has(#field-word)", "div.d
 
 [[shot]]
 name = "band_word"
-alt = "A band word on four strands, 4:1 2:3, any two strands crossing in front of those between them."
+alt = "A band word on four strands, 4:1 2:3, any two strands crossing behind those between them."
 spec = { source = "word", layout = "band", word = "4:1 2:3", n_strands = 4, repeat = 4 }
 crop = ["label.field:has(#field-layout)", "label.field:has(#field-word)", "div.diagram"]
 
@@ -191,6 +191,8 @@ crop = ["label.field:has(#field-card)", "div.editor"]
 name = "lace_punched"
 alt = "The lace machine's card, as punched, in the card's notes: a row of holes, filled and empty, a step a row."
 spec = { source = "lace", name = "lace_plait" }
+# On its own tab of the card over the view.
+click = ["#tab-more"]
 crop = "notes"
 window = [1400, 1400]
 
@@ -246,8 +248,10 @@ crop = "details.advanced"
 
 [[shot]]
 name = "strands_colors"
-alt = "The Strands card under the form: a colour for each strand, and the palette."
+alt = "The Strands tab of the card over the view: a colour for each strand, and the palette."
 spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+# On its own tab of the card over the view.
+click = ["#tab-strands"]
 crop = "strands"
 
 [[shot]]
@@ -269,6 +273,8 @@ name = "card_kin"
 window = [1400, 1500]
 alt = "Also made as and Nearest braids on the plait's card: the other ways the catalogues make it, and the braids most like it, each with how unlike."
 spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+# On its own tab of the card over the view.
+click = ["#tab-more"]
 crop = "kin"
 
 [[shot]]
@@ -276,11 +282,13 @@ name = "card_making"
 window = [1400, 1500]
 alt = "Make it as… on the plait's card: its moves on a kumihimo disk, a lace machine's punchcard, and a sinnet on Ashley's stand when asked."
 spec = { source = "word", word = "1 -2", n_strands = 3, repeat = 6 }
+# On its own tab of the card over the view.
+click = ["#tab-more"]
 crop = "making"
 
 [[shot]]
 name = "view_menu"
 alt = "The View menu open: Tubes, Wireframe, Spin, Hanging, Top view, Cross-section and Beads."
 spec = { source = "machine", name = "flat_3", cycles = 1, settle = "carriers" }
-click = ["details.menu summary"]
-crop = [".menu-items", "details.menu summary"]
+click = ["#view-menu summary"]
+crop = ["#view-menu .menu-items", "#view-menu summary"]

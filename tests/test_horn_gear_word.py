@@ -296,7 +296,7 @@ def test_a_lace_card_of_a_tube_is_not_a_tube():
     tube round its core."""
     from braidpy.catalogs.machines import LACE
     from braidpy.making.horn_gear.word import ring_word
-    from braidpy.making.lace import lace_card
+    from braidpy.making.lace_search import lace_card
     from braidpy.making.ring_program import same_braid
 
     tube = ring_word(LACE["lace_tubular_8"].make().machine())

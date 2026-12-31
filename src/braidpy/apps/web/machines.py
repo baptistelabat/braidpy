@@ -9,40 +9,34 @@ draws it from above, to load it by hand."""
 from __future__ import annotations
 
 import math
-import re
-from collections.abc import Callable, Collection, Hashable
+from collections.abc import Callable, Collection, Hashable, Sequence
 from functools import lru_cache
 from typing import (
-    TYPE_CHECKING,
     Any,
-    cast,
 )
 
 import numpy as np
 
 from braidpy.apps.web._info import _braid_info
-
-if TYPE_CHECKING:
-    from braidpy.making.horn_gear.jacquard import JacquardLaceMachine
 from braidpy.apps.web._result import (
     _place_cores,
     _result,
     _tighten,
     _timeline,
-    _with_core,
+    grouped,
+    tracks_colored,
 )
 from braidpy.apps.web._settings import (
     CORE,
     CORE_COLOR,
     CORE_KINDS,
-    DISK_ITERATIONS,
     OLD_CORES,
     OWN,
+    POSSIBLE_TRACK_COLOR,
     Carried,
     Hexagonal,
     Lace,
     Machine,
-    Word,
 )
 from braidpy.apps.web._spec import defaults
 from braidpy.apps.web._types import (
@@ -81,6 +75,11 @@ OWN_HEX = "hex:"
 # The most points a track is drawn with, seen from above: a long track, as
 # the flat braid of nine's round every gear, is thousands of arc points.
 _TRACK_POINTS = 600
+# Points round a gear's circle its bobbins may go round, on a machine driven
+# by a programme; and how far apart, in radians, the arrows of a gear the
+# programme turns both ways.
+_CIRCLE_POINTS = 60
+_WAYS_APART = 0.6
 
 
 def _machine(name: str) -> Any:
@@ -151,6 +150,10 @@ def _own_gears(spec: Spec) -> int:
 
 
 def _from_machine(spec: Spec) -> Result:
+    """A horn gear braiding machine's braid, catalogued or your own: its
+    carriers loaded as asked, run so many cycles round its cores, read off
+    the machine, as a ring or flat braid as it makes one; stopped where
+    carriers meet; made by its carriers if asked."""
     from braidpy.catalogs.machines import CATALOG as machines
     from braidpy.making.horn_gear import gear_radii
     from braidpy.making.horn_gear.tracks import ring_order
@@ -195,6 +198,7 @@ def _from_machine(spec: Spec) -> Result:
         # Gears in one ring: the braid is read round it.
         annular = annular_word(machine, carriers=carriers_at)
         info["annular_word"] = " ".join(str(g) for g in annular.generators)
+        info["ring_center"] = [float(c) for c in annular.center]
         info["crossings"] = len(annular.generators)
         # The tube, round its core, as what is made over and over.
         unit, per_cycle = ring_unit(machine, carriers=carriers_at)
@@ -222,16 +226,23 @@ def _from_machine(spec: Spec) -> Result:
     own = machine.carrier_colors(carriers_at) or {}
     color = {k: own.get(k, PALETTE[i % len(PALETTE)]) for i, k in enumerate(carriers)}
     color.update({k: CORE_COLOR for k in cores})
-    result = _result(
+    result = _machine_result(
         title + f", {cycles} cycles",
         paths,
         diameter,
-        colors=[color[k] for k in keys],
+        machine,
         names=[f"Core {k}" if k in cores else f"Yarn {k}" for k in keys],
+        keys=keys,
+        colors=[color[k] for k in keys],
         info=info,
         notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine", tracks=tracks(machine)),
     )
+    if machine.has_fixed_tracks:
+        _grouped_carriers(result, machine, keys, carriers_at)
+        # A machine with no colours of its own (a multiband one has its bands'):
+        # its carriers by track.
+        if not own:
+            tracks_colored(result)
     if Machine.settle.read(spec) == Carried.settle:
         if n_steps is None:
             from braidpy.making.horn_gear.simulation import state_period
@@ -240,6 +251,74 @@ def _from_machine(spec: Spec) -> Result:
             n_steps = cycles * (own_period or machine.contact_period())
         _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)
     return result
+
+
+def _machine_result(
+    title: str,
+    paths: Any,
+    diameter: float,
+    machine: Any,
+    *,
+    names: Sequence[str],
+    keys: Sequence[Hashable],
+    colors: Sequence[str],
+    info: Any,
+    notes: Sequence[str],
+) -> Result:
+    """What a machine's braid is made of for the page, its timeline being the
+    machine's carriers going round its tracks: the one call a horn gear, a
+    lace and a hexagonal machine make alike.
+
+    Args:
+        title: The braid's title.
+        paths: Its yarns laid.
+        diameter: A yarn's, in the drawing's units.
+        machine: The machine, whose tracks the timeline follows.
+        names: Each yarn's name.
+        keys: The yarns, in order.
+        colors: Each yarn's color.
+        info: What the card says of the braid.
+        notes: What the page says beneath it.
+
+    Returns:
+        The braid as data for the page.
+    """
+    return _result(
+        title,
+        paths,
+        diameter,
+        colors=colors,
+        names=names,
+        info=info,
+        notes=notes,
+        timeline=_timeline(
+            paths.trajectories,
+            keys,
+            "machine",
+            tracks=tracks(machine),
+            possible=not machine.has_fixed_tracks,
+        ),
+    )
+
+
+def _grouped_carriers(result: Result, machine: Any, keys, loading) -> None:
+    """The yarns put into groups to colour together: by the track their
+    carrier goes round, as the track plan draws it (a multiband machine's
+    bands are its tracks), and by the slot cycle, which several of a
+    machine's carriers may share a track with."""
+    from braidpy.making.horn_gear import carrier_curves, carrier_cycles
+
+    start = loading if loading is not None else machine.default_carriers()
+    for kind, found in (
+        ("Track", carrier_curves(machine, start)),
+        ("Cycle", carrier_cycles(machine, start)),
+    ):
+        grouped(
+            result,
+            kind,
+            [found[k][0] if k in found else None for k in keys],
+            [found[k][1] if k in found else 0 for k in keys],
+        )
 
 
 def _by_carriers(
@@ -318,6 +397,8 @@ def _cored(machine: Any, spec: Spec) -> tuple[Any, dict[str, Any], bool]:
 
 
 def _core_note(rigid: bool, n_cores: int = 1) -> str:
+    """What the card says of a braid made round cores: how many, and whether
+    rigid or of yarn, and that its word counts them as strands."""
     if n_cores == 1:
         kind = (
             "rigid, it stays straight"
@@ -416,6 +497,8 @@ def _collision(stopped: Any, loading: list[tuple[str, int]]) -> Collision:
 
 
 def _stopped_note(stopped: Any, n_steps: int | None) -> str:
+    """What the card says of a machine whose carriers met, or came to one
+    point: where and when, and that the braiding stopped there."""
     from braidpy.making.horn_gear.take_off import TooCloseError
 
     if isinstance(stopped, TooCloseError):
@@ -457,289 +540,6 @@ def _notch_names(n_gears: int) -> dict[str, int]:
     from braidpy.making.lace import gear_name
 
     return {f"{gear_name(k)}-{gear_name((k + 1) % n_gears)}": k for k in range(n_gears)}
-
-
-def _lace_threading(text: Any, n_gears: int) -> list[int] | None:
-    """The notches bobbins are put in, strand after strand: by name, ``A-B``,
-    or as ``gear:slot`` at the start — slot 0 of a gear faces the next gear
-    round the ring, slot 1 the previous.  None if not given."""
-    if text is None or not str(text).strip():
-        return None
-    if str(text).strip().lower() == "none":
-        raise ValueError("Give at least one bobbin.")
-    from braidpy.making.lace import gear_number
-
-    named = _notch_names(n_gears)
-    threaded: list[int] = []
-    for token in re.split(r"[\s,;]+", str(text).strip()):
-        match = re.fullmatch(r"([A-Za-z]+):([01])", token)
-        if token in named:
-            notch = named[token]
-        elif match and gear_number(match.group(1)) < n_gears:
-            gear = gear_number(match.group(1))
-            notch = gear if match.group(2) == "0" else (gear - 1) % n_gears
-        else:
-            raise ValueError(
-                f"Cannot read {token!r}: give each bobbin by its notch, A-B, "
-                "or as gear:slot."
-            )
-        if notch in threaded:
-            raise ValueError(f"Two bobbins in the same notch, {token}.")
-        threaded.append(notch)
-    return threaded
-
-
-def _lace_card(spec: Spec) -> tuple[str, int, list[Any], list[int] | None]:
-    """The lace machine asked for, as its card: its title, its gears, per
-    step whether each gear turns anticlockwise, then clockwise, and the
-    notches threaded, strand after strand (every one if None).  Read without
-    building the machine."""
-    from braidpy.catalogs.machines import LACE
-    from braidpy.making.lace import read_card
-
-    name = Lace.name.read(spec)
-    if name == OWN:
-        n_gears = _own_gears(spec)
-        steps = read_card(Lace.card.read(spec), n_gears)
-        threaded: list[int] | None = None
-        title = f"Your own card, {n_gears} gears"
-    elif name in LACE:
-        ring = LACE[name].make()
-        n_gears, steps, title = ring.n_gears, list(ring.steps), LACE[name].title
-        threaded = None if ring.threaded is None else list(ring.threaded)
-    else:
-        raise ValueError(f"No lace machine {name!r}: one of {sorted(LACE)}.")
-    threaded = _lace_threading(spec.get("carriers"), n_gears) or threaded
-    return title, n_gears, steps, threaded
-
-
-def _lace_disk(spec: Spec):
-    """The card asked for run round its ring, ``cycles`` passes, as a disk
-    program for the page's marudai; and one pass, as a ring program."""
-    from braidpy.apps.web.words import place_program
-    from braidpy.making.lace import card_program
-    from braidpy.making.ring_program import RingProgram
-
-    title, n_gears, steps, threaded = _lace_card(spec)
-    once = card_program(n_gears, steps, threaded)
-    whole = RingProgram(once.n_places, once.start, once.rows * Lace.cycles.read(spec))
-    return title, steps, once, place_program(whole)
-
-
-def _lace_on_disk(spec: Spec) -> Result:
-    """A lace machine's braid made on a marudai: the card run round its ring
-    of notches, each gear's turn its two notches swapping bobbins
-    (:func:`~braidpy.making.lace.card_program`), the bobbins moved as a
-    disk's.  Worked out from the card alone: no machine is built, so nothing
-    is loaded that the machine needs.
-
-    Round a core, it goes down the marudai's middle, as a disk braid's
-    (:func:`~braidpy.apps.web.disks._disk_in_step`): a marudai has room for one
-    whatever card it is made from.
-    """
-    from braidpy.apps.web.disks import CORE_NAME, _cored, _disk_in_step
-    from braidpy.apps.web.words import _in_order, _ring_steps
-    from braidpy.geometry.take_off import disk_trajectories
-    from braidpy.making.lace import punchcard_text
-
-    core = CORE.read(spec)
-    if core not in CORE_KINDS:
-        raise ValueError(f"A core is one of {', '.join(CORE_KINDS)}.")
-    # A lace machine has no core of its own.
-    core = "none" if core == "own" else core
-    title, steps, once, disk = _lace_disk(spec)
-    cycles = Lace.cycles.read(spec)
-    diameter = Machine.yarn_diameter.read(spec, default=Word.yarn_diameter.default)
-    start, moves = _ring_steps(disk)
-    paths, clock, ring_seen = _disk_in_step(
-        start,
-        moves,
-        disk["n_slots"],
-        diameter,
-        DISK_ITERATIONS.read(spec),
-        clockwise=True,
-        core=core,
-    )
-    keys = list(paths.points)
-    bobbins = [k for k in keys if k != CORE_NAME]
-    trajectories = disk_trajectories(start, moves, disk["n_slots"], clockwise=True)
-    if core != "none":
-        trajectories = _with_core(trajectories, CORE_NAME)
-    info: Info = {}
-    word = [int(g) for g in once.braid().generators]
-    info.update(_braid_info(word, len(bobbins)))
-    info["repeated"] = "cycle"
-    info["made"] = cycles
-    info["pure"] = cycles % (info.get("pure_after") or 1) == 0
-    result = _result(
-        title + f", {cycles} passes",
-        paths,
-        diameter,
-        colors=[PALETTE[i % len(PALETTE)] for i in range(len(keys))],
-        names=[f"Bobbin {k}" for k in keys],
-        info=info,
-        notes=[
-            "Made on a marudai: the card run round its ring of notches, each "
-            "gear's turn its two notches swapping bobbins. Words are read over "
-            "one pass of the card. The card, a column a gear, two lines a step "
-            "— the gears turning anticlockwise ↺, then clockwise ↻ — ● "
-            "punched:\n" + punchcard_text(steps)
-        ],
-        timeline=_timeline(trajectories, keys, "disk", clock, ring_seen),
-    )
-    return _cored(result, core, keys, _in_order(disk, bobbins))
-
-
-def _from_lace(spec: Spec) -> Result:
-    """A Jacquard lace machine's braid: its card run so many passes, read
-    off the machine itself (:func:`~braidpy.making.lace.ring_braid`) — or,
-    to be made on a marudai, off its card (:func:`_lace_on_disk`)."""
-    if Lace.settle.read(spec) == "marudai":
-        return _lace_on_disk(spec)
-    from braidpy.catalogs.machines import LACE
-    from braidpy.making.horn_gear import gear_radii
-    from braidpy.making.lace import punchcard_text, ring_braid
-
-    name = Lace.name.read(spec)
-    if name == OWN:
-        machine = cast("JacquardLaceMachine", _own_lace(spec))
-        title = f"Your own card, {len(machine.gears)} gears"
-    elif name in LACE:
-        machine = cast("JacquardLaceMachine", LACE[name].make().machine())
-        title = LACE[name].title
-    else:
-        raise ValueError(f"No lace machine {name!r}: one of {sorted(LACE)}.")
-    cycles = Lace.cycles.read(spec)
-    radii = gear_radii(machine)
-    default = Machine.of_gear_radius * sum(radii.values()) / len(radii)
-    diameter = Machine.yarn_diameter.read(spec, default=default)
-    # Threaded by hand, or as the card says; a pass of the card is two of
-    # the machine's steps a punched step.
-    loading = _loading(spec.get("carriers"), machine)
-    own = machine.default_carriers()
-    carriers_at = dict(enumerate(loading)) if loading else own
-    machine, cores, rigid = _cored(machine, spec)
-    paths, stopped, n_steps, _ = _braided(
-        machine, carriers_at, cycles, machine.steps_per_pass, diameter
-    )
-    paths = _place_cores(paths, cores)
-    paths = _tighten(paths, spec, diameter, rigid=list(cores) if rigid else [])
-    info: Info = {}
-    card = (
-        "The card, a column a gear, two lines a step — the gears turning "
-        "anticlockwise ↺, then clockwise ↻ — ● punched:\n"
-        + punchcard_text(machine.program)
-    )
-    notes = ["Words are read over one pass of the card. " + card]
-    if stopped is not None:
-        info["collision"] = _collision(
-            stopped, loading or [own[k] for k in sorted(own)]
-        )
-        notes = [_stopped_note(stopped, n_steps)]
-    elif cores:
-        notes = [_core_note(rigid), card]
-    else:
-        word = ring_braid(machine, carriers_at).generators
-        info.update(_braid_info([int(g) for g in word], len(paths.points)))
-        info["repeated"] = "cycle"
-        info["made"] = cycles
-        info["pure"] = cycles % (info.get("pure_after") or 1) == 0
-    keys = list(paths.points)
-    bobbins = [k for k in keys if k not in cores]
-    color = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(bobbins)}
-    color.update({k: CORE_COLOR for k in cores})
-    result = _result(
-        title + f", {cycles} passes",
-        paths,
-        diameter,
-        colors=[color[k] for k in keys],
-        names=[f"Core {k}" if k in cores else f"Bobbin {k}" for k in keys],
-        info=info,
-        notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine"),
-    )
-    if Lace.settle.read(spec) == Carried.settle and n_steps is not None:
-        _by_carriers(result, machine, carriers_at, n_steps, cores, stopped)
-    # To make it on a marudai, as asked later, from the card; its core, if
-    # it has one, after the bobbins, as the marudai has it.
-    if stopped is None:
-        from braidpy.apps.web.words import _in_order
-
-        bobbins = [k for k in keys if k not in cores]
-        assert keys[len(bobbins) :] == list(cores)
-        result["disk"] = _in_order(_lace_disk(spec)[3], bobbins)
-        if cores:
-            result["disk"]["core"] = "rigid" if rigid else "yarn"
-    return result
-
-
-def _from_hex(spec: Spec) -> Result:
-    """A hexagonal machine's braid: its programme run so many passes, read
-    off the machine looking along the deck's ``y`` axis
-    (:func:`~braidpy.making.horn_gear.word.flat_word`) over a pass of the
-    programme, or as many as bring its gears back square."""
-    from braidpy.catalogs.machines import HEXAGONAL
-    from braidpy.making.horn_gear import gear_radii
-    from braidpy.making.horn_gear.word import flat_word
-
-    name = Hexagonal.name.read(spec)
-    if name == OWN:
-        machine = _own_hex(spec)
-        title = f"Your own programme, {len(machine.grid_gears)} gears"
-    elif name in HEXAGONAL:
-        machine = HEXAGONAL[name].make().machine()
-        title = HEXAGONAL[name].title
-    else:
-        raise ValueError(f"No hexagonal machine {name!r}: one of {sorted(HEXAGONAL)}.")
-    cycles = Hexagonal.cycles.read(spec)
-    radii = gear_radii(machine)
-    default = Machine.of_gear_radius * sum(radii.values()) / len(radii)
-    diameter = Machine.yarn_diameter.read(spec, default=default)
-    loading = _loading(spec.get("carriers"), machine)
-    own = machine.default_carriers()
-    carriers_at = dict(enumerate(loading)) if loading else own
-    period = machine.contact_period()
-    paths, stopped, n_steps, _ = _braided(
-        machine, carriers_at, cycles, period, diameter
-    )
-    paths = _tighten(paths, spec, diameter)
-    info: Info = {}
-    program = (
-        "The programme, a line a step: + a gear turning anticlockwise, - "
-        "clockwise, . not"
-        + ("; after |, each rotor, the same" if machine.switches else "")
-        + ":\n"
-        + "\n".join(machine.program_text())
-    )
-    notes = [
-        "Words are read over the steps that bring the gears back square. " + program
-    ]
-    if stopped is not None:
-        info["collision"] = _collision(
-            stopped, loading or [own[k] for k in sorted(own)]
-        )
-        notes = [_stopped_note(stopped, n_steps)]
-    else:
-        word = flat_word(machine, carriers=carriers_at, n_steps=period)
-        info.update(_braid_info([int(g) for g in word], len(paths.points)))
-        info["repeated"] = "cycle"
-        info["made"] = cycles
-        info["pure"] = cycles % (info.get("pure_after") or 1) == 0
-    keys = list(paths.points)
-    color = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(keys)}
-    result = _result(
-        title + f", {cycles} passes",
-        paths,
-        diameter,
-        colors=[color[k] for k in keys],
-        names=[f"Bobbin {k}" for k in keys],
-        info=info,
-        notes=notes,
-        timeline=_timeline(paths.trajectories, keys, "machine"),
-    )
-    if Hexagonal.settle.read(spec) == Carried.settle and n_steps is not None:
-        _by_carriers(result, machine, carriers_at, n_steps, (), stopped)
-    return result
 
 
 def _loading(text: Any, machine: Any) -> list[tuple[str, int]] | None:
@@ -786,6 +586,19 @@ def machine_geometry(name: str) -> MachineGeometry:
     return _geometry(name)
 
 
+def _ring_center(machine, layout) -> list[float] | None:
+    """The point its ring word is read round, drawn from above: where
+    :func:`~braidpy.making.horn_gear.word.annular_word` looks out from, if the
+    gears are in one ring and the braid is read round it
+    (:func:`~braidpy.making.horn_gear.tracks.ring_order`); None otherwise."""
+    from braidpy.making.horn_gear.tracks import ring_order
+    from braidpy.making.horn_gear.word import deck_center
+
+    if ring_order(machine) is None:
+        return None
+    return [float(c) for c in deck_center(machine)]
+
+
 @lru_cache(maxsize=4)
 def _geometry(name: str) -> MachineGeometry:
     """A machine as the page draws it, made once."""
@@ -807,6 +620,7 @@ def _geometry(name: str) -> MachineGeometry:
     own = machine.default_carriers()
     return {
         "name": name,
+        "center": _ring_center(machine, layout),
         "gears": [
             {
                 "name": gear_name,
@@ -847,9 +661,16 @@ def _geometry(name: str) -> MachineGeometry:
         # A lace machine, turned by its card, is not written as a graph.
         "graph": _graph(machine) if machine.has_fixed_tracks else None,
         "tracks": [
-            {"colour": color, "points": np.round(points, 4).tolist()}
-            for color, points in tracks(machine, layout)
+            {
+                "colour": color,
+                "points": np.round(points, 4).tolist(),
+                "turns": np.round(turns, 4).tolist(),
+                "turn_colours": turn_colors,
+            }
+            for color, points, turns, turn_colors in tracks(machine, layout)
         ],
+        # Driven by a programme, its tracks are only those it may take.
+        "tracks_possible": not machine.has_fixed_tracks,
     }
 
 
@@ -862,30 +683,80 @@ def _graph(machine: Any) -> dict[str, Any]:
     return {"graph": graph, "n_slots": n_slots}
 
 
-def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any]]:
+def tracks(machine: Any, layout: Any = None) -> list[tuple[str, Any, Any, list[str]]]:
     """A machine's carrier tracks, seen from above as the demo draws them
-    (:func:`~braidpy.making.horn_gear.visualization.coloured_tracks`), each in its
-    colour, with fewer points: none for a machine driven by a programme.
+    (:func:`~braidpy.making.horn_gear.visualization.colored_tracks`), each in its
+    colour, with fewer points, and the arcs it runs round the gears
+    (:func:`~braidpy.making.horn_gear.visualization.track_arcs`), for the
+    page to show the way it turns round each.  A machine driven by a
+    programme has none: its bobbins may go round each gear, a circle at
+    their radius (:func:`~braidpy.making.horn_gear.visualization.possible_tracks`),
+    each in ``POSSIBLE_TRACK_COLOR``, its arcs whole turns the ways the
+    programme turns it, about the side away from the machine's middle, each
+    in the colour of a gear turning that way
+    (:func:`~braidpy.making.horn_gear.visualization.turning_color`).
 
     Args:
         machine: The machine.
         layout: Where its gears are; worked out if None.
 
     Returns:
-        Per track, its colour and its points, shape ``(n, 2)``, in the
-        layout's plane — the carriers' too.
+        Per track, its colour, its points, shape ``(n, 2)``, and its arcs,
+        each ``(cx, cy, radius, start, end)``, in the order the carriers go
+        round, ``end`` below ``start`` round a gear turning clockwise, in the
+        layout's plane — the carriers' too; and each arc's own colour,
+        none if each is the track's.
     """
     from braidpy.making.horn_gear.layout import compute_layout
-    from braidpy.making.horn_gear.visualization import colored_tracks
+    from braidpy.making.horn_gear.visualization import (
+        colored_tracks,
+        possible_tracks,
+        track_arcs,
+    )
 
     if layout is None:
         layout = compute_layout(machine)
-    found = []
-    for _, color, points in colored_tracks(machine, layout):
+    if not machine.has_fixed_tracks:
+        return _possible(possible_tracks(machine, layout), layout)
+    found: list[tuple[str, Any, Any, list[str]]] = []
+    arcs = track_arcs(machine, layout)
+    for (_, color, points), (_, turns) in zip(colored_tracks(machine, layout), arcs):
         # One point in so many, the last kept: the track stays closed.
         every = max(1, math.ceil(len(points) / _TRACK_POINTS))
         kept = np.vstack([points[:-1:every], points[-1:]])
-        found.append((color, kept))
+        found.append((color, kept, np.array(turns, dtype=float).reshape(-1, 5), []))
+    return found
+
+
+def _possible(circles, layout) -> list[tuple[str, Any, Any, list[str]]]:
+    """Each gear's circle its bobbins may go round, as a track: its points,
+    and a whole turn for each way the programme turns it, in that way's
+    colour, centred on the
+    side of the gear away from the machine's middle — two ways a little
+    either side of it (``_WAYS_APART``), so as not to overlap."""
+    from braidpy.making.horn_gear.visualization import turning_color
+
+    middle = np.mean(np.asarray(list(layout.values()), dtype=float), axis=0)
+    angles = np.linspace(0.0, 2 * math.pi, _CIRCLE_POINTS + 1)
+    found: list[tuple[str, Any, Any, list[str]]] = []
+    for _, cx, cy, r, ways in circles:
+        out = np.array([cx, cy]) - middle
+        # The middle gear of a machine has no side away from it: its top.
+        away = math.atan2(out[1], out[0]) if np.hypot(*out) > 1e-9 else math.pi / 2
+        points = np.column_stack([cx + r * np.cos(angles), cy + r * np.sin(angles)])
+        turns = [
+            [cx, cy, r, mid - way * math.pi, mid + way * math.pi]
+            for k, way in enumerate(ways)
+            for mid in [away + (k - (len(ways) - 1) / 2) * _WAYS_APART]
+        ]
+        found.append(
+            (
+                POSSIBLE_TRACK_COLOR,
+                points,
+                np.array(turns, dtype=float).reshape(-1, 5),
+                [turning_color(way) for way in ways],
+            )
+        )
     return found
 
 
@@ -958,6 +829,8 @@ def machine_origin(name: str, place: list[Any], time: int) -> list[Any] | None:
 
 
 def _machine_entry() -> Source:
+    """What Braid Studio offers for a horn gear machine: the catalogued ones
+    and your own."""
     from braidpy.catalogs.machines import CATALOG
 
     # Your own starts from the machine drawn before, written as its graph
@@ -973,53 +846,6 @@ def _machine_entry() -> Source:
     }
 
 
-def _lace_entry() -> Source:
-    from braidpy.catalogs.machines import LACE
-    from braidpy.making.lace import card_names
-
-    entries: list[Any] = []
-    for name, entry in LACE.items():
-        ring = entry.make()
-        entries.append(
-            {
-                "name": name,
-                "title": entry.title,
-                "pattern": {"n_gears": ring.n_gears, "card": card_names(ring.steps)},
-            }
-        )
-    return {
-        "title": "Jacquard lace machine",
-        "defaults": defaults(*Lace.shown),
-        "entries": entries + [{"name": OWN, "title": "Your own card…"}],
-    }
-
-
-def _hex_entry() -> Source:
-    from braidpy.catalogs.machines import HEXAGONAL
-
-    entries: list[Any] = []
-    for name, entry in HEXAGONAL.items():
-        plan = entry.make()
-        entries.append(
-            {
-                "name": name,
-                "title": entry.title,
-                "pattern": {
-                    "radius": plan.radius,
-                    "switches": "yes" if plan.switches else "no",
-                    "program": "\n".join(plan.program),
-                },
-            }
-        )
-    return {
-        "title": "Hexagonal braiding machine",
-        "defaults": defaults(*Hexagonal.shown),
-        "entries": entries + [{"name": OWN, "title": "Your own programme…"}],
-    }
-
-
 SOURCES: dict[str, tuple[Callable[[], Source], Callable[[Spec], Result]]] = {
     "machine": (_machine_entry, _from_machine),
-    "lace": (_lace_entry, _from_lace),
-    "hexagonal": (_hex_entry, _from_hex),
 }

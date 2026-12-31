@@ -12,7 +12,7 @@ what it needs, checking it (:mod:`braidpy.apps.web._settings`).
 
 from __future__ import annotations
 
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 # A number as the page may give it: typed in, it comes as text.
 Value = str | float | None
@@ -88,14 +88,24 @@ class Strand(_Strand, total=False):
     # A flat yarn's: per point, the way its thickness lies, its width across
     # it (a basket's splints lie flat on what they cover).
     normals: list[Point]
+    # The group it is in, by kind of group (a track, a cycle, a bundle),
+    # counted from 0 and named in the result's ``groupings``: for colouring
+    # strands together.
+    group: dict[str, int]
+    # Its place in that group, by kind, in the order the strands follow each
+    # other along the track, the loop: for strands that alternate.
+    place: dict[str, int]
 
 
 class Garside(TypedDict):
-    """The Garside normal form, as counts."""
+    """The Garside normal form, as counts; and, if short enough to draw, as
+    a word, with where each half twist and each permutation braid begins."""
 
     half_twists: int
     factors: int
     full_twists: int
+    word: NotRequired[str]
+    marks: NotRequired[list[int]]
 
 
 class Collision(TypedDict):
@@ -104,6 +114,54 @@ class Collision(TypedDict):
 
     step: int
     at: list[list[str | int]]
+
+
+class RoundCurveInfo(TypedDict):
+    """A round curve a reducible braid keeps (:mod:`braidpy.round_curves`):
+    the strands inside it, as places counted from 1, in the braid read from
+    where it is round, as a word, and what conjugates the braid to that."""
+
+    first: int
+    last: int
+    n: int
+    conjugate: str
+    conjugator: str
+    # The strands of the braid as given that run together as the tube, by
+    # the place each starts at, from 1 (RoundCurve.tube).
+    strands: list[int]
+
+
+class TubeSection(TypedDict):
+    """A braid word written to show its tube (:func:`braidpy.apps.web.words
+    .tube_section`): the same braid as ``c · y · c⁻¹``, the curve round in the
+    stretch ``y`` of it."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before the stretch where the curve is round
+    # begins, and before it ends.
+    rows: list[int]
+    # The places of its first and last strand there, from 0.
+    first: int
+    last: int
+    # The strands of the braid that run as the tube, by where each starts.
+    strands: list[int]
+    # Which tube this is, of how many the braid has.
+    number: int
+    of: int
+
+
+class BundleSection(TypedDict):
+    """A braid word written to show its bundles (:func:`braidpy.apps.web.words
+    .bundle_section`): the same braid as ``start · cable · start⁻¹``, its
+    bundles side by side in the stretch ``cable``."""
+
+    word: str
+    n: int
+    # The crossings (from 0) before ``cable`` begins, and before it ends.
+    rows: list[int]
+    # How many strands each bundle has, by the strand it starts as.
+    sizes: list[int]
 
 
 class Cabled(TypedDict):
@@ -129,13 +187,10 @@ class Info(TypedDict, total=False):
 
     n_strands: int
     word: str
-    # The same braid in fewer crossings, if a shorter word is found
-    # (Braid.shortened).
-    shorter_word: str
-    # The same braid in band letters (Braid.band_word), if shorter than
-    # either word.
-    band_word: str
     annular_word: str
+    # The point the ring word is read round, in the drawing's own units: the
+    # carriers are ordered by their angle about it.
+    ring_center: list[float]
     # A braid made round a core, as a tube (horn_gear.word.ring_unit): the
     # ring word of what is made over and over, round how many strands, and
     # how many times it was made.
@@ -149,6 +204,9 @@ class Info(TypedDict, total=False):
     # cross each other; only if there are two groups or more.
     split: list[list[int]]
     garside: Garside
+    # The same of the word as typed, once, where it is made several times:
+    # the lines of its normal form are drawn on that word, not on the repeats.
+    garside_typed: Garside
     # How many of its unit — its word, or its moves' cycle — make it pure,
     # None if there is no saying; what the unit is; how many were made, and
     # whether that is pure.
@@ -168,6 +226,8 @@ class Info(TypedDict, total=False):
     nielsen_thurston: str | None
     # Each strand of another braid made a bundle (braidpy.cabling).
     cabled: Cabled
+    # A round curve it keeps, if reducible (braidpy.round_curves).
+    round_curve: RoundCurveInfo
     # Its kind left for later (braidpy.apps.web.classify), by a page drawing the
     # braid first: the strands to classify it on.
     kind_later: int
@@ -185,10 +245,15 @@ class Clock(TypedDict):
 
 class Track(TypedDict):
     """A carrier track, seen from above: the closed curve the carriers on it
-    follow, and the colour braidpy draws it in."""
+    follow, the colour braidpy draws it in, and the arcs it runs round the
+    gears, in the order the carriers go, each ``[cx, cy, radius, start,
+    end]``, its angles going the way the gear turns, and each one's colour,
+    none if each is the track's."""
 
     colour: str
     points: list[Point]
+    turns: list[list[float]]
+    turn_colours: list[str]
 
 
 class _Timeline(TypedDict):
@@ -204,10 +269,12 @@ class _Timeline(TypedDict):
 class Timeline(_Timeline, total=False):
     """What made the braid, seen from above, over time: each carrier's path,
     the outlines under them and the slots, named; for a disk, how far its
-    braid turns with it; for a machine of fixed tracks, its tracks."""
+    braid turns with it; for a machine, its tracks, and whether they are
+    only the paths its carriers may take, for one driven by a programme."""
 
     turn: list[float]
     tracks: list[Track]
+    tracks_possible: bool
 
 
 class Tightening(TypedDict):
@@ -267,11 +334,19 @@ class DrawnLine(TypedDict):
 
 # A cell of the grid a shape is drawn on: its name, as a link gives it, its
 # corners, whether it is in the shape or beside it, to add, and whether a
-# click may take it off or add it, the shape left in one piece ("in" is a
-# keyword: hence the functional form).
+# click may take it off or add it, the shape left in one piece, and the
+# cell it is taken onto by each of the grid's symmetries about the shape's
+# centre (making.ashley_grid.cell_images), by name ("in" is a keyword: hence
+# the functional form).
 GridCell = TypedDict(
     "GridCell",
-    {"name": str, "points": list[Point], "in": bool, "clickable": bool},
+    {
+        "name": str,
+        "points": list[Point],
+        "in": bool,
+        "clickable": bool,
+        "images": dict[str, str],
+    },
 )
 
 
@@ -280,7 +355,10 @@ class ShapeDrawing(TypedDict):
     (:func:`braidpy.making.ashley.shape_diagram`): its outline and its
     holes', its lines,
     each a move, its bights, space 1 first, and the strands each starts
-    with."""
+    with, the symmetries its grid allows
+    (:data:`braidpy.making.ashley_grid.GRID_SYMMETRIES`), to keep it by, and
+    the centre they are about; and the sinnet as your own on Ashley's
+    stand, to make there (:func:`braidpy.making.ashley.sinnet_spec`)."""
 
     outline: list[Point]
     holes: list[list[Point]]
@@ -288,7 +366,12 @@ class ShapeDrawing(TypedDict):
     spaces: list[Point]
     counts: list[int]
     tracks: int
+    # Each track's colour, by number from 1 (making.track_plan.track_color).
+    track_colors: list[str]
     cells: list[GridCell]
+    symmetries: list[str]
+    center: Point
+    stand: dict[str, Any]
 
 
 class _Result(TypedDict):
@@ -300,19 +383,42 @@ class _Result(TypedDict):
     notes: list[str]
 
 
+class Facts(TypedDict):
+    """What is known of a braid before its yarns are laid, as
+    :func:`braidpy.apps.web.facts` gives it: its ``title`` and ``info``,
+    as :func:`braidpy.apps.web.build` would give them."""
+
+    title: str
+    info: Info
+
+
 class Result(_Result, total=False):
     """A braid, as :func:`braidpy.apps.web.build` gives it."""
 
     timeline: Timeline
     tighten: Tightening
     disk: DiskProgram
+    # A lace machine's card, as the cardboards to cut: an SVG, in millimetres.
+    planform: str
+    # The same on A4 pages to print, as a web page: pages to join, or a strip
+    # to a page on the diagonal.
+    planform_print: str
+    planform_diagonal: str
+    # A disk's or a sinnet's moves, one by one, as a page to read or print (HTML).
+    moves_page: str
     # A sinnet made from a shape, drawn as Ashley draws it.
     ashley_shape: ShapeDrawing
+    # A sinnet made on Ashley's stand: the shape it is made from, asked for
+    # as Braid Studio asks for it (shapes._shape_of), if it has one.
+    shape_of: Spec
     # To make it by its carriers: braidpy.making.carried.carriers_job.
     carriers: dict[str, Any]
     # A flat yarn's width, its thickness being yarn_diameter: drawn
     # elliptical, lying as each strand's normals say.
     yarn_width: float
+    # The ways the strands are put into groups, each a kind and the names of
+    # its groups by number: "Track" and "Track 1", "Track 2".
+    groupings: list[dict[str, Any]]
 
 
 # --------------------------------------------------------------- catalogue
@@ -361,11 +467,17 @@ class Source(_Source, total=False):
 
     entries: list[Entry]
     examples: list[Example]
+    # How a braid word may be rewritten in place, and the layouts of word
+    # each is offered for (Word.rewrites).
+    rewrites: dict[str, list[str]]
     # The grids a sinnet's shape is drawn on, the shapes on each, and the
     # orders of its moves, by name, with their titles.
     grids: dict[str, str]
     shapes: dict[str, dict[str, str]]
     orders: dict[str, str]
+    directions: dict[str, str]
+    # The field its examples are grouped by, in the order of its choices.
+    grouped_by: str
 
 
 # ---------------------------------------------------------------- machines
@@ -417,6 +529,9 @@ class MachineGeometry(TypedDict):
     """A machine as the page draws it from above, to load it by hand."""
 
     name: str
+    # The point the ring word is read round, the middle of a ring of gears;
+    # None if they are not in one ring.
+    center: list[float] | None
     gears: list[Gear]
     contacts: list[Contact]
     loading: list[list[str | int]]
@@ -428,5 +543,7 @@ class MachineGeometry(TypedDict):
     # The gears that mesh, and the slots most have; None for a machine of
     # split gears, or a lace machine.
     graph: dict[str, Any] | None
-    # The carriers' tracks; none for a machine driven by a programme.
+    # The carriers' tracks; for a machine driven by a programme, the paths
+    # they may take, round each gear (tracks_possible).
     tracks: list[Track]
+    tracks_possible: bool

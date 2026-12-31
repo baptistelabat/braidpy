@@ -284,7 +284,7 @@ def test_a_track_is_drawn_round_its_loop_once(name):
 
     machine = MACHINES[name].make()
     smallest = min(gear_radii(machine).values())
-    for _, points in tracks(machine):
+    for _, points, *_ in tracks(machine):
         steps = [math.dist(p, q) for p, q in pairwise(points)]
         assert max(steps) < smallest / 2
 
@@ -305,3 +305,110 @@ def test_a_machine_for_bobbins_twice_as_wide_is_twice_as_large():
     usual, wide = sizes(None), sizes(40.0)
     assert usual[0] == 20 and wide[0] == 40
     assert wide[1:] == pytest.approx([2 * x for x in usual[1:]], abs=1)
+
+
+def test_a_lace_machine_offers_the_cardboards_of_its_card_to_cut():
+    result = build(
+        {"source": "lace", "name": "lace_flat6"}, tighten=False, kind_now=False
+    )
+    assert result["planform"].startswith("<?xml")
+    assert 'inkscape:label="Engrave: numbers"' in result["planform"]
+    assert "<section" in result["planform_print"]
+    assert "rotate(" in result["planform_diagonal"]
+    wide = build(
+        {"source": "lace", "name": "lace_flat6", "card_width": 30},
+        tighten=False,
+        kind_now=False,
+    )["planform"]
+    assert wide != result["planform"]
+
+
+def test_every_cardboard_setting_can_be_given_and_none_is_by_default():
+    spec = {"source": "lace", "name": "lace_flat6"}
+    plain = build(spec, tighten=False, kind_now=False)["planform"]
+    # What the form gives when untouched is what was always made.
+    defaults = {
+        "card_pin_hole": 8,
+        "card_lacing": 5,
+        "card_lines": 0,
+        "card_empty": 2,
+        "card_segments": "",
+        "card_number_side": "",
+    }
+    same = build({**spec, **defaults}, tighten=False, kind_now=False)["planform"]
+    assert same == plain
+    # And each, given, changes the cardboards.
+    for setting, value in {
+        "card_pin_hole": 6,
+        "card_lacing": 4,
+        "card_lines": 7,
+        "card_empty": 3,
+        "card_number_side": "left",
+    }.items():
+        changed = build({**spec, setting: value}, tighten=False, kind_now=False)
+        assert changed["planform"] != plain, setting
+    # The gears in each segment, as typed: eight gears, in 2 and 6 or all one.
+    cut = build({**spec, "card_segments": "2 6"}, tighten=False, kind_now=False)
+    assert cut["planform"] != plain
+    one = build({**spec, "card_segments": "8"}, tighten=False, kind_now=False)
+    assert one["planform"].startswith("<?xml")
+
+
+def test_cardboard_settings_that_are_not_understood_are_told():
+    for setting, value in [
+        ("card_segments", "three"),
+        ("card_segments", "3 / "),
+        ("card_segments", "2 2"),
+        ("card_number_side", "middle"),
+    ]:
+        result = build(
+            {"source": "lace", "name": "lace_flat6", setting: value},
+            tighten=False,
+            kind_now=False,
+        )
+        assert "planform" not in result, (setting, value)
+        assert any(n.startswith("Cardboards not made") for n in result["notes"])
+
+
+def test_cardboards_that_do_not_fit_are_told_and_the_braid_still_made():
+    result = build(
+        {"source": "lace", "name": "lace_flat6", "card_hole": 99},
+        tighten=False,
+        kind_now=False,
+    )
+    assert "planform" not in result
+    assert any("Cardboards not made" in note for note in result["notes"])
+    assert result["strands"]
+
+
+def test_a_ring_of_gears_says_where_its_ring_word_is_read_round():
+    """The point the carriers are ordered by their angle about
+    (:func:`~braidpy.making.horn_gear.word.annular_word`'s ``around``), to be
+    marked on the machine's drawing and in the 3D view; none for a machine
+    whose gears are not in one ring."""
+    import numpy as np
+
+    from braidpy.apps.web import machine_geometry
+    from braidpy.making.horn_gear.word import deck_center
+
+    shape = machine_geometry("tubular_12")
+    assert shape["center"] == pytest.approx(
+        list(deck_center(MACHINES["tubular_12"].make()))
+    )
+    # And the braid's own info says the same, in the frame its strands are in.
+    result = build({"source": "machine", "name": "tubular_12", "iterations": 0})
+    assert result["info"]["ring_center"] == pytest.approx(shape["center"])
+    assert machine_geometry("flat_4")["center"] is None
+    assert "ring_center" not in build({"source": "machine", "name": "flat_4"})["info"]
+    assert np.isfinite(shape["center"]).all()
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        {"source": "mobidai", "name": "KONGO_8"},
+        {"source": "word", "layout": "ring", "word": "1 2 3 -4", "n_strands": 4},
+    ],
+)
+def test_a_disk_braid_and_a_ring_word_are_read_round_the_origin(spec):
+    assert build({**spec, "iterations": 0})["info"]["ring_center"] == [0.0, 0.0]

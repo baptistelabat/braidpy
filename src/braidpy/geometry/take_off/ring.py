@@ -67,12 +67,9 @@ def disk_crossing_steps(
         The strands in slot order from slot 1 at the start, each crossing as
         ``(over, under)``, and when each is made, in steps: a strand moving
         ``n`` slots passes the slot ``j`` along at ``j / n`` of its step, as
-        :func:`disk_trajectories` moves it.
-
-    Raises:
-        ValueError: If two strands move at once other than by turning the
-            disk or sliding along together, which this cannot order into
-            crossings.
+        :func:`disk_trajectories` moves it.  Several strands moving in one
+        step, other than by sliding, make their crossings in the order the
+        step lists them, each in the time of the step.
     """
     where = dict(start)
     order = sorted(where, key=lambda k: where[k])
@@ -87,18 +84,19 @@ def disk_crossing_steps(
             for k in moving:
                 where[k] = (where[k] - 1 + delta) % n_slots + 1
             continue
-        if len(moving) > 1:
-            raise ValueError(f"Step {number} moves several strands at once.")
-        ((mover, delta),) = moving.items()
-        sense = 1 if delta > 0 else -1
-        slot = where[mover]
-        by_slot = {s: k for k, s in where.items()}
-        for passed in range(1, abs(delta)):
-            slot = (slot - 1 + sense) % n_slots + 1
-            if slot in by_slot:
-                crossings.append((mover, by_slot[slot]))
-                made_at.append(number + passed / abs(delta))
-        where[mover] = (where[mover] - 1 + delta) % n_slots + 1
+        # Strands moving together that are not sliding make their moves in
+        # the order they are given, each passing whom it finds then, all in
+        # the time of the step.
+        for mover, delta in moving.items():
+            sense = 1 if delta > 0 else -1
+            slot = where[mover]
+            by_slot = {s: k for k, s in where.items()}
+            for passed in range(1, abs(delta)):
+                slot = (slot - 1 + sense) % n_slots + 1
+                if slot in by_slot:
+                    crossings.append((mover, by_slot[slot]))
+                    made_at.append(number + passed / abs(delta))
+            where[mover] = (where[mover] - 1 + delta) % n_slots + 1
     return order, crossings, made_at
 
 
@@ -181,37 +179,39 @@ def disk_annular_word(
         if not moving:
             continue
         sliding = _slides(where, moving, n_slots)
-        if len(moving) > 1 and not sliding:
-            raise ValueError(f"Step {number} moves several strands at once.")
-        delta = next(iter(moving.values()))
-        sense = 1 if delta > 0 else -1
-        for _ in range(abs(delta)):
-            by_slot = {s: k for k, s in where.items()}
-            # Front runners first, so nobody steps into a slot still held.
-            for k in sorted(moving, key=lambda k: -sense * where[k]):
-                here = where[k]
-                there = (here - 1 + sense) % n_slots + 1
-                if sense > 0 and there == 1:
-                    # Last round the ring becomes first: everyone moves on.
-                    ring.remove(k)
-                    ring.insert(0, k)
-                    word.append(n + 1)
-                elif sense < 0 and here == 1:
-                    ring.remove(k)
-                    ring.append(k)
-                    word.append(-(n + 1))
-                other = by_slot.get(there)
-                if not sliding and other is not None and other != k:
-                    i = ring.index(k)
-                    if sense > 0:
-                        # The mover is first of the pair, and inside.
-                        word.append(-(i + 1))
-                        ring[i], ring[i + 1] = ring[i + 1], ring[i]
-                    else:
-                        # The other is first of the pair, and outside.
-                        word.append(i)
-                        ring[i - 1], ring[i] = ring[i], ring[i - 1]
-                where[k] = there
+        # Strands moving together that are not sliding make their moves in
+        # the order they are given, each passing whom it finds then.
+        parts = [moving] if sliding else [{k: d} for k, d in moving.items()]
+        for moving in parts:
+            delta = next(iter(moving.values()))
+            sense = 1 if delta > 0 else -1
+            for _ in range(abs(delta)):
+                by_slot = {s: k for k, s in where.items()}
+                # Front runners first, so nobody steps into a slot still held.
+                for k in sorted(moving, key=lambda k: -sense * where[k]):
+                    here = where[k]
+                    there = (here - 1 + sense) % n_slots + 1
+                    if sense > 0 and there == 1:
+                        # Last round the ring becomes first: everyone moves on.
+                        ring.remove(k)
+                        ring.insert(0, k)
+                        word.append(n + 1)
+                    elif sense < 0 and here == 1:
+                        ring.remove(k)
+                        ring.append(k)
+                        word.append(-(n + 1))
+                    other = by_slot.get(there)
+                    if not sliding and other is not None and other != k:
+                        i = ring.index(k)
+                        if sense > 0:
+                            # The mover is first of the pair, and inside.
+                            word.append(-(i + 1))
+                            ring[i], ring[i + 1] = ring[i + 1], ring[i]
+                        else:
+                            # The other is first of the pair, and outside.
+                            word.append(i)
+                            ring[i - 1], ring[i] = ring[i], ring[i - 1]
+                    where[k] = there
     return word, n
 
 
@@ -255,6 +255,7 @@ def ring_trajectories(
     clockwise: bool = True,
     label: str = "Strand ",
     rows: Optional[Sequence[int]] = None,
+    core_diameter: float = 0.0,
 ) -> StrandTrajectories:
     """Strands standing evenly round a ring, swapping neighbours as they cross.
 
@@ -279,6 +280,10 @@ def ring_trajectories(
         clockwise: Whether the order runs clockwise, seen from above.
         label: Prefix naming a strand in a drawing.
         rows: The row of each crossing; :func:`crossing_rows` if None.
+        core_diameter: The thickness of a core down the ring's middle, in
+            the units of ``diameter``; 0 for none.  The ring is made wide
+            enough that a strand passing inside comes no nearer the core
+            than touching it.
 
     Returns:
         The trajectories, one unit of time per row.
@@ -300,6 +305,10 @@ def ring_trajectories(
 
     # Even round a ring a little looser than the strands' own width.
     radius = n * diameter / (2 * np.pi) / 0.8
+    # Round a core, wide enough for a strand passing inside, half a diameter
+    # in, to touch the core at most.
+    if core_diameter > 0:
+        radius = max(radius, core_diameter / 2 + diameter)
     turn = 1 if clockwise else -1
     # Each strand's place round the ring, in units of one place; it is not
     # wrapped, so a strand that goes round keeps going round.

@@ -18,7 +18,8 @@ make lint && make typecheck && make test && make duplicates && make layers
 
 `make test` runs the quick tests CI runs on every push. A test that takes
 seconds is marked `@pytest.mark.slow`. Say what changed for the person using
-braidpy in `CHANGELOG.md`'s unreleased section.
+braidpy in the pull request's description: `CHANGELOG.md` takes a short summary
+of each release, written when it is cut, not a line from each pull request.
 
 ## What to ask first
 

@@ -62,7 +62,9 @@ cycle. A search finds it (see [below](#the-same-braid-by-another-unit)).
 *Uniform* says how the strands follow each other. The Nielsen–Thurston
 classification says how a braid winds: **periodic**, some power of it a
 power of the full twist (`is_periodic()`); **reducible**, its strands in
-groups that can be ringed apart (`is_reducible()`); or **pseudo-Anosov**.
+groups that can be ringed apart (`is_reducible()`, and
+{func}`~braidpy.round_curves.kept_round_curve` for which round curve is kept,
+in which conjugate); or **pseudo-Anosov**.
 The two are independent, and a uniform braid can be of any kind: the laid
 rope (σ₁σ₂)³ is periodic, a full twist; the plait (σ₁σ₂⁻¹)³ is
 pseudo-Anosov; α⁴ for α = σ₁³σ₂σ₃, on four strands, is reducible. The

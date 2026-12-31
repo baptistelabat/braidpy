@@ -18,7 +18,7 @@ is three moves:
 Every strand is then back two slots from the next, and the disk ready for
 the next crossing.  The two strands need not be neighbours: a band letter
 ``a_ts`` (:mod:`braidpy.band_canonical_form`), strands ``t`` and ``s``
-crossing in front of those between, is three moves however far apart they
+crossing behind those between, is three moves however far apart they
 are, where in crossings of neighbours it is ``2(t - s) - 1`` of them.  The
 braid is made in band letters where that takes fewer — a disk braid, its
 strands carried across the disk: Kongo gumi's 81 crossings, 243 moves so,

@@ -8,7 +8,8 @@
 // from where it was when more of it is asked for.
 
 import { onChosen, rebase } from "./colours.js";
-import { showKin, showKind, showMaking } from "./info.js";
+import { showTubeSection } from "./diagram.js";
+import { describe, markStale, showKin, showKind, showMaking } from "./info.js";
 import * as THREE from "three";
 import { forgetDefaults, guessChoices, showDefaults } from "./defaults.js";
 import { UNLISTED, catalog, entryDefaults, renderFields, setCatalog } from "./fields.js";
@@ -16,11 +17,16 @@ import { unpack } from "./frames.js";
 import { machineShapes, machineWanted } from "./machine.js";
 import { $ } from "./page.js";
 import { braid, fit, show, showFrame, shownLaid, topAtFrame } from "./scene.js";
+import { laceGears } from "./settings.js";
 import { readSpec, specFromHash, writeSpec } from "./spec.js";
 
 // Started by the page itself, before its modules (make.html).
 export const worker = window.braidpy.worker;
 export let pending = 0;
+// How many times the form was changed by hand, and how many times it had
+// been when the braid asked for last was asked for.
+let changes = 0;
+let changesMade = 0;
 
 function setStatus(text, error = false) {
   $("status").textContent = text;
@@ -83,6 +89,15 @@ const keys = new Map(); // id -> what it was made from
 const kinOf = new Map();
 // And the braid made other ways.
 const makingOf = new Map();
+// The gears the visitor wants a lace card made for (settings.js): told to
+// braidpy before any braid is asked, and again when it changes, the other ways
+// of the braids kept made again.
+worker.postMessage({ type: "gears", value: laceGears() });
+document.addEventListener("setting", ({ detail }) => {
+  if (detail.name !== "lace_gears") return;
+  makingOf.clear();
+  worker.postMessage({ type: "gears", value: laceGears() });
+});
 
 function fromBraidpy({ data }) {
   // Laid by braidpy: shown, and handed on to be settled — stopping what
@@ -136,10 +151,16 @@ function heard(data) {
       if (makingOf.size > KEEP) makingOf.delete(makingOf.keys().next().value);
     }
     showMaking(data.making);
-  } else if (data.type === "b3d") {
-    // A braid3d design read: the form filled with it, and made.
+  } else if (data.type === "b3d" || data.type === "rewritten") {
+    // A braid3d design read, or a braid word rewritten: the form filled
+    // with it, and made.  Written to show its tube, the diagram draws where
+    // the curve is round in it.
+    showTubeSection(data.tube ?? null);
     writeSpec(data.spec);
     submit();
+  } else if (data.type === "facts") {
+    // What is known of the word typed, as long as nothing was typed since.
+    if (data.id === changes && data.facts) describe(data.facts, undefined, true);
   } else if (data.type === "sinnet") {
     document.dispatchEvent(new CustomEvent("braid-sinnet", { detail: data }));
   } else if (data.type === "kind") {
@@ -172,6 +193,10 @@ function heard(data) {
       fit();
     }
     topAtFrame(data.frame);
+  } else if (data.type === "shape_of") {
+    if (data.id !== pending) return;
+    // The shape a sinnet is made from, offered beside the form at once.
+    document.dispatchEvent(new CustomEvent("braid-shape-of", { detail: data.shape }));
   } else if (data.type === "shape") {
     if (data.id !== pending) return;
     // A sinnet's shape, drawn beside the form before its yarns are laid.
@@ -184,6 +209,7 @@ function heard(data) {
     // Settling sends the braid as it goes: the view stays put.
     if (rebase(data.result)) relink();
     show(data.result, null, shownLaid === data.id);
+    if (changes !== changesMade) markStale();
   } else if (data.type === "result") {
     if (data.id !== pending) return;
     // Its kind, if worked out while it was being settled.
@@ -210,6 +236,7 @@ function heard(data) {
     if (rebase(data.result)) relink();
     const sideways = data.result.settled === "sideways" || data.result.settled === "endless";
     show(data.result, data.seconds, shownLaid === data.id && sideways);
+    if (changes !== changesMade) markStale();
     showDefaults(data.result.used);
     document.dispatchEvent(
       new CustomEvent("machine-met", { detail: data.result.info?.collision?.at ?? [] }),
@@ -324,9 +351,16 @@ if (location.pathname.includes("/studio-beta/")) {
 // Braid: the braid described — made before, shown again; more of the one
 // on the marudai, made on from it; anything else made anew, stopping what
 // was being made.
+// A braid word rewritten in place, as a button by it asks: braidpy
+// rewrites it (braidpy.apps.web.rewritten), and it is made.
+export function rewrite(how, after = null) {
+  worker.postMessage({ type: "rewrite", how, spec: readSpec(), after });
+}
+
 export function submit() {
   const spec = readSpec();
   pending += 1;
+  changesMade = changes;
   history.replaceState(null, "", "#" + new URLSearchParams(spec).toString());
   const key = JSON.stringify(spec, Object.keys(spec).sort());
   keys.set(pending, key);
@@ -346,7 +380,8 @@ export function submit() {
       // Shown settled at once; braidpy, when it is ready, finds its kin
       // and other ways from what is known of it.
       heard({ type: "result", id, result: made.settled, seconds: 0, premade: true });
-      worker.postMessage({ type: "build", id, spec, info: made.settled.info });
+      const stand = made.settled.ashley_shape?.stand;
+      worker.postMessage({ type: "build", id, spec, info: made.settled.info, stand });
     } else if (made?.laid) {
       worker.postMessage({ type: "build", id, spec, premade: made.laid });
     } else {
@@ -375,6 +410,25 @@ $("restart").addEventListener("click", () => {
   madeBefore.clear();
   setStatus("Reset: the next braid is made from the start.");
 });
+
+// The form changed: what is known of the braid is to be found again, "--"
+// until it is — at once for a word, as it is typed (braidpy.apps.web.facts),
+// once typing pauses; for anything else, when it is made.
+// How long typing pauses, in milliseconds, before a word's facts are asked.
+const FACTS_WAIT_MS = 300;
+let factsTimer = 0;
+function changed() {
+  changes += 1;
+  markStale();
+  clearTimeout(factsTimer);
+  if ($("source").value !== "word") return;
+  factsTimer = setTimeout(() => {
+    worker.postMessage({ type: "facts", id: changes, spec: readSpec() });
+  }, FACTS_WAIT_MS);
+}
+$("form").addEventListener("input", changed);
+// The times it is made, by the button, under the form.
+$("times-field").addEventListener("input", changed);
 
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();

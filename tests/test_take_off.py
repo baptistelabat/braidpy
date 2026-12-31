@@ -439,8 +439,10 @@ def test_crossings_are_read_off_the_moves():
     )
     assert order == ["a", "b", "c"]
     assert crossings == [("a", "b"), ("a", "c"), ("c", "a")]
-    with pytest.raises(ValueError, match="several strands"):
-        disk_crossings({"a": 1, "b": 3}, [{"a": 1, "b": -1}], 8)
+    # Two strands moving at once make their moves one after the other, in
+    # the order the step lists them: b stays where it is for a's move to 2.
+    _, together = disk_crossings({"a": 1, "b": 3}, [{"a": 1, "b": -1}], 8)
+    assert together == []
 
 
 @pytest.mark.parametrize(
@@ -502,12 +504,18 @@ def test_strands_sliding_together_cross_nobody():
         {"a": 1, "b": 3, "c": 4}, [{"b": 1, "c": 1}, {"a": 5}], 8
     )
     assert crossings == [("a", "b"), ("a", "c")]
-    with pytest.raises(ValueError, match="several strands"):
-        # Not together: b would pass c.
-        disk_crossing_steps({"a": 1, "b": 3, "c": 4}, [{"b": 2, "c": 1}], 8)
-    with pytest.raises(ValueError, match="several strands"):
-        # c is in the way.
-        disk_crossing_steps({"a": 1, "b": 2, "c": 4}, [{"a": 3, "b": 3}], 8)
+    # Not sliding together, b passing c, each makes its move in turn, in the
+    # time of the one step.
+    _, crossings, made_at = disk_crossing_steps(
+        {"a": 1, "b": 3, "c": 4}, [{"b": 2, "c": 1}], 8
+    )
+    assert crossings == [("b", "c")]
+    assert made_at == [0.5]
+    # a to 4 passes b, then b to 5 passes c, now in its way: a slot per move.
+    _, crossings, _ = disk_crossing_steps(
+        {"a": 1, "b": 2, "c": 4}, [{"a": 3, "b": 3}], 8
+    )
+    assert crossings == [("a", "b"), ("b", "c")]
 
 
 def test_the_annular_word_of_a_disk():
@@ -541,6 +549,35 @@ def test_ring_refuses_crossings_of_strangers():
 
     with pytest.raises(ValueError, match="not neighbours"):
         ring_trajectories(["a", "b", "c", "d"], [("a", "c")])
+
+
+def test_a_ring_round_a_core_leaves_it_room():
+    """Three strands make a ring so small that one passing inside goes
+    nearly over the axis; round a core, the ring is widened so that a strand
+    passing inside comes no nearer the core than touching it."""
+    from braidpy.geometry.take_off import ring_trajectories
+
+    d = 0.2
+    order = ["a", "b", "c"]
+    crossings = [("a", "b"), ("b", "c"), ("c", "a")]
+
+    def nearest(core_diameter: float) -> float:
+        ring = ring_trajectories(order, crossings, d, core_diameter=core_diameter)
+        return min(float(np.min(np.linalg.norm(xy, axis=1))) for xy in ring.xy.values())
+
+    assert nearest(0.0) < d / 2
+    assert nearest(d) == pytest.approx(d)
+
+
+def test_a_lace_braid_made_round_a_core_on_a_marudai_is_laid_finely():
+    """Round a core, a few strands are laid on a ring wide enough for it, not
+    drawn out round it in long steps that tightening could let yarns pass
+    through each other in (:data:`SAFE_STEP`)."""
+    from braidpy.apps.web import build
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        build({"source": "lace", "settle": "marudai", "core": "rigid"}, tighten=False)
 
 
 def test_kongo_comes_out_round():

@@ -31,11 +31,7 @@ import re
 import shutil
 import subprocess
 import sys
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.10: tomllib's forerunner
-    import tomli as tomllib
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Optional
@@ -84,20 +80,31 @@ PAGE = [
     "page.js",
     "fields.js",
     "diagram.js",
+    "word.js",
+    "starts.js",
+    "schemes.js",
+    "movetext.js",
     "machine.js",
     "gears.js",
     "gearmodel.js",
     "editor.js",
+    "bobbins.js",
     "spec.js",
     "workers.js",
     "defaults.js",
     "scene.js",
     "frames.js",
     "insets.js",
+    "trackmarks.js",
     "info.js",
+    "links.js",
     "section.js",
     "colours.js",
     "controls.js",
+    "settings.js",
+    "mysettings.js",
+    "suggestion.js",
+    "suggest.js",
     "i18n.js",
     # Its workers, and what they load.
     "worker.js",
@@ -143,6 +150,27 @@ def _wheel(source: str | Path, out: Path) -> Path:
     made = set(out.glob("*.whl")) - before
     if len(made) != 1:
         raise RuntimeError(f"Expected one wheel from {source}, got {made}.")
+    return made.pop()
+
+
+# braidpy's dependencies that the page needs and Pyodide does not bring: pure
+# Python, so a wheel from PyPI as it is.  (numpy, Pyodide's own, is loaded by
+# name; the others, for drawing or for what the page does not ask, are left.)
+PAGE_DEPENDENCIES = ("hershey-fonts",)
+
+
+def _downloaded(requirement: str, out: Path) -> Path:
+    """The wheel of a pure-Python dependency, from PyPI, as it is."""
+    before = set(out.glob("*.whl"))
+    if shutil.which("uvx"):
+        command = ["uvx", "pip"]
+    else:
+        command = [sys.executable, "-m", "pip"]
+    command += ["download", "--no-deps", "--only-binary", ":all:", "-d", str(out)]
+    subprocess.run([*command, requirement], check=True, cwd=ROOT)
+    made = set(out.glob("*.whl")) - before
+    if len(made) != 1:
+        raise RuntimeError(f"Expected one wheel of {requirement}, got {made}.")
     return made.pop()
 
 
@@ -411,6 +439,10 @@ def _made_kept(site: Path, key: str, premade: bool, cache: Path = MADE_CACHE) ->
     wanted = ["data", "made"] if premade else ["data"]
     if not all((kept / part).is_dir() for part in wanted):
         return False
+    # A keep that was cut short (a failed build saves its cache too) has no
+    # index of the braids made: not kept, to be made again.
+    if premade and not (kept / "made" / "index.json.gz").is_file():
+        return False
     for path in (kept / "data").iterdir():
         shutil.copyfile(path, site / path.name)
     if premade:
@@ -497,6 +529,7 @@ def build(
     wheels = site / "wheels"
     wheels.mkdir()
     braidpy = _wheel(ROOT, wheels)
+    needed = [_downloaded(name, wheels) for name in PAGE_DEPENDENCIES]
     # The site's own packages, installed after braidpy, whose catalogs
     # they add to (braidpy.catalogs.entry.extended).
     own = [_wheel(package, wheels) for package in described["packages"]]
@@ -505,7 +538,7 @@ def build(
         json.dumps(
             {
                 "version": version,
-                "wheels": [_fingerprinted(w) for w in (braidpy, *own)],
+                "wheels": [_fingerprinted(w) for w in (braidpy, *needed, *own)],
             },
             indent=2,
         )

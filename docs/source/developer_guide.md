@@ -125,8 +125,11 @@ A release needs `uv`. Its steps, each by its own command, so that one
 failing stops the rest:
 
 1. **On `develop`, a release PR** sets the version in `pyproject.toml`,
-   `server.json` (twice) and `uv.lock` (`uv lock`), turns `CHANGELOG.md`'s
-   "Unreleased" into the version and its date, and takes the
+   `server.json` (twice), `CITATION.cff` (and its date) and `uv.lock`
+   (`uv lock`), writes `CHANGELOG.md`'s
+   section for the version and its date (a short summary of what the merged
+   pull requests since the last release changed, as the GitHub release's
+   notes say it; the changelog takes no line from each pull request), and takes the
    documentation's pictures of Braid Studio again
    (`make docs-screenshots`), so that they show the release. From
    anywhere the studio can't be opened, name the branch
@@ -143,8 +146,8 @@ failing stops the rest:
    fails, saying what to do:
    - that this is `main`, with nothing uncommitted;
    - that `main` fast-forwards to `origin/main`;
-   - that `server.json` and `CHANGELOG.md` agree with `pyproject.toml`'s
-     version;
+   - that `server.json`, `CITATION.cff` and `CHANGELOG.md` agree with
+     `pyproject.toml`'s version;
    - that no tag of that version exists, here or on GitHub;
    - that the documentation's pictures of Braid Studio show it as it is.
 

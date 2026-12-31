@@ -661,6 +661,39 @@ def rectangular20(draw: bool = True) -> tuple[braidpy.braid.Braid, int]:
     return b, 10
 
 
+def caruso(k: int, draw: bool = True) -> tuple[braidpy.braid.Braid, int]:
+    """Caruso's braid of five strands, ``(σ₂σ₁)^(3k+1) σ₄^(2k+2) σ₃ σ₄^(2k-1)``.
+
+    A pseudo-Anosov braid (neither periodic nor reducible) whose super summit
+    set, the conjugates of least canonical length, grows exponentially with
+    ``k``: at least ``2^(2k-2)`` braids, from a word of ``4k + 2`` crossings
+    more or less.  Its infimum is 0 and its supremum ``4k - 1``.
+    Sandrine Caruso, *Une famille de tresses pseudo-anosoviennes dont
+    l'ensemble super-sommital croît exponentiellement* (2013), after
+    Prasolov's and González-Meneses' families.  Her paper takes ``k ≥ 2``.
+
+    Args:
+        k: The size of the family, 2 or more.
+        draw: Draw the braid as it is made (the default); False only builds it.
+
+    Returns:
+        Braid: the braid, and
+        n: how many times it is repeated for every strand to come home.
+
+    Raises:
+        ValueError: If ``k`` is less than 2.
+    """
+    if k < 2:
+        raise ValueError(f"Caruso's family starts at k = 2, not {k}.")
+    word = [2, 1] * (3 * k + 1) + [4] * (2 * k + 2) + [3] + [4] * (2 * k - 1)
+    b = Braid(tuple(word), 5)
+    if draw:
+        b.draw()
+    from braidpy.pure_braid import closing_repeats
+
+    return b, closing_repeats(b, limit=None) or 1
+
+
 # More braids worth trying as braid words: Braid Studio offers them as
 # examples after the catalogue's (see :func:`word_examples`).
 WORD_EXAMPLES: list[dict[str, Any]] = [
@@ -675,6 +708,14 @@ WORD_EXAMPLES: list[dict[str, Any]] = [
         "title": "Rope, as a ring word",
     },
 ]
+
+# Where Caruso's braids are from, whose summit sets are exponentially large.
+CARUSO = Link(
+    "Caruso: a family of pseudo-Anosov braids whose super summit set grows"
+    " exponentially (2013)",
+    "article",
+    "https://sandrine.caruso.ovh/pagepro/pA_SSS.pdf",
+)
 
 # The braids above that are a braid word, built without drawing them, as
 # every catalogue lists its braids (:mod:`braidpy.catalogs.entry`).
@@ -801,6 +842,16 @@ CATALOG: dict[str, Entry[Braid]] = {
     "rectangular20": Entry(
         "Rectangular braid of 20", lambda: rectangular20(draw=False)[0]
     ),
+    "caruso_2": Entry(
+        "Caruso's pseudo-Anosov braid, k = 2",
+        lambda: caruso(2, draw=False)[0],
+        (CARUSO,),
+    ),
+    "caruso_3": Entry(
+        "Caruso's pseudo-Anosov braid, k = 3",
+        lambda: caruso(3, draw=False)[0],
+        (CARUSO,),
+    ),
 }
 # Ashley's plats, each as its number names it.
 CATALOG.update(
@@ -822,7 +873,8 @@ _FEWEST_CROSSINGS = 12
 def word_examples() -> list[dict[str, Any]]:
     """Braids to try as braid words, as plain data: each of
     :data:`CATALOG` reduced to the word it repeats, then
-    :data:`WORD_EXAMPLES`.  A braid is repeated as many times as brings
+    :data:`WORD_EXAMPLES`, then the weaves
+    (:func:`braidpy.catalogs.weaves.word_examples`).  A braid is repeated as many times as brings
     every strand home, twice or more: at least :data:`_FEWEST_CROSSINGS`
     crossings.
 
@@ -847,7 +899,9 @@ def word_examples() -> list[dict[str, Any]]:
                 "title": entry.title,
             }
         )
-    return examples + [dict(example) for example in WORD_EXAMPLES]
+    from braidpy.catalogs.weaves import word_examples as weave_examples
+
+    return examples + [dict(example) for example in WORD_EXAMPLES] + weave_examples()
 
 
 # The catalogue's name as 0.3.0 shipped it, kept working.

@@ -28,17 +28,29 @@ ITERATIONS = Count("iterations", 150, low=0, high=2000)
 # can be recoloured, so this belongs to none of the sources in particular.
 COLORS = Colors("colours")
 
-# The longest braid word a shorter one is looked for, in crossings, for the
-# info card of any braid (braidpy.shortening): a second or so in a browser.
-MOST_CROSSINGS_SHORTENED = 300
-
-# The most braids of a super summit set looked through, for the info card to
+# The most braids of a sliding circuit set looked through, for the info card to
 # say which of periodic, reducible or pseudo-Anosov a braid is
 # (Braid.is_reducible): past it, the card says it cannot tell.
 MOST_BRAIDS_CLASSIFIED = 200
 
+# The most crossings of a braid's normal form that the info card draws, a row
+# each, with the half twists and permutation braids set apart.
+MOST_NORMAL_FORM_DRAWN = 400
+
+# The Garside normal form costs more the more strands there are: beyond
+# these, minutes in a browser, and it is not worked out.
+MOST_STRANDS_NORMAL = 12
+MOST_CROSSINGS_NORMAL = 300
+
+# The most crossings a braid word written to show its tube may have, the
+# braid read from where a round curve is round with its conjugator and the
+# conjugator back (round_curves.RoundCurve.tube_form).
+MOST_TUBE_CROSSINGS = 300
+# The same for a braid written to show its bundles (cabling.Cabling): it, read
+# from where they lie together, and back (words.bundle_section).
+
 # The most strands, and the most crossings, of a braid whose kind is asked:
-# reducibility asks the super summit set, exponential at worst.
+# reducibility asks the sliding circuit set, exponential at worst.
 MOST_STRANDS_CLASSIFIED = 8
 MOST_CROSSINGS_CLASSIFIED = 100
 
@@ -63,6 +75,29 @@ class Word:
     samples = 24
     samples_up_to = 100
     fewest_samples = 6
+    # How a braid word in a row may be rewritten in place (words.rewritten):
+    # mirrored across its length, flipped across its width, its handles
+    # taken away, in its normal form, repeated until pure, cut to its
+    # smallest repeating unit.
+    # How a braid word may be rewritten in place (braidpy.apps.web.rewritten),
+    # and the layouts of word each is offered for: a normal form is had in
+    # a row and in band letters, none round a ring.  A word is also written
+    # in another layout, the same braid, as its layout is changed.
+    rewrites: ClassVar[dict[str, tuple[str, ...]]] = {
+        "mirror": layouts,
+        "flip": layouts,
+        "turn": layouts,
+        "handles": layouts,
+        "normal": ("row", "band"),
+        "tube": ("row",),
+        "bundles": ("row",),
+        "pure": layouts,
+        "unit": layouts,
+    }
+    # The most braids, of a super summit set and of the roots to try, the
+    # smallest repeating unit is looked for among (conjugacy.largest_root):
+    # past them, the word's own unit is taken.
+    root_search: ClassVar[int] = 10000
     # What the page starts from; the words it offers are
     # braidpy.catalogs.braids.word_examples().
     starts: ClassVar[dict[str, Default]] = {"word": "1 -2", "n_strands": 3, "repeat": 6}
@@ -171,6 +206,9 @@ class Cabled:
 CORE = Text("core", "own")
 CORE_KINDS = ("own", "none", "yarn", "rigid")
 CORE_COLOR = "#8a857c"
+# A machine driven by a programme has no tracks, only the circles its
+# bobbins may go round, each gear's, drawn in a grey of their own.
+POSSIBLE_TRACK_COLOR = "#a8a39a"
 # Links made before: the stiffness, yarn or rigid, of a machine's own cores.
 OLD_CORES = Text("cores", "yarn")
 # A disk has no core of its own: none, or one down its middle.
@@ -266,15 +304,20 @@ class Shape:
     height = Count("height", 2, low=2, high=12)
     cells = Text("cells", "")
     order = Text("order", "book")
+    direction = Text("direction", "alternate")
     turned = Text("turned", "")
     extra = Text("extra", "")
     corners = Count("corners", 0, low=0, high=3)
+    # How many rings of cells round the shape the drawing offers, to paint
+    # a shape in many at once; it changes how the shape is drawn, not the
+    # braid.
+    room = Count("room", 1, low=1, high=12)
     # As the book makes #3047, the 19-strand triangle these defaults draw:
     # the page opens on it, chosen in the list of the book's braids.
     cycles = Count("cycles", 8, low=1, high=12)
     most_strands = Sinnet.most_strands
-    # The grids (making.ashley.GRIDS) and the shapes to start from on each
-    # (making.ashley.grid_shape), and the orders of the moves
+    # The grids (making.ashley_grid.GRIDS) and the shapes to start from on each
+    # (making.ashley_grid.grid_shape), and the orders of the moves
     # (making.ashley.ORDERS), with their titles.
     grids: ClassVar[dict[str, str]] = {
         "square": "Square: lines at 0° and 90°",
@@ -299,13 +342,30 @@ class Shape:
         },
     }
     orders: ClassVar[dict[str, str]] = {
-        "book": "The book's, alternating",
-        "spaces": "Space by space",
+        "book": "Alternating along the shape, as the book usually does",
+        "spaces": "Space by space, as the book does where it cannot alternate",
+        "opposite": "Opposite strands together, as the book does for a square on a corner",
     }
-    shown = (grid, shape, size, height, order, corners, cycles)
+    # The way strands are led round the disk (AshleySolidSinnet.all_right).
+    directions: ClassVar[dict[str, str]] = {
+        "alternate": "Odd spaces anticlockwise, even spaces clockwise",
+        "anticlockwise": "All anticlockwise, as the book has it for 'all strands move to the right'",
+    }
+    shown = (grid, shape, size, height, order, direction, corners, room, cycles)
     # What makes the braid what it is: two descriptions alike in these are
     # of one braid (braidpy.apps.topology_catalog).
-    defining = (grid, shape, size, height, cells, order, turned, extra, corners)
+    defining = (
+        grid,
+        shape,
+        size,
+        height,
+        cells,
+        order,
+        direction,
+        turned,
+        extra,
+        corners,
+    )
     # Braids made so, offered as they come, each as it is described,
     # after the book's that a shape draws (catalogs.solid_sinnets.DRAWN).
     examples: ClassVar[list[dict[str, Default]]] = [
@@ -371,7 +431,44 @@ class Shape:
             "height": 3,
             "cycles": 8,
         },
+        {
+            "title": "Slanted L, 4 lines, its arms 2 thick",
+            "grid": "skew",
+            "shape": "L",
+            "size": 4,
+            "height": 2,
+        },
+        {
+            "title": "Slanted U, 5 lines, its arms 2 thick",
+            "grid": "skew",
+            "shape": "U",
+            "size": 5,
+            "height": 2,
+        },
+        {
+            "title": "Hollow rhomb, 5 lines, its sides 2 thick",
+            "grid": "skew",
+            "shape": "frame",
+            "size": 5,
+            "height": 2,
+        },
     ]
+    # The braids of each grid are offered together, the grid and the shape
+    # set by the braid chosen; first on each, the smallest shape, a single
+    # cell, to draw your own from: a shape of the fewest lines, or on the
+    # diamond grid, whose smallest square holds eight, a cell by its name
+    # (as making.ashley names it).
+    grouped_by = "grid"
+    one_cell: ClassVar[dict[str, dict[str, Default]]] = {
+        "square": {"title": "One square", "shape": "oblong", "size": 2, "height": 2},
+        "diagonal": {
+            "title": "A quarter of a square",
+            "shape": "square",
+            "cells": "0,0b",
+        },
+        "triangle": {"title": "One triangle", "shape": "triangle", "size": 2},
+        "skew": {"title": "One rhomb", "shape": "oblong", "size": 2, "height": 2},
+    }
 
 
 # ------------------------------------------------------------------ machines
@@ -448,4 +545,42 @@ class Lace:
     # How it is to be settled: on a marudai, made from its card alone.
     settle = Text("settle", "")
     core = CORE
-    shown = (name, core, cycles)
+    # The cardboards the card is cut as (making.lace_planform), in
+    # millimetres: a strip's width, a gear's hole, the gap between holes, the
+    # distance between the pin holes and the strip's length (0: those of a
+    # machine of so many gears), and the room between strips; and, to fit any
+    # machine: the pin holes' and the lacing holes' diameters, the distance
+    # between the two lines of holes (0: a pitch), the positions left empty at
+    # each group of lacing holes, the gears in each segment of each strip
+    # (``16 16`` or ``16 18 14``; strips apart by ``/``; none: the machine's)
+    # and which end of a strip its number is at (none: the outer one).
+    card_width = Number("card_width", 0.0, low=0.0, high=200.0)
+    card_hole = Number("card_hole", 8.0, low=1.0, high=100.0)
+    card_gap = Number("card_gap", 0.0, low=0.0, high=100.0)
+    card_pins = Number("card_pins", 0.0, low=0.0, high=2000.0)
+    card_length = Number("card_length", 0.0, low=0.0, high=2000.0)
+    card_spacing = Number("card_spacing", 0.0, low=0.0, high=100.0)
+    card_pin_hole = Number("card_pin_hole", 8.0, low=1.0, high=100.0)
+    card_lacing = Number("card_lacing", 5.0, low=1.0, high=50.0)
+    card_lines = Number("card_lines", 0.0, low=0.0, high=100.0)
+    card_empty = Count("card_empty", 2, low=1, high=8)
+    card_segments = Text("card_segments", "")
+    card_number_side = Text("card_number_side", "")
+    card_number_sides = ("", "left", "right")
+    shown = (
+        name,
+        core,
+        cycles,
+        card_width,
+        card_hole,
+        card_gap,
+        card_pins,
+        card_length,
+        card_spacing,
+        card_pin_hole,
+        card_lacing,
+        card_lines,
+        card_empty,
+        card_segments,
+        card_number_side,
+    )

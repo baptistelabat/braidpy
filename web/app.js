@@ -8,7 +8,8 @@
 // The page is in modules, each one part of it:
 //
 //   fields.js    the form: what each source asks for, and its examples
-//   diagram.js   a braid word drawn as it is typed
+//   diagram.js   a braid word drawn as it is typed, on a grid to click
+//   word.js      a braid word read in steps, and written back
 //   machine.js   a machine from above, loaded by hand
 //   editor.js    a disk or sinnet's moves, typed in or clicked
 //   spec.js      the braid asked for, in the form and in the address
@@ -18,7 +19,10 @@
 //   frames.js    a marudai's moments, kept short for Grow and put back
 //   insets.js    the cross-section and the view from above
 //   info.js      the card: what is known of the braid
+//   links.js     a link that makes another braid, to open here or in a new tab
 //   controls.js  the view's controls, sharing and saving
+//   mysettings.js the visitor's own defaults, kept in the browser (settings.js)
+//   suggest.js   suggest the braid for the catalog (suggestion.js: what is sent)
 //   page.js      what they all share
 //   i18n.js      the page in the site's language
 //   elsewhere.js another build of the studio, by a number after "#", first
@@ -39,3 +43,5 @@ import "./insets.js";
 import "./info.js";
 import "./colours.js";
 import "./controls.js";
+import "./mysettings.js";
+import "./suggest.js";

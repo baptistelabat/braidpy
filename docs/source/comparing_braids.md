@@ -26,9 +26,9 @@ similar(mine, count=3)
 # [Match(name='flat3', distance=0.0, same_fingerprint=True), ...]
 ```
 
-## Four kinds of "the same"
+## Five kinds of "the same"
 
-"The same braid" can mean four things, each coarser than a word, and
+"The same braid" can mean five things, each coarser than a word, and
 braidpy gives each its own type, its own `==` and its own hash,
 so that a set or a dict of them keeps one of each:
 
@@ -36,8 +36,15 @@ so that a set or a dict of them keeps one of each:
 |---|---|---|
 | `BraidWord` (`braid.word()`) | the same crossings in the same order | exactly |
 | `Braid` | the same braid, its ends held where they are | exactly |
+| `ConjugacyClass` (`braid.conjugacy_class()`) | the same braid read from another start, however it is repeated: conjugate | proven where it can be, else by its key |
 | `BraidPattern` (`braid.pattern()`) | the same braid made over and over: read from another start, or a power of it | proven where it can be, else by fingerprint |
 | `ClosedBraid` (`braid.closed()`) | the same knot or link once each strand's end is tied back to its start, however many strands | by invariants |
+
+A class is finer than a pattern, which is the class of a braid brought home,
+repeats ignored, and finer than a closed braid, since conjugate braids close
+into one link. Classes do not multiply, but the inverse, the mirror image,
+powers and roots go through to them
+({class}`~braidpy.conjugacy_class.ConjugacyClass`).
 
 A pattern and a closed braid are both coarser than a braid, but neither is
 coarser than the other: the plait and the plait twice are one pattern and
@@ -79,6 +86,28 @@ most one for each crossing σᵢ (Franco and González-Meneses): edo yatsu's
 set, 472 braids on 8 strands, is found in about 3 seconds. The set can still
 grow exponentially with the strands, so the search stops at a limit and
 says so ({class}`~braidpy.conjugacy.SuperSummitSetTooLarge`).
+
+Where the question is what a braid *is* rather than which it is, a smaller
+set will do: Gebhardt and González-Meneses' *cyclic sliding*
+({func}`~braidpy.conjugacy.cyclic_sliding`) conjugates by the most that a
+braid's first factor and the complement of its last have in common, and
+repeated it comes round to a braid of the *sliding circuit set*
+({func}`~braidpy.conjugacy.sliding_circuit_set`), a part of the super summit
+set, often far smaller. Caruso's braids on five strands
+({func}`~braidpy.catalogs.braids.caruso`; S. Caruso, *Une famille de tresses
+pseudo-anosoviennes dont l'ensemble super-sommital croît exponentiellement*,
+2013) are the example: at k = 2, 3, 4 the super summit set has 424, 2428 and
+10784 braids, and the sliding circuit set 14, 22 and 30, the `8k − 2` braids
+of one rigid braid's orbit ({func}`~braidpy.conjugacy.is_rigid`). So
+{meth}`Braid.is_reducible <braidpy.braid.Braid.is_reducible>`, where the super
+summit set is too large to look through, asks the sliding circuit set
+(González-Meneses and Wiest) of a braid that is not periodic, and tells that
+k = 10 is pseudo-Anosov in a few seconds. The sliding circuit set costs more
+for each braid it finds, a few milliseconds for five strands and far more for
+seven, so it is a fallback, with its own limit on the work. {meth}`Braid.infimum
+<braidpy.braid.Braid.infimum>`, `supremum` and `canonical_length` give a
+braid's normal form's length; `summit_infimum` and `summit_supremum` those
+every conjugate shares at best.
 
 A yes or no does not suggest braids *like* yours: for that, a distance is
 wanted, and the fingerprint gives one.
@@ -223,6 +252,14 @@ description, and any other by the fingerprint of the braid made.
 - N. Franco and J. González-Meneses, "Conjugacy problem for braid groups and
   Garside groups", *J. Algebra* 266, 112 (2003): the super summit set found
   through minimal simple elements.
+- V. Gebhardt and J. González-Meneses, "The cyclic sliding operation in
+  Garside groups", *Math. Z.* 265, 85 (2010): the sliding circuit set.
+- J. González-Meneses and B. Wiest, "Reducible braids and Garside theory",
+  *Algebr. Geom. Topol.* 11, 2971 (2011): reducibility, asked of it.
+- S. Caruso, "Une famille de tresses pseudo-anosoviennes dont l'ensemble
+  super-sommital croît exponentiellement" (2013),
+  <https://sandrine.caruso.ovh/pagepro/pA_SSS.pdf>: braids whose super
+  summit set grows exponentially while their sliding circuit set does not.
 - J. González-Meneses, "The nth root of a braid is unique up to conjugacy",
   *Algebr. Geom. Topol.* 3, 1103 (2003): why braids repeated as often can be
   compared by what is repeated.

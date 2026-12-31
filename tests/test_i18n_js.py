@@ -8,10 +8,10 @@ import json
 import re
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 from test_site_build import PRIVATE, WEB, _build
 
 build = _build()
@@ -44,7 +44,7 @@ def test_a_text_is_found_whole_its_spaces_run_together_and_kept(tmp_path):
         ["Strands", "  Top\n   view ", " 64 slots, 12 moves a repeat "],
         tmp_path=tmp_path,
     )
-    assert out == ["Brins", "  Vue de dessus ", " 64 fentes, 12 mouvements par motif "]
+    assert out == ["Fils", "  Vue de dessus ", " 64 encoches, 12 mouvements par motif "]
     assert not missing
 
 
@@ -58,8 +58,8 @@ def test_a_pattern_s_words_are_looked_up_and_put_in_their_own_order(tmp_path):
         tmp_path=tmp_path,
     )
     assert out == [
-        "Kongo gumi, 8 brins, 2 cycles",
-        "ABOK n° 3042, tresse ronde à 8 brins, 3 cycles",
+        "Kongo gumi, 8 fils, 2 cycles",
+        "ABOK n° 3042, tresse ronde à 8 fils, 3 cycles",
         "Tresse plate, 3 fuseaux",
     ]
     assert not missing
@@ -78,8 +78,8 @@ def test_a_note_keeps_the_lines_of_its_card(tmp_path):
 
 
 def test_what_the_catalog_lacks_stays_in_english_and_is_listed(tmp_path):
-    out, missing = shown(["No such words here", "3 · 4", "Brins"], tmp_path=tmp_path)
-    assert out == ["No such words here", "3 · 4", "Brins"]
+    out, missing = shown(["No such words here", "3 · 4", "Fils"], tmp_path=tmp_path)
+    assert out == ["No such words here", "3 · 4", "Fils"]
     assert missing == {"No such words here"}
 
 
@@ -93,7 +93,7 @@ def test_a_site_in_english_is_shown_in_french_once_chosen_and_back(tmp_path):
     out, missing = shown(
         ["Strands", "Top view"], language="en", tmp_path=tmp_path, chosen="fr"
     )
-    assert out == ["Brins", "Vue de dessus"]
+    assert out == ["Fils", "Vue de dessus"]
     assert not missing
     out, _ = shown(["Strands"], language="fr", tmp_path=tmp_path, chosen="en")
     assert out == ["Strands"]
@@ -167,3 +167,45 @@ def test_every_braid_the_studio_offers_is_named_in_french(tmp_path):
             texts += list(shapes.values())
     _, missing = shown(texts, tmp_path=tmp_path)
     assert not missing
+
+
+def test_the_page_s_own_words_have_their_french():
+    """A word the page's own JavaScript shows — a field's label, its hint,
+    a choice, a row of the info, the braid-word drawing's words — is in
+    the French catalog.  The pages and the catalogues are read off the
+    built site elsewhere; these are read where they are written, in
+    `web/fields.js`, `web/info.js` and `web/diagram.js`.  Not read yet: the
+    other modules' free text, and the sentences the info puts together
+    from its values, as a cable's "strands, each made of"; nor Python's
+    error messages, which the page shows too."""
+    written: dict[str, list[str]] = {}
+    fields = (WEB / "fields.js").read_text()
+    for kind, string in re.findall(
+        r'\b(label|hint|title)\s*:\s*"((?:[^"\\]|\\.)*)"', fields
+    ):
+        written.setdefault(string, []).append("fields.js field")
+    # A choice: [value, "its words"]
+    for string in re.findall(r'\[\s*[\d.]+\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]', fields):
+        written.setdefault(string, []).append("fields.js choice")
+    # A row of the info: ["Its name", what it says], in its list of rows.
+    info = (WEB / "info.js").read_text()
+    rows = info[
+        info.index("const rows = [") : info.index(
+            "\n  ];", info.index("const rows = [")
+        )
+    ]
+    for string in re.findall(r'\[\s*"((?:[^"\\]|\\.)*)"\s*,', rows):
+        if string:
+            written.setdefault(string, []).append("info.js row")
+    # The drawing's words: its layout hints, its grid help, its rewrites.
+    diagram = (WEB / "diagram.js").read_text()
+    words = diagram[diagram.index("const WORD_HINTS") : diagram.index("const ROW_MIN")]
+    for string in re.findall(r'"((?:[^"\\]|\\.)*)"', words):
+        written.setdefault(string, []).append("diagram.js")
+    missing = {s: where for s, where in written.items() if s not in FRENCH}
+    assert not missing, (
+        "words the page shows without their French (web/locales/fr.toml): "
+        + "; ".join(
+            f"{s!r} ({', '.join(where)})" for s, where in sorted(missing.items())
+        )
+    )

@@ -24,6 +24,7 @@ mistake before:
 | A machine driven gear by gear from a programme, bobbins in shared notches | `making.horn_gear.jacquard.ProgrammedMachine` |
 | A braid as moves on a kumihimo disk | `making.disk` |
 | A braid as a sinnet on Ashley's stand, found by searching | `making.ashley` |
+| A sinnet's bobbins going round its track plan, and the braid made by them | `making.track_plan` (a port of `web/bobbins.js`), `making.carried.eyes_job` |
 | A sinnet from the shape it takes, as Ashley draws it | `making.ashley.sinnet_from_shape` |
 | A shape as cells on a grid (square, diagonal, triangular), its outline | `making.ashley.grid_shape`, `grid_outline` |
 | From a sinnet's moves back to its shape | `making.ashley.move_groups`, `shapes_from_moves` |
@@ -46,6 +47,11 @@ mistake before:
   `pyproject.toml`'s `[tool.importlinter]`, and `make layers` checks them.
   A new module goes in its area's list; an import going up is mended, never
   let through.
+- **Dependencies are allowed.** Before writing something low level (fonts,
+  geometry, file formats), look for a maintained library and use it: add it to
+  `pyproject.toml`'s `dependencies`. What Braid Studio runs in the page needs
+  it too: Pyodide brings numpy, and a pure-Python one goes in
+  `PAGE_DEPENDENCIES` in `web/build.py`, which bundles its wheel.
 - **One implementation.** Do not copy code between modules, nor between
   Python and JavaScript. `make duplicates` checks both and runs in CI.
 - **JavaScript only where the browser needs speed.** When a Python algorithm

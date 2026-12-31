@@ -6,7 +6,7 @@
 // the page stays responsive while a braid is laid and tightened.
 //
 // Messages in:   {type: "init", pyodideUrl}
-//                {type: "build", id, spec, premade?, info?}
+//                {type: "build", id, spec, premade?, info?, stand?}
 //                  premade: the braid as the site was built with it, for a
 //                  catalog braid as it comes (web/build.py): laid at
 //                  once, without waiting for Python; info: what is known
@@ -15,12 +15,16 @@
 //                {type: "sinnet", id}
 //                {type: "turn", id, name, loading, time}
 //                {type: "origin", name, place, time}
+//                {type: "rewrite", how, spec, after}
+//                  a braid word rewritten in place, as a button by it asks
 //                {type: "b3d", text}
 //                  a design saved by braid3d, to read as your own mobidai
 // Messages out:  {type: "status", text}
 //                {type: "ready", catalog, version}
 //                {type: "shape", id, shape}  a sinnet's shape, as Ashley
 //                  draws it, before its yarns are laid (web.shape_drawing)
+//                {type: "shape_of", id, shape}  the shape a sinnet is made
+//                  from, or null, before its yarns are laid (web.shape_of)
 //                {type: "laid", id, result, job, settle, twist}
 //                  the braid as laid, for settle.js to settle
 //                {type: "kin", id, kin}
@@ -35,6 +39,8 @@
 //                {type: "geometry", name, shape}
 //                {type: "b3d", spec}
 //                  the design read, as a description to make
+//                {type: "rewritten", spec, tube}
+//                  the word rewritten (web.rewritten), as a description to make
 //                {type: "turned", id, turned}
 //                  a machine's handle turned by hand (web.machine_turned)
 //                {type: "origin", origin}
@@ -84,6 +90,12 @@ async function init(pyodideUrl) {
   const topologiesFound = fetch(new URL("topologies.json", self.location.href), {
     cache: "no-cache",
   }).catch(() => null);
+  // What can be made, made with the site: the page fills its form from it
+  // (make.html), and braidpy need not work it out again — a second or more
+  // of every visit.  Only a site without it is offered braidpy's.
+  const catalogMade = fetch(new URL("catalog.json", self.location.href), { cache: "no-cache" })
+    .then((response) => response.ok)
+    .catch(() => false);
 
   status("Loading Python…");
   importScripts(pyodideUrl + "pyodide.js");
@@ -105,9 +117,9 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 import json
 from braidpy.apps import web
 `);
-  const catalog = JSON.parse(
-    await pyodide.runPythonAsync("json.dumps(web.catalog())"),
-  );
+  const catalog = (await catalogMade)
+    ? null
+    : JSON.parse(await pyodide.runPythonAsync("json.dumps(web.catalog())"));
   try {
     const found = await topologiesFound;
     if (found?.ok) {
@@ -143,6 +155,16 @@ async function build(id, spec) {
       // The build below says what is wrong.
     }
   }
+  // A sinnet's shape, if a shape makes it, from its moves alone: offered
+  // at once (editor.js), not once the yarns are laid.
+  if (spec.source === "sinnet") {
+    try {
+      const found = await pyodide.runPythonAsync("json.dumps(web.shape_of(json.loads(spec_json)))");
+      self.postMessage({ type: "shape_of", id, shape: JSON.parse(found) });
+    } catch {
+      // The build below says what is wrong.
+    }
+  }
   let result;
   try {
     // braidpy lays the yarns and says how to tighten them; the tightening
@@ -156,8 +178,8 @@ async function build(id, spec) {
     return;
   }
   laid(id, spec, result);
-  await kin(id, result.info);
-  await making(id, result.info);
+  await kin(id, result.info, spec);
+  await making(id, result.info, standOf(spec, result.ashley_shape?.stand));
   await kind(id, result.info);
 }
 
@@ -205,22 +227,43 @@ function laid(id, spec, result) {
   self.postMessage({ type: "laid", id, result, job: job ?? null, settle, twist: spec.twist });
 }
 
+// A braid made as a sinnet already, from a shape or on Ashley's stand: that
+// sinnet, as Braid Studio makes it on the stand, so that it need not be
+// searched for: a shape's is its drawing's (the page hands it on for a
+// braid it shows settled). None for any other braid.
+function standOf(spec, shapeStand) {
+  return spec.source === "sinnet" ? spec : (shapeStand ?? null);
+}
+
 // The braid made other ways (braidpy.making): cheap, worked out for every
-// braid; a sinnet on Ashley's stand is searched for only when asked.
+// braid; a sinnet on Ashley's stand is searched for only when asked, unless
+// the braid was made as one (standOf).
+// The gears the page wants the lace card made for (a setting of the visitor's):
+// None, the fewest that make it.
+let laceGears = null;
 let lastInfo = null;
-async function making(id, info) {
+let lastStand = null;
+async function making(id, info, stand = null) {
   if (id !== latest) return;
   lastInfo = info;
+  lastStand = stand;
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(`
 from braidpy.apps.web import making as _making
-json.dumps(_making.for_page(json.loads(info_json)))
+json.dumps(_making.for_page(json.loads(info_json), ${Number.isInteger(laceGears) ? laceGears : "None"}))
 `);
-    self.postMessage({ type: "making", id, making: JSON.parse(text) });
+    self.postMessage({ type: "making", id, making: { ...JSON.parse(text), stand } });
   } catch {
     // Nothing shown.
   }
+}
+
+// The gears asked for the lace card changed: the braid's other ways made again
+// for them, if there is a braid.
+async function gears(value) {
+  laceGears = Number.isInteger(value) && value > 0 ? value : null;
+  if (lastInfo) await making(latest, lastInfo, lastStand);
 }
 
 async function sinnet(id) {
@@ -242,8 +285,11 @@ json.dumps(_making.sinnet_for_page(json.loads(info_json)))
 
 // The braid's kin, once it is on its way: what it costs is the braid's
 // fingerprint, milliseconds.  Not finding them is no error worth showing.
-async function kin(id, info) {
+async function kin(id, info, spec) {
   if (!topologies || id !== latest) return;
+  // Said again here: a braid made with the site is not built, so no other
+  // step has put its description there.
+  pyodide.globals.set("spec_json", JSON.stringify(spec));
   pyodide.globals.set("info_json", JSON.stringify(info));
   try {
     const text = await pyodide.runPythonAsync(
@@ -299,6 +345,32 @@ json.dumps(web.machine_turned(job["name"], job["loading"], job["time"]))
   self.postMessage({ type: "turned", id: message.id, turned });
 }
 
+// A braid word rewritten in place, as the buttons by it ask
+// (braidpy.apps.web.rewritten): mirrored, flipped, without its handles…
+async function rewrite(message) {
+  pyodide.globals.set("rewrite_job", JSON.stringify(message));
+  try {
+    const spec = JSON.parse(
+      await pyodide.runPythonAsync(`
+job = json.loads(rewrite_job)
+json.dumps(web.rewritten(job["spec"], job["how"], job.get("after")))
+`),
+    );
+    // Written to show its tube, or its bundles: where they are in the word, to draw.
+    const shows = { tube: "tube_section", bundles: "bundle_section" }[message.how];
+    const tube = shows
+      ? JSON.parse(
+          await pyodide.runPythonAsync(
+            `job = json.loads(rewrite_job)\njson.dumps(web.${shows}(job["spec"]${message.how === "tube" ? ', job.get("after")' : ""}))`,
+          ),
+        )
+      : null;
+    self.postMessage({ type: "rewritten", spec, tube });
+  } catch (error) {
+    self.postMessage({ type: "error", message: pythonMessage(error) });
+  }
+}
+
 // A design saved by braid3d, as your own mobidai braid (braidpy.apps.web.from_b3d).
 async function b3d(text) {
   pyodide.globals.set("b3d_text", text);
@@ -333,21 +405,40 @@ async function machinery() {
   self.postMessage({ type: "loaded" });
 }
 
+// What is known of a word before its yarns are laid (braidpy.apps.web.facts),
+// asked as it is typed: only the newest asked is answered, and a word that
+// cannot be read yet has none.
+let factsAsked = 0;
+async function facts(message) {
+  if (message.asked !== factsAsked) return;
+  pyodide.globals.set("facts_spec", JSON.stringify(message.spec));
+  let found = null;
+  try {
+    found = JSON.parse(
+      await pyodide.runPythonAsync("json.dumps(web.facts(json.loads(facts_spec)))"),
+    );
+  } catch {
+    found = null;
+  }
+  self.postMessage({ type: "facts", id: message.id, facts: found });
+}
+
 self.onmessage = (event) => {
   const message = event.data;
   if (message.type === "build") latest = message.id;
+  if (message.type === "facts") message.asked = ++factsAsked;
   if (message.type === "geometry") message.asked = ++geometryAsked;
   // A catalog braid made with the site is laid at once, Python or not:
   // only what is found from it — its kin, its other ways — waits for Python.
   if (message.type === "build" && (message.premade || message.info)) {
-    const { id, spec, premade } = message;
+    const { id, spec, premade, stand } = message;
     // Laid at once for the page to settle — or already shown settled.
     if (premade) laid(id, spec, premade);
     const info = premade ? premade.info : message.info;
     queue = queue.then(async () => {
       if (id !== latest) return;
-      await kin(id, info);
-      await making(id, info);
+      await kin(id, info, spec);
+      await making(id, info, standOf(spec, premade ? premade.ashley_shape?.stand : stand));
     });
     return;
   }
@@ -362,8 +453,11 @@ self.onmessage = (event) => {
       }
       else if (message.type === "turn") await turn(message);
       else if (message.type === "sinnet") await sinnet(message.id);
+      else if (message.type === "gears") await gears(message.value);
       else if (message.type === "origin") await origin(message);
       else if (message.type === "b3d") await b3d(message.text);
+      else if (message.type === "rewrite") await rewrite(message);
+      else if (message.type === "facts") await facts(message);
     } catch (error) {
       self.postMessage({
         type: "error",

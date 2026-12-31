@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Hashable, Sequence
-from typing import TYPE_CHECKING, cast
-
-import numpy as np
+from typing import cast
 
 from braidpy.apps.web._info import _disk_info, _disk_unit
 from braidpy.apps.web._result import (
@@ -24,6 +22,9 @@ from braidpy.apps.web._result import (
     _tightened,
     _timeline,
     _with_core,
+    grouped,
+    grouped_by_cycles,
+    tracks_colored,
 )
 from braidpy.apps.web._settings import (
     CORE_COLOR,
@@ -34,32 +35,26 @@ from braidpy.apps.web._settings import (
     OWN,
     Kumihimo,
     Mobidai,
-    Shape,
-    Sinnet,
 )
-from braidpy.apps.web._spec import _moves_text, _numbers, defaults, parse_moves
+from braidpy.apps.web._spec import (
+    _moves_text,
+    _numbers,
+    defaults,
+    parse_move_groups,
+    together_in,
+)
 from braidpy.apps.web._types import (
     DiskProgram,
-    DrawnLine,
     Entry,
-    Example,
     Result,
-    ShapeDrawing,
     Source,
     Spec,
 )
 
-if TYPE_CHECKING:
-    from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
-
-
-def _sinnets():
-    from braidpy.catalogs.solid_sinnets import CATALOG
-
-    return CATALOG
-
 
 def _mobidais():
+    """The catalogue of kumihimo disk (mobidai) braids, by name, read when
+    asked."""
     from braidpy.catalogs.mobidai import CATALOG
 
     return CATALOG
@@ -129,8 +124,16 @@ def _disk_in_step(
     if not crossings:
         raise ValueError("These moves cross no strands: there is no braid.")
     rows = crossing_rows(order, crossings, in_turn=True)
-    ring = ring_trajectories(order, crossings, diameter, clockwise=clockwise, rows=rows)
     cores = [] if core == "none" else [CORE_NAME]
+    # The core a yarn as thick as the others.
+    ring = ring_trajectories(
+        order,
+        crossings,
+        diameter,
+        clockwise=clockwise,
+        rows=rows,
+        core_diameter=diameter if cores else 0.0,
+    )
     laid = _with_core(ring, CORE_NAME) if cores else ring
     paths = lay_yarns(laid, take_off=1.5 * diameter, yarn_diameter=diameter)
     paths = _place_cores(paths, cores)
@@ -168,13 +171,59 @@ def _cored(result: Result, core: str, keys: Sequence[Hashable], program) -> Resu
 
 
 def _kumihimo_cycles(pattern: str, n_strands: int):
+    """A kumihimo pattern's disk: where its strands start, its steps and how
+    many slots it has, in the order :func:`_disk_unit` takes them."""
     from braidpy.geometry.take_off import kumihimo_steps
 
     n_slots, start, steps = kumihimo_steps(pattern, n_strands)
     return start, steps, n_slots
 
 
+def _to_repeat(start, config) -> str:
+    """What to do after a cycle of a disk's moves to make them again: where
+    the strands do not come back to the slots they started in, the next
+    cycle's moves are each so many slots round from this one's (read off the
+    cycle, as :func:`braidpy.geometry.take_off.mobidai_steps` does), the
+    same as turning the disk the other way by as many; nothing to do if the
+    disk turns by itself (``n_shift_after_cycle``) or they come back."""
+    from braidpy.geometry.take_off.sources import cycle_drift
+
+    drift = cycle_drift(
+        list(start.values()), config.moves, config.n_slots, config.n_shift_after_cycle
+    )
+    if not drift:
+        return ""
+    by = abs(drift)
+    plural = "s" if by != 1 else ""
+    way = "higher" if drift > 0 else "lower"
+    return (
+        f"To repeat: make the same moves again, offset by {by} slot{plural}: "
+        f"every slot number {by} slot{plural} {way} than before (the strands end "
+        f"the cycle {by} slot{plural} round from where they started). It is the "
+        f"same as turning the disk {by} slot{plural} the other way and keeping "
+        "the numbers."
+    )
+
+
+def _moves_page(
+    title: str, start, steps, n_slots: int, clockwise: bool, colors, after: str = ""
+) -> str:
+    """A disk's moves, one cycle, one by one, as a page (:func:`braidpy.making.moves_page.moves_html`)."""
+    from braidpy.making.moves_page import disk_legends, moves_html
+
+    way = "clockwise" if clockwise else "anticlockwise"
+    return moves_html(
+        f"{title}: the moves",
+        disk_legends(start, steps, n_slots, clockwise, colors, after),
+        f"One cycle, on a disk of {n_slots} slots numbered {way} from the top; "
+        "a strand moves the short way round, over those it passes.",
+        clockwise,
+    )
+
+
 def _from_kumihimo(spec: Spec) -> Result:
+    """A kumihimo pattern of S and R moves, repeated so many times on so
+    many strands, made on its disk, round a core if asked."""
     from braidpy.geometry.take_off import kumihimo_steps, kumihimo_trajectories
 
     pattern = re.sub(r"\s+", "", Kumihimo.pattern.read(spec)).upper()
@@ -214,12 +263,25 @@ def _from_kumihimo(spec: Spec) -> Result:
         result, core, keys, _disk_program(start, steps, n_slots, False, yarns)
     )
     result["info"]["made"] = repeat
+    once = kumihimo_steps(pattern, n_strands)[2]
+    result["moves_page"] = _moves_page(
+        f"Kumihimo {pattern}, {n_strands} strands",
+        start,
+        once,
+        n_slots,
+        False,
+        dict(zip(start, _hues(n_strands))),
+    )
     return result
 
 
 def _from_mobidai(spec: Spec) -> Result:
+    """A kumihimo disk (mobidai) braid, catalogued or your own — its slots,
+    the slots its strands start in, its moves and the shift after each
+    cycle — made so many cycles, round a core if asked."""
     from braidpy.catalogs.mobidai import CatalogedMobidai
     from braidpy.geometry.take_off import mobidai_steps, mobidai_trajectories
+    from braidpy.making.mobidai import strand_orbits
 
     mobidais = _mobidais()
     name = Mobidai.name.read(spec)
@@ -230,7 +292,8 @@ def _from_mobidai(spec: Spec) -> Result:
             raise ValueError("Two strands start in the same slot.")
         if not all(1 <= slot <= n_slots for slot in slots):
             raise ValueError(f"Slots are numbered from 1 to {n_slots}.")
-        moves = parse_moves(str(spec.get("moves", "")))
+        typed = parse_move_groups(str(spec.get("moves", "")))
+        moves = [move for step in typed for move in step]
         if not all(1 <= p <= n_slots for move in moves for p in move):
             raise ValueError(f"Moves are between slots 1 to {n_slots}.")
         entry = CatalogedMobidai(
@@ -240,6 +303,8 @@ def _from_mobidai(spec: Spec) -> Result:
             moves=tuple(moves),
             n_shift_after_cycle=Mobidai.shift.read(spec),
             source="",
+            together=together_in(typed),
+            by_track=True,
         )
     elif name in mobidais:
         entry = mobidais[name].make()
@@ -290,7 +355,48 @@ def _from_mobidai(spec: Spec) -> Result:
         _disk_program(start, steps, config.n_slots, clockwise, yarns),
     )
     result["info"]["made"] = cycles
+    once = mobidai_steps(config, 1)[1]
+    result["moves_page"] = _moves_page(
+        result["title"],
+        start,
+        once,
+        config.n_slots,
+        clockwise,
+        color_of,
+        _to_repeat(start, config),
+    )
+    # The track each strand goes round the disk, the slots it goes through.
+    orbit = strand_orbits(config)
+    grouped(
+        result,
+        "Track",
+        [orbit[k][0] if k in orbit else None for k in keys],
+        [orbit[k][1] if k in orbit else 0 for k in keys],
+    )
+    # Colors nobody chose, a catalogued braid's default or a disk of your own:
+    # each track in shades of one color.
+    if entry.by_track:
+        tracks_colored(result)
+    # And the loops of the braid made, which a drifting disk spreads over
+    # more of its strands than a track holds: the tracks, seen as the cycles
+    # go on, exchange their places and become one.
+    _loops(result, config, keys)
     return result
+
+
+def _loops(result: Result, config, keys) -> None:
+    """The strands grouped by the loop of the braid's closure they are on:
+    the cycles of the permutation of the braid of the cycles made.  The word
+    numbers the strands in order round the disk from slot 1."""
+    from braidpy.braid import Braid
+
+    word = result["info"].get("word")
+    if not word:
+        return
+    order = sorted(range(len(config.strands)), key=lambda i: config.strands[i].position)
+    ring = {strand: place for place, strand in enumerate(order)}
+    braid = Braid([int(g) for g in word.split()], result["info"]["n_strands"])
+    grouped_by_cycles(result, "Loop", braid, keys, lambda k: ring.get(k))
 
 
 def from_b3d(text: str) -> Spec:
@@ -322,7 +428,7 @@ def from_b3d(text: str) -> Spec:
             "name": OWN,
             "n_slots": entry.n_slots,
             "slots": " ".join(str(slot) for slot, _ in entry.initial_slots),
-            "moves": _moves_text(entry.moves),
+            "moves": _moves_text(entry.moves, entry.together),
             "shift": 0,
             "cycles": cycles,
             "colours": ",".join(color for _, color in entry.initial_slots),
@@ -330,318 +436,9 @@ def from_b3d(text: str) -> Spec:
     )
 
 
-_CELL = re.compile(r"(-?\d+),(-?\d+)([\^vbrtl]?)")
-# A diagonal grid's quarters of a square, as a link names them: below, to
-# the right, above, to the left.
-_QUARTERS = "brtl"
-
-
-def _cells(grid: str, text: str) -> list[tuple[int, ...]]:
-    """Cells as a link gives them: ``i,j`` on the square and skewed grids; ``i,jb``,
-    ``i,jr``, ``i,jt`` or ``i,jl`` for the quarter of that square below,
-    right of, above or left of its middle on the diagonal grid; ``i,j^``
-    for the triangle pointing up from point (i, j) of the triangular grid,
-    ``i,jv`` for the one pointing down beside it."""
-    from braidpy.making.ashley import CELL_PARTS
-
-    cells: list[tuple[int, ...]] = []
-    for i, j, which in _CELL.findall(text):
-        if not CELL_PARTS[grid]:
-            cells.append((int(i), int(j)))
-        elif grid == "diagonal":
-            cells.append((int(i), int(j), _QUARTERS.index(which or "b")))
-        else:
-            cells.append((int(i), int(j), int(which == "v")))
-    return cells
-
-
-def _cell_text(grid: str, cell: tuple[int, ...]) -> str:
-    """A cell as :func:`_cells` reads it."""
-    which = {"diagonal": _QUARTERS, "triangle": "^v"}.get(grid, "")
-    return f"{cell[0]},{cell[1]}" + (which[cell[2]] if which else "")
-
-
-def _beside(grid: str, cells: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
-    """The cells sharing a side with these, not among them: those a shape
-    can grow by."""
-    from braidpy.making.ashley import CELL_PARTS, _cell_points
-
-    def sides(cell):
-        points = _cell_points(grid, cell)
-        return {frozenset(side) for side in zip(points, points[1:] + points[:1])}
-
-    taken = set(cells)
-    edges = set().union(*(sides(cell) for cell in cells))
-    parts: list[tuple[int, ...]] = [(part,) for part in CELL_PARTS[grid]] or [()]
-    near = {
-        (cell[0] + di, cell[1] + dj, *which)
-        for cell in cells
-        for di in (-1, 0, 1)
-        for dj in (-1, 0, 1)
-        for which in parts
-    }
-    return sorted(cell for cell in near - taken if sides(cell) & edges)
-
-
-def _clickable(grid: str, cells: list[tuple[int, ...]], cell: tuple[int, ...]) -> bool:
-    """Whether the shape is still one, its cells meeting by their sides,
-    with this cell taken off it or added."""
-    from braidpy.making.ashley import grid_outline
-
-    toggled = set(cells) ^ {cell}
-    try:
-        grid_outline(grid, sorted(toggled))
-    except ValueError:
-        return False
-    return True
-
-
-def _from_shape(spec: Spec) -> Result:
-    """A sinnet from the shape it is to take, as Ashley draws it
-    (:func:`braidpy.making.ashley.sinnet_from_shape`), drawn as he draws
-    it, its grid's cells beside, to change the shape by."""
-    sinnet, drawing, called = _shape_sinnet(spec)
-    result = _sinnet_result(sinnet, spec, Shape.cycles.read(spec), called)
-    result["ashley_shape"] = drawing
-    return result
-
-
-def shape_drawing(spec: Spec) -> ShapeDrawing:
-    """A sinnet from a shape, drawn as Ashley draws it, without its braid:
-    for Braid Studio to show at once, before the yarns are laid, which takes
-    many times longer.
-
-    Args:
-        spec: Braid Studio's description of the shape (:class:`Shape`).
-
-    Returns:
-        The drawing, as :func:`braidpy.apps.web.build` gives it as ``ashley_shape``.
-    """
-    return _shape_sinnet(spec)[1]
-
-
-def _shape_sinnet(spec: Spec) -> tuple[AshleySolidSinnet, ShapeDrawing, str]:
-    """A sinnet from the shape asked for, named for it; Ashley's drawing of
-    it; and how the page calls it, the shape started from or your own."""
-    import dataclasses
-
-    from braidpy.making.ashley import (
-        cell_outline,
-        corner_spaces,
-        grid_halfway,
-        grid_lines,
-        grid_outline,
-        grid_shape,
-        shape_diagram,
-        shape_tracks,
-        sinnet_from_shape,
-    )
-
-    grid = Shape.grid.read(spec)
-    if grid not in Shape.grids:
-        raise ValueError(f"No grid {grid!r}: one of {sorted(Shape.grids)}.")
-    name = Shape.shape.read(spec)
-    if name not in Shape.shapes[grid]:
-        raise ValueError(
-            f"No shape {name!r} on that grid: one of {sorted(Shape.shapes[grid])}."
-        )
-    cells = grid_shape(grid, name, Shape.size.read(spec), Shape.height.read(spec))
-    if Shape.cells.read(spec).strip():
-        cells = _cells(grid, Shape.cells.read(spec))
-    outline, *holes = grid_outline(grid, cells)
-    across = grid_lines(grid)
-    halfway = grid_halfway(grid)
-    lines, joins, bights = shape_diagram(outline, holes, across, halfway)
-    turned = sorted(set(_numbers(Shape.turned.read(spec) or "0", "tracks")) - {0})
-    # A space named holds a strand more from the start; named with a minus,
-    # a strand less, down to none.
-    extra = [0] * len(bights)
-    for named in re.findall(r"-?\d+", Shape.extra.read(spec)):
-        space = abs(int(named))
-        if not 1 <= space <= len(bights):
-            raise ValueError(f"Spaces are numbered 1 to {len(bights)}.")
-        extra[space - 1] += -1 if named.startswith("-") else 1
-    for space in corner_spaces(outline, holes, across, halfway):
-        extra[space - 1] += Shape.corners.read(spec)
-    sinnet = sinnet_from_shape(
-        outline,
-        extra=extra,
-        turned=turned,
-        order=Shape.order.read(spec),
-        holes=holes,
-        across=across,
-        halfway=halfway,
-    )
-    emptied = [k + 1 for k, n in enumerate(sinnet.initial_counts_per_space) if n < 0]
-    if emptied:
-        raise ValueError(f"Space {emptied[0]} has no strand left to take off.")
-    if sinnet.n_strands > Shape.most_strands:
-        raise ValueError(f"That is over {Shape.most_strands} strands.")
-    track_of = {
-        k: number
-        for number, track in enumerate(shape_tracks(sinnet.moves), start=1)
-        for k in track
-    }
-    # Each move along a line joining its two spaces; two lines may join the
-    # same two, as across an oblong, either taking either move.
-    free = list(range(len(lines)))
-    drawn: list[DrawnLine] = []
-    for k, (a, b) in enumerate(sinnet.moves):
-        line = next(i for i in free if sorted(joins[i]) == sorted((a, b)))
-        free.remove(line)
-        ends = lines[line].ends if joins[line][0] == a else lines[line].ends[::-1]
-        drawn.append(
-            {
-                "start": list(ends[0]),
-                "end": list(ends[1]),
-                "track": track_of[k],
-                "source": a,
-                "target": b,
-            }
-        )
-    drawing: ShapeDrawing = {
-        "outline": [list(corner) for corner in outline],
-        "holes": [[list(corner) for corner in hole] for hole in holes],
-        "lines": drawn,
-        "spaces": [list(bight) for bight in bights],
-        "counts": list(sinnet.initial_counts_per_space),
-        "tracks": len(set(track_of.values())),
-        "cells": [
-            {
-                "name": _cell_text(grid, cell),
-                "points": [list(p) for p in cell_outline(grid, cell)],
-                "in": taken,
-                "clickable": _clickable(grid, cells, cell),
-            }
-            for taken, group in (
-                (True, sorted(set(cells))),
-                (False, _beside(grid, cells)),
-            )
-            for cell in group
-        ],
-    }
-    # Called as the shape started from, or the shape's own cells.
-    own = bool(Shape.cells.read(spec).strip())
-    title = Shape.shapes[grid][name]
-    noun = (
-        None if own else title[0].lower() + title[1:] if title[1:2].islower() else title
-    )
-    named = dataclasses.replace(sinnet, shape=noun)
-    called = "Your own shape," if own else "From a shape,"
-    return named, drawing, called
-
-
-def _from_sinnet(spec: Spec) -> Result:
-    from braidpy.making.ashley_solid_sinnet import AshleySolidSinnet
-
-    sinnets = _sinnets()
-    name = Sinnet.name.read(spec)
-    if name == OWN:
-        counts = _numbers(spec.get("counts", ""), "strands in each space")
-        if len(counts) < 2 or min(counts) < 0 or sum(counts) < 2:
-            raise ValueError("Give two spaces or more, holding two strands or more.")
-        if sum(counts) > Sinnet.most_strands:
-            raise ValueError(f"That is over {Sinnet.most_strands} strands.")
-        moves = parse_moves(str(spec.get("moves", "")))
-        if not all(1 <= p <= len(counts) for move in moves for p in move):
-            raise ValueError(f"Moves are between spaces 1 to {len(counts)}.")
-        sinnet = AshleySolidSinnet(counts, moves)
-    elif name in sinnets:
-        sinnet = sinnets[name].make()
-    else:
-        raise ValueError(f"No sinnet {name!r}: one of {sorted(sinnets)}.")
-    called = "Your own" if name == OWN else f"ABOK #{name.split('_')[1]},"
-    # A catalogued sinnet's own number of cycles, if it has one.
-    own = sinnets[name].cycles if name in sinnets else None
-    return _sinnet_result(sinnet, spec, Sinnet.cycles.read(spec, own), called)
-
-
-def _sinnet_result(sinnet, spec: Spec, cycles: int, called: str) -> Result:
-    """A sinnet made on its disk, so many cycles, called so."""
-    from braidpy.geometry.take_off import disk_trajectories
-    from braidpy.making.ashley_solid_sinnet import strand_colors
-
-    diameter = DISK_YARN.read(spec)
-    disk = sinnet.disk(cycles)
-    paths, clock, ring = _disk_in_step(
-        disk.start,
-        disk.steps,
-        disk.n_slots,
-        diameter,
-        DISK_ITERATIONS.read(spec),
-        clockwise=False,
-    )
-    seen = disk_trajectories(
-        disk.start,
-        disk.steps,
-        disk.n_slots,
-        clockwise=False,
-        slot_offset=disk.slot_offset,
-        slot_names={
-            disk.middle_slot(space): str(space) for space in range(1, disk.n_spaces + 1)
-        },
-    )
-    seen = _with_sectors(seen, disk)
-    notes = []
-    counts = list(sinnet.initial_counts_per_space)
-    for source, target in sinnet.moves:
-        counts[source - 1] -= 1
-        counts[target - 1] += 1
-    if counts != list(sinnet.initial_counts_per_space):
-        notes.append(
-            "Its moves do not bring every space back to its count after a "
-            "cycle: the catalogue's moves may be mistranscribed."
-        )
-    info = _disk_info(disk.start, disk.steps, disk.n_slots, clockwise=False)
-
-    def worked(k: int):
-        made = sinnet.disk(k)
-        return made.start, made.steps, made.n_slots
-
-    # Cycles that do not come back to the counts they started from do not
-    # repeat: there is no saying when they are pure.
-    if not notes:
-        _disk_unit(info, worked, False)
-    if sinnet.shape:
-        info["expected_shape"] = sinnet.shape
-    result = _result(
-        f"{called} {sinnet.n_strands}-strand {sinnet.shape or 'sinnet'}, "
-        f"{cycles} cycles",
-        paths,
-        diameter,
-        colors=[strand_colors(sinnet.n_strands)[int(k) - 1] for k in paths.points],
-        info=info,
-        notes=notes,
-        timeline=_timeline(seen, list(paths.points), "disk", clock, ring),
-    )
-    result["disk"] = _disk_program(
-        disk.start, disk.steps, disk.n_slots, False, list(paths.points)
-    )
-    result["info"]["made"] = cycles
-    return result
-
-
-def _with_sectors(seen, disk):
-    """A sinnet's disk as the book draws it: its spaces as sectors, a line
-    from the middle to the rim half a slot before each space's first."""
-    import dataclasses
-
-    from braidpy.geometry.take_off import _disk_point
-
-    lines = tuple(
-        _disk_point(
-            np.full(2, (space - 1) * disk.slots_per_space + 0.5),
-            np.array([0.0, 1.0]),
-            disk.n_slots,
-            False,
-            disk.slot_offset,
-        )
-        for space in range(1, disk.n_spaces + 1)
-    )
-    return dataclasses.replace(seen, outlines=seen.outlines + lines)
-
-
 def _kumihimo_entry() -> Source:
+    """What Braid Studio offers for a kumihimo pattern: its title and
+    defaults."""
     return {
         "title": "Kumihimo (S/R moves)",
         "defaults": defaults(*Kumihimo.shown),
@@ -649,6 +446,9 @@ def _kumihimo_entry() -> Source:
 
 
 def _mobidai_entry() -> Source:
+    """What Braid Studio offers for a kumihimo disk braid: the catalogued
+    ones, each with what it is made of, to show and change, and its own
+    cycles; and your own."""
     entries: list[Entry] = [
         {
             "name": key,
@@ -656,7 +456,7 @@ def _mobidai_entry() -> Source:
             "pattern": {
                 "n_slots": braid.n_slots,
                 "slots": " ".join(str(slot) for slot, _ in braid.initial_slots),
-                "moves": _moves_text(braid.moves),
+                "moves": _moves_text(braid.moves, braid.together),
                 "shift": braid.n_shift_after_cycle,
             },
         }
@@ -673,69 +473,8 @@ def _mobidai_entry() -> Source:
     }
 
 
-def _sinnet_entry() -> Source:
-    entries: list[Entry] = [
-        {
-            "name": name,
-            "title": cataloged.title,
-            "shape": sinnet.shape,
-            "pattern": {
-                "counts": " ".join(str(c) for c in sinnet.initial_counts_per_space),
-                "moves": _moves_text(sinnet.moves),
-            },
-        }
-        for name, cataloged in _sinnets().items()
-        for sinnet in [cataloged.make()]
-    ]
-    for entry, cataloged in zip(entries, _sinnets().values()):
-        if cataloged.cycles:
-            entry["defaults"] = {"cycles": cataloged.cycles}
-    return {
-        "title": "Ashley solid sinnet",
-        "defaults": defaults(*Sinnet.shown),
-        "entries": entries + [{"name": OWN, "title": "Your own moves…"}],
-    }
-
-
-def _shape_entry() -> Source:
-    return {
-        "title": "Ashley's method, from a shape",
-        "defaults": defaults(*Shape.shown),
-        "grids": dict(Shape.grids),
-        "shapes": {grid: dict(shapes) for grid, shapes in Shape.shapes.items()},
-        "orders": dict(Shape.orders),
-        "examples": _shape_examples(),
-    }
-
-
-def _shape_examples() -> list[Example]:
-    """The braids a sinnet from a shape offers: the book's that a shape
-    draws (:data:`braidpy.catalogs.solid_sinnets.DRAWN`), named as the
-    catalogue names them, then braidpy's own (``Shape.examples``)."""
-    from braidpy.catalogs.solid_sinnets import DRAWN
-
-    sinnets = _sinnets()
-    book: dict[tuple, Example] = {}
-    for name, drawn in DRAWN.items():
-        made = {k: v for k, v in drawn.items() if k != "makes"}
-        key = tuple(sorted(made.items()))
-        if key in book:
-            # Two of the book's made alike, as #3057 and #3058: one braid.
-            first, rest = book[key]["title"].split(",", 1)
-            book[key]["title"] = f"{first} and #{name.split('_')[1]},{rest}"
-            continue
-        title = sinnets[name].title
-        book[key] = cast(
-            Example,
-            {"title": title if drawn["makes"] else f"The lines of {title}", **made},
-        )
-    return list(book.values()) + cast(list[Example], Shape.examples)
-
-
 # Each source: its catalogue entry, and what builds it.
 SOURCES: dict[str, tuple[Callable[[], Source], Callable[[Spec], Result]]] = {
     "kumihimo": (_kumihimo_entry, _from_kumihimo),
     "mobidai": (_mobidai_entry, _from_mobidai),
-    "sinnet": (_sinnet_entry, _from_sinnet),
-    "shape": (_shape_entry, _from_shape),
 }

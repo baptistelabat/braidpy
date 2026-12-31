@@ -15,6 +15,7 @@ same side everywhere.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import reduce
 
 import numpy as np
 
@@ -127,7 +128,7 @@ class Mesh:
 
     def edge_normal(self, e: Edge) -> np.ndarray:
         """The normal at an edge: its faces' normals averaged."""
-        normal = sum(self.face_normal(f) for f, _ in self.edge_faces[e])
+        normal = reduce(np.add, (self.face_normal(f) for f, _ in self.edge_faces[e]))
         return normal / np.linalg.norm(normal)
 
     def mean_edge_length(self) -> float:

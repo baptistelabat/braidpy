@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "braidpy"
-version = "0.5.0"
+version = "0.6.0"
 description = "An open-source Python library for the design, simulation and manufacturing of braids"
 keywords = [
     "braid",
@@ -21,7 +21,7 @@ authors = [
     { name="Baptiste Labat", email="baptiste.labat@gmail.com" }
 ]
 readme = "README.md"
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.11,<4.0"
 license = {text = "MPL-2.0"}
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -29,7 +29,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -44,6 +43,8 @@ dependencies = [
     "numpy>=1.21.0",
     "sympy>=1.14.0",
     "networkx>=3.4.2",
+    # Single-stroke fonts, for the numbers engraved on a lace machine's cardboards.
+    "hershey-fonts>=2.1",
 ]
 
 [project.urls]
@@ -114,7 +115,7 @@ layers = [
     "braidpy.visualization : braidpy.braid_diagram : braidpy.disk_animation",
     "braidpy.making : braidpy.horn_gear : braidpy.kumihimo : braidpy.mobidai : braidpy.ashley_solid_sinnet : braidpy.ring_program : braidpy.marudai : braidpy.carried",
     "braidpy.geometry : braidpy.take_off : braidpy.tubes : braidpy.parametric_strand : braidpy.parametric_braid : braidpy.symmetric_braid : braidpy.crossing_strands : braidpy.rope : braidpy.form : braidpy.weave",
-    "braidpy.braid : braidpy.braidword : braidpy.braid_word : braidpy.artin_generators : braidpy.garside_canonical_form : braidpy.band_canonical_form : braidpy.handles_reduction : braidpy.shortening : braidpy.conjugacy : braidpy.annulus_braid : braidpy.pure_braid : braidpy.closed_braid : braidpy.braid_pattern : braidpy.linking : braidpy.properties : braidpy.similarity : braidpy.cabling : braidpy.one_track",
+    "braidpy.braid : braidpy.braidword : braidpy.braid_word : braidpy.artin_generators : braidpy.garside_canonical_form : braidpy.band_canonical_form : braidpy.handles_reduction : braidpy.shortening : braidpy.conjugacy : braidpy.round_curves : braidpy.annulus_braid : braidpy.weaving : braidpy.pure_braid : braidpy.closed_braid : braidpy.braid_pattern : braidpy.conjugacy_class : braidpy.linking : braidpy.properties : braidpy.similarity : braidpy.cabling : braidpy.one_track",
     "braidpy._renamed : braidpy.utils",
 ]
 
@@ -143,5 +144,5 @@ known-local-folder = ["build", "smoke_test"]
 [tool.mypy]
 # Libraries without type information.
 [[tool.mypy.overrides]]
-module = ["math_braid.*", "mpl_toolkits.*", "networkx.*", "plotly.*", "sympy.*"]
+module = ["math_braid.*", "mpl_toolkits.*", "HersheyFonts.*", "networkx.*", "plotly.*", "sympy.*"]
 ignore_missing_imports = true

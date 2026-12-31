@@ -36,6 +36,8 @@ grep -q "\"version\": \"$version\"" server.json ||
     fail "server.json does not give version $version"
 grep -q "^## $version" CHANGELOG.md ||
     fail "CHANGELOG.md has no section for $version"
+grep -q "^version: $version$" CITATION.cff ||
+    fail "CITATION.cff does not give version $version (and its date-released)"
 if git rev-parse --quiet --verify "refs/tags/$version" >/dev/null; then
     fail "tag $version already exists here; if it is wrong: git tag -d $version"
 fi

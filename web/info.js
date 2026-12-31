@@ -2,28 +2,94 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// The card beside the braid: what is known of it, its words to copy or
-// make again, the other ways of making it and the braids nearest it, and
-// notes.
+// The card over the braid: what is known of it, its words to copy or make
+// again; its strands' colours; the other ways of making it, the braids
+// nearest it, and notes — a tab each, folded to their names when not
+// wanted.
 
+import { showNormalForm } from "./diagram.js";
 import { catalog } from "./fields.js";
 import { englishText, tr } from "./i18n.js";
+import { makeLink } from "./links.js";
 import { $, round } from "./page.js";
 import { lastResult } from "./scene.js";
+import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js";
 import { widestAcross } from "./section.js";
 import { writeSpec } from "./spec.js";
 import { pending, submit, worker } from "./workers.js";
 
+// The card's tabs, each with the panel it shows: one shown at a time.
+// The tab shown clicked again, or the fold, folds the card to its tabs and
+// gives the view the room.
+const TABS = ["tab-about", "tab-strands", "tab-more", "tab-cards"];
+function choose(chosen) {
+  const board = $("board");
+  const again = $(chosen).getAttribute("aria-selected") === "true";
+  board.classList.toggle("folded", again && !board.classList.contains("folded"));
+  if (again) return;
+  board.classList.remove("folded");
+  for (const tab of TABS) {
+    $(tab).setAttribute("aria-selected", String(tab === chosen));
+    $($(tab).getAttribute("aria-controls")).hidden = tab !== chosen;
+  }
+}
+for (const tab of TABS) $(tab).addEventListener("click", () => choose(tab));
+$("board-fold").addEventListener("click", () => $("board").classList.toggle("folded"));
+
+// A lace machine's card as the cardboards to cut (planform, an SVG) in a tab
+// of its own, as the picture it will be cut as; no tab for another braid.
+let cardsUrl = null;
+function showCards(planform, diagonal) {
+  if (cardsUrl) URL.revokeObjectURL(cardsUrl);
+  cardsUrl = planform ? URL.createObjectURL(new Blob([planform], { type: "image/svg+xml" })) : null;
+  $("cards-image").src = cardsUrl ?? "";
+  $("tab-cards").hidden = !planform;
+  // Not every machine's strips fit a page on the diagonal.
+  $("cards-save-diagonal").hidden = !diagonal;
+  // Showing, and no longer there: back to the braid.
+  if (!planform && $("tab-cards").getAttribute("aria-selected") === "true") {
+    $("tab-about").setAttribute("aria-selected", "true");
+    $("tab-cards").setAttribute("aria-selected", "false");
+    $("about").hidden = false;
+    $("cards-panel").hidden = true;
+  }
+}
+
 // The braid the card describes, to describe again when its kind comes.
 let described = null;
+// The form changed since it was described: what was known of it is to be
+// found again, each value "--" until it is.
+let stale = false;
+// A value to be found again, or worked out once the braid is made.
+const PENDING = "--";
 
-export function describe(result, seconds) {
-  described = { result, seconds };
-  $("about").hidden = false;
+// What is known of a braid made — or, with ``facts``, of a word before
+// its yarns are laid (braidpy.apps.web.facts), what needs them pending.
+export function describe(result, seconds, facts = false) {
+  if (result !== described?.result) stale = false;
+  described = { result, seconds, facts };
+  // The braid diagram sets the parts of the normal form apart, if the word
+  // typed is the braid's normal form: as soon as it is typed, from what is
+  // known of the word (facts), not only once the braid is made.
+  showNormalForm(result.info?.garside_typed ?? result.info?.garside);
+  $("board").hidden = false;
+  // A disk's or a sinnet's moves have a page of their own (button by Braid).
+  $("moves").hidden = facts || !result.moves_page;
+  $("about").classList.toggle("stale", stale);
+  $("about").classList.toggle("facts", facts);
   $("title").textContent = result.title;
+  // Which braid this is: the word typed, not made yet, or the braid drawn
+  // before the form changed; the braid drawn as asked says nothing.
+  const which = facts
+    ? "As typed, not made yet: press Braid"
+    : stale
+      ? "The braid drawn; the form has changed since"
+      : "";
+  $("which").textContent = which;
+  $("which").hidden = !which;
   const info = result.info;
   // What the marudai's or the disk's hole must let through.
-  const widest = widestAcross(result.strands, result.yarn_diameter);
+  const widest = facts ? null : widestAcross(result.strands, result.yarn_diameter);
   const rows = [
     ["Strands", info.n_strands],
     [
@@ -54,7 +120,9 @@ export function describe(result, seconds) {
       // Which of periodic, reducible or pseudo-Anosov it is
       // (Nielsen–Thurston); null when the search was too long.
       "Kind",
-      info.nielsen_thurston === undefined
+      facts
+        ? PENDING
+        : info.nielsen_thurston === undefined
         ? info.kind_later
           ? "working it out…"
           : undefined
@@ -80,29 +148,37 @@ export function describe(result, seconds) {
         `Δ^${info.garside.half_twists} and ${info.garside.factors} permutation braids`,
     ],
     ["Full twists", info.garside && info.garside.full_twists],
+    // A reducible braid's strands that run together as a tube: a round curve
+    // it keeps, in the braid read from where it is round (braidpy.round_curves).
+    [
+      "Round curve",
+      info.round_curve &&
+        `strands ${info.round_curve.strands.join(" ")} run together as a tube: a round curve about them is kept`,
+    ],
+    ["Read from", info.round_curve?.conjugate, { layout: "row" }],
     // Each strand of another braid made a bundle (braidpy.cabling): the
     // braid of the bundles, to make on its own, and what runs inside each.
     ["Cabled", info.cabled && cabledText(info.cabled)],
     ["Outer braid", info.cabled?.outer, { layout: "row", strands: info.cabled?.n }],
     // Its bundles together only read from another point of the braid: the
     // crossings to start after (braidpy.cabling.Cabling.start).
-    ["Bundles together after", info.cabled?.start || undefined, { layout: "row" }],
+    ["Bundles together once read from", info.cabled?.start || undefined, { layout: "row" }],
     [
       "Inner braids",
       info.cabled && !info.cabled.laid ? info.cabled.inner.map((w) => w || "–").join(" | ") : undefined,
     ],
     ["Word", info.word, { layout: "row" }],
-    ["Shorter word", info.shorter_word, { layout: "row" }],
     ["Ring word", info.annular_word, { layout: "ring" }],
-    // The same braid in band letters, where that is shorter (Braid.band_word).
-    ["Band word", info.band_word, { layout: "band" }],
     [
       "Closest yarns",
       info.closest_approach === undefined
         ? undefined
         : `${info.closest_approach} for a yarn of ${round(result.yarn_diameter)}`,
     ],
-    ["Widest across", widest && `${round(widest.across)} (${widest.yarns.toFixed(1)} yarns)`],
+    [
+      "Widest across",
+      facts ? PENDING : widest && `${round(widest.across)} (${widest.yarns.toFixed(1)} yarns)`,
+    ],
     ["Computed in", seconds ? `${seconds.toFixed(1)} s` : undefined],
     ["", seconds === null ? "As laid — tightening…" : undefined],
   ];
@@ -123,11 +199,13 @@ export function describe(result, seconds) {
     } else {
       detail.textContent = value;
     }
+    if (stale) detail.replaceChildren(PENDING);
     list.append(term, detail);
   }
+  if (!facts) showCards(result.planform, result.planform_diagonal);
   const notes = $("notes");
   notes.replaceChildren(
-    ...result.notes.map((note) => {
+    ...(result.notes ?? []).map((note) => {
       const item = document.createElement("li");
       item.textContent = note;
       return item;
@@ -138,10 +216,18 @@ export function describe(result, seconds) {
 // The braid's kind, worked out after it was drawn (braidpy.apps.web.classify):
 // the card described again with it.
 export function showKind(kind) {
-  if (!described || !kind) return;
+  // A word's facts are not the braid whose kind this is.
+  if (!described || described.facts || !kind) return;
   Object.assign(described.result.info, kind);
   delete described.result.info.kind_later;
   describe(described.result, described.seconds);
+}
+
+// The form changed: each value shown "--" until the braid is described
+// again.
+export function markStale() {
+  stale = true;
+  if (described) describe(described.result, described.seconds, described.facts);
 }
 
 // The braid's kin (braidpy.apps.topology_catalog.for_page): every other way of
@@ -171,15 +257,7 @@ export function showKin(kin) {
     const list = document.createElement("ul");
     for (const method of methods) {
       const item = document.createElement("li");
-      const make = document.createElement("button");
-      make.type = "button";
-      make.className = "link";
-      make.textContent = method.title;
-      make.title = `Make it: ${method.title}`;
-      make.addEventListener("click", () => {
-        writeSpec(method.spec);
-        submit();
-      });
+      const make = makeLink(method.title, method.spec, `Make it: ${method.title}`);
       const from = document.createElement("span");
       from.className = "muted";
       const source = catalog[method.source]?.title ?? method.source;
@@ -196,12 +274,18 @@ export function showKin(kin) {
 // The braid made other ways (braidpy.making): its repeating unit as a
 // kumihimo disk's moves, to make here; as a lace machine's punchcard and as
 // a hexagonal machine's programme, to make here, copy or download; and,
-// when asked, as a sinnet on Ashley's stand, which is searched for.  None:
+// when asked, as a sinnet on Ashley's stand, which is searched for unless
+// the braid was made as one (making.stand).  None:
 // nothing shown.
 export function showMaking(making) {
   const box = $("making");
   box.replaceChildren();
-  if (!making || !making.lace) return;
+  // The braid's own word, to make as a braid word: always there to choose,
+  // whatever else it can be made as.
+  const info = described?.result?.info;
+  const word = info?.word;
+  if (!making?.lace && !making?.lace_error && !word) return;
+  making = making ?? {};
   const title = document.createElement("h3");
   title.textContent = "Make it as…";
   title.title = "The same braid, made another way: each checked by reading the braid back off what makes it";
@@ -218,17 +302,7 @@ export function showMaking(making) {
     span.textContent = text;
     return span;
   };
-  const link = (text, spec) => {
-    const make = document.createElement("button");
-    make.type = "button";
-    make.className = "link";
-    make.textContent = text;
-    make.addEventListener("click", () => {
-      writeSpec(spec);
-      submit();
-    });
-    return make;
-  };
+  const link = (text, spec) => makeLink(text, spec);
   const small = (text, act) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -237,6 +311,14 @@ export function showMaking(making) {
     button.addEventListener("click", () => act(button));
     return button;
   };
+
+  if (word) {
+    item(
+      link("Braid word", { source: "word", layout: "row", word, n_strands: info.n_strands, repeat: 1 }),
+      muted(` ${info.n_strands} strands `),
+      small("Copy word", (button) => copyText(word, button)),
+    );
+  }
 
   if (making.disk) {
     const moves = making.disk.moves.split(", ").length;
@@ -265,7 +347,13 @@ export function showMaking(making) {
     );
   }
 
-  const sinnet = item(
+  // A braid made as a sinnet is that sinnet on the stand, not searched for.
+  const stand = making.stand;
+  if (stand) {
+    const said = stand.counts ? ` this sinnet: spaces of ${stand.counts}, moves ${stand.moves}` : " this sinnet";
+    item(link("Ashley's stand", stand), muted(said));
+  }
+  const sinnet = stand ? null : item(
     document.createTextNode("Ashley's stand "),
     small("Find a sinnet", (button) => {
       button.disabled = true;
@@ -297,29 +385,51 @@ export function showMaking(making) {
     }),
   );
 
+  // The gears the card is made for: the fewest that make it, or a machine's:
+  // a setting of the visitor's, kept (settings.js).
+  const gearsChoice = () => {
+    const choose = document.createElement("select");
+    choose.className = "small";
+    choose.title = "The gears of the lace machine: the fewest that make the card, or the machine you have (kept for next time)";
+    choose.append(new Option("Fewest gears", ""));
+    for (const gears of GEAR_CHOICES) choose.append(new Option(`${gears} gears`, String(gears)));
+    choose.value = String(laceGears() ?? "");
+    choose.addEventListener("change", () => setSetting("lace_gears", choose.value));
+    return choose;
+  };
   const lace = making.lace;
-  const card =
-    `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
-    "Two lines a step, ● punched: the gears turning anticlockwise ↺, then clockwise ↻.\n" +
-    lace.card +
-    "\n";
-  item(
-    lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
-    muted(
-      lace.tube
-        ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
-        : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
-    ),
-    small("Copy card", (button) => copyText(card, button)),
-    small("Download", () => {
-      const file = new Blob([card], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(file);
-      a.download = "lace-card.txt";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }),
-  );
+  if (making.lace_error) {
+    item(
+      document.createTextNode("Lace machine "),
+      muted(`${making.lace_error} `),
+      gearsChoice(),
+    );
+  }
+  if (lace) {
+    const card =
+      `Lace machine of ${lace.gears} gears; bobbins in notches ${lace.threading}.\n` +
+      "Two lines a step, ● punched: the gears turning anticlockwise ↺, then clockwise ↻.\n" +
+      lace.card +
+      "\n";
+    item(
+      lace.spec ? link("Lace machine", lace.spec) : document.createTextNode("Lace machine"),
+      muted(
+        lace.tube
+          ? ` ${lace.gears} gears, ${lace.steps} steps a repeat, made as a tube `
+          : ` ${lace.gears} gears, ${lace.steps} steps a repeat `,
+      ),
+      gearsChoice(),
+      small("Copy card", (button) => copyText(card, button)),
+      small("Download", () => {
+        const file = new Blob([card], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file);
+        a.download = "lace-card.txt";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }),
+    );
+  }
 
   // A hexagonal machine with switches, its bobbins routed across the grid,
   // one to a gear (braidpy.making.hexagonal.routed_program): to make here,

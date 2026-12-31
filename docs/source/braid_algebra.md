@@ -95,9 +95,8 @@ same braid, exactly, in as few crossings as it finds:
 
 A word whose crossings all have one sign is as short as it gets, since the
 relations keep the sum of a word's signs. A shortest word is not promised:
-finding one is hard in general. Braid Studio shows the shorter word under
-the braid's own, when it finds one; the catalogue's rectangular braid of 14
-goes from 448 crossings to 364.
+finding one is hard in general. `Braid.shortened` looks for one: the
+catalogue's rectangular braid of 14 goes from 448 crossings to 364.
 
 ![A word of four crossings shortened to two](algebra_shortening.svg)
 
@@ -112,7 +111,8 @@ goes from 448 crossings to 364.
 - **Conjugates.** `c b c⁻¹` is `b` seen after `c`
   (`c * b * c.inverse()`). Conjugate braids close into the
   same knot or link, which is why braids are compared up to conjugacy
-  ({func}`braidpy.properties.conjugacy_class`).
+  ({func}`braidpy.properties.conjugates` lists some,
+  {class}`~braidpy.conjugacy_class.ConjugacyClass` stands for all).
 
 ![A braid and a conjugate of it](algebra_conjugate.svg)
 

@@ -26,7 +26,7 @@ source offered:
     last strand and the first, across the seam, and ``n + 1`` turns them
     all one place round.  With ``"layout": "band"``, a band word
     (:mod:`braidpy.band_canonical_form`): ``4:1`` crosses strands 4 and 1
-    in front of those between, ``1:4`` the other way.
+    behind those between, ``1:4`` the other way.
 ``{"source": "kumihimo", "pattern": "SR", "n_strands": 8, "repeat": 8}``
     Kumihimo's own moves: swap top and bottom, rotate a quarter.
 ``{"source": "mobidai", "name": "KONGO_8", "cycles": 8}``
@@ -47,12 +47,22 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Optional, cast
 
-from braidpy.apps.web import cables, disks, machines, weaves, words
+from braidpy.apps.web import (
+    cables,
+    disks,
+    hexagonal_machines,
+    lace_machines,
+    machines,
+    shapes,
+    weaves,
+    words,
+)
 from braidpy.apps.web._info import _KIND_LATER, _kind
 from braidpy.apps.web._result import _PAGE_TIGHTENS, _TIGHTENING, recolored
 from braidpy.apps.web._settings import COLORS, OWN
-from braidpy.apps.web._spec import parse_moves, parse_word
+from braidpy.apps.web._spec import parse_move_groups, parse_moves, parse_word
 from braidpy.apps.web._types import (
+    Facts,
     Info,
     MachineGeometry,
     MachineTurned,
@@ -60,10 +70,13 @@ from braidpy.apps.web._types import (
     Source,
     Spec,
 )
-from braidpy.apps.web.disks import from_b3d, shape_drawing
+from braidpy.apps.web.disks import from_b3d
 from braidpy.apps.web.machines import machine_geometry, machine_origin, machine_turned
+from braidpy.apps.web.shapes import shape_drawing, shape_of
+from braidpy.apps.web.words import bundle_section, rewritten, tube_section
 
 __all__ = [
+    "Facts",
     "MachineGeometry",
     "MachineTurned",
     "Result",
@@ -71,25 +84,35 @@ __all__ = [
     "Spec",
     "braids",
     "build",
+    "bundle_section",
     "catalog",
+    "facts",
     "from_b3d",
     "machine_geometry",
     "machine_origin",
     "machine_turned",
+    "parse_move_groups",
     "parse_moves",
     "parse_word",
     "premade",
     "premade_specs",
+    "rewritten",
     "shape_drawing",
+    "shape_of",
+    "tube_section",
 ]
 
 # What can be made, in the order the page offers it: each source's
-# catalogue entry, and what builds it.
+# catalogue entry, and what builds it.  A braid of braids comes late, just
+# before weaving one over a shape.
 _SOURCES = {
     **words.SOURCES,
-    **cables.SOURCES,
     **disks.SOURCES,
+    **shapes.SOURCES,
     **machines.SOURCES,
+    **lace_machines.SOURCES,
+    **hexagonal_machines.SOURCES,
+    **cables.SOURCES,
     **weaves.SOURCES,
 }
 
@@ -154,6 +177,31 @@ def build(spec: Spec, tighten: bool = True, kind_now: bool = True) -> Result:
     finally:
         _PAGE_TIGHTENS.reset(later)
         _TIGHTENING.reset(job)
+        _KIND_LATER.reset(kind)
+
+
+def facts(spec: Spec) -> Facts | None:
+    """What is known of the braid a description makes, before its yarns are
+    laid: its title and ``info`` as :func:`build` gives them, with
+    ``kind_later``.  Quick for a word, which is the braid itself; for a
+    braid a machine or a disk makes, the making is the slow part, and there
+    are none.
+
+    Args:
+        spec: The description; see the module's documentation.
+
+    Returns:
+        The facts, or None for a source that only :func:`build` knows.
+
+    Raises:
+        ValueError: If the description cannot be made.
+    """
+    if spec.get("source", next(iter(_SOURCES))) != "word":
+        return None
+    kind = _KIND_LATER.set(True)
+    try:
+        return words._word_facts(spec)
+    finally:
         _KIND_LATER.reset(kind)
 
 
