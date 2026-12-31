@@ -220,4 +220,6 @@ def _disk_info(start, steps, n_slots: int, clockwise: bool) -> Info:
     annular, n = disk_annular_word(start, steps, n_slots, clockwise=clockwise)
     info = _braid_info(solid_word(annular, n), n)
     info["annular_word"] = " ".join(str(g) for g in annular)
+    # Read round the disk's middle, the origin of its drawing.
+    info["ring_center"] = [0.0, 0.0]
     return info

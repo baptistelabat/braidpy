@@ -405,13 +405,14 @@ The studio has a form and a 3D view.
   **Wireframe** lets them be seen inside its tubes; made by its carriers,
   the making itself: the braid's beads greyed, each yarn's straight run
   dashed down to its carrier, the ring and the deck's gears, to scale.
-  **Axis**, under View, draws the braid's axis, dashed through its middle:
-  what a ring or a core goes round. On a machine whose gears are in one ring,
-  the same point is marked on its drawing, with *core* by it: where the
-  core goes when the braid is made round it. With **Axis** on, the same
-  mark is on the cross-section, where the axis is seen end on, and on the
-  top view, at a disk's centre or a ring's core; it is there for every way
-  of making a braid that has them.
+  **Ring word axis**, under View, shows where a ring word is read from: the
+  point the carriers are ordered by their angle about
+  ({func}`~braidpy.making.horn_gear.word.annular_word`; for a machine, by
+  default the middle of its gears). It is a fixed line, not fitted to the
+  strands, which lean from it as the braid is pulled. It is dashed through
+  the 3D view, and marked on the machine's drawing, the cross-section and
+  the top view. Only braids read as a ring word have it: those of a ring of
+  gears, a disk, or a ring word typed.
   However it is settled, a braid word, in a row or in band letters, is
   laid in a line, as from a flat machine, and a ring word round a ring,
   as a disk braid is, each crossing two neighbours swapping places. A

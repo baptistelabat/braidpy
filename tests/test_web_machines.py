@@ -381,14 +381,34 @@ def test_cardboards_that_do_not_fit_are_told_and_the_braid_still_made():
     assert result["strands"]
 
 
-def test_a_ring_of_gears_says_where_its_core_goes():
-    """The middle of the ring, to be marked on the machine's drawing; none
-    for a machine whose gears are not in one ring."""
-    from braidpy.apps.web import machine_geometry
+def test_a_ring_of_gears_says_where_its_ring_word_is_read_round():
+    """The point the carriers are ordered by their angle about
+    (:func:`~braidpy.making.horn_gear.word.annular_word`'s ``around``), to be
+    marked on the machine's drawing and in the 3D view; none for a machine
+    whose gears are not in one ring."""
+    import numpy as np
 
-    ring = machine_geometry("tubular_12")["center"]
-    assert ring is not None and len(ring) == 2
-    xs = [g["x"] for g in machine_geometry("tubular_12")["gears"]]
-    ys = [g["y"] for g in machine_geometry("tubular_12")["gears"]]
-    assert min(xs) < ring[0] < max(xs) and min(ys) < ring[1] < max(ys)
+    from braidpy.apps.web import machine_geometry
+    from braidpy.making.horn_gear.word import deck_center
+
+    shape = machine_geometry("tubular_12")
+    assert shape["center"] == pytest.approx(
+        list(deck_center(MACHINES["tubular_12"].make()))
+    )
+    # And the braid's own info says the same, in the frame its strands are in.
+    result = build({"source": "machine", "name": "tubular_12", "iterations": 0})
+    assert result["info"]["ring_center"] == pytest.approx(shape["center"])
     assert machine_geometry("flat_4")["center"] is None
+    assert "ring_center" not in build({"source": "machine", "name": "flat_4"})["info"]
+    assert np.isfinite(shape["center"]).all()
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        {"source": "mobidai", "name": "KONGO_8"},
+        {"source": "word", "layout": "ring", "word": "1 2 3 -4", "n_strands": 4},
+    ],
+)
+def test_a_disk_braid_and_a_ring_word_are_read_round_the_origin(spec):
+    assert build({**spec, "iterations": 0})["info"]["ring_center"] == [0.0, 0.0]

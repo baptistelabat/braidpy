@@ -465,9 +465,9 @@ export function attachMachine(holder) {
       ctx.stroke();
     }
     if (!known.tracks_possible) tracksDrawn();
-    // The middle of a ring of gears, where a core goes: the braid made
-    // round it is read round this point.
-    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "core");
+    // The point its ring word is read round: carriers are ordered by their
+    // angle about it.
+    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "centre");
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();
