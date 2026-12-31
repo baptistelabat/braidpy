@@ -7,8 +7,8 @@
 // own menu can open it in a new tab or window and its address shows; and a
 // plain click makes it here, as a button did, without loading the page again.
 
-import { writeSpec } from "./spec.js?v=26ef99aac5";
-import { submit } from "./workers.js?v=26ef99aac5";
+import { writeSpec } from "./spec.js?v=e91ef532be";
+import { submit } from "./workers.js?v=e91ef532be";
 
 // The address that makes a braid: the page's own, with the braid in its
 // fragment, as workers.js writes it.

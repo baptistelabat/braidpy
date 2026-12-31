@@ -7,16 +7,16 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm } from "./diagram.js?v=26ef99aac5";
-import { catalog } from "./fields.js?v=26ef99aac5";
-import { englishText, tr } from "./i18n.js?v=26ef99aac5";
-import { makeLink } from "./links.js?v=26ef99aac5";
-import { $, round } from "./page.js?v=26ef99aac5";
-import { lastResult } from "./scene.js?v=26ef99aac5";
-import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=26ef99aac5";
-import { widestAcross } from "./section.js?v=26ef99aac5";
-import { writeSpec } from "./spec.js?v=26ef99aac5";
-import { pending, submit, worker } from "./workers.js?v=26ef99aac5";
+import { showNormalForm } from "./diagram.js?v=e91ef532be";
+import { catalog } from "./fields.js?v=e91ef532be";
+import { englishText, tr } from "./i18n.js?v=e91ef532be";
+import { makeLink } from "./links.js?v=e91ef532be";
+import { $, round } from "./page.js?v=e91ef532be";
+import { lastResult } from "./scene.js?v=e91ef532be";
+import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=e91ef532be";
+import { widestAcross } from "./section.js?v=e91ef532be";
+import { writeSpec } from "./spec.js?v=e91ef532be";
+import { pending, submit, worker } from "./workers.js?v=e91ef532be";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -71,7 +71,7 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form: as soon as it is typed, from what is
   // known of the word (facts), not only once the braid is made.
-  showNormalForm(result.info?.garside);
+  showNormalForm(result.info?.garside_typed ?? result.info?.garside);
   $("board").hidden = false;
   // A disk's or a sinnet's moves have a page of their own (button by Braid).
   $("moves").hidden = facts || !result.moves_page;
