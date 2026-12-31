@@ -405,6 +405,14 @@ The studio has a form and a 3D view.
   **Wireframe** lets them be seen inside its tubes; made by its carriers,
   the making itself: the braid's beads greyed, each yarn's straight run
   dashed down to its carrier, the ring and the deck's gears, to scale.
+  **Ring word axis**, under View, shows where a ring word is read from: the
+  point the carriers are ordered by their angle about
+  ({func}`~braidpy.making.horn_gear.word.annular_word`; for a machine, by
+  default the middle of its gears). It is a fixed line, not fitted to the
+  strands, which lean from it as the braid is pulled. It is dashed through
+  the 3D view, and marked on the machine's drawing, the cross-section and
+  the top view. Only braids read as a ring word have it: those of a ring of
+  gears, a disk, or a ring word typed.
   However it is settled, a braid word, in a row or in band letters, is
   laid in a line, as from a flat machine, and a ring word round a ring,
   as a disk braid is, each crossing two neighbours swapping places. A
