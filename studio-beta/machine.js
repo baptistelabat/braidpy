@@ -6,10 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=fbd608aa56";
-import { drawTracks } from "./insets.js?v=fbd608aa56";
-import { inTime } from "./page.js?v=fbd608aa56";
-import { worker } from "./workers.js?v=fbd608aa56";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=a81441b070";
+import { drawCenter, drawTracks } from "./insets.js?v=a81441b070";
+import { inTime } from "./page.js?v=a81441b070";
+import { worker } from "./workers.js?v=a81441b070";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
@@ -465,6 +465,9 @@ export function attachMachine(holder) {
       ctx.stroke();
     }
     if (!known.tracks_possible) tracksDrawn();
+    // The point its ring word is read round: carriers are ordered by their
+    // angle about it.
+    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "centre");
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();

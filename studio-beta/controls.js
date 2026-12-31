@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import { copyText } from "./info.js?v=fbd608aa56";
-import { drawSection, section, top } from "./insets.js?v=fbd608aa56";
-import { $ } from "./page.js?v=fbd608aa56";
+import { copyText } from "./info.js?v=a81441b070";
+import { drawSection, section, top } from "./insets.js?v=a81441b070";
+import { $ } from "./page.js?v=a81441b070";
 import {
   awake,
   braid,
@@ -27,9 +27,10 @@ import {
   SUBSTEPS,
   scene,
   showTubes,
+  showAxis,
   showWireframe,
-} from "./scene.js?v=fbd608aa56";
-import { b3dOf, worker } from "./workers.js?v=fbd608aa56";
+} from "./scene.js?v=a81441b070";
+import { b3dOf, worker } from "./workers.js?v=a81441b070";
 
 $("tubes").addEventListener("change", (event) => showTubes(event.target.checked));
 $("showsection").addEventListener("change", (event) => {
@@ -59,6 +60,12 @@ $("hanging").addEventListener("change", (event) => {
 // The view stays where it is: beads and wireframes are seen from it.
 $("showbeads").addEventListener("change", () => showTubes($("tubes").checked));
 $("wireframe").addEventListener("change", (event) => showWireframe(event.target.checked));
+$("showaxis").addEventListener("change", (event) => {
+  showAxis(event.target.checked);
+  // The insets mark the same middle.
+  drawSection(lastResult);
+  made(Number($("made").value));
+});
 $("reset").addEventListener("click", fit);
 // The cross-section's name is drawn, not written: drawn again in another language.
 document.addEventListener("language", () => drawSection(lastResult));
