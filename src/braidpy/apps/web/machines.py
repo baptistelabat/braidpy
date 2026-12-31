@@ -198,6 +198,7 @@ def _from_machine(spec: Spec) -> Result:
         # Gears in one ring: the braid is read round it.
         annular = annular_word(machine, carriers=carriers_at)
         info["annular_word"] = " ".join(str(g) for g in annular.generators)
+        info["ring_center"] = [float(c) for c in annular.center]
         info["crossings"] = len(annular.generators)
         # The tube, round its core, as what is made over and over.
         unit, per_cycle = ring_unit(machine, carriers=carriers_at)
@@ -585,6 +586,19 @@ def machine_geometry(name: str) -> MachineGeometry:
     return _geometry(name)
 
 
+def _ring_center(machine, layout) -> list[float] | None:
+    """The point its ring word is read round, drawn from above: where
+    :func:`~braidpy.making.horn_gear.word.annular_word` looks out from, if the
+    gears are in one ring and the braid is read round it
+    (:func:`~braidpy.making.horn_gear.tracks.ring_order`); None otherwise."""
+    from braidpy.making.horn_gear.tracks import ring_order
+    from braidpy.making.horn_gear.word import deck_center
+
+    if ring_order(machine) is None:
+        return None
+    return [float(c) for c in deck_center(machine)]
+
+
 @lru_cache(maxsize=4)
 def _geometry(name: str) -> MachineGeometry:
     """A machine as the page draws it, made once."""
@@ -606,6 +620,7 @@ def _geometry(name: str) -> MachineGeometry:
     own = machine.default_carriers()
     return {
         "name": name,
+        "center": _ring_center(machine, layout),
         "gears": [
             {
                 "name": gear_name,

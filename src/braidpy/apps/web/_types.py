@@ -188,6 +188,9 @@ class Info(TypedDict, total=False):
     n_strands: int
     word: str
     annular_word: str
+    # The point the ring word is read round, in the drawing's own units: the
+    # carriers are ordered by their angle about it.
+    ring_center: list[float]
     # A braid made round a core, as a tube (horn_gear.word.ring_unit): the
     # ring word of what is made over and over, round how many strands, and
     # how many times it was made.
@@ -526,6 +529,9 @@ class MachineGeometry(TypedDict):
     """A machine as the page draws it from above, to load it by hand."""
 
     name: str
+    # The point the ring word is read round, the middle of a ring of gears;
+    # None if they are not in one ring.
+    center: list[float] | None
     gears: list[Gear]
     contacts: list[Contact]
     loading: list[list[str | int]]

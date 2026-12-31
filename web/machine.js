@@ -7,7 +7,7 @@
 // step at a time, forwards or back, and carriers that meet are ringed.
 
 import { PALETTE, strandColor, trueColor } from "./colours.js";
-import { drawTracks } from "./insets.js";
+import { drawCenter, drawTracks } from "./insets.js";
 import { inTime } from "./page.js";
 import { worker } from "./workers.js";
 
@@ -465,6 +465,9 @@ export function attachMachine(holder) {
       ctx.stroke();
     }
     if (!known.tracks_possible) tracksDrawn();
+    // The point its ring word is read round: carriers are ordered by their
+    // angle about it.
+    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "centre");
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();

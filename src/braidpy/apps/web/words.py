@@ -270,6 +270,8 @@ def _word_info(
             info["garside_typed"] = typed
     if moves is not None:
         info["annular_word"] = " ".join(str(g) for g in moves)
+        # Laid round the origin, the ring the word is read round.
+        info["ring_center"] = [0.0, 0.0]
         # Made round a core, as a tube: the word typed, made over and over.
         unit = repeating_unit(moves)
         info["ring_unit"] = " ".join(str(g) for g in unit)
