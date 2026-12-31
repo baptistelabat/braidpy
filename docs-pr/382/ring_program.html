@@ -1,0 +1,206 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The ring program &mdash; braidpy 0.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8fa8b3e9"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Converting between braiding methods" href="conversions.html" />
+    <link rel="prev" title="Making a braid by hand or on a machine" href="making.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            braidpy
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="user_manual.html">User manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="usage.html">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visualization.html">Visualizing braids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="braid_studio.html">Braid Studio: braidpy on the web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="making.html">Making a braid by hand or on a machine</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">The ring program</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-goes-through-it">What goes through it</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="conversions.html">Converting between braiding methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ai_assistants.html">braidpy for AI assistants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference.html">API reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="theory_manual.html">Theory manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="developer_guide.html">Developer guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">braidpy</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="user_manual.html">User manual</a></li>
+      <li class="breadcrumb-item active">The ring program</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/ring_program.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-ring-program">
+<h1>The ring program<a class="headerlink" href="#the-ring-program" title="Link to this heading"></a></h1>
+<p>A braid word, a kumihimo disk and a lace machine all make a braid by
+moving strands round a ring of places, two neighbours at a time. A
+<a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram" title="braidpy.making.ring_program.RingProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">RingProgram</span></code></a> says so once, for all of them:</p>
+<ul class="simple">
+<li><p>the places round the ring, and which strand starts where — a place may be
+empty;</p></li>
+<li><p>rows of <strong>swaps</strong>: two neighbouring places exchanging what they hold, the
+swaps of a row sharing no place, so made at once. Two strands swapping
+make a crossing; a strand and an empty place make none, the strand only
+moving on by a place.</p></li>
+</ul>
+<p>The ring is seen from above, from the side the braider works from on a
+kumihimo disk, and the braid is made downwards, away from the eye, as it
+hangs below a disk. Places are numbered clockwise from 0, the ring’s seam
+between the last and place 0, and the swap of place <code class="docutils literal notranslate"><span class="pre">p</span></code> exchanges places
+<code class="docutils literal notranslate"><span class="pre">p</span></code> and <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code>. Its sign is the crossing’s, as a braid word writes it:</p>
+<ul class="simple">
+<li><p><strong>+1</strong>: the strand at <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code> goes first, anticlockwise, lifted over the
+one at <code class="docutils literal notranslate"><span class="pre">p</span></code> — over seen from above, so passing inside it, nearer the
+braid’s axis — and the strand at <code class="docutils literal notranslate"><span class="pre">p</span></code> moves clockwise into the place it
+left. With the strands at places 1 to n counted from the seam, the
+positive swap of place <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">-</span> <span class="pre">1</span></code> is σᵢ.</p></li>
+<li><p><strong>−1</strong>: the strand at <code class="docutils literal notranslate"><span class="pre">p</span></code> goes first, clockwise, over the one at <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code>:
+σᵢ⁻¹.</p></li>
+</ul>
+<p>A swap with an empty place crosses nothing, and its sign changes nothing.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">braidpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Braid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">braidpy.making.ring_program</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_braid</span>
+
+<span class="n">plait</span> <span class="o">=</span> <span class="n">Braid</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">program</span> <span class="o">=</span> <span class="n">from_braid</span><span class="p">(</span><span class="n">plait</span><span class="p">,</span> <span class="n">n_places</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>  <span class="c1"># three strands, three empty places</span>
+<span class="n">program</span><span class="o">.</span><span class="n">braid</span><span class="p">()</span> <span class="o">==</span> <span class="n">plait</span>  <span class="c1"># True: read back off its disk moves</span>
+<span class="n">program</span><span class="o">.</span><span class="n">disk</span><span class="p">()</span>  <span class="c1"># the same, as a disk's moves</span>
+</pre></div>
+</div>
+<p>A braid word becomes a ring program crossing by crossing
+(<a class="reference internal" href="reference.html#braidpy.making.ring_program.from_braid" title="braidpy.making.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a>), the crossings packed into rows
+where they commute. It is read back as a disk braid is
+(<a class="reference internal" href="reference.html#braidpy.geometry.take_off.disk_annular_word" title="braidpy.geometry.take_off.disk_annular_word"><code class="xref py py-func docutils literal notranslate"><span class="pre">disk_annular_word()</span></code></a>): a swap is the lifted strand
+moved over its neighbour, then the neighbour into the place it left.</p>
+<p>The ring has a seam, between its last place and its first. Strands carried
+across it twist the braid below them, as carriers going round a tubular
+braiding machine do: every strand once round the ring is a full twist. That
+is still a braid, and often a shorter way to make one; but a braid word has
+its strands in a row from the seam, so the ways made from a word keep them off
+it for now, and make that very word. Shorter programs, going over the seam,
+are for later.</p>
+<section id="what-goes-through-it">
+<h2>What goes through it<a class="headerlink" href="#what-goes-through-it" title="Link to this heading"></a></h2>
+<p>The ring program is the one intermediate that several braiding methods share,
+and the only one a conversion can go through without a braid word. What is
+direct today, and what is not, as <a class="reference internal" href="conversions.html"><span class="doc">Converting between braiding methods</span></a> tables it:</p>
+<ul class="simple">
+<li><p><strong>Word → ring program</strong>: <a class="reference internal" href="reference.html#braidpy.making.ring_program.from_braid" title="braidpy.making.ring_program.from_braid"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_braid()</span></code></a>,
+exact, the crossings packed into rows.</p></li>
+<li><p><strong>Ring program → braid</strong>: <a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram.braid" title="braidpy.making.ring_program.RingProgram.braid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RingProgram.braid()</span></code></a>,
+exact, seam included.</p></li>
+<li><p><strong>Lace card ⇄ ring program</strong>: <code class="xref py py-func docutils literal notranslate"><span class="pre">card_program()</span></code> and
+<a class="reference internal" href="reference.html#braidpy.making.lace.card_from_program" title="braidpy.making.lace.card_from_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">card_from_program()</span></code></a>, exact both ways. A gear turns
+one way only, so a program becomes a card as it stands only if each swap of
+two strands has the sign of its gear; otherwise the strands must be routed
+through the empty notches, which <a class="reference internal" href="reference.html#braidpy.making.lace_search.lace_card" title="braidpy.making.lace_search.lace_card"><code class="xref py py-func docutils literal notranslate"><span class="pre">lace_card()</span></code></a>
+searches for from the braid.</p></li>
+<li><p><strong>Ring program → hexagonal programme</strong>:
+<a class="reference internal" href="reference.html#braidpy.making.hexagonal.routed_from_program" title="braidpy.making.hexagonal.routed_from_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">routed_from_program()</span></code></a>, exact, for a program
+that is a row (strands at places 0 to n − 1, none across the seam), as
+<a class="reference internal" href="reference.html#braidpy.making.hexagonal.routed_program" title="braidpy.making.hexagonal.routed_program"><code class="xref py py-func docutils literal notranslate"><span class="pre">routed_program()</span></code></a> makes of a braid.</p></li>
+<li><p><strong>Ring program → disk</strong>: only as the abstraction
+<a class="reference internal" href="reference.html#braidpy.making.ring_program.RingProgram.disk" title="braidpy.making.ring_program.RingProgram.disk"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RingProgram.disk()</span></code></a>,
+in which the lifted strand lands, for a moment, where the other is. A real
+disk’s move goes to an empty slot, over the strands between and leaving
+them where they are, so a program has no disk of its own until its strands
+are routed through empty slots; <a class="reference internal" href="reference.html#braidpy.making.disk.disk_moves" title="braidpy.making.disk.disk_moves"><code class="xref py py-func docutils literal notranslate"><span class="pre">disk_moves()</span></code></a> does
+that from the braid.</p></li>
+</ul>
+<p>So the program is the hub only where the machine’s own rule is kept by the
+program: a gear turning one way, a rotor between gears, a disk’s empty slots.
+Where it is not, a conversion through the program needs the routing the
+word-based functions already do, and the word is not avoided.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="making.html" class="btn btn-neutral float-left" title="Making a braid by hand or on a machine" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="conversions.html" class="btn btn-neutral float-right" title="Converting between braiding methods" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
