@@ -5,8 +5,8 @@
 // "My settings": a dialog to keep the defaults the visitor wants, in their own
 // browser (settings.js): what a field starts from when a link does not say.
 
-import { $ } from "./page.js?v=8fbb33a03f";
-import { GEAR_CHOICES, SETTINGS, setSetting, setting } from "./settings.js?v=8fbb33a03f";
+import { $ } from "./page.js?v=7be1fb66b0";
+import { GEAR_CHOICES, SETTINGS, setSetting, setting } from "./settings.js?v=7be1fb66b0";
 
 const dialog = $("settings-dialog");
 const form = $("settings-form");

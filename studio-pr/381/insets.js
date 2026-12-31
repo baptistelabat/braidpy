@@ -5,9 +5,9 @@
 // The insets over the 3D view: the braid's cross-section, and what made it
 // seen from above.
 
-import { tr } from "./i18n.js?v=8fbb33a03f";
-import { $ } from "./page.js?v=8fbb33a03f";
-import { braid } from "./scene.js?v=8fbb33a03f";
+import { tr } from "./i18n.js?v=7be1fb66b0";
+import { $ } from "./page.js?v=7be1fb66b0";
+import { braid } from "./scene.js?v=7be1fb66b0";
 import {
   MACHINE_UNIT,
   POSSIBLE_DASH,
@@ -16,7 +16,7 @@ import {
   TURN_OPACITY,
   TURN_WIDTH,
   machineTurns,
-} from "./trackmarks.js?v=8fbb33a03f";
+} from "./trackmarks.js?v=7be1fb66b0";
 
 // The arm of the cross marking the middle of a ring of gears, in pixels, and
 // how thick it is drawn.
@@ -24,8 +24,8 @@ const CENTER_ARM = 6;
 const CENTER_WIDTH = 2;
 const CENTER_COLOR = "#e0457b";
 
-// A cross, with ``label`` by it if given: the middle a braid goes round, as
-// a ring of gears' core, or a braid's axis seen along it.
+// A cross, with ``label`` by it if given: the point a ring word is read
+// round, where the carriers' angles are measured from.
 export function drawCenter(ctx, x, y, label = "") {
   ctx.save();
   ctx.strokeStyle = CENTER_COLOR;
@@ -159,8 +159,10 @@ export function drawSection(result) {
     ctx.fill();
   });
   ctx.globalAlpha = 1;
-  // The braid's axis, seen along it: the middle the section is drawn round.
-  if ($("showaxis").checked) drawCenter(ctx, X(cx, cy), Y(cy, cx));
+  // The axis its ring word is read round, seen along it: where it is among the
+  // strands, which lean from it as the braid is pulled.
+  const center = result.info?.ring_center;
+  if (center && $("showaxis").checked) drawCenter(ctx, X(center[0], center[1]), Y(center[1], center[0]));
 }
 
 export const top = $("topview");
@@ -245,6 +247,7 @@ export function drawTop(now, partly) {
     ctx.arc(x(p), y(p), view.kind === "disk" ? 3.5 : 4.5, 0, 2 * Math.PI);
     ctx.fill();
   }
-  // The middle everything goes round: a disk's centre, a ring's core.
-  if ($("showaxis").checked) drawCenter(ctx, size / 2, size / 2, view.kind === "disk" ? "centre" : "core");
+  // The point its ring word is read round.
+  const center = braid.ringCenter;
+  if (center && $("showaxis").checked) drawCenter(ctx, x(center), y(center));
 }

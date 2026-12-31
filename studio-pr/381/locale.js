@@ -855,9 +855,8 @@ export const catalogs = {
 "Cardboards to print, A4 pages (HTML)": "Cartons à imprimer, pages A4 (HTML)",
 "Check print, one strip with every hole, on the diagonal (HTML)": "Impression de contrôle, une bande avec tous les trous, en diagonale (HTML)",
 "The card repeats every {#} steps: only those {#} are cut as cardboards, the machine going round and round them.": "Le carton se répète tous les {1} pas : seuls ces {2} pas sont découpés en cartons, la machine tournant sur eux.",
-"core": "âme",
-"Axis": "Axe",
-"The braid's axis, dashed through its middle: what a ring or a core goes round": "L'axe de la tresse, en pointillés par son milieu : ce autour de quoi tourne un anneau ou une âme",
-"centre": "centre"
+"Ring word axis": "Axe du mot en anneau",
+"centre": "centre",
+"The axis the braid's ring word is read round: the carriers are ordered by their angle about it. Dashed through the view, and marked on the machine, the cross-section and the top view": "L'axe autour duquel le mot en anneau de la tresse est lu : les fuseaux sont ordonnés par leur angle autour de lui. En pointillés dans la vue, et marqué sur la machine, la coupe et la vue de dessus"
 }
 };

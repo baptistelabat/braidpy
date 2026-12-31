@@ -7,12 +7,12 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { onChosen, paint } from "./colours.js?v=8fbb33a03f";
-import { wholeFrame } from "./frames.js?v=8fbb33a03f";
-import { describe } from "./info.js?v=8fbb33a03f";
-import { drawSection, drawTop } from "./insets.js?v=8fbb33a03f";
-import { $ } from "./page.js?v=8fbb33a03f";
-import { pending } from "./workers.js?v=8fbb33a03f";
+import { onChosen, paint } from "./colours.js?v=7be1fb66b0";
+import { wholeFrame } from "./frames.js?v=7be1fb66b0";
+import { describe } from "./info.js?v=7be1fb66b0";
+import { drawSection, drawTop } from "./insets.js?v=7be1fb66b0";
+import { $ } from "./page.js?v=7be1fb66b0";
+import { pending } from "./workers.js?v=7be1fb66b0";
 
 export let lastResult = null;
 
@@ -317,11 +317,15 @@ export function show(result, seconds, keepView = false) {
   braid.aligned = seam !== null && Boolean(result.disk) && !sideways;
   if (braid.aligned) turner.rotation.z = alignment();
   braid.box = new THREE.Box3().setFromObject(turner);
-  // The braid's axis, drawn through it on request (View › Axis): what a
-  // ring or a core is round, so that the centre of a round projection is seen.
+  // The axis its ring word is read round, drawn on request (View › Axis).
+  braid.ringCenter = result.info?.ring_center ?? null;
   braid.axis = axisOf(result);
-  braid.axis.visible = $("showaxis").checked;
-  turner.add(braid.axis);
+  if (braid.axis) {
+    braid.axis.visible = $("showaxis").checked;
+    turner.add(braid.axis);
+  }
+  // Offered only where the braid is read as a ring word, which has one.
+  $("axis-check").hidden = !braid.axis;
   // Settled as beads: the beads themselves, to show in place of the braid
   // (Beads), beside it and not moved by Grow, nor framed with it.
   if (result.beads) {
@@ -511,19 +515,19 @@ const AXIS_DASH = 4;
 const AXIS_GAP = 2;
 const AXIS_COLOR = 0xe0457b;
 
-// The braid's axis: a line along its length through the middle of its
-// strands (the mean of their points across it), past each end.
+// The axis a ring word is read round: the line along the braid's length
+// through the point braidpy looks out from (info.ring_center), where it is
+// fixed, not fitted to the strands, which lean as the braid is pulled.
 function axisOf(result) {
-  const all = result.strands.flatMap((strand) => strand.points);
-  const x = all.reduce((sum, p) => sum + p[0], 0) / all.length;
-  const y = all.reduce((sum, p) => sum + p[1], 0) / all.length;
-  const zs = all.map((p) => p[2]);
+  const center = result.info?.ring_center;
+  if (!center) return null;
+  const zs = result.strands.flatMap((strand) => strand.points.map((p) => p[2]));
   const low = Math.min(...zs);
   const high = Math.max(...zs);
   const over = (high - low) * AXIS_OVERSHOOT;
   const geometry = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(x, y, low - over),
-    new THREE.Vector3(x, y, high + over),
+    new THREE.Vector3(center[0], center[1], low - over),
+    new THREE.Vector3(center[0], center[1], high + over),
   ]);
   const d = result.yarn_diameter;
   const line = new THREE.Line(
@@ -531,7 +535,7 @@ function axisOf(result) {
     new THREE.LineDashedMaterial({ color: AXIS_COLOR, dashSize: AXIS_DASH * d, gapSize: AXIS_GAP * d, depthTest: false }),
   );
   line.computeLineDistances();
-  // Drawn over the tubes, which would hide it: it runs through their middle.
+  // Drawn over the tubes, which would hide it where it runs through them.
   line.renderOrder = 1;
   return line;
 }

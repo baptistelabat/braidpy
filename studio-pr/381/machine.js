@@ -6,10 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=8fbb33a03f";
-import { drawCenter, drawTracks } from "./insets.js?v=8fbb33a03f";
-import { inTime } from "./page.js?v=8fbb33a03f";
-import { worker } from "./workers.js?v=8fbb33a03f";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=7be1fb66b0";
+import { drawCenter, drawTracks } from "./insets.js?v=7be1fb66b0";
+import { inTime } from "./page.js?v=7be1fb66b0";
+import { worker } from "./workers.js?v=7be1fb66b0";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
@@ -465,9 +465,9 @@ export function attachMachine(holder) {
       ctx.stroke();
     }
     if (!known.tracks_possible) tracksDrawn();
-    // The middle of a ring of gears, where a core goes: the braid made
-    // round it is read round this point.
-    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "core");
+    // The point its ring word is read round: carriers are ordered by their
+    // angle about it.
+    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "centre");
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();

@@ -18,8 +18,8 @@
 // were made; only what they are painted with changes, so it is immediate
 // however long the braid took.
 
-import { $ } from "./page.js?v=8fbb33a03f";
-import { PALETTE, SCHEMES, colorsFor, patternScheme, periods } from "./schemes.js?v=8fbb33a03f";
+import { $ } from "./page.js?v=7be1fb66b0";
+import { PALETTE, SCHEMES, colorsFor, patternScheme, periods } from "./schemes.js?v=7be1fb66b0";
 
 // The palette (braidpy.utils.PALETTE) is schemes.js's, and every page that
 // draws a strand takes it from here.

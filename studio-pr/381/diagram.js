@@ -2,11 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PALETTE, strandColor } from "./colours.js?v=8fbb33a03f";
-import { catalog } from "./fields.js?v=8fbb33a03f";
-import { helpButton } from "./page.js?v=8fbb33a03f";
-import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=8fbb33a03f";
-import { rewrite } from "./workers.js?v=8fbb33a03f";
+import { PALETTE, strandColor } from "./colours.js?v=7be1fb66b0";
+import { catalog } from "./fields.js?v=7be1fb66b0";
+import { helpButton } from "./page.js?v=7be1fb66b0";
+import { parseBand, parseSteps, writeBand, writeSteps } from "./word.js?v=7be1fb66b0";
+import { rewrite } from "./workers.js?v=7be1fb66b0";
 
 // A braid word drawn as it is typed, before it is made: flat, round a
 // ring, or in band letters.
@@ -51,6 +51,8 @@ const MARGIN = 12;
 // The dotted lines that set parts of a word apart, as the documentation's
 // figures draw them (scripts/gen_docs_figures.py): dash and gap, in pixels.
 const DIVIDER_DASH = [2, 3];
+// How strong the whole line under a normal form's dotted ones is, 0 to 1.
+const FAINT_LINE = 0.35;
 const LABEL_SPACE = 8;
 const LABEL_FONT = "12px system-ui, sans-serif";
 
@@ -93,7 +95,8 @@ export function showNormalForm(garside) {
           // permutation braids A1, A2…
           names: [
             ...Array(Math.abs(garside.half_twists)).fill(garside.half_twists < 0 ? "Δ⁻¹" : "Δ"),
-            ...Array(garside.marks.length - Math.abs(garside.half_twists)).keys().map((k) => `A${k + 1}`),
+            // Array.from, not an iterator's map: older Firefox has none.
+            ...Array.from({ length: garside.marks.length - Math.abs(garside.half_twists) }, (_, k) => `A${k + 1}`),
           ],
         }),
       }
@@ -557,13 +560,22 @@ export function drawDiagram(canvas, caption, text, strands, layout = "row", hove
   if (marks.length) {
     ctx.save();
     ctx.strokeStyle = style.color;
-    ctx.globalAlpha = 0.7;
-    ctx.setLineDash(DIVIDER_DASH);
+    // Each line twice: a faint whole one, always to be seen, and the dotted
+    // one over it.  On the pixel's middle, so that no browser spreads it
+    // over two rows and fades it: a thin dotted line alone was lost in some.
     marks.forEach((at, index) => {
-      ctx.lineWidth = index < marks.deltas ? 2 : 1.25;
+      const y = Math.round(Y(at + 1)) + 0.5;
+      const heavy = index < marks.deltas;
       ctx.beginPath();
-      ctx.moveTo(gridLeft, Y(at + 1));
-      ctx.lineTo(gridLeft + column * across, Y(at + 1));
+      ctx.moveTo(gridLeft, y);
+      ctx.lineTo(gridLeft + column * across, y);
+      ctx.globalAlpha = FAINT_LINE;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = heavy ? 3 : 2;
+      ctx.setLineDash(DIVIDER_DASH);
       ctx.stroke();
     });
     // And named beside the grid, as the parts below are.
