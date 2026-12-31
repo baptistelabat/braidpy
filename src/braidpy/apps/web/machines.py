@@ -585,6 +585,21 @@ def machine_geometry(name: str) -> MachineGeometry:
     return _geometry(name)
 
 
+def _ring_center(machine, layout) -> list[float] | None:
+    """Where the core of a machine goes, drawn from above: the middle of its
+    ring of gears, if the gears are in one ring and the braid is read round it
+    (:func:`~braidpy.making.horn_gear.tracks.ring_order`); None otherwise."""
+    from braidpy.making.horn_gear.tracks import ring_order
+
+    if ring_order(machine) is None:
+        return None
+    points = [layout[gear] for gear in machine.gears]
+    return [
+        float(sum(p[0] for p in points) / len(points)),
+        float(sum(p[1] for p in points) / len(points)),
+    ]
+
+
 @lru_cache(maxsize=4)
 def _geometry(name: str) -> MachineGeometry:
     """A machine as the page draws it, made once."""
@@ -606,6 +621,7 @@ def _geometry(name: str) -> MachineGeometry:
     own = machine.default_carriers()
     return {
         "name": name,
+        "center": _ring_center(machine, layout),
         "gears": [
             {
                 "name": gear_name,

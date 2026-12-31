@@ -912,3 +912,8 @@
 "Cardboards to print, A4 pages (HTML)" = "Cartons à imprimer, pages A4 (HTML)"
 "Check print, one strip with every hole, on the diagonal (HTML)" = "Impression de contrôle, une bande avec tous les trous, en diagonale (HTML)"
 "The card repeats every {#} steps: only those {#} are cut as cardboards, the machine going round and round them." = "Le carton se répète tous les {1} pas : seuls ces {2} pas sont découpés en cartons, la machine tournant sur eux."
+
+# The centre of a ring, and the braid's axis
+"core" = "âme"
+"Axis" = "Axe"
+"The braid's axis, dashed through its middle: what a ring or a core goes round" = "L'axe de la tresse, en pointillés par son milieu : ce autour de quoi tourne un anneau ou une âme"

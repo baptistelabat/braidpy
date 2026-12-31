@@ -317,6 +317,11 @@ export function show(result, seconds, keepView = false) {
   braid.aligned = seam !== null && Boolean(result.disk) && !sideways;
   if (braid.aligned) turner.rotation.z = alignment();
   braid.box = new THREE.Box3().setFromObject(turner);
+  // The braid's axis, drawn through it on request (View › Axis): what a
+  // ring or a core is round, so that the centre of a round projection is seen.
+  braid.axis = axisOf(result);
+  braid.axis.visible = $("showaxis").checked;
+  turner.add(braid.axis);
   // Settled as beads: the beads themselves, to show in place of the braid
   // (Beads), beside it and not moved by Grow, nor framed with it.
   if (result.beads) {
@@ -497,6 +502,42 @@ export function showWireframe(wireframe) {
   braid.frame?.traverse((child) => {
     if (child.isMesh && !child.userData.beads) child.material.wireframe = wireframe;
   });
+}
+
+// How far the axis runs past the braid's ends, of its length.
+const AXIS_OVERSHOOT = 0.1;
+// The axis's dash and gap, in yarn diameters, and its colour.
+const AXIS_DASH = 4;
+const AXIS_GAP = 2;
+const AXIS_COLOR = 0xe0457b;
+
+// The braid's axis: a line along its length through the middle of its
+// strands (the mean of their points across it), past each end.
+function axisOf(result) {
+  const all = result.strands.flatMap((strand) => strand.points);
+  const x = all.reduce((sum, p) => sum + p[0], 0) / all.length;
+  const y = all.reduce((sum, p) => sum + p[1], 0) / all.length;
+  const zs = all.map((p) => p[2]);
+  const low = Math.min(...zs);
+  const high = Math.max(...zs);
+  const over = (high - low) * AXIS_OVERSHOOT;
+  const geometry = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(x, y, low - over),
+    new THREE.Vector3(x, y, high + over),
+  ]);
+  const d = result.yarn_diameter;
+  const line = new THREE.Line(
+    geometry,
+    new THREE.LineDashedMaterial({ color: AXIS_COLOR, dashSize: AXIS_DASH * d, gapSize: AXIS_GAP * d }),
+  );
+  line.computeLineDistances();
+  return line;
+}
+
+// The axis shown, or not.
+export function showAxis(on) {
+  wake();
+  if (braid?.axis) braid.axis.visible = on;
 }
 
 // Whether the beads are shown, with the braid.

@@ -523,6 +523,9 @@ class MachineGeometry(TypedDict):
     """A machine as the page draws it from above, to load it by hand."""
 
     name: str
+    # Where a core goes, the middle of a ring of gears the braid is read
+    # round; None if they are not in one ring.
+    center: list[float] | None
     gears: list[Gear]
     contacts: list[Contact]
     loading: list[list[str | int]]

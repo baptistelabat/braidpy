@@ -405,6 +405,10 @@ The studio has a form and a 3D view.
   **Wireframe** lets them be seen inside its tubes; made by its carriers,
   the making itself: the braid's beads greyed, each yarn's straight run
   dashed down to its carrier, the ring and the deck's gears, to scale.
+  **Axis**, under View, draws the braid's axis, dashed through its middle:
+  what a ring or a core goes round. On a machine whose gears are in one ring,
+  the same point is marked on its drawing, with *core* by it: where the
+  core goes when the braid is made round it.
   However it is settled, a braid word, in a row or in band letters, is
   laid in a line, as from a flat machine, and a ring word round a ring,
   as a disk braid is, each crossing two neighbours swapping places. A

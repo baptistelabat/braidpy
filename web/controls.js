@@ -27,6 +27,7 @@ import {
   SUBSTEPS,
   scene,
   showTubes,
+  showAxis,
   showWireframe,
 } from "./scene.js";
 import { b3dOf, worker } from "./workers.js";
@@ -59,6 +60,7 @@ $("hanging").addEventListener("change", (event) => {
 // The view stays where it is: beads and wireframes are seen from it.
 $("showbeads").addEventListener("change", () => showTubes($("tubes").checked));
 $("wireframe").addEventListener("change", (event) => showWireframe(event.target.checked));
+$("showaxis").addEventListener("change", (event) => showAxis(event.target.checked));
 $("reset").addEventListener("click", fit);
 // The cross-section's name is drawn, not written: drawn again in another language.
 document.addEventListener("language", () => drawSection(lastResult));

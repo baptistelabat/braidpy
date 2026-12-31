@@ -379,3 +379,16 @@ def test_cardboards_that_do_not_fit_are_told_and_the_braid_still_made():
     assert "planform" not in result
     assert any("Cardboards not made" in note for note in result["notes"])
     assert result["strands"]
+
+
+def test_a_ring_of_gears_says_where_its_core_goes():
+    """The middle of the ring, to be marked on the machine's drawing; none
+    for a machine whose gears are not in one ring."""
+    from braidpy.apps.web import machine_geometry
+
+    ring = machine_geometry("tubular_12")["center"]
+    assert ring is not None and len(ring) == 2
+    xs = [g["x"] for g in machine_geometry("tubular_12")["gears"]]
+    ys = [g["y"] for g in machine_geometry("tubular_12")["gears"]]
+    assert min(xs) < ring[0] < max(xs) and min(ys) < ring[1] < max(ys)
+    assert machine_geometry("flat_4")["center"] is None
