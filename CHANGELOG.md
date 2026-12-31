@@ -6,10 +6,24 @@ everything that changed, and why, see the
 [merged pull requests](https://github.com/baptistelabat/braidpy/pulls?q=is%3Apr+is%3Amerged):
 each says what it changes, and none adds a line here.
 
-## Unreleased
+## 0.6.0 — 2026-12-31
 
-What changed since 0.5.0: the pull requests merged since
-([the comparison](https://github.com/baptistelabat/braidpy/compare/0.5.0...develop)).
+A release of Braid Studio, and of more ways to make a braid. Jacquard lace
+machines get their punchcard as **cardboards to cut** — laid out in
+millimetres, the gears numbered, for a laser cutter — and a gear count to
+choose; **Make it as…** and **Other ways** are real links, a tubular braid
+is shown made round a core and as its flat word on 32 gears. A braid word is
+rewritten in place (mirror, flip, handles taken out, normal form, drawn as it is
+typed), made by clicking crossings on a grid, and its **roots** and smallest
+repeating unit are found however it is written; Caruso's braids, cyclic
+sliding and Garside invariants join the mathematics. Kumihimo gains Hayatomo
+genji and kaku yatsu, moves made at the same time, and a **moves page** to read
+or print; Ashley's shapes can be painted, kept symmetric and read back from
+their moves. **Weaves** (plain, twill, satin, basket, herringbone) are
+braids, strands are coloured by schemes, a ring word's **axis** is shown where
+it is read round, and anyone can **suggest a braid** for the catalogue with no
+account. Your own settings stay in your browser. braidpy now needs
+Python 3.11 or later.
 
 ## 0.5.0 — 2026-12-15
 
