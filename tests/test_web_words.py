@@ -461,3 +461,20 @@ def test_only_a_word_has_facts_before_it_is_made():
     assert facts({"source": "mobidai", "name": "KONGO_8"}) is None
     with pytest.raises(ValueError):
         facts({"source": "word", "word": "1 x"})
+
+
+def test_a_word_made_several_times_has_its_own_normal_form_to_draw():
+    """The lines of a normal form are drawn on the word typed, once: where it
+    is made several times, the facts are of the whole braid, so the word's
+    own normal form comes beside them."""
+    from braidpy.apps.web import build, rewritten
+
+    spec = {"source": "word", "word": "1 2 -1 3 2", "n_strands": 4, "repeat": 3}
+    normal = rewritten(spec, "normal")
+    info = build({**normal, "iterations": 0}, tighten=False)["info"]
+    assert info["garside_typed"]["word"] == normal["word"]
+    assert info["garside_typed"]["word"] != info["garside"]["word"]
+    assert info["garside_typed"]["marks"][0] == 0
+    # Made once, the facts are the word's own.
+    once = build({**normal, "repeat": 1, "iterations": 0}, tighten=False)["info"]
+    assert "garside_typed" not in once

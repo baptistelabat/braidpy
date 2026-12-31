@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
-from braidpy.apps.web._info import _braid_info, _unit
+from braidpy.apps.web._info import _braid_info, _normal_form_typed, _unit
 from braidpy.apps.web._result import (
     _result,
     _tighten,
@@ -264,6 +264,10 @@ def _word_info(
         else word[: len(word) // repeat]
     )
     _unit(info, once, n_strands, "repeat")
+    if moves is None and repeat > 1:
+        typed = _normal_form_typed(once, n_strands)
+        if typed is not None:
+            info["garside_typed"] = typed
     if moves is not None:
         info["annular_word"] = " ".join(str(g) for g in moves)
         # Made round a core, as a tube: the word typed, made over and over.

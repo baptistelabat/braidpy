@@ -201,6 +201,9 @@ class Info(TypedDict, total=False):
     # cross each other; only if there are two groups or more.
     split: list[list[int]]
     garside: Garside
+    # The same of the word as typed, once, where it is made several times:
+    # the lines of its normal form are drawn on that word, not on the repeats.
+    garside_typed: Garside
     # How many of its unit — its word, or its moves' cycle — make it pure,
     # None if there is no saying; what the unit is; how many were made, and
     # whether that is pure.
