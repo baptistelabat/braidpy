@@ -32,7 +32,7 @@ _KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 
 
 def _normal_form_drawn(
-    half_twists: int, factors: Sequence[Any], n_strands: int
+    half_twists: int, factors: tuple[tuple[int, ...], ...], n_strands: int
 ) -> tuple[str, list[int]] | None:
     """A normal form as the word to draw and where its half twists and
     permutation braids begin; None if it is empty or too long to draw."""
