@@ -5,9 +5,9 @@
 // The insets over the 3D view: the braid's cross-section, and what made it
 // seen from above.
 
-import { tr } from "./i18n.js?v=987275992f";
-import { $ } from "./page.js?v=987275992f";
-import { braid } from "./scene.js?v=987275992f";
+import { tr } from "./i18n.js?v=8fbb33a03f";
+import { $ } from "./page.js?v=8fbb33a03f";
+import { braid } from "./scene.js?v=8fbb33a03f";
 import {
   MACHINE_UNIT,
   POSSIBLE_DASH,
@@ -16,7 +16,33 @@ import {
   TURN_OPACITY,
   TURN_WIDTH,
   machineTurns,
-} from "./trackmarks.js?v=987275992f";
+} from "./trackmarks.js?v=8fbb33a03f";
+
+// The arm of the cross marking the middle of a ring of gears, in pixels, and
+// how thick it is drawn.
+const CENTER_ARM = 6;
+const CENTER_WIDTH = 2;
+const CENTER_COLOR = "#e0457b";
+
+// A cross, with ``label`` by it if given: the middle a braid goes round, as
+// a ring of gears' core, or a braid's axis seen along it.
+export function drawCenter(ctx, x, y, label = "") {
+  ctx.save();
+  ctx.strokeStyle = CENTER_COLOR;
+  ctx.lineWidth = CENTER_WIDTH;
+  ctx.beginPath();
+  ctx.moveTo(x - CENTER_ARM, y);
+  ctx.lineTo(x + CENTER_ARM, y);
+  ctx.moveTo(x, y - CENTER_ARM);
+  ctx.lineTo(x, y + CENTER_ARM);
+  ctx.stroke();
+  ctx.fillStyle = CENTER_COLOR;
+  ctx.textAlign = "left";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  if (label) ctx.fillText(tr(label), x + CENTER_ARM + 3, y);
+  ctx.restore();
+}
 
 // The carriers' tracks, each a closed curve in its colour, its points put
 // where they are drawn by ``at``, as a shape's track plan draws its tracks
@@ -133,6 +159,8 @@ export function drawSection(result) {
     ctx.fill();
   });
   ctx.globalAlpha = 1;
+  // The braid's axis, seen along it: the middle the section is drawn round.
+  if ($("showaxis").checked) drawCenter(ctx, X(cx, cy), Y(cy, cx));
 }
 
 export const top = $("topview");
@@ -217,4 +245,6 @@ export function drawTop(now, partly) {
     ctx.arc(x(p), y(p), view.kind === "disk" ? 3.5 : 4.5, 0, 2 * Math.PI);
     ctx.fill();
   }
+  // The middle everything goes round: a disk's centre, a ring's core.
+  if ($("showaxis").checked) drawCenter(ctx, size / 2, size / 2, view.kind === "disk" ? "centre" : "core");
 }

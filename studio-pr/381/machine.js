@@ -6,11 +6,10 @@
 // a click puts a carrier on a slot or takes it off, the handle turns it a
 // step at a time, forwards or back, and carriers that meet are ringed.
 
-import { tr } from "./i18n.js?v=987275992f";
-import { PALETTE, strandColor, trueColor } from "./colours.js?v=987275992f";
-import { drawTracks } from "./insets.js?v=987275992f";
-import { inTime } from "./page.js?v=987275992f";
-import { worker } from "./workers.js?v=987275992f";
+import { PALETTE, strandColor, trueColor } from "./colours.js?v=8fbb33a03f";
+import { drawCenter, drawTracks } from "./insets.js?v=8fbb33a03f";
+import { inTime } from "./page.js?v=8fbb33a03f";
+import { worker } from "./workers.js?v=8fbb33a03f";
 
 // A machine seen from above, to load by hand: its gears, the contacts
 // between them, and every slot, a carrier on it or not.  Clicking a slot
@@ -77,30 +76,6 @@ const RUN_PAUSE_MS = 60;
 // word typed in a breath is one ask, short enough that the machine seems
 // to follow at once.
 const ASK_AFTER_MS = 400;
-
-// The arm of the cross marking the middle of a ring of gears, in pixels, and
-// how thick it is drawn.
-const CENTER_ARM = 6;
-const CENTER_WIDTH = 2;
-const CENTER_COLOR = "#e0457b";
-
-// A cross, with "core" by it, where the core of a ring of gears goes.
-function drawCenter(ctx, x, y) {
-  ctx.save();
-  ctx.strokeStyle = CENTER_COLOR;
-  ctx.lineWidth = CENTER_WIDTH;
-  ctx.beginPath();
-  ctx.moveTo(x - CENTER_ARM, y);
-  ctx.lineTo(x + CENTER_ARM, y);
-  ctx.moveTo(x, y - CENTER_ARM);
-  ctx.lineTo(x, y + CENTER_ARM);
-  ctx.stroke();
-  ctx.fillStyle = CENTER_COLOR;
-  ctx.font = "11px system-ui, sans-serif";
-  ctx.textBaseline = "middle";
-  ctx.fillText(tr("core"), x + CENTER_ARM + 3, y);
-  ctx.restore();
-}
 
 export function attachMachine(holder) {
   const names = holder.querySelector("select[name=name]");
@@ -492,7 +467,7 @@ export function attachMachine(holder) {
     if (!known.tracks_possible) tracksDrawn();
     // The middle of a ring of gears, where a core goes: the braid made
     // round it is read round this point.
-    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]));
+    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), "core");
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();

@@ -7,16 +7,16 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm } from "./diagram.js?v=987275992f";
-import { catalog } from "./fields.js?v=987275992f";
-import { englishText, tr } from "./i18n.js?v=987275992f";
-import { makeLink } from "./links.js?v=987275992f";
-import { $, round } from "./page.js?v=987275992f";
-import { lastResult } from "./scene.js?v=987275992f";
-import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=987275992f";
-import { widestAcross } from "./section.js?v=987275992f";
-import { writeSpec } from "./spec.js?v=987275992f";
-import { pending, submit, worker } from "./workers.js?v=987275992f";
+import { showNormalForm } from "./diagram.js?v=8fbb33a03f";
+import { catalog } from "./fields.js?v=8fbb33a03f";
+import { englishText, tr } from "./i18n.js?v=8fbb33a03f";
+import { makeLink } from "./links.js?v=8fbb33a03f";
+import { $, round } from "./page.js?v=8fbb33a03f";
+import { lastResult } from "./scene.js?v=8fbb33a03f";
+import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=8fbb33a03f";
+import { widestAcross } from "./section.js?v=8fbb33a03f";
+import { writeSpec } from "./spec.js?v=8fbb33a03f";
+import { pending, submit, worker } from "./workers.js?v=8fbb33a03f";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and

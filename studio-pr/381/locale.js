@@ -857,6 +857,7 @@ export const catalogs = {
 "The card repeats every {#} steps: only those {#} are cut as cardboards, the machine going round and round them.": "Le carton se répète tous les {1} pas : seuls ces {2} pas sont découpés en cartons, la machine tournant sur eux.",
 "core": "âme",
 "Axis": "Axe",
-"The braid's axis, dashed through its middle: what a ring or a core goes round": "L'axe de la tresse, en pointillés par son milieu : ce autour de quoi tourne un anneau ou une âme"
+"The braid's axis, dashed through its middle: what a ring or a core goes round": "L'axe de la tresse, en pointillés par son milieu : ce autour de quoi tourne un anneau ou une âme",
+"centre": "centre"
 }
 };
