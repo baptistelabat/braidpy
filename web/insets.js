@@ -18,6 +18,32 @@ import {
   machineTurns,
 } from "./trackmarks.js";
 
+// The arm of the cross marking the middle of a ring of gears, in pixels, and
+// how thick it is drawn.
+const CENTER_ARM = 6;
+const CENTER_WIDTH = 2;
+const CENTER_COLOR = "#e0457b";
+
+// A cross, with ``label`` by it if given: the middle a braid goes round, as
+// a ring of gears' core, or a braid's axis seen along it.
+export function drawCenter(ctx, x, y, label = "") {
+  ctx.save();
+  ctx.strokeStyle = CENTER_COLOR;
+  ctx.lineWidth = CENTER_WIDTH;
+  ctx.beginPath();
+  ctx.moveTo(x - CENTER_ARM, y);
+  ctx.lineTo(x + CENTER_ARM, y);
+  ctx.moveTo(x, y - CENTER_ARM);
+  ctx.lineTo(x, y + CENTER_ARM);
+  ctx.stroke();
+  ctx.fillStyle = CENTER_COLOR;
+  ctx.textAlign = "left";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  if (label) ctx.fillText(tr(label), x + CENTER_ARM + 3, y);
+  ctx.restore();
+}
+
 // The carriers' tracks, each a closed curve in its colour, its points put
 // where they are drawn by ``at``, as a shape's track plan draws its tracks
 // (trackmarks.js): as thick, with a curved arrow outside each gear it turns
@@ -133,6 +159,8 @@ export function drawSection(result) {
     ctx.fill();
   });
   ctx.globalAlpha = 1;
+  // The braid's axis, seen along it: the middle the section is drawn round.
+  if ($("showaxis").checked) drawCenter(ctx, X(cx, cy), Y(cy, cx));
 }
 
 export const top = $("topview");
@@ -217,4 +245,6 @@ export function drawTop(now, partly) {
     ctx.arc(x(p), y(p), view.kind === "disk" ? 3.5 : 4.5, 0, 2 * Math.PI);
     ctx.fill();
   }
+  // The middle everything goes round: a disk's centre, a ring's core.
+  if ($("showaxis").checked) drawCenter(ctx, size / 2, size / 2, view.kind === "disk" ? "centre" : "core");
 }

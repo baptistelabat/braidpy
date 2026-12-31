@@ -408,7 +408,10 @@ The studio has a form and a 3D view.
   **Axis**, under View, draws the braid's axis, dashed through its middle:
   what a ring or a core goes round. On a machine whose gears are in one ring,
   the same point is marked on its drawing, with *core* by it: where the
-  core goes when the braid is made round it.
+  core goes when the braid is made round it. With **Axis** on, the same
+  mark is on the cross-section, where the axis is seen end on, and on the
+  top view, at a disk's centre or a ring's core; it is there for every way
+  of making a braid that has them.
   However it is settled, a braid word, in a row or in band letters, is
   laid in a line, as from a flat machine, and a ring word round a ring,
   as a disk braid is, each crossing two neighbours swapping places. A
