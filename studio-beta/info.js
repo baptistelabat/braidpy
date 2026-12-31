@@ -7,16 +7,16 @@
 // nearest it, and notes — a tab each, folded to their names when not
 // wanted.
 
-import { showNormalForm } from "./diagram.js?v=e387586d8e";
-import { catalog } from "./fields.js?v=e387586d8e";
-import { englishText, tr } from "./i18n.js?v=e387586d8e";
-import { makeLink } from "./links.js?v=e387586d8e";
-import { $, round } from "./page.js?v=e387586d8e";
-import { lastResult } from "./scene.js?v=e387586d8e";
-import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=e387586d8e";
-import { widestAcross } from "./section.js?v=e387586d8e";
-import { writeSpec } from "./spec.js?v=e387586d8e";
-import { pending, submit, worker } from "./workers.js?v=e387586d8e";
+import { showNormalForm } from "./diagram.js?v=fbd608aa56";
+import { catalog } from "./fields.js?v=fbd608aa56";
+import { englishText, tr } from "./i18n.js?v=fbd608aa56";
+import { makeLink } from "./links.js?v=fbd608aa56";
+import { $, round } from "./page.js?v=fbd608aa56";
+import { lastResult } from "./scene.js?v=fbd608aa56";
+import { GEAR_CHOICES, laceGears, setSetting } from "./settings.js?v=fbd608aa56";
+import { widestAcross } from "./section.js?v=fbd608aa56";
+import { writeSpec } from "./spec.js?v=fbd608aa56";
+import { pending, submit, worker } from "./workers.js?v=fbd608aa56";
 
 // The card's tabs, each with the panel it shows: one shown at a time.
 // The tab shown clicked again, or the fold, folds the card to its tabs and
@@ -69,8 +69,9 @@ export function describe(result, seconds, facts = false) {
   if (result !== described?.result) stale = false;
   described = { result, seconds, facts };
   // The braid diagram sets the parts of the normal form apart, if the word
-  // typed is the braid's normal form.
-  showNormalForm(facts ? null : result.info?.garside);
+  // typed is the braid's normal form: as soon as it is typed, from what is
+  // known of the word (facts), not only once the braid is made.
+  showNormalForm(result.info?.garside_typed ?? result.info?.garside);
   $("board").hidden = false;
   // A disk's or a sinnet's moves have a page of their own (button by Braid).
   $("moves").hidden = facts || !result.moves_page;

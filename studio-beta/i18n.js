@@ -20,7 +20,7 @@
 // translate="no" keeps its own words, as a braid word.  A catalog's
 // translation of "English" is its language's own name, in the menu.
 
-import { catalogs, language as siteLanguage } from "./locale.js?v=e387586d8e";
+import { catalogs, language as siteLanguage } from "./locale.js?v=fbd608aa56";
 
 const PLACE = /\{#?\}/g;
 
