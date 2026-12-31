@@ -18,10 +18,12 @@ import numpy as np
 from braidpy.apps.web._settings import (
     MOST_BRAIDS_CLASSIFIED,
     MOST_CROSSINGS_CLASSIFIED,
+    MOST_CROSSINGS_NORMAL,
     MOST_NORMAL_FORM_DRAWN,
     MOST_STRANDS_CLASSIFIED,
+    MOST_STRANDS_NORMAL,
 )
-from braidpy.apps.web._types import Cabled, Info
+from braidpy.apps.web._types import Cabled, Garside, Info
 
 #: Whether the braid's kind is left for later (:func:`braidpy.apps.web.classify`),
 #: by a page that draws the braid first: some braids of a few dozen crossings
@@ -29,10 +31,46 @@ from braidpy.apps.web._types import Cabled, Info
 _KIND_LATER: ContextVar[bool] = ContextVar("kind_later", default=False)
 
 
+def _normal_form_drawn(
+    half_twists: int, factors: Sequence[Any], n_strands: int
+) -> tuple[str, list[int]] | None:
+    """A normal form as the word to draw and where its half twists and
+    permutation braids begin; None if it is empty or too long to draw."""
+    from braidpy.garside_canonical_form import normal_form_marks, normal_form_word
+
+    form = (half_twists, factors)
+    normal = normal_form_word(form, n_strands)
+    if not 0 < len(normal) <= MOST_NORMAL_FORM_DRAWN:
+        return None
+    return " ".join(str(g) for g in normal), normal_form_marks(form, n_strands)
+
+
+def _normal_form_typed(word: Sequence[int], n_strands: int) -> Garside | None:
+    """The normal form of a word as it is typed, once, to set its parts
+    apart in the diagram: a word made several times has the whole braid's
+    in its facts (``garside``), not its own.  None where it is not drawn
+    (:data:`MOST_NORMAL_FORM_DRAWN`, and the limits of :func:`_braid_info`)."""
+    from braidpy.braid import Braid
+
+    if not word or n_strands > MOST_STRANDS_NORMAL or len(word) > MOST_CROSSINGS_NORMAL:
+        return None
+    factors = Braid([int(g) for g in word], n_strands).get_canonical_factors()
+    least = int(factors.n_half_twist)
+    drawn = _normal_form_drawn(least, factors.Ai, n_strands)
+    if drawn is None:
+        return None
+    return {
+        "half_twists": least,
+        "factors": len(factors.Ai),
+        "full_twists": 0,
+        "word": drawn[0],
+        "marks": drawn[1],
+    }
+
+
 def _braid_info(word: Sequence[int], n_strands: int) -> Info:
     """What is known of a flat braid word: its crossings and permutation."""
     from braidpy.braid import Braid
-    from braidpy.garside_canonical_form import normal_form_marks, normal_form_word
     from braidpy.one_track import is_uniform
     from braidpy.pure_braid import closing_repeats
 
@@ -60,7 +98,7 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
         # The Garside normal form costs more the more strands there are:
         # beyond this, minutes in a browser; and taking out each strand in
         # turn to see the braid come apart (Brunnian), more again.
-        if n_strands <= 12 and len(word) <= 300:
+        if n_strands <= MOST_STRANDS_NORMAL and len(word) <= MOST_CROSSINGS_NORMAL:
             factors = braid.get_canonical_factors()
             least = int(factors.n_half_twist)
             most = least + len(factors.Ai)
@@ -73,11 +111,9 @@ def _braid_info(word: Sequence[int], n_strands: int) -> Info:
                 "full_twists": math.floor((least + most) / 4 + 0.5),
             }
             # The normal form as a word, to draw with its parts set apart.
-            form = (least, factors.Ai)
-            normal = normal_form_word(form, n_strands)
-            if 0 < len(normal) <= MOST_NORMAL_FORM_DRAWN:
-                info["garside"]["word"] = " ".join(str(g) for g in normal)
-                info["garside"]["marks"] = normal_form_marks(form, n_strands)
+            drawn = _normal_form_drawn(least, factors.Ai, n_strands)
+            if drawn is not None:
+                info["garside"]["word"], info["garside"]["marks"] = drawn
             # Each strand of another braid made a bundle of strands: the
             # braid of the bundles, and what runs inside each.
             cabled = _cabled(braid)

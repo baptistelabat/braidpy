@@ -71,7 +71,7 @@ export function describe(result, seconds, facts = false) {
   // The braid diagram sets the parts of the normal form apart, if the word
   // typed is the braid's normal form: as soon as it is typed, from what is
   // known of the word (facts), not only once the braid is made.
-  showNormalForm(result.info?.garside);
+  showNormalForm(result.info?.garside_typed ?? result.info?.garside);
   $("board").hidden = false;
   // A disk's or a sinnet's moves have a page of their own (button by Braid).
   $("moves").hidden = facts || !result.moves_page;

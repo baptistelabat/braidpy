@@ -37,6 +37,11 @@ MOST_BRAIDS_CLASSIFIED = 200
 # each, with the half twists and permutation braids set apart.
 MOST_NORMAL_FORM_DRAWN = 400
 
+# The Garside normal form costs more the more strands there are: beyond
+# these, minutes in a browser, and it is not worked out.
+MOST_STRANDS_NORMAL = 12
+MOST_CROSSINGS_NORMAL = 300
+
 # The most crossings a braid word written to show its tube may have, the
 # braid read from where a round curve is round with its conjugator and the
 # conjugator back (round_curves.RoundCurve.tube_form).
