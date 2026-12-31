@@ -528,9 +528,11 @@ function axisOf(result) {
   const d = result.yarn_diameter;
   const line = new THREE.Line(
     geometry,
-    new THREE.LineDashedMaterial({ color: AXIS_COLOR, dashSize: AXIS_DASH * d, gapSize: AXIS_GAP * d }),
+    new THREE.LineDashedMaterial({ color: AXIS_COLOR, dashSize: AXIS_DASH * d, gapSize: AXIS_GAP * d, depthTest: false }),
   );
   line.computeLineDistances();
+  // Drawn over the tubes, which would hide it: it runs through their middle.
+  line.renderOrder = 1;
   return line;
 }
 

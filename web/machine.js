@@ -85,7 +85,7 @@ const CENTER_WIDTH = 2;
 const CENTER_COLOR = "#e0457b";
 
 // A cross, with "core" by it, where the core of a ring of gears goes.
-function drawCenter(ctx, x, y, textColor) {
+function drawCenter(ctx, x, y) {
   ctx.save();
   ctx.strokeStyle = CENTER_COLOR;
   ctx.lineWidth = CENTER_WIDTH;
@@ -95,7 +95,7 @@ function drawCenter(ctx, x, y, textColor) {
   ctx.moveTo(x, y - CENTER_ARM);
   ctx.lineTo(x, y + CENTER_ARM);
   ctx.stroke();
-  ctx.fillStyle = textColor;
+  ctx.fillStyle = CENTER_COLOR;
   ctx.font = "11px system-ui, sans-serif";
   ctx.textBaseline = "middle";
   ctx.fillText(tr("core"), x + CENTER_ARM + 3, y);
@@ -492,7 +492,7 @@ export function attachMachine(holder) {
     if (!known.tracks_possible) tracksDrawn();
     // The middle of a ring of gears, where a core goes: the braid made
     // round it is read round this point.
-    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]), line);
+    if (known.center) drawCenter(ctx, X(known.center[0]), Y(known.center[1]));
     for (const c of known.contacts) {
       ctx.fillStyle = line;
       ctx.beginPath();
