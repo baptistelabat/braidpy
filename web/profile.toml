@@ -6,15 +6,15 @@
 # out what it would fill.  See docs/source/private_sites.md.
 
 # The site's name, in its titles and headings.
-name = "Braid Studio"
+name = "Braid Designer"
 # What computes it, named in its titles and credits, and where that lives.
-by = "braidpy"
-by_url = "https://github.com/baptistelabat/braidpy"
+by = ""
+by_url = ""
 # The documentation, linked from the front page's foot.
-documentation = "../"
-documentation_title = "braidpy's documentation"
+documentation = ""
+documentation_title = ""
 # Where to sponsor braidpy, from the studio's foot.
-sponsor = "https://github.com/sponsors/baptistelabat"
+sponsor = ""
 # The language its pages open in, as web/locales/ names it: "en" as braidpy
 # writes them, "fr" in French.  Their menu offers every language there.
 language = "en"
