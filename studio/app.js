@@ -8,7 +8,8 @@
 // The page is in modules, each one part of it:
 //
 //   fields.js    the form: what each source asks for, and its examples
-//   diagram.js   a braid word drawn as it is typed
+//   diagram.js   a braid word drawn as it is typed, on a grid to click
+//   word.js      a braid word read in steps, and written back
 //   machine.js   a machine from above, loaded by hand
 //   editor.js    a disk or sinnet's moves, typed in or clicked
 //   spec.js      the braid asked for, in the form and in the address
@@ -18,24 +19,29 @@
 //   frames.js    a marudai's moments, kept short for Grow and put back
 //   insets.js    the cross-section and the view from above
 //   info.js      the card: what is known of the braid
+//   links.js     a link that makes another braid, to open here or in a new tab
 //   controls.js  the view's controls, sharing and saving
+//   mysettings.js the visitor's own defaults, kept in the browser (settings.js)
+//   suggest.js   suggest the braid for the catalog (suggestion.js: what is sent)
 //   page.js      what they all share
 //   i18n.js      the page in the site's language
 //   elsewhere.js another build of the studio, by a number after "#", first
 //
 // Each sets itself up as it loads, in this order.
 
-import "./elsewhere.js?v=312216872f";
-import "./i18n.js?v=312216872f";
-import "./fields.js?v=312216872f";
-import "./diagram.js?v=312216872f";
-import "./machine.js?v=312216872f";
-import "./editor.js?v=312216872f";
-import "./spec.js?v=312216872f";
-import "./workers.js?v=312216872f";
-import "./defaults.js?v=312216872f";
-import "./scene.js?v=312216872f";
-import "./insets.js?v=312216872f";
-import "./info.js?v=312216872f";
-import "./colours.js?v=312216872f";
-import "./controls.js?v=312216872f";
+import "./elsewhere.js?v=fe4ccf3a13";
+import "./i18n.js?v=fe4ccf3a13";
+import "./fields.js?v=fe4ccf3a13";
+import "./diagram.js?v=fe4ccf3a13";
+import "./machine.js?v=fe4ccf3a13";
+import "./editor.js?v=fe4ccf3a13";
+import "./spec.js?v=fe4ccf3a13";
+import "./workers.js?v=fe4ccf3a13";
+import "./defaults.js?v=fe4ccf3a13";
+import "./scene.js?v=fe4ccf3a13";
+import "./insets.js?v=fe4ccf3a13";
+import "./info.js?v=fe4ccf3a13";
+import "./colours.js?v=fe4ccf3a13";
+import "./controls.js?v=fe4ccf3a13";
+import "./mysettings.js?v=fe4ccf3a13";
+import "./suggest.js?v=fe4ccf3a13";

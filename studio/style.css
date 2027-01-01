@@ -72,10 +72,11 @@ body {
   color: var(--ink);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: grid;
-  /* The form and the card beside the view: room for a word, a punchcard or
-   * a shape's drawing at a readable size, up to two fifths of the window
-   * so that the braid keeps the rest. */
+  /* A bar across the top; the form beside the braid: room for a word, a
+   * punchcard or a shape's drawing at a readable size, up to two fifths
+   * of the window so that the braid keeps the rest. */
   grid-template-columns: minmax(320px, min(720px, 40vw)) 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
 }
 
@@ -83,14 +84,82 @@ a {
   color: var(--accent);
 }
 
+/* The site's name, where to look braids up, and what the page is: across
+ * the top, out of every scroll. */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.topbar-link {
+  font-size: 14px;
+}
+
+.topbar-gap {
+  flex: 1;
+}
+
+.topbar .support-button {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* What the page is, under its ⓘ: opened downwards, from the top. */
+.topbar .site-about summary::after {
+  content: none;
+}
+
+.site-about .menu-items {
+  top: calc(100% + 8px);
+  bottom: auto;
+  width: min(420px, 80vw);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.site-about .menu-items p {
+  margin: 0;
+}
+
+/* What is asked scrolls; the button that makes the braid stays in sight
+ * under it. */
 .panel {
   background: var(--panel);
   border-right: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding: 20px 20px 12px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.panel-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 20px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
 }
 
 h1 {
@@ -138,9 +207,22 @@ form {
   display: none;
 }
 
-.field > span {
+/* A title over some of a source's fields; its help is as any field's. */
+.field.titled {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.field > span,
+.diagram-title {
   font-weight: 600;
   font-size: 13px;
+}
+
+.diagram-title {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .field small {
@@ -179,6 +261,14 @@ form {
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   background: var(--field);
+}
+
+/* A field set by the braid chosen, said as plain text on its name's line,
+ * not to be changed. */
+.field.locked {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .field small.hint[hidden],
@@ -253,7 +343,18 @@ button:focus-visible {
   background: var(--field);
 }
 
-.editor.gears .chips button[aria-pressed="true"] {
+/* The symmetries kept, drawn over a shape: mirrors' axes, turns' arcs. */
+.shape-symmetry-marks {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.shape-symmetry-marks path,
+.shape-symmetry-marks line {
+  fill: none;
+}
+
+.editor .chips button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -281,7 +382,8 @@ button:focus-visible {
   margin-left: 4px;
 }
 
-.examples.handle[hidden] {
+.examples.handle[hidden],
+.word-rewrites[hidden] {
   display: none;
 }
 
@@ -290,6 +392,19 @@ button:focus-visible {
 .shape-cell:hover {
   fill: currentColor;
   fill-opacity: 0.25;
+}
+
+/* Painting cells by dragging over them, not scrolling the page. */
+.shape-drawing {
+  touch-action: none;
+}
+
+.shape-marquee {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .shape-marking[hidden] {
@@ -351,6 +466,22 @@ button:disabled {
   flex: 1;
 }
 
+/* How many times the braid is made, by the button: "Braid 6 times". */
+.actions-row .times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.actions-row .times[hidden] {
+  display: none;
+}
+
+.actions-row .times input {
+  width: 4.5em;
+}
+
 #build {
   background: var(--accent);
   color: var(--accent-ink);
@@ -383,50 +514,120 @@ button:disabled {
   color: var(--error);
 }
 
-/* What is known of the braid, over the view: under the cross-section,
- * folded away to its title when not wanted. */
-.about {
-  position: absolute;
-  left: 12px;
-  top: 12px;
-  width: min(300px, 40vw);
-  max-height: calc(100% - 96px);
-  overflow-y: auto;
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--panel) 90%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  backdrop-filter: blur(6px);
+/* The braid itself, over its view: what is known of it, its strands'
+ * colours, and other ways of making it, a tab each — a third of the
+ * height at most, scrolled on its own, folded to its tabs when not
+ * wanted. */
+.board {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 34%;
+  min-height: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
 }
 
-.section:not([hidden]) ~ .about {
-  top: calc(24px + min(240px, 38vw));
-  max-height: calc(100% - 108px - min(240px, 38vw));
+.board[hidden] {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs [role="tab"] {
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+.tabs .fold {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+
+.board.folded .fold {
+  transform: rotate(180deg);
+}
+
+.tab-panel {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 10px 16px 12px;
+}
+
+.board.folded .tab-panel {
+  display: none;
+}
+
+/* The cardboards, the whole sheet across the card. */
+.cards-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0.5em 0;
+}
+
+.cards img {
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.about h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+/* Which braid the card is of, under its title. */
+.about .which {
+  margin: -4px 0 8px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* The form changed since: what was known of the braid is to be found
+ * again, its values "--" until it is. */
+.about.stale h2 {
+  color: var(--muted);
+}
+
+/* A word's facts, its yarns not laid yet: not the braid shown, whose kin
+ * and notes these were. */
+.board:has(.about.stale) #more > *,
+.board:has(.about.facts) #more > * {
+  display: none;
 }
 
 .about[hidden] {
   display: none;
 }
 
-.about summary {
-  cursor: pointer;
-  list-style-position: outside;
-  margin-left: 14px;
-}
-
-.about summary h2 {
-  display: inline;
-  font-size: 14px;
-  margin: 0;
-}
-
-.about[open] summary {
-  margin-bottom: 8px;
-}
-
+/* Its facts side by side, as many pairs to a line as the width holds; a
+ * word, long, on a line of its own. */
 .about dl {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(110px, max-content) minmax(150px, 1fr));
   gap: 4px 12px;
   margin: 0;
   font-size: 13px;
@@ -434,6 +635,14 @@ button:disabled {
 
 .about dt {
   color: var(--muted);
+}
+
+.about dt:has(+ dd code) {
+  grid-column: 1;
+}
+
+.about dd:has(code) {
+  grid-column: 2 / -1;
 }
 
 .about dd {
@@ -481,7 +690,17 @@ button:disabled {
   margin: 2px 0;
 }
 
-.kin button.link {
+/* A link that makes another braid, underlined as a page's link is: on
+ * the card, and under a shape's track plan. */
+.kin a.link {
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kin button.link,
+.editor button.link,
+#fields button.link {
   padding: 0;
   border: 0;
   background: none;
@@ -490,6 +709,11 @@ button:disabled {
   text-align: left;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.editor button.link:disabled {
+  cursor: default;
+  color: var(--muted);
 }
 
 .kin .muted {
@@ -532,11 +756,24 @@ footer {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
+/* The braid's card over its view, the view taking what the card leaves. */
 .stage {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--stage);
   min-width: 0;
   min-height: 0;
+}
+
+.view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* What the insets beside it are sized by: its height, less what the
+   * toolbar under them takes, two rows of it at most. */
+  container-type: size;
+  --toolbar-room: 140px;
 }
 
 .viewer {
@@ -548,11 +785,20 @@ footer {
   display: block;
 }
 
-.topview {
+/* The cross-section and what made the braid seen from above, one above
+ * the other beside the view. */
+.insets {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: min(240px, 38vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.topview {
+  width: min(240px, 38vw, (100cqh - var(--toolbar-room)) / 2);
   aspect-ratio: 1;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   border: 1px solid var(--line);
@@ -562,10 +808,7 @@ footer {
 }
 
 .section {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: min(240px, 38vw);
+  width: min(240px, 38vw, (100cqh - var(--toolbar-room)) / 2);
   aspect-ratio: 1;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   border: 1px solid var(--line);
@@ -691,23 +934,40 @@ footer {
 @media (max-width: 760px) {
   body {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto auto auto;
     overflow: auto;
     height: auto;
   }
 
+  .topbar {
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+
   .panel {
-    order: 2;
+    order: 3;
     border-right: none;
     border-top: 1px solid var(--line);
     padding: 16px;
     overflow: visible;
+    gap: 16px;
   }
 
   .stage {
-    order: 1;
+    order: 2;
+  }
+
+  /* The view first, then its card, at full length. */
+  .view {
     display: flex;
     flex-direction: column;
+    container-type: normal;
+  }
+
+  .board {
+    order: 2;
+    max-height: none;
+    border-top: 1px solid var(--line);
   }
 
   .viewer {
@@ -716,16 +976,18 @@ footer {
     height: 56vh;
   }
 
-  .topview {
-    width: 32vw;
-    top: 8px;
-    right: 8px;
-  }
-
-  .section {
-    width: 32vw;
+  /* Side by side over the view, rather than one above the other. */
+  .insets {
     top: 8px;
     left: 8px;
+    right: 8px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .topview,
+  .section {
+    width: 32vw;
   }
 
   .toolbar {
@@ -734,12 +996,18 @@ footer {
     gap: 6px;
   }
 
-  .about,
-  .section:not([hidden]) ~ .about {
-    position: static;
-    width: auto;
-    max-height: none;
-    margin: 0 8px;
+  .panel,
+  .panel-scroll {
+    overflow: visible;
+  }
+
+  .panel-scroll {
+    padding: 0;
+  }
+
+  .panel-foot {
+    padding: 0;
+    border-top: none;
   }
 
   .empty {
@@ -762,13 +1030,37 @@ footer {
   border-radius: 8px;
 }
 
+/* A word that cannot be read is not drawn. */
+.diagram canvas[hidden] {
+  display: none;
+}
+
+/* Each cell of the grid under the strands can be clicked. */
+.diagram canvas {
+  cursor: pointer;
+}
+
 .diagram small {
   color: var(--muted);
 }
 
 /* The strands, each with the colour it is drawn in. */
 .strands-card {
-  margin-top: 12px;
+  margin-top: 0;
+}
+
+/* The menu of colour schemes above the strands. */
+.schemes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.schemes[hidden],
+.schemes button[hidden] {
+  display: none;
 }
 
 .strands {
@@ -956,15 +1248,6 @@ body.home {
   padding: 3px 6px;
 }
 
-.panel-head {
-  position: relative;
-}
-
-.panel-head .language {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
 
 a.primary {
   flex: none;
@@ -1072,6 +1355,90 @@ table.braids {
   background: var(--stage);
 }
 
+.braids tr.openable {
+  cursor: pointer;
+}
+
+.braids tr.openable:hover td {
+  background: var(--stage);
+}
+
+.braids .zoomable {
+  display: block;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+/* The picture at its own size beside the pointer: never in its way. */
+.zoom-hover {
+  position: fixed;
+  z-index: 20;
+  margin: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+
+.zoom-hover img {
+  display: block;
+  background: var(--stage);
+}
+
+/* A picture's legend: the braid's name. */
+.zoom-hover figcaption,
+.zoom-overlay figcaption {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* The picture enlarged over the page, closed by a click outside it. */
+.zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+  cursor: zoom-out;
+}
+
+.zoom-overlay figure {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+  cursor: default;
+}
+
+.zoom-overlay img {
+  display: block;
+  max-width: 90vw;
+  max-height: 80vh;
+  object-fit: contain;
+  background: var(--stage);
+}
+
+.zoom-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--panel);
+  cursor: pointer;
+}
+
 .braids a.title {
   font-weight: 600;
   text-decoration: none;
@@ -1142,4 +1509,96 @@ ul.links {
   .braids td.pic {
     width: 76px;
   }
+}
+
+/* "Your own…" at the top of a list of braids, in bold. */
+select option.own {
+  font-weight: 700;
+/* The dialog to suggest a braid for the catalog. */
+.suggest {
+  max-width: 34em;
+  width: calc(100% - 32px);
+  border: 1px solid var(--line, #bbb);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.suggest form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suggest h2 {
+  margin: 0;
+}
+
+.suggest p {
+  margin: 0;
+}
+
+.suggest label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggest label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.suggest code {
+  word-break: break-all;
+}
+
+/* The robots' trap: out of sight and out of the way of a person, not
+   display: none, which a robot may skip. */
+.suggest .away {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.suggest .status.failed {
+  color: #b00020;
+}
+
+.suggest .actions-row {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Once sent, only the thank you and Close are left of the dialog. */
+.suggest form.sent > :not(h2):not(.status):not(.actions-row) {
+  display: none;
+}
+
+.suggest form.sent .actions-row > :not(#suggest-cancel) {
+  display: none;
+}
+
+.suggest form.sent .status {
+  font-size: 1.1em;
+  color: #1b6e2d;
+}
+
+/* The dialog of the visitor's own settings reuses the suggestion dialog. */
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-fields .hint {
+  opacity: 0.75;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }

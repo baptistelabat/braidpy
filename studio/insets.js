@@ -5,32 +5,89 @@
 // The insets over the 3D view: the braid's cross-section, and what made it
 // seen from above.
 
-import { tr } from "./i18n.js?v=312216872f";
-import { $ } from "./page.js?v=312216872f";
-import { braid } from "./scene.js?v=312216872f";
+import { tr } from "./i18n.js?v=fe4ccf3a13";
+import { $ } from "./page.js?v=fe4ccf3a13";
+import { braid } from "./scene.js?v=fe4ccf3a13";
+import {
+  MACHINE_UNIT,
+  POSSIBLE_DASH,
+  POSSIBLE_WIDTH,
+  TRACK_WIDTH,
+  TURN_OPACITY,
+  TURN_WIDTH,
+  machineTurns,
+} from "./trackmarks.js?v=fe4ccf3a13";
 
-// How a machine's tracks are drawn from above, under its carriers: thin
-// and see-through, so the slots and carriers on them stay clear.
-const TRACK_WIDTH = 2;
-const TRACK_ALPHA = 0.45;
+// The arm of the cross marking the middle of a ring of gears, in pixels, and
+// how thick it is drawn.
+const CENTER_ARM = 6;
+const CENTER_WIDTH = 2;
+const CENTER_COLOR = "#e0457b";
+
+// A cross, with ``label`` by it if given: the point a ring word is read
+// round, where the carriers' angles are measured from.
+export function drawCenter(ctx, x, y, label = "") {
+  ctx.save();
+  ctx.strokeStyle = CENTER_COLOR;
+  ctx.lineWidth = CENTER_WIDTH;
+  ctx.beginPath();
+  ctx.moveTo(x - CENTER_ARM, y);
+  ctx.lineTo(x + CENTER_ARM, y);
+  ctx.moveTo(x, y - CENTER_ARM);
+  ctx.lineTo(x, y + CENTER_ARM);
+  ctx.stroke();
+  ctx.fillStyle = CENTER_COLOR;
+  ctx.textAlign = "left";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  if (label) ctx.fillText(tr(label), x + CENTER_ARM + 3, y);
+  ctx.restore();
+}
 
 // The carriers' tracks, each a closed curve in its colour, its points put
-// where they are drawn by ``at``.
-export function drawTracks(ctx, tracks, at) {
+// where they are drawn by ``at``, as a shape's track plan draws its tracks
+// (trackmarks.js): as thick, with a curved arrow outside each gear it turns
+// round, the way it turns, in its own colour if braidpy gives one; only
+// those a machine's carriers may take, ``possible``, thin and dashed.
+export function drawTracks(ctx, tracks, at, possible = false) {
   if (!tracks?.length) return;
-  ctx.save();
-  ctx.lineWidth = TRACK_WIDTH;
-  ctx.globalAlpha = TRACK_ALPHA;
-  ctx.lineJoin = "round";
-  for (const track of tracks) {
-    ctx.strokeStyle = track.colour;
+  // The drawing's pixels to braidpy's unit, as ``at`` puts them.
+  const [x0, y0] = at([0, 0]);
+  const [x1, y1] = at([1, 0]);
+  const pixels = Math.hypot(x1 - x0, y1 - y0);
+  const line = (points) => {
     ctx.beginPath();
-    track.points.forEach((p, i) => {
+    points.forEach((p, i) => {
       const [x, y] = at(p);
       if (i) ctx.lineTo(x, y);
       else ctx.moveTo(x, y);
     });
+  };
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  for (const track of tracks) {
+    const turns = track.turns ?? [];
+    // The track's unit: half the radius its carriers ride at.
+    const radius = turns.length ? turns.reduce((sum, t) => sum + t[2], 0) / turns.length : 1;
+    const unit = MACHINE_UNIT * radius * pixels;
+    ctx.strokeStyle = ctx.fillStyle = track.colour;
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = TRACK_WIDTH * unit * (possible ? POSSIBLE_WIDTH : 1);
+    ctx.setLineDash(possible ? [POSSIBLE_DASH * ctx.lineWidth, POSSIBLE_DASH * ctx.lineWidth] : []);
+    line(track.points);
     ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = TURN_OPACITY;
+    ctx.lineWidth = TURN_WIDTH * unit;
+    for (const [k, { arc, head }] of machineTurns(turns).entries()) {
+      ctx.strokeStyle = ctx.fillStyle = track.turn_colours?.[k] ?? track.colour;
+      line(arc);
+      ctx.stroke();
+      line(head);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -102,6 +159,10 @@ export function drawSection(result) {
     ctx.fill();
   });
   ctx.globalAlpha = 1;
+  // The axis its ring word is read round, seen along it: where it is among the
+  // strands, which lean from it as the braid is pulled.
+  const center = result.info?.ring_center;
+  if (center && $("showaxis").checked) drawCenter(ctx, X(center[0], center[1]), Y(center[1], center[0]));
 }
 
 export const top = $("topview");
@@ -138,7 +199,7 @@ export function drawTop(now, partly) {
     ctx.stroke();
   }
   // A machine's tracks, under its carriers, as in the panel.
-  drawTracks(ctx, view.tracks, (p) => [x(p), y(p)]);
+  drawTracks(ctx, view.tracks, (p) => [x(p), y(p)], view.tracks_possible);
   ctx.fillStyle = ink;
   ctx.font = "10px system-ui, sans-serif";
   ctx.textAlign = "center";
@@ -186,4 +247,7 @@ export function drawTop(now, partly) {
     ctx.arc(x(p), y(p), view.kind === "disk" ? 3.5 : 4.5, 0, 2 * Math.PI);
     ctx.fill();
   }
+  // The point its ring word is read round.
+  const center = braid.ringCenter;
+  if (center && $("showaxis").checked) drawCenter(ctx, x(center), y(center));
 }

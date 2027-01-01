@@ -20,7 +20,7 @@
 // translate="no" keeps its own words, as a braid word.  A catalog's
 // translation of "English" is its language's own name, in the menu.
 
-import { catalogs, language as siteLanguage } from "./locale.js?v=312216872f";
+import { catalogs, language as siteLanguage } from "./locale.js?v=fe4ccf3a13";
 
 const PLACE = /\{#?\}/g;
 
@@ -130,7 +130,7 @@ function translated(book, text, whole) {
 // ------------------------------------------------------------ the page
 
 // The attributes whose words are read or shown; a page's description too.
-const ATTRIBUTES = ["title", "placeholder", "aria-label", "alt"];
+const ATTRIBUTES = ["title", "placeholder", "aria-label", "alt", "label"];
 const DESCRIPTION = 'meta[name="description"]';
 // What holds no words of the page's own.
 const KEPT = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "KBD", "SAMP"]);

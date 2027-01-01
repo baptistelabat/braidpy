@@ -5,12 +5,13 @@
 // The form: what each source asks for, filled in from braidpy's catalog,
 // and the examples a source offers.
 
-import { attachDiagram } from "./diagram.js?v=312216872f";
-import { attachEditor, attachShape } from "./editor.js?v=312216872f";
-import { attachMachine } from "./machine.js?v=312216872f";
-import { attachGears } from "./gears.js?v=312216872f";
-import { $, helpButton } from "./page.js?v=312216872f";
-import { submit } from "./workers.js?v=312216872f";
+import { attachDiagram } from "./diagram.js?v=fe4ccf3a13";
+import { attachEditor, attachShape } from "./editor.js?v=fe4ccf3a13";
+import { attachMachine } from "./machine.js?v=fe4ccf3a13";
+import { attachGears } from "./gears.js?v=fe4ccf3a13";
+import { $, helpButton } from "./page.js?v=fe4ccf3a13";
+import { savedDefaults } from "./settings.js?v=fe4ccf3a13";
+import { submit } from "./workers.js?v=fe4ccf3a13";
 
 // The core a braid is made round (braidpy.apps.web._settings.CORE).
 const CORE = {
@@ -59,9 +60,9 @@ const FIELDS = {
       name: "word",
       label: "Braid word",
       kind: "textarea",
-      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 in front of those between, 1:4 the other way.",
+      hint: "Signed generators — 1 -2 — or s1 s2^-1, or letters, aB; in band letters, 4:1 crosses strands 4 and 1 behind those between, 1:4 the other way.",
     },
-    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50, times: true },
   ],
   // A braid of braids (braidpy.apps.web.cables): every strand of a braid word a
   // bundle, laid, twisted or braided inside.
@@ -73,7 +74,7 @@ const FIELDS = {
       kind: "textarea",
       hint: "The braid the bundles make, as a braid word: 1 -2 is a plait of three bundles.",
     },
-    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50, times: true },
     {
       name: "sizes",
       label: "Strands in each bundle",
@@ -127,7 +128,7 @@ const FIELDS = {
       hint: "S swaps the top and bottom strands, R turns the disk a quarter.",
     },
     { name: "n_strands", label: "Strands", kind: "number", min: 4, max: 32, step: 4 },
-    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50 },
+    { name: "repeat", label: "Repeat", kind: "number", min: 1, max: 50, times: true },
     DISK_CORE,
   ],
   mobidai: [
@@ -144,7 +145,7 @@ const FIELDS = {
       label: "Moves, in order",
       kind: "textarea",
       custom: true,
-      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
+      hint: "From slot > to slot, for example 1>15, 17>31. A strand goes the short way round, over the strands it passes. Moves in parentheses are made at the same time, as (1>15, 17>31): they are one step, made in the order written, each finding its slot free then. Change them, here or on the disk, to make your own braid: the one chosen stays as it is.",
     },
     { name: "n_slots", label: "Slots", kind: "number", min: 3, max: 128, custom: true },
     {
@@ -155,7 +156,7 @@ const FIELDS = {
       max: 128,
       custom: true,
     },
-    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 40 },
+    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 40, times: true },
     DISK_CORE,
   ],
   sinnet: [
@@ -174,18 +175,20 @@ const FIELDS = {
       custom: true,
       hint: "From space > to space. Odd spaces send their right-hand strand anticlockwise, even spaces their left-hand one clockwise, over all.",
     },
-    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12 },
+    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],
   shape: [
-    // A braid chosen sets its grid and shape; either changed, the braid is
-    // your own (attachExamples).
-    { name: "grid", label: "Grid", kind: "choice", from: "grids" },
+    // A braid chosen sets its grid and shape, locked till another is
+    // chosen: the braids are listed grid by grid (attachExamples), and a
+    // shape changes by its cells, on the drawing.
+    { name: "grid", label: "Grid", kind: "choice", from: "grids", locked: true },
     {
       name: "shape",
       label: "Shape",
       kind: "choice",
       from: "shapes",
       by: "grid",
+      locked: true,
     },
     {
       name: "cells",
@@ -194,6 +197,13 @@ const FIELDS = {
       hint: "The shape's own cells, changed by clicking on the drawing: i,j a square, or a rhomb on the skewed grid; on the diamond grid, i,jb, i,jr, i,jt, i,jl the quarter of that square below, right of, above or left of its middle; i,j^ the triangle pointing up from point i,j, i,jv the one down beside it. Empty, the shape chosen. A hole is a hole once a point of the grid is left out, Ashley's lines running through the points.",
     },
     { name: "order", label: "Order of the moves", kind: "choice", from: "orders" },
+    {
+      name: "direction",
+      label: "Way strands go round",
+      kind: "choice",
+      from: "directions",
+      hint: "Which way round the disk a strand is led, over all the others: the book's usual way, odd spaces anticlockwise and even spaces clockwise, or all anticlockwise as for #3058 and #3059. The braid is the same, but the strands go round the other way, and cross other strands on the way.",
+    },
     {
       name: "turned",
       label: "Tracks reversed",
@@ -230,7 +240,15 @@ const FIELDS = {
       max: 3,
       hint: "Strands more in each space at a corner, or alone on a side, as the book sharpens a triangle's edges (#3049) or a flat oblong's (#3072).",
     },
-    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12 },
+    {
+      name: "room",
+      label: "Room to paint",
+      kind: "number",
+      min: 1,
+      max: 12,
+      hint: "How many rings of cells the drawing offers round the shape: more, to paint a shape in many cells at once, dragging over them, or with Shift dragging a rectangle.",
+    },
+    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 12, times: true },
   ],
   machine: [
     { name: "name", label: "Machine", kind: "entries" },
@@ -255,7 +273,7 @@ const FIELDS = {
       hint: "Where straight yarns are fed up through the braid, the carriers braiding round them: a gear, as B, up its hollow spindle; the ring of gears round a hole, as A-B-C-D, down it. Every place there is room for one is marked on the machine: click one to load a spool there or take it off.",
     },
     CORE,
-    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 8 },
+    { name: "cycles", label: "Cycles", kind: "number", min: 1, max: 8, times: true },
   ],
   lace: [
     { name: "name", label: "Lace machine", kind: "entries" },
@@ -274,7 +292,25 @@ const FIELDS = {
       hint: "Each as gear:slot, or by its notch, A-B, as the card names them. A bobbin sits in a notch, where two gears overlap: click one on the machine to put a bobbin in it or take it off. The card turns the gears; bobbins that meet stop the braiding there.",
     },
     CORE,
-    { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24 },
+    {
+      // Every cardboard setting, folded away as the yarn's are.
+      kind: "group",
+      label: "Cardboards to cut",
+      hint: "The card is cut as cardboards, a strip for each line of each step. Save them from Save…, Cardboards to cut (SVG): a sheet in millimetres for Inkscape and a laser cutter, with a hole where a gear turns, two pin holes, groups of holes to link the strips, and the numbers on their own layer, to engrave. Lengths are in millimetres; 0 for the width is 21 mm, for the distance between the pin holes or the length that of a machine of this many gears (293 and 340 mm for 32). The holes are cut first, then the outlines, strip by strip: the layers are in that order.",
+    },
+    { name: "card_width", label: "Cardboard width (mm)", kind: "number", min: 0, max: 200, step: 0.5 },
+    { name: "card_length", label: "Cardboard length (mm)", kind: "number", min: 0, max: 2000 },
+    { name: "card_hole", label: "Gear hole (mm)", kind: "number", min: 1, max: 100, step: 0.5 },
+    { name: "card_gap", label: "Gap between holes (mm)", kind: "number", min: 0, max: 100, step: 0.5 },
+    { name: "card_lines", label: "Between the two lines (mm)", kind: "number", min: 0, max: 100, step: 0.5, hint: "0: one hole's pitch, the holes on one grid." },
+    { name: "card_pin_hole", label: "Pin hole (mm)", kind: "number", min: 1, max: 100, step: 0.5 },
+    { name: "card_pins", label: "Between pin holes (mm)", kind: "number", min: 0, max: 2000 },
+    { name: "card_lacing", label: "Lacing hole (mm)", kind: "number", min: 1, max: 50, step: 0.5 },
+    { name: "card_empty", label: "Empty places at a group", kind: "number", min: 1, max: 8, hint: "Places of the grid left empty where a group of lacing holes is, between two segments." },
+    { name: "card_segments", label: "Gears in each segment", kind: "text", hint: "As 16 16, or 16 18 14 for three segments; two strips apart by /, as 16 16 / 16 16. Empty: the machine's." },
+    { name: "card_number_side", label: "Number at", kind: "choice", choices: [["", "the outer end"], ["left", "the left end"], ["right", "the right end"]] },
+    { name: "card_spacing", label: "Between strips (mm)", kind: "number", min: 0, max: 100, step: 0.5 },
+    { name: "cycles", label: "Passes of the card", kind: "number", min: 1, max: 24, times: true },
   ],
   hexagonal: [
     { name: "name", label: "Hexagonal machine", kind: "entries" },
@@ -311,7 +347,7 @@ const FIELDS = {
       kind: "text",
       hint: "Each as gear:slot. A bobbin sits in a notch, where two circles overlap: click one on the machine to put a bobbin in it or take it off. The programme turns the gears; bobbins that meet stop the braiding there.",
     },
-    { name: "cycles", label: "Passes of the programme", kind: "number", min: 1, max: 24 },
+    { name: "cycles", label: "Passes of the programme", kind: "number", min: 1, max: 24, times: true },
   ],
   weave: [
     { name: "name", label: "Shape", kind: "entries" },
@@ -386,17 +422,62 @@ function fitRows(holder) {
   }
 }
 
+// A field of the form by its name, wherever it sits: among the source's
+// fields, or by the button, as how many times the braid is made.
+// A field of the form by its name, the one by the button too.
+const named = (name) => [...$("form").elements].find((element) => element.name === name);
+
 export function renderFields(source, values = {}) {
   const about = catalog[source];
   // As asked, else the braid's own, else the source's.
-  const defaults = { ...about.defaults, ...entryDefaults(source, values.name), ...values };
+  // The page's own, then the visitor's saved ones (settings.js), then the
+  // braid chosen's, then what the link says.
+  const saved = savedDefaults(FIELDS[source].map((field) => field.name).filter(Boolean));
+  const defaults = { ...about.defaults, ...saved, ...entryDefaults(source, values.name), ...values };
   const holder = $("fields");
   holder.replaceChildren();
+  // How many times it is made sits by the button, for every source that
+  // repeats: none shows it, until one does.
+  const timesField = $("times-field");
+  timesField.replaceChildren();
   // Numbers side by side, a row of those that come one after another, where
   // they come; and the fields shown only for another's values.
   let row = null;
+  // Where the fields go: the form, or a folded group's.
+  let target = holder;
   const shownWhen = [];
   for (const field of FIELDS[source]) {
+    if (field.kind === "group") {
+      // Some of a source's fields folded away, as the yarn's are, under a
+      // title and the help of them all.
+      const group = document.createElement("details");
+      group.className = "advanced";
+      const summary = document.createElement("summary");
+      summary.textContent = field.label;
+      const hint = document.createElement("small");
+      hint.className = "hint";
+      hint.textContent = field.hint;
+      group.append(summary, hint);
+      row = null;
+      holder.append(group);
+      target = group;
+      continue;
+    }
+    if (field.kind === "heading") {
+      // A title over some of a source's fields, with their help as any
+      // field's: a "?" beside it (attachHelp), over the form's whole width.
+      const section = document.createElement("label");
+      section.className = "field titled";
+      const title = document.createElement("span");
+      title.textContent = field.label;
+      const hint = document.createElement("small");
+      hint.className = "hint";
+      hint.textContent = field.hint;
+      section.append(title, hint);
+      row = null;
+      target.append(section);
+      continue;
+    }
     const label = document.createElement("label");
     label.className = "field";
     const title = document.createElement("span");
@@ -409,6 +490,7 @@ export function renderFields(source, values = {}) {
         const option = new Option(entry.title, entry.name);
         input.append(option);
       }
+      ownFirst(input);
     } else if (field.kind === "choice") {
       input = document.createElement("select");
       // A choice offered by another's value, as a grid's shapes by the grid.
@@ -433,6 +515,16 @@ export function renderFields(source, values = {}) {
     }
     if (defaults[field.name] !== undefined) input.value = defaults[field.name];
     label.append(input);
+    if (field.locked) {
+      // Said, not asked: the choice kept, unseen, for the braid asked for,
+      // and its title written out in its place.
+      input.style.display = "none";
+      label.classList.add("locked");
+      const said = document.createElement("div");
+      said.textContent = input.selectedOptions[0]?.text ?? input.value;
+      said.title = "Set by the braid chosen: choose another to change it";
+      label.append(said);
+    }
     if (field.hint) {
       const hint = document.createElement("small");
       hint.className = "hint";
@@ -441,37 +533,46 @@ export function renderFields(source, values = {}) {
     }
     if (field.custom) label.dataset.custom = "";
     if (field.when) shownWhen.push([label, field.when]);
+    if (field.times) {
+      // How many times the braid is made, by the button: "Braid 6 times".
+      input.title = field.label;
+      // By the button, under the form, still one of its fields.
+      input.setAttribute("form", "form");
+      timesField.replaceChildren(input);
+      continue;
+    }
     if (field.kind === "number") {
       if (!row) {
         row = document.createElement("div");
         row.className = "row";
-        holder.append(row);
+        target.append(row);
       }
       row.append(label);
     } else {
       row = null;
-      holder.append(label);
+      target.append(label);
     }
   }
+  $("times").hidden = !timesField.children.length;
   // A field shown only while others have the values it is for, as a twisted
   // bundle's half turns: hidden, it means nothing to the braid.
   const showWhen = () => {
     for (const [label, when] of shownWhen) {
       label.hidden = !Object.entries(when).every(([name, values]) =>
-        values.includes(holder.querySelector(`[name=${name}]`)?.value),
+        values.includes(named(name)?.value),
       );
     }
     fitRows(holder);
   };
   for (const name of new Set(shownWhen.flatMap(([, when]) => Object.keys(when)))) {
-    holder.querySelector(`[name=${name}]`)?.addEventListener("change", showWhen);
+    named(name)?.addEventListener("change", showWhen);
   }
   showWhen();
   attachHelp(document);
   // Choices offered by another's value follow it as it changes.
   for (const field of FIELDS[source].filter((f) => f.by)) {
-    const by = holder.querySelector(`[name=${field.by}]`);
-    const input = holder.querySelector(`[name=${field.name}]`);
+    const by = named(field.by);
+    const input = named(field.name);
     by.addEventListener("change", () => {
       const kept = input.value;
       input.replaceChildren(
@@ -494,7 +595,7 @@ export function renderFields(source, values = {}) {
       const entry = about.entries.find((e) => e.name === name);
       filling = true;
       for (const [key, value] of Object.entries(entry?.pattern || {})) {
-        const input = holder.querySelector(`[name=${key}]`);
+        const input = named(key);
         if (input) input.value = value;
       }
       filling = false;
@@ -511,7 +612,7 @@ export function renderFields(source, values = {}) {
         if (!always) {
           const from = about.entries.find((entry) => entry.name === previous);
           for (const [key, value] of Object.entries(from?.pattern || {})) {
-            const input = holder.querySelector(`[name=${key}]`);
+            const input = named(key);
             if (input && (input.value === "" || from)) input.value = value;
           }
         }
@@ -521,7 +622,7 @@ export function renderFields(source, values = {}) {
       }
       // Each catalogued braid with its own settings, its cycles.
       for (const [key, value] of Object.entries(entryDefaults(source, entries.value))) {
-        const input = holder.querySelector(`[name=${key}]`);
+        const input = named(key);
         if (input) input.value = value;
       }
     });
@@ -543,6 +644,17 @@ export function renderFields(source, values = {}) {
   if (about.examples) attachExamples(source, about.examples, holder);
 }
 
+// "Your own…", the choice to write your own, at the top of a list of braids and
+// set apart, in bold, from the catalog's: the choice made before stays chosen.
+function ownFirst(select) {
+  const own = [...select.options].find((option) => option.value === "custom");
+  if (!own) return;
+  const chosen = select.value;
+  own.classList.add("own");
+  select.prepend(own, document.createElement("hr"));
+  select.value = chosen;
+}
+
 // A source's examples, chosen from a list at the top of its fields, as a
 // catalog's braids are: choosing one makes it.  Changing what it is made
 // of makes it your own.
@@ -553,15 +665,30 @@ function attachExamples(source, examples, holder) {
   title.textContent = "Braid";
   const list = document.createElement("select");
   list.id = "field-example";
-  list.replaceChildren(
-    ...examples.map((example, k) => new Option(example.title, String(k))),
-    new Option("Your own…", "custom"),
-  );
+  // Grouped as the source says, under the titles of that field's choices,
+  // as a sinnet from a shape's braids grid by grid.
+  const by = catalog[source].grouped_by;
+  const options = examples.map((example, k) => new Option(example.title, String(k)));
+  const groups = new Map();
+  if (by) {
+    const titles = catalog[source][FIELDS[source].find((f) => f.name === by).from];
+    examples.forEach((example, k) => {
+      const value = example[by];
+      if (!groups.has(value)) {
+        const group = document.createElement("optgroup");
+        group.label = titles[value] ?? value;
+        groups.set(value, group);
+      }
+      groups.get(value).append(options[k]);
+    });
+  }
+  list.replaceChildren(...(by ? groups.values() : options), new Option("Your own…", "custom"));
+  ownFirst(list);
   label.append(title, list);
   // First: the braid chosen sets the fields below it.
   holder.prepend(label);
   const shown = () => {
-    const value = (name) => holder.querySelector(`[name=${name}]`)?.value ?? "";
+    const value = (name) => named(name)?.value ?? "";
     const same = (example) =>
       Object.entries(example).every(
         ([key, wanted]) =>
@@ -576,7 +703,10 @@ function attachExamples(source, examples, holder) {
     renderFields(source, examples[Number(list.value)]);
     submit();
   });
-  for (const input of holder.querySelectorAll("input, select:not(#field-example), textarea")) {
+  for (const input of [
+    ...holder.querySelectorAll("input, select:not(#field-example), textarea"),
+    ...$("times-field").querySelectorAll("input"),
+  ]) {
     input.addEventListener("input", shown);
     input.addEventListener("change", shown);
   }
