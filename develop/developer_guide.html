@@ -408,7 +408,11 @@ fails, saying what to do:</p>
 workflow (<code class="docutils literal notranslate"><span class="pre">release.yml</span></code>) builds the package and publishes it on PyPI,
 refusing a tag that is not <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s version; the tag also
 publishes the release’s documentation, under its version (<code class="docutils literal notranslate"><span class="pre">docs.yml</span></code>),
-and its Braid Studio, under <code class="docutils literal notranslate"><span class="pre">studio/</span></code> (<code class="docutils literal notranslate"><span class="pre">braid_studio.yml</span></code>).</p>
+and its Braid Studio, under <code class="docutils literal notranslate"><span class="pre">studio/</span></code> (<code class="docutils literal notranslate"><span class="pre">braid_studio.yml</span></code>).
+Once the package is published, the workflow also makes the tag’s GitHub
+release: the changelog’s summary of the version, then the merged pull
+requests since the last release as GitHub lists them (one already made by
+hand is left as it is).</p>
 </li>
 </ol>
 <p>If a tag went onto the wrong commit, nothing was published: the workflow
