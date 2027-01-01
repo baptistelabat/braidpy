@@ -57,3 +57,36 @@ jobs:
           path: dist
 
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # Once the package is on PyPI, the tag gets its GitHub release: the
+  # changelog's short summary of the version, then the pull requests merged
+  # since the last release, as GitHub lists them.  One already made by hand
+  # is left as it is.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "A release for $TAG exists: left as it is."
+            exit 0
+          fi
+          # The changelog's section for this version, its heading left out.
+          awk -v tag="$TAG" '
+            $0 ~ "^## " tag " " { keep = 1; next }
+            /^## / { keep = 0 }
+            keep
+          ' CHANGELOG.md > notes.md
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "braidpy $TAG" \
+            --notes-file notes.md \
+            --generate-notes
