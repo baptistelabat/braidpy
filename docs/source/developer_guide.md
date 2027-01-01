@@ -156,6 +156,10 @@ failing stops the rest:
    refusing a tag that is not `pyproject.toml`'s version; the tag also
    publishes the release's documentation, under its version (`docs.yml`),
    and its Braid Studio, under `studio/` (`braid_studio.yml`).
+   Once the package is published, the workflow also makes the tag's GitHub
+   release: the changelog's summary of the version, then the merged pull
+   requests since the last release as GitHub lists them (one already made by
+   hand is left as it is).
 
 If a tag went onto the wrong commit, nothing was published: the workflow
 refused it. Take it away, here and on GitHub, and run `make release` again:
