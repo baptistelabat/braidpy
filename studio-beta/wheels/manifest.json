@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
   "wheels": [
-    "f66fc39db3/braidpy-0.6.0-py3-none-any.whl",
+    "0292c251e1/braidpy-0.6.0-py3-none-any.whl",
     "e53ef56bde/Hershey_Fonts-2.1.0-py2.py3-none-any.whl"
   ]
 }
